@@ -75,9 +75,7 @@ def upgrade() -> None:
             ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("id", name="pk_page_aliases"),
-        sa.UniqueConstraint(
-            "athenaeum_id", "path", name="uq_page_aliases_path"
-        ),
+        sa.UniqueConstraint("athenaeum_id", "path", name="uq_page_aliases_path"),
     )
     op.create_index("ix_page_aliases_athenaeum_id", "page_aliases", ["athenaeum_id"])
     op.create_index(
@@ -91,9 +89,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_index(
-        "ix_page_aliases_target_grimoire_id", table_name="page_aliases"
-    )
+    op.drop_index("ix_page_aliases_target_grimoire_id", table_name="page_aliases")
     op.drop_index("ix_page_aliases_target_node_id", table_name="page_aliases")
     op.drop_index("ix_page_aliases_athenaeum_id", table_name="page_aliases")
     op.drop_table("page_aliases")
