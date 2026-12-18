@@ -63,6 +63,11 @@ Per-Athenaeum SEO editorial controls remain a separate future SEO phase
 (own detailed plan + rulings required). Do not start M5 implementation
 until the owner resumes.
 
+**Recorded:** decision-record commit `557d889` on `dev` (docs-only);
+all three workflows green on `557d889` (lint-type-test `50332503518`,
+security `50332503382`, packaging `50332503484`); `main` fast-forwarded
+to the final `dev` closeout commit. No M5 code/workflow/pin changed.
+
 **Owner-side prerequisites before the first signed release** (workflows
 can be built/dry-run first, but no real signed release without these):
 create the protected `release` GitHub Environment (required reviewer +

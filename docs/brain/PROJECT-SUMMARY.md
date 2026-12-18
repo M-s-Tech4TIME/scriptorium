@@ -113,7 +113,10 @@ Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation pau
   per-Athenaeum controls remain a dedicated future phase. Owner-side
   prerequisites before first signed release: protected `release`
   Environment, offline primary + signing subkey secrets, public
-  key/fingerprint, `v*` tag protection, local `gh` auth.
+  key/fingerprint, `v*` tag protection, local `gh` auth. Recorded in
+  docs-only commit `557d889`; all three workflows green on `557d889`
+  (lint-type-test `50332503518`, security `50332503382`, packaging
+  `50332503484`); `main` fast-forwarded to final `dev` closeout commit.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere

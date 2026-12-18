@@ -1,8 +1,11 @@
 # 0042 — M5 signed package pipeline, hardening, and admin guide
 
-- **Status:** accepted — owner approved 2026-12-18; **implementation not
-  started** (paused pending owner review of the already-built editorial
-  panel)
+- **Status:** accepted — owner approved 2026-12-18; recorded in
+  docs-only commit `557d889` (all three CI workflows green on `557d889`:
+  lint-type-test `50332503518`, security `50332503382`, packaging
+  `50332503484`; `main` fast-forwarded to the final `dev` closeout
+  commit); **implementation not started** (paused pending owner review
+  of the already-built editorial panel)
 - **Decided:** 2026-12-18 (Q-M5-A…M all approved as recommended)
 - **Approver:** owner
 - **Amends:** 0002 (distro baselines refreshed; original decision text

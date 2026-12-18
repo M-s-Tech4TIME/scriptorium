@@ -18,6 +18,9 @@ Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation pau
       Recorded in `docs/decisions/0042-m5-signed-packages.md`,
       `docs/roadmap/m5-packaging-plan.md`, 0002 amendment, brain,
       changelog. Docs-only closeout; no code/workflow/pin changes.
+      Recorded in commit `557d889`; CI ×3 green on `557d889` (lint-type-test
+      `50332503518`, security `50332503382`, packaging `50332503484`);
+      `main` fast-forwarded to final `dev` closeout commit.
 - [ ] **M5 implementation — PAUSED** (not blocked by a question; owner
       paused to review the already-built editorial panel first). Resume
       from `docs/roadmap/m5-packaging-plan.md` + decision 0042 after

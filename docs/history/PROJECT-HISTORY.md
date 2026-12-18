@@ -68,7 +68,7 @@ metadata, or dependency pin has changed.
 | 2026-11-03 | Server-move plan | Q-SM-A…M | `6e53875` | Plan + questions only; no implementation before rulings |
 | 2026-11-04 | Server move/first-run + built-in TLS | 0040 | `f7f6d06`, `09850d6` | CLI first-run/move/verify, shared config, native HTTPS + redirect, local CA lifecycle, ownership/sandbox, runbooks |
 | 2026-12-18 | Page-level path aliases | 0041 | `4e1bf16` + `0a4685f` | Migration `0011pagealiases`, automatic alias history, `latest`/`stable` relative `308` fallback, backup/restore/verify support |
-| 2026-12-18 | M5 packaging/hardening decisions | 0042 | docs-only (see §10) | Q-M5-A…M rulings + plan recorded; 0002 distro baseline refreshed; implementation paused pending owner editorial-panel review |
+| 2026-12-18 | M5 packaging/hardening decisions | 0042 | `557d889` | Q-M5-A…M rulings + plan recorded; 0002 distro baseline refreshed; implementation paused pending owner editorial-panel review |
 
 Every tranche above was committed with docs/brain updates and, from
 Rule 7 onward, verified green in all three CI workflows before the next
@@ -411,12 +411,14 @@ plus the lockfiles.
   `0a4685f` (lint-type-test `50311900386`, security `50311900387`,
   packaging `50311900376`); `main` was fast-forwarded to `e79bf98`, so
   both branches are byte-identical (0013).
-- After `e79bf98`, decision 0042 and the M5 plan are recorded in a
-  docs-only commit on `dev`; **M5 implementation is paused** pending
-  owner editorial-panel review. No code, workflow, package metadata, or
-  pin changed. CI closeout for the decision-record commit is recorded
-  with the final `dev` closeout commit and `main` is fast-forwarded
-  (ff-only).
+- After `e79bf98`, decision 0042 and the M5 plan are recorded in
+  docs-only commit `557d889` on `dev`; all three workflows are green on
+  `557d889` (lint-type-test `50332503518`, security `50332503382`,
+  packaging `50332503484`); `main` is fast-forwarded to the final `dev`
+  closeout commit (ff-only), so both branches are byte-identical (0013).
+  **M5 implementation is paused** pending owner editorial-panel review:
+  no code, workflow, package metadata, or pin changed.
+- Before this tranche: `dev` `e79bf98`, `main` `e79bf98`.
 - Release promotion is ff-only; never rewrite `main`. Feature work lands
   on `dev` first and must be CI-green before promotion.
 

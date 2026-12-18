@@ -31,8 +31,11 @@ metadata, workflow, dependency pin, or package build change.
 
 - `bash scripts/validate-docs.sh` passes (docs/brain only).
 - No code/workflow/dependency files touched; packaging tests unchanged.
-- CI closeout is recorded with the final `dev` closeout commit; M5
-  implementation remains paused pending owner editorial-panel review.
+- CI closeout: decision-record commit `557d889`; all three workflows
+  green on `557d889` (lint-type-test `50332503518`, security
+  `50332503382`, packaging `50332503484`); `main` fast-forwarded to the
+  final `dev` closeout commit. M5 implementation remains paused pending
+  owner editorial-panel review.
 
 ## Next
 

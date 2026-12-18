@@ -36,7 +36,10 @@ Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation pau
   M5 implementation only after owner says so. Deferred/separation:
   static signed APT/YUM repository, arm64, openSUSE/Ubuntu 26.04/RHEL 10,
   cosign, debsigs, Sphinx HTML guide, Redis replacement; SEO controls
-  remain a separate future phase.
+  remain a separate future phase. Recorded in docs-only commit `557d889`;
+  all three workflows green on `557d889` (lint-type-test `50332503518`,
+  security `50332503382`, packaging `50332503484`); `main` fast-forwarded
+  to the final `dev` closeout commit.
 
 - **Page-level path aliases (0041, 2026-12-18):** owner-approved phase
   implemented. Migration `0011pagealiases` creates `page_aliases`
@@ -448,9 +451,12 @@ Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation pau
   ratelimit tests (PG18 version test excluded locally); ruff/format/mypy/
   compileall clean. Headless Chrome followed an alias `308` to the
   canonical page and loaded its assets.
-- **Last pushed:** the 0041 page-level path aliases tranche on `dev`
-  (`4e1bf16` + ruff-format fix `0a4685f`); CI ×3 green; `main`
-  fast-forwarded to the same closeout commit. It sits on the
+- **Last pushed:** the 0042 M5 decisions record on `dev`
+  (`557d889`, docs-only); CI ×3 green; `main` fast-forwarded to the
+  same closeout commit. No M5 code/workflow/pin changed; implementation
+  remains paused for owner editorial-panel review. It sits on the 0041
+  page-level path aliases tranche (`4e1bf16` + ruff-format fix
+  `0a4685f` + closeout `e79bf98`), the
   security-baseline lock fix (`d3ebd8a`), the 0040 server-move/TLS
   tranche (`f7f6d06` + test-isolation fix `09850d6` + closeout
   `4332973`), the 0039

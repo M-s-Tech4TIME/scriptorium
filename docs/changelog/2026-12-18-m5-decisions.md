@@ -106,8 +106,10 @@ decision 0042.
   `Last updated:` headers checked in this commit).
 - Diff is documentation/brain/changelog only; no packaging, workflow,
   script, dependency, or application files changed.
-- CI closeout is recorded with the final `dev` closeout commit; M5 code
-  remains paused.
+- CI closeout: decision-record commit `557d889`; all three workflows
+  green on `557d889` (lint-type-test `50332503518`, security
+  `50332503382`, packaging `50332503484`); `main` fast-forwarded to the
+  final `dev` closeout commit. M5 code remains paused.
 
 ## Next
 

@@ -3,7 +3,9 @@
 Last updated: 2026-12-18 / Ref: decision 0042; approved, implementation not started
 
 Status: **approved, not started.** All rulings Q-M5-A…M are recorded in
-`docs/decisions/0042-m5-signed-packages.md`. Implementation is paused at
+`docs/decisions/0042-m5-signed-packages.md`; record commit `557d889` is
+green on all three workflows (lint-type-test `50332503518`, security
+`50332503382`, packaging `50332503484`). Implementation is paused at
 the owner's request so they can inspect and review the already-built
 editorial panel first. Do not write M5 code, package metadata, workflow
 changes, or dependency pins until the owner resumes this phase.
