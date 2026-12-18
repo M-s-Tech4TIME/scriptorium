@@ -173,8 +173,13 @@ management UI is added.
 - Local fresh-schema run: backend **253 passed** (`pytest -W error`,
   live PG18.6/Redis); ruff check/format and mypy strict clean; frontend
   typecheck/lint/format check/**20 tests**/production build/audit pass;
-  docs validator and `pip-audit --strict` pass. CI closeout is recorded
-  in the brain and changelog.
+  docs validator and `pip-audit --strict` pass.
+- **CI and closeout:** implementation `4e1bf16`; first CI run failed
+  `lint-type-test` on the backend ruff format check for
+  `alembic/versions/0011_page_aliases.py`; fixed in `0a4685f`. All three
+  workflows are green on `0a4685f` (lint-type-test `50311900386`,
+  security `50311900387`, packaging `50311900376`) and `main` is
+  fast-forwarded to the final `dev` closeout commit.
 
 ## Disclosures and limits
 

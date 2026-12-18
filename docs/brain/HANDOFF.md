@@ -36,8 +36,14 @@ Owner-approved decision 0041 amends 0036 B1 (page-level path aliases).
 - **Local gates (fresh schema, live PG18.6/Redis):** backend **253
   passed** (`pytest -W error`), ruff check/format + mypy strict clean;
   frontend typecheck/lint/format check/**20 tests**/build/audit pass;
-  docs validator and `pip-audit --strict` pass. CI closeout is appended
-  after push.
+  docs validator and `pip-audit --strict` pass.
+- **CI and closeout:** implementation `4e1bf16` was pushed to `dev`;
+  `lint-type-test` failed the backend `ruff format --check` on
+  `alembic/versions/0011_page_aliases.py`, fixed in `0a4685f`. All three
+  workflows are green on `0a4685f` (lint-type-test `50311900386`,
+  security `50311900387`, packaging `50311900376`), and `main` is
+  fast-forwarded to the final `dev` closeout commit so both branches are
+  byte-identical.
 
 ## Security baseline (2026-12-18)
 

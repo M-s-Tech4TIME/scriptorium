@@ -41,9 +41,14 @@ tombstones, SEO, M5, distribution, or stack change.
   (`pytest -W error`), ruff check/format and mypy strict clean; frontend
   typecheck/lint/format check/**20 tests**/build/audit pass; docs validator
   passes; `pip-audit --strict` clean.
+- CI closeout: implementation `4e1bf16`; the first `lint-type-test` run
+  failed backend `ruff format --check` on
+  `alembic/versions/0011_page_aliases.py`, fixed in `0a4685f`. All three
+  workflows are green on `0a4685f` (lint-type-test `50311900386`,
+  security `50311900387`, packaging `50311900376`) and `main` is
+  fast-forwarded to the final `dev` closeout commit.
 
 ## Next
 
-1. Verify CI ×3 green on the pushed page-alias commit and ff `main`.
-2. Then M5 signed package pipeline, dedicated SEO plan/rulings, and
+1. M5 signed package pipeline, dedicated SEO plan/rulings, and
    distribution (Q-DIST-A…D).

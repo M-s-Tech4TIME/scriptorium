@@ -64,6 +64,12 @@ manifest, theme, sourcegen, CSP, or stack change is included.
   passed** (`pytest -W error`), ruff check/format and mypy strict clean;
   frontend typecheck/lint/format check/**20 tests**/production build/
   audit pass; docs validator passes; `pip-audit --strict` clean.
+- CI closeout: implementation `4e1bf16`; the first `lint-type-test` run
+  failed `ruff format --check` on `alembic/versions/0011_page_aliases.py`,
+  fixed in `0a4685f`. All three workflows are green on `0a4685f`
+  (lint-type-test `50311900386`, security `50311900387`, packaging
+  `50311900376`); `main` is fast-forwarded to the final `dev` closeout
+  commit.
 
 ## Known limits / next
 

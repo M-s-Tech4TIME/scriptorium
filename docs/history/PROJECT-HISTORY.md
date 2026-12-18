@@ -62,7 +62,7 @@ manual alias management or page tombstones.
 | 2026-11-01 | Backup/restore | 0039 | `31ac99d`, `55276ff` | Editorial/Full ZIP/`.tar.gz`, validated restore, numbered URL preservation, Full jobs |
 | 2026-11-03 | Server-move plan | Q-SM-A…M | `6e53875` | Plan + questions only; no implementation before rulings |
 | 2026-11-04 | Server move/first-run + built-in TLS | 0040 | `f7f6d06`, `09850d6` | CLI first-run/move/verify, shared config, native HTTPS + redirect, local CA lifecycle, ownership/sandbox, runbooks |
-| 2026-12-18 | Page-level path aliases | 0041 | this tranche | Migration `0011pagealiases`, automatic alias history, `latest`/`stable` relative `308` fallback, backup/restore/verify support |
+| 2026-12-18 | Page-level path aliases | 0041 | `4e1bf16` + `0a4685f` | Migration `0011pagealiases`, automatic alias history, `latest`/`stable` relative `308` fallback, backup/restore/verify support |
 
 Every tranche above was committed with docs/brain updates and, from
 Rule 7 onward, verified green in all three CI workflows before the next
@@ -319,12 +319,14 @@ plus the lockfiles.
 ## 10. Branch and release state at this record
 
 - Remote: `git@github.com:M-s-Tech4TIME/scriptorium.git` (public).
-- `dev` carries all implementation through decision 0040. The 0040
-  implementation is `f7f6d06`; the CI-discovered test-isolation fix is
-  `09850d6`. All three workflows are green on `09850d6`. A docs-only
-  closeout commit follows and `main` is fast-forwarded to that final
-  `dev` commit, so both branches are byte-identical (0013).
-- Before this tranche: `dev` `6e53875`, `main` `03f9466`.
+- `dev` carries all implementation through decision 0041. The
+  security-baseline lock fix is `d3ebd8a`; the 0041 implementation is
+  `4e1bf16` and the CI-discovered ruff-format fix is `0a4685f`. All
+  three workflows are green on `0a4685f` (lint-type-test `50311900386`,
+  security `50311900387`, packaging `50311900376`). A docs-only closeout
+  commit follows and `main` is fast-forwarded to that final `dev` commit,
+  so both branches are byte-identical (0013).
+- Before this tranche: `dev` `d3ebd8a`, `main` `b580aae`.
 - Release promotion is ff-only; never rewrite `main`. Feature work lands
   on `dev` first and must be CI-green before promotion.
 

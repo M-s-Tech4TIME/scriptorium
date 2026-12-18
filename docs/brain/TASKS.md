@@ -9,8 +9,10 @@ Last updated: 2026-12-18 / Ref: page-level path aliases (0041) implemented
       target checks/0036 headers, immutable numbered builds, backup/restore/
       CLI verify support, rename hint copy only; migration `0011pagealiases`;
       decision 0041 + plan + docs/brain/tests. Local fresh-schema gates
-      green (backend 253 passed, frontend 20 tests); CI closeout recorded
-      after push.
+      green (backend 253 passed, frontend 20 tests); implementation
+      `4e1bf16`, CI-discovered ruff-format fix `0a4685f`; CI ×3 green on
+      `0a4685f` (lint `50311900386`, security `50311900387`, packaging
+      `50311900376`); `main` fast-forwarded to final `dev` closeout.
 - [x] Security baseline lock fixes (2026-12-18): owner approved minimal
       backend dev-lock and frontend audit fixes; frozen stack unchanged;
       remaining moderate minimatch advisory documented.

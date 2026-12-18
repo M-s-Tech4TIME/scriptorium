@@ -33,8 +33,12 @@ Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
   docs validator and `pip-audit --strict` pass. Docs: decision 0041,
   plan, architecture/threat/roadmap/history/onboarding/structure/index/
   changelog/brain, plus approved drift fixes (overview unit count,
-  frontend module notes, 0039/0040 session logs). CI closeout is
-  recorded after push.
+  frontend module notes, 0039/0040 session logs). Implementation
+  `4e1bf16`; the first CI run failed `lint-type-test` on ruff format of
+  `alembic/versions/0011_page_aliases.py`, fixed in `0a4685f`. All three
+  workflows are green on `0a4685f` (lint-type-test `50311900386`,
+  security `50311900387`, packaging `50311900376`) and `main` is
+  fast-forwarded to the final `dev` closeout commit.
 
 - **Security baseline (2026-12-18):** owner approved minimal lock fixes
   (Option A) with frozen stack unchanged. Backend dev lock:
@@ -408,8 +412,12 @@ Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
   ratelimit tests (PG18 version test excluded locally); ruff/format/mypy/
   compileall clean. Headless Chrome followed an alias `308` to the
   canonical page and loaded its assets.
-- **Last pushed:** the 0040 server-move/TLS tranche on `dev`; CI ×3
-  green; `main` fast-forwarded to the same commit. It sits on the 0039
+- **Last pushed:** the 0041 page-level path aliases tranche on `dev`
+  (`4e1bf16` + ruff-format fix `0a4685f`); CI ×3 green; `main`
+  fast-forwarded to the same closeout commit. It sits on the
+  security-baseline lock fix (`d3ebd8a`), the 0040 server-move/TLS
+  tranche (`f7f6d06` + test-isolation fix `09850d6` + closeout
+  `4332973`), the 0039
   backup/restore tranche (`31ac99d` + media-build fix `55276ff` +
   brain closeout `5051236`), which sits on the 0038 editor/content
   tranche (`476dfff` + closeout `d635f5a`), the 0037 stack upgrade

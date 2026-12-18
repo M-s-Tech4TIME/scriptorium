@@ -84,8 +84,10 @@ Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
   paths are reusable; cross-Athenaeum moves drop old-site aliases and
   create none on the target; Editorial/Full backup optional
   `page_aliases` + remapped restore + CLI verify; rename-dialog hint
-  copy only. M5, distribution, and the dedicated SEO phase remain later;
-  distribution awaits Q-DIST-A…D.
+  copy only. Implementation `4e1bf16` + CI-discovered ruff-format fix
+  `0a4685f`; CI ×3 green on `0a4685f`; `main` fast-forwarded to the
+  final `dev` closeout. M5, distribution, and the dedicated SEO phase
+  remain later; distribution awaits Q-DIST-A…D.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere
