@@ -1,6 +1,42 @@
 # CURRENT-STATE
 
-Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
+Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation paused for editorial-panel review
+
+- **M5 planning/decisions (0042, 2026-12-18) — approved, NOT implemented,
+  paused for owner editorial-panel review:** owner approved all
+  Q-M5-A…M rulings as recommended. The complete binding contract is
+  `docs/decisions/0042-m5-signed-packages.md`; the approved execution map
+  is `docs/roadmap/m5-packaging-plan.md`; decision 0002 was amended
+  (distro gate baseline: Ubuntu 24.04 LTS, Debian 13, Rocky Linux 9/RHEL
+  9 proxy, Fedora 45; dropped EOL openSUSE Leap 15.6 and Fedora 41/43).
+  Summary: offline Ed25519 primary + signing subkey in protected GitHub
+  `release` Environment (required reviewer, tag-only rule); `VERSION` +
+  bump sync to pyproject/package.json + annotated `vX.Y.Z` tags with
+  tag==VERSION + env approval, first `v0.1.0`; CycloneDX 1.6 SBOM per
+  package via cyclonedx-py 9.0.2 + cyclonedx-npm 7.0.1 + syft 1.58.0
+  merged by cyclonedx-cli 0.33.1; bundled Redis 8.10.2 under RSALv2 with
+  license/NOTICE + blocking license allowlist (MIT, BSD-2/3, Apache-2.0,
+  ISC, PSF-2.0, Python-2.0, MPL-2.0, OFL-1.1, Public Domain) + Redis
+  exception; GitHub OIDC attestations (attest-build-provenance v4.2.2 +
+  attest-sbom v4.1.0); lintian 2.122.0+deb13u1 + rpmlint 2.10.0 failing on
+  errors and warnings with justified expiring allowlists; GitHub Releases
+  only (static APT/YUM repo deferred); amd64 only (arm64 deferred);
+  `docs/admin/*.md` guide packaged to `/usr/share/doc/scriptorium/admin/`
+  absorbing/replacing docs/operations/*; GPG-signed `SHA256SUMS` +
+  `rpmsign` RPM headers (no `debsigs`); pins nfpm 2.49.2, syft 1.58.0,
+  cyclonedx-py 9.0.2, cyclonedx-npm 7.0.1, cyclonedx-cli 0.33.1, rpmlint
+  2.10.0, lintian 2.122.0+deb13u1, attest actions v4.2.2/v4.1.0,
+  upload/download-artifact v7.0.2/v8.0.2 with all actions SHA-pinned;
+  full build+SBOM+lint+clean-install ×4 matrix every push/PR with caching.
+  No code, package metadata, workflow, or dependency pin changed in this
+  tranche (docs/brain only). Owner-side prerequisites before first signed
+  release: protected `release` Environment, offline primary + signing
+  subkey secrets, public key/fingerprint, `v*` tag protection, local `gh`
+  auth. **Next:** owner reviews the already-built editorial panel; resume
+  M5 implementation only after owner says so. Deferred/separation:
+  static signed APT/YUM repository, arm64, openSUSE/Ubuntu 26.04/RHEL 10,
+  cosign, debsigs, Sphinx HTML guide, Redis replacement; SEO controls
+  remain a separate future phase.
 
 - **Page-level path aliases (0041, 2026-12-18):** owner-approved phase
   implemented. Migration `0011pagealiases` creates `page_aliases`
@@ -469,5 +505,7 @@ Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
   (raw dump fallback); imported certificates are never auto-renewed;
   there is no ACME/reverse proxy/HSTS preload; losing the local CA key
   without a backup requires generating a new CA and re-trusting clients;
-  live CLI/backup tests are CI-only here. M5, distribution, and SEO
-  remain later; SEO requires its own plan and owner rulings.
+  live CLI/backup tests are CI-only here. M5 is approved in decision 0042
+  but implementation is paused pending owner editorial-panel review;
+  distribution and SEO remain later; SEO requires its own plan and owner
+  rulings.

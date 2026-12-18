@@ -1,6 +1,6 @@
 # Project history — Scriptorium from bootstrap to 2026-12-18
 
-Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
+Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation paused
 
 This is the long-form, project-wide record. It complements, and never
 replaces, the numbered decisions, changelogs, and the brain. When this
@@ -30,11 +30,16 @@ V1 is deliberately bounded: images/GIF only (no video/audio/attachments),
 no distribution, no SEO implementation until a dedicated plan and owner
 rulings, and no reverse proxy in the built-in TLS contract. Page-level
 path aliases are implemented (0041) for `latest`/`stable` only, without
-manual alias management or page tombstones.
+manual alias management or page tombstones. M5 packaging/hardening
+decisions Q-M5-A…M are approved and recorded in decision 0042 (amending
+0002's distro baseline to Ubuntu 24.04 LTS, Debian 13, Rocky Linux 9/RHEL
+9 proxy, Fedora 45), but M5 implementation is paused pending owner review
+of the already-built editorial panel; no M5 code, workflow, package
+metadata, or dependency pin has changed.
 
 ## 2. Source-of-truth hierarchy
 
-1. `docs/decisions/0001-*.md` … `0041-*.md` — binding owner rulings.
+1. `docs/decisions/0001-*.md` … `0042-*.md` — binding owner rulings.
 2. `docs/brain/DECISIONS-INDEX.md` — one-line index and status.
 3. `docs/changelog/*.md` — what each tranche changed.
 4. `docs/brain/CURRENT-STATE.md` + `HANDOFF.md` — live resume state.
@@ -63,17 +68,18 @@ manual alias management or page tombstones.
 | 2026-11-03 | Server-move plan | Q-SM-A…M | `6e53875` | Plan + questions only; no implementation before rulings |
 | 2026-11-04 | Server move/first-run + built-in TLS | 0040 | `f7f6d06`, `09850d6` | CLI first-run/move/verify, shared config, native HTTPS + redirect, local CA lifecycle, ownership/sandbox, runbooks |
 | 2026-12-18 | Page-level path aliases | 0041 | `4e1bf16` + `0a4685f` | Migration `0011pagealiases`, automatic alias history, `latest`/`stable` relative `308` fallback, backup/restore/verify support |
+| 2026-12-18 | M5 packaging/hardening decisions | 0042 | docs-only (see §10) | Q-M5-A…M rulings + plan recorded; 0002 distro baseline refreshed; implementation paused pending owner editorial-panel review |
 
 Every tranche above was committed with docs/brain updates and, from
 Rule 7 onward, verified green in all three CI workflows before the next
 tranche stacked on it.
 
-## 4. Decision ledger (0001–0041)
+## 4. Decision ledger (0001–0042)
 
 | ID | Binding content |
 |---|---|
 | 0001 | Section 8 packaging/distribution: monorepo, nfpm, systemd, FHS paths, explicit migrate, bundled runtimes, GPG, GitHub Releases first |
-| 0002 | Distro baselines: Ubuntu 24.04, Debian 12, RHEL 9, Fedora, Leap 15.6 |
+| 0002 | Distro baselines: Ubuntu 24.04, Debian 12, RHEL 9, Fedora, Leap 15.6 (**amended by 0042**: Ubuntu 24.04 LTS, Debian 13, Rocky Linux 9/RHEL 9 proxy, Fedora 45) |
 | 0003 | Rule 5 version set; docutils 0.23 gated by a manual probe |
 | 0004 | PostgreSQL 18.x exclusive, LTS/proven principle |
 | 0005 | FastAPI + Celery/Redis + filesystem/DB storage |
@@ -113,6 +119,7 @@ tranche stacked on it.
 | 0039 | Backup/restore: Editorial/Full, ZIP/`.tar.gz`, validated restore, importer-owned, numbered URLs preserved |
 | 0040 | Server move/first-run + built-in TLS: CLI lifecycle, strict names, local CA, native HTTPS, HTTP 308, ownership O1 |
 | 0041 | Page-level path aliases (amends 0036 B1): automatic transactional alias history for node/grimoire path edits, `latest`/`stable` relative `308` fallback with real-file priority/auth/artifact target checks, immutable numbered builds, backup/restore/verify support, rename hint only |
+| 0042 | M5 signed package pipeline/hardening + admin guide (Q-M5-A…M): offline Ed25519 GPG primary + protected `release` Environment signing subkey; `VERSION`/annotated `vX.Y.Z` tags (first `v0.1.0`, tag==VERSION + env approval); CycloneDX 1.6 SBOMs via cyclonedx-py/npm + syft + cyclonedx-cli; Redis RSALv2 + blocking license allowlist; GitHub OIDC SLSA attestations; lintian/rpmlint error+warning gates + expiring allowlists; amends 0002 distro gate to Ubuntu 24.04 LTS/Debian 13/Rocky Linux 9/RHEL 9 proxy/Fedora 45 with self-built systemd containers + PGDG PG18; GitHub Releases only; amd64 only; packaged `docs/admin/*.md` guide; GPG `SHA256SUMS` + `rpmsign` RPM headers; pinned latest tools + full-SHA actions; full matrix every push/PR with caching. Accepted 2026-12-18; implementation not started (paused pending owner editorial-panel review) |
 
 ## 5. Capability ledger
 
@@ -221,6 +228,67 @@ tranche stacked on it.
   `scriptorium:scriptorium`. Accepted exceptions: systemd unit files and
   package metadata (root), the external PostgreSQL data directory
   (`postgres`), and the local CA private key (`root:root 0600`).
+- **M5 packaging/hardening contract (0042, approved 2026-12-18; NOT
+  implemented — paused pending owner review of the editorial panel):**
+  - **Signing:** offline Ed25519 GPG primary + dedicated Ed25519 signing
+    subkey stored only as a protected GitHub `release` Environment secret
+    (required reviewer, `v*` tag-only deployment rule); primary stays
+    offline for rotation. Detached armored signature
+    `SHA256SUMS.asc` covers every release artifact; RPMs also get
+    `rpmsign --addsign` headers (`rpm --checksig`); `.deb` origin is
+    verified via signed checksums + attestation until apt repository
+    metadata signing; no `debsigs`.
+  - **Release channel:** GitHub Releases only (first release `v0.1.0`,
+    owner-pushed annotated tag). Static signed APT/YUM repository is
+    deferred. Artifacts: `.deb`, `.rpm`, `SHA256SUMS`,
+    `SHA256SUMS.asc`, per-package CycloneDX 1.6 JSON SBOMs. amd64 only;
+    arm64 deferred.
+  - **Versioning/trigger:** repo-root `VERSION` is the single source
+    synced to `backend/pyproject.toml` and `frontend/package.json` by a
+    bump script; tag must match `VERSION`; protected environment
+    approval gates signing/publishing; manual re-run of a tag allowed.
+  - **SBOM/license:** `cyclonedx-py` 9.0.2 (prod + build locks) +
+    `cyclonedx-npm` 7.0.1 (frontend lock) + `syft` 1.58.0 (bundled
+    CPython/Redis), merged by `cyclonedx-cli` 0.33.1 into one CycloneDX
+    1.6 JSON SBOM per package. Bundled unmodified Redis 8.10.2 is
+    elected RSALv2 with license/NOTICE included. Blocking license
+    allowlist: MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC,
+    PSF-2.0, Python-2.0, MPL-2.0, OFL-1.1, Public Domain, plus explicit
+    Redis RSALv2 exception; missing/unlisted licenses block release
+    pending an owner ruling.
+  - **Provenance:** GitHub OIDC attestations via
+    `actions/attest-build-provenance` v4.2.2 and `actions/attest-sbom`
+    v4.1.0 for packages, SBOMs, and checksums; verify with
+    `gh attestation verify --repo M-s-Tech4TIME/scriptorium`; no cosign
+    or long-lived provenance key in M5.
+  - **Lint gates:** Debian 13 `lintian` 2.122.0+deb13u1 on `.deb`,
+    `rpmlint` 2.10.0 on `.rpm`; fail on any error **and** warning;
+    info/pedantic logged; only justified, owner-approved, expiring
+    allowlist entries enforced by CI/test.
+  - **Clean-install matrix:** Ubuntu 24.04 LTS, Debian 13, Rocky Linux 9
+    (RHEL 9 proxy), Fedora 45 in self-built systemd containers from
+    official base images with PG18 from PGDG (`noble`, `trixie`, EL9,
+    Fedora 45); amd64; clean install → configure/TLS → `setup` →
+    `migrate` → `user create` → verify HTTPS/health → upgrade preserving
+    data → uninstall with data/DB preserved. Every push/PR runs build +
+    SBOM + lint + matrix with caching; release tag reuses verified
+    builds.
+  - **Admin guide:** `docs/admin/*.md` chapters (overview/requirements,
+    install/upgrade/uninstall, first-run/config, TLS,
+    backup/restore/server move, verification/troubleshooting) packaged
+    to `/usr/share/doc/scriptorium/admin/`, absorbing/replacing
+    `docs/operations/*`; no new docs tooling.
+  - **Approved pins (not yet applied):** nfpm 2.49.2 (bump from
+    validated 2.48.0), syft 1.58.0, cyclonedx-py 9.0.2, cyclonedx-npm
+    7.0.1, cyclonedx-cli 0.33.1, rpmlint 2.10.0, lintian
+    2.122.0+deb13u1, attest actions v4.2.2/v4.1.0, artifact actions
+    v7.0.2/v8.0.2; all GitHub Actions pinned by full commit SHA.
+  - **Owner prerequisites before first signed release:** protected
+    `release` Environment (required reviewer, `v*` tag rule), offline
+    Ed25519 primary backup + signing subkey/passphrase secrets, published
+    public key/fingerprint, `v*` tag protection, authenticated local
+    `gh`. Full detail: `docs/decisions/0042-m5-signed-packages.md` +
+    `docs/roadmap/m5-packaging-plan.md`.
 
 ## 6. Contracts that must not regress
 
@@ -247,8 +315,10 @@ tranche stacked on it.
    protocol/cipher policy, CA key root-only.
 9. Every app path is `scriptorium:scriptorium` except the three accepted
    exceptions.
-10. No SEO implementation, M5 signing/provenance, or distribution before
-    their own plans and owner rulings.
+10. No M5 implementation before the owner resumes after editorial-panel
+    review (decision 0042 records approved rulings and pauses
+    implementation); no SEO implementation or distribution before their
+    own plans and owner rulings.
 11. Page-level aliases apply only to `latest`/`stable`; real files win,
     auth runs before redirect, targets must exist in the same resolved
     artifact, numbered builds stay immutable, and there is no manual
@@ -267,7 +337,12 @@ tranche stacked on it.
   TipTap 3.32.1, Vite 8.4.4, Vitest 5.0.5, ESLint 10.13.0,
   Prettier 3.9.10, Playwright 1.64.1, Testing Library 16.3.3,
   axe-core 4.14.0, Tabler icons 3.50.0.
-- nfpm 2.x (validated 2.48.0).
+- nfpm 2.x (validated 2.48.0; M5-approved 2.49.2 not yet applied).
+  M5-approved tools/actions (0042, not yet applied): syft 1.58.0,
+  cyclonedx-py 9.0.2, cyclonedx-npm 7.0.1, cyclonedx-cli 0.33.1,
+  rpmlint 2.10.0, lintian 2.122.0+deb13u1, attest-build-provenance
+  v4.2.2, attest-sbom v4.1.0, upload-artifact v7.0.2, download-artifact
+  v8.0.2; all workflow actions to be full-SHA pinned.
 
 The authoritative pin list is `docs/technology/compatibility-matrix.md`
 plus the lockfiles.
@@ -279,6 +354,11 @@ plus the lockfiles.
   audit; docs/brain validator), `security` (gitleaks, pip-audit, npm
   audit, SAST), and `packaging` (nfpm contract, unit/config/docs checks,
   runtime build).
+- M5 pipeline (decision 0042, approved but not yet implemented): extend
+  CI with package build, SBOM merge + blocking license gate,
+  lintian/rpmlint gates, full clean-install/upgrade/uninstall matrix ×4
+  on every push/PR with caching, and tag-triggered environment-gated
+  signing/attestation/publish on `vX.Y.Z` tags.
 - Local live PG/Redis has repeatedly been unavailable (Docker socket
   denied, or only an older local PG). Live-DB tests therefore skip
   locally and run in CI. Never treat a local skip as proof; check CI.
@@ -302,9 +382,14 @@ plus the lockfiles.
 - No SEO implementation: canonical host/channel, robots/sitemap,
   structured data, social metadata, and per-Athenaeum editorial controls
   require a dedicated plan and owner rulings.
-- No distribution phase (Q-DIST-A…D parked).
-- M5 signing/provenance, lintian/rpmlint, clean-install matrix, and the
-  full admin guide remain.
+- No distribution phase (Q-DIST-A…D parked). M5 static signed APT/YUM
+  repository, arm64 packages/matrix, cosign, `debsigs`, Sphinx HTML admin
+  guide, and Redis replacement are deferred/separately ruled.
+- M5 packaging/hardening is approved (0042) but implementation is paused
+  pending owner review of the already-built editorial panel; signed
+  package release pipeline, SBOM/license gate, attestations,
+  lintian/rpmlint gates, four-distro clean-install matrix, and packaged
+  admin guide are not yet built.
 - No ACME/Let's Encrypt, reverse-proxy termination, HSTS preload, or
   automatic renewal of imported certificates.
 - No identity-bearing move bundle, owner-transfer endpoint, or
@@ -319,14 +404,19 @@ plus the lockfiles.
 ## 10. Branch and release state at this record
 
 - Remote: `git@github.com:M-s-Tech4TIME/scriptorium.git` (public).
-- `dev` carries all implementation through decision 0041. The
+- Through the 0041 closeout, `dev` carries all implementation. The
   security-baseline lock fix is `d3ebd8a`; the 0041 implementation is
-  `4e1bf16` and the CI-discovered ruff-format fix is `0a4685f`. All
-  three workflows are green on `0a4685f` (lint-type-test `50311900386`,
-  security `50311900387`, packaging `50311900376`). A docs-only closeout
-  commit follows and `main` is fast-forwarded to that final `dev` commit,
-  so both branches are byte-identical (0013).
-- Before this tranche: `dev` `d3ebd8a`, `main` `b580aae`.
+  `4e1bf16`, the CI-discovered ruff-format fix is `0a4685f`, and the
+  brain closeout is `e79bf98`. All three workflows were green on
+  `0a4685f` (lint-type-test `50311900386`, security `50311900387`,
+  packaging `50311900376`); `main` was fast-forwarded to `e79bf98`, so
+  both branches are byte-identical (0013).
+- After `e79bf98`, decision 0042 and the M5 plan are recorded in a
+  docs-only commit on `dev`; **M5 implementation is paused** pending
+  owner editorial-panel review. No code, workflow, package metadata, or
+  pin changed. CI closeout for the decision-record commit is recorded
+  with the final `dev` closeout commit and `main` is fast-forwarded
+  (ff-only).
 - Release promotion is ff-only; never rewrite `main`. Feature work lands
   on `dev` first and must be CI-green before promotion.
 
@@ -344,5 +434,7 @@ In short:
    otherwise expect skips and rely on CI for live coverage.
 5. Run the full local gates, then `git status`/`git log` and the brain
    resume protocol.
-6. Continue only from `HANDOFF.md`; do not start SEO, M5, or
-   distribution without the owner's plan/rulings.
+6. Continue only from `HANDOFF.md`; do not start SEO or distribution
+   without the owner's plan/rulings. M5 implementation awaits the owner's
+   resume after editorial-panel review (decision 0042 +
+   `docs/roadmap/m5-packaging-plan.md`).

@@ -23,7 +23,12 @@ M0–M4 implementation, serving (0035), URL durability (0036), backup/restore
 aliases (0041) are implemented. Decision 0041 adds automatic transactional
 `latest`/`stable` page-path history and relative `308` fallback serving
 with backup/restore/CLI support, amending 0036 B1; numbered builds stay
-immutable and there is no manual alias UI/API. M5 signing/provenance,
-distribution, and the dedicated SEO phase remain later; SEO still requires
-its own plan and owner rulings. Approved: Q1–Q23, Rules 1–8. See
-`brain/DECISIONS-INDEX.md`.
+immutable and there is no manual alias UI/API. M5 packaging/hardening
+decisions Q-M5-A…M are approved in decision 0042 (amending 0002's distro
+baseline to Ubuntu 24.04 LTS, Debian 13, Rocky Linux 9/RHEL 9 proxy,
+Fedora 45); the execution plan is `roadmap/m5-packaging-plan.md`.
+**M5 implementation is not started** — paused for owner review of the
+already-built editorial panel; no M5 code, workflow, package metadata, or
+dependency pin has changed. Distribution and the dedicated SEO phase
+remain later; SEO still requires its own plan and owner rulings.
+Approved: Q1–Q23, Rules 1–8. See `brain/DECISIONS-INDEX.md`.

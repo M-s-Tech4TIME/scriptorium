@@ -1,6 +1,6 @@
 # OPEN-QUESTIONS
 
-Last updated: 2026-12-18 / Ref: page-level path aliases (0041) implemented; Q-SM resolved by 0040
+Last updated: 2026-12-18 / Ref: M5 decisions Q-M5-A…M resolved (0042); implementation paused for editorial-panel review
 
 | ID | Question | Blocks | Asked |
 |---|---|---|---|
@@ -36,6 +36,19 @@ Last updated: 2026-12-18 / Ref: page-level path aliases (0041) implemented; Q-SM
 | Q-SM-K | **RESOLVED by owner (K1, decision 0040):** CLI move restore refuses if any Athenaeum exists unless `--force`; `--force` never relaxes name strictness. | — | closed 2026-11-03 |
 | Q-SM-L | **RESOLVED by owner (L1, decision 0040):** implement first-run/move now on current packages; M5 later adds signing/provenance/clean-install and folds the runbook into the admin guide. | — | closed 2026-11-03 |
 | Q-SM-M | **RESOLVED by owner (M1, decision 0040):** shared loader for `/etc/scriptorium/config.env`, env wins, no shell evaluation; CLI sees the same roots/secret as systemd. | — | closed 2026-11-03 |
+| Q-M5-A | **RESOLVED by owner (A1, decision 0042):** offline Ed25519 GPG primary + dedicated signing subkey in a protected GitHub `release` Environment secret (required reviewer, tag-only rule); primary offline for rotation. | — | closed 2026-12-18 |
+| Q-M5-B | **RESOLVED by owner (B1, decision 0042):** `VERSION` single source synced to pyproject/package.json; owner-pushed annotated `vX.Y.Z` tag, tag==VERSION check + environment approval; first `v0.1.0`; manual re-run. | — | closed 2026-12-18 |
+| Q-M5-C | **RESOLVED by owner (C1, decision 0042):** CycloneDX 1.6 JSON SBOM per package from cyclonedx-py 9.0.2 + cyclonedx-npm 7.0.1 + syft 1.58.0, merged with cyclonedx-cli 0.33.1. | — | closed 2026-12-18 |
+| Q-M5-D | **RESOLVED by owner (D1, decision 0042):** bundle unmodified Redis 8.10.2 under RSALv2 with license/NOTICE; blocking license allowlist (MIT, BSD-2/3, Apache-2.0, ISC, PSF-2.0, Python-2.0, MPL-2.0, OFL-1.1, Public Domain) + explicit Redis exception; unlisted license blocks release pending owner ruling. | — | closed 2026-12-18 |
+| Q-M5-E | **RESOLVED by owner (E1, decision 0042):** GitHub OIDC attestations via `actions/attest-build-provenance` v4.2.2 + `actions/attest-sbom` v4.1.0; verify with `gh attestation verify --repo M-s-Tech4TIME/scriptorium`; no cosign in M5. | — | closed 2026-12-18 |
+| Q-M5-F | **RESOLVED by owner (F1, decision 0042):** lintian 2.122.0+deb13u1 + rpmlint 2.10.0; fail on errors **and** warnings; info/pedantic logged; justified expiring allowlist enforced by CI/test. | — | closed 2026-12-18 |
+| Q-M5-G | **RESOLVED by owner (G1, decision 0042; amends 0002):** four-distro gate — Ubuntu 24.04 LTS, Debian 13, Rocky Linux 9 (RHEL 9 proxy), Fedora 45; self-built systemd containers from official images; PG18 from PGDG; dropped EOL openSUSE Leap 15.6 and Fedora 41/43. | — | closed 2026-12-18 |
+| Q-M5-H | **RESOLVED by owner (H1, decision 0042):** GitHub Releases only in M5 (deb, rpm, signed checksums, SBOMs, attestations, docs); static signed APT/YUM repo deferred per 0001 sequence. | — | closed 2026-12-18 |
+| Q-M5-I | **RESOLVED by owner (I1, decision 0042):** amd64 only; arm64 documented unsupported/deferred. | — | closed 2026-12-18 |
+| Q-M5-J | **RESOLVED by owner (J1, decision 0042):** `docs/admin/*.md` chapters packaged to `/usr/share/doc/scriptorium/admin/`; absorb/replace `docs/operations/*`; no new docs tooling. | — | closed 2026-12-18 |
+| Q-M5-K | **RESOLVED by owner (K1, decision 0042):** detached GPG signature over `SHA256SUMS` + `rpmsign --addsign` RPM headers; `.deb` verified via signed checksums + attestation until apt repo signing; no `debsigs`. | — | closed 2026-12-18 |
+| Q-M5-L | **RESOLVED by owner (L1, decision 0042):** pins nfpm 2.49.2, syft 1.58.0, cyclonedx-py 9.0.2, cyclonedx-npm 7.0.1, cyclonedx-cli 0.33.1, rpmlint 2.10.0, lintian 2.122.0+deb13u1, attest v4.2.2/v4.1.0, upload/download-artifact v7.0.2/v8.0.2; all actions SHA-pinned; validate before commit. | — | closed 2026-12-18 |
+| Q-M5-M | **RESOLVED by owner (M1, decision 0042):** full build + SBOM + lint + clean-install ×4 matrix on every push/PR with caching. | — | closed 2026-12-18 |
 
 Notes: Q-SERVE/Q-DIST wording was drafted by the assistant from the
 owner's rulings (placement + concepts ratified 2026-10-21, see decision
@@ -100,6 +113,19 @@ The owner-approved contract amends 0036 B1 only; see
 manual alias management, page tombstones, and SEO policy remain out of
 scope/later phases.
 
+**M5 packaging/hardening (Q-M5-A…M, asked and resolved 2026-12-18):
+RESOLVED by owner as recommended (A1/B1/C1/D1/E1/F1/G1/H1/I1/J1/K1/L1/M1,
+decision 0042).** The binding record is
+`docs/decisions/0042-m5-signed-packages.md`; the approved implementation
+plan is `docs/roadmap/m5-packaging-plan.md`. Decision 0042 amends 0002's
+distro baseline (Ubuntu 24.04 LTS, Debian 13, Rocky Linux 9/RHEL 9
+proxy, Fedora 45). Implementation is **not started** — paused at the
+owner's request to review the already-built editorial panel first. No M5
+code, package metadata, workflow, or dependency pin has changed.
+Deferred/separate: static signed APT/YUM repository, arm64, openSUSE
+Leap 16.x/Ubuntu 26.04/RHEL 10, cosign, `debsigs`, Sphinx HTML admin
+guide, Redis replacement.
+
 **Backup/restore (Q-BK-A…E, asked 2026-10-31): RESOLVED by owner
 2026-11-01 (A1/B3/C1/D1/E1, decision 0039) and implemented.** Editorial
 and Full both preserve numbered `/b/{n}/` URLs; ZIP and `.tar.gz` are both
@@ -107,5 +133,6 @@ supported; Full is async with no retention; the importer owns the restored
 site with unmatched identities nulled; restore creates a fresh Athenaeum
 and reclaims only free or same-user-tombstoned names. The server-move/
 first-run + built-in TLS phase (Q-SM-A…M, decision 0040) and page-level
-path aliases (0041) are implemented; M5, distribution, and SEO remain
+path aliases (0041) are implemented; M5 is decided/approved but paused
+before implementation; distribution and the dedicated SEO phase remain
 later phases.

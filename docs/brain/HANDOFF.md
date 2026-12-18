@@ -1,6 +1,84 @@
 # HANDOFF
 
-Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
+Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation paused for editorial-panel review
+
+## Paused state (2026-12-18): M5 decisions recorded (0042); next is owner editorial-panel review
+
+Owner selected M5 packaging/hardening as the next tranche and approved
+all **Q-M5-A…M** rulings as recommended on 2026-12-18. The binding record
+is `docs/decisions/0042-m5-signed-packages.md`; the approved execution
+plan is `docs/roadmap/m5-packaging-plan.md`. Decision **0002** was amended
+(distro baseline refresh: Ubuntu 24.04 LTS, Debian 13, Rocky Linux 9/RHEL
+9 proxy, Fedora 45; dropped EOL openSUSE Leap 15.6 and Fedora 41/43).
+**No M5 implementation has started**: no code, package metadata, workflow,
+or dependency pin was changed — this tranche is documentation/brain only.
+
+Approved M5 rulings (full details in 0042):
+
+- **A1 signing:** offline Ed25519 primary + dedicated signing
+  subkey stored as a secret in a protected GitHub `release` Environment
+  (required reviewer, tag-only deployment rule); primary offline for
+  rotation. **K1 scope:** detached GPG signature over `SHA256SUMS` for
+  every release artifact + `rpmsign --addsign` RPM headers; `.deb` origin
+  via signed checksums + attestation until apt repository signing; no
+  `debsigs`.
+- **B1 versioning/trigger:** `VERSION` is the single source of truth,
+  synced to `backend/pyproject.toml` and `frontend/package.json` by a
+  bump script; owner pushes annotated `vX.Y.Z` tag; workflow verifies tag
+  == `VERSION` and waits for protected environment approval; first
+  release `v0.1.0`; manual re-run allowed.
+- **C1 SBOM:** CycloneDX 1.6 JSON per package from `cyclonedx-py` 9.0.2
+  (prod + build locks) + `cyclonedx-npm` 7.0.1 (frontend lock) + `syft`
+  1.58.0 (bundled CPython/Redis), merged by `cyclonedx-cli` 0.33.1.
+- **D1 license:** bundled unmodified Redis 8.10.2 under RSALv2 election
+  with license/NOTICE; blocking allowlist MIT, BSD-2-Clause,
+  BSD-3-Clause, Apache-2.0, ISC, PSF-2.0, Python-2.0, MPL-2.0, OFL-1.1,
+  Public Domain + explicit Redis exception; missing/unlisted license
+  blocks release pending owner ruling.
+- **E1 provenance:** GitHub OIDC attestations via
+  `actions/attest-build-provenance` v4.2.2 + `actions/attest-sbom`
+  v4.1.0; verify with `gh attestation verify --repo
+  M-s-Tech4TIME/scriptorium`; no cosign in M5.
+- **F1 lint:** Debian 13 lintian 2.122.0+deb13u1 (.deb) + rpmlint 2.10.0
+  (.rpm); fail on errors and warnings; info/pedantic logged; justified,
+  owner-approved, expiring allowlists enforced by CI/test.
+- **G1 matrix (amends 0002):** Ubuntu 24.04 LTS, Debian 13, Rocky Linux 9
+  (RHEL 9 proxy), Fedora 45; self-built systemd containers from official
+  images; PG18 from PGDG; amd64; clean install/upgrade/uninstall ×4.
+- **H1/I1/J1:** GitHub Releases only (static signed APT/YUM repo
+  deferred); amd64 only (arm64 deferred/unsupported documented);
+  `docs/admin/*.md` chapters packaged to
+  `/usr/share/doc/scriptorium/admin/` absorbing/replacing
+  `docs/operations/*`; no new docs tooling.
+- **L1 pins:** nfpm 2.49.2, syft 1.58.0, cyclonedx-py 9.0.2,
+  cyclonedx-npm 7.0.1, cyclonedx-cli 0.33.1, rpmlint 2.10.0, lintian
+  2.122.0+deb13u1, attest v4.2.2/v4.1.0, upload/download-artifact
+  v7.0.2/v8.0.2; all actions pinned by full commit SHA; validate before
+  committing. **M1 timing:** full build+SBOM+lint+clean-install ×4 on
+  every push/PR, with caching.
+
+**Why paused:** the owner wants to inspect and review the already-built
+editorial panel (0038, extended by later phases) before M5 implementation.
+Per-Athenaeum SEO editorial controls remain a separate future SEO phase
+(own detailed plan + rulings required). Do not start M5 implementation
+until the owner resumes.
+
+**Owner-side prerequisites before the first signed release** (workflows
+can be built/dry-run first, but no real signed release without these):
+create the protected `release` GitHub Environment (required reviewer +
+`v*` tag rule); generate Ed25519 primary offline + signing subkey and
+store the subkey/passphrase as secrets (proposed `GPG_SIGNING_KEY`,
+`GPG_SIGNING_PASSPHRASE`; finalize names in implementation; never in
+repo/brain); publish the public key/fingerprint and protect `v*` tags;
+authenticate local `gh` (currently installed but unauthenticated).
+
+**Resume:** read 0042 + `docs/roadmap/m5-packaging-plan.md`; confirm
+prerequisites; implement workstreams 1–9 (VERSION/trigger, package
+build, signing/release, SBOM+license gate, provenance, lintian/rpmlint,
+clean-install matrix, admin guide, tests/docs); extend
+`backend/tests/test_packaging.py` and keep existing assertions; update
+docs/brain/changelog same commit; local gates; push `dev`; verify CI ×3
+green; closeout brain; ff-only `main` (0013).
 
 ## Current tranche (2026-12-18): page-level path aliases 0041
 
@@ -525,9 +603,12 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
   Reversion to the site's own retired alias is allowed; another site's
   alias/tombstone is `409`. No rebuild on rename: old artifacts keep
   build-time `site_id`/`data-sd-athenaeum`/manifest. Page-level path
-  aliases are deferred (B1), so `latest`/`stable` page paths can change
-  after editor renames; numbered builds keep old paths. SEO canonical/
-  robots/sitemap/structured/social policy is a separate later phase.
+  aliases are implemented (0041) for `latest`/`stable` only: real files
+  win, auth runs first, target must exist in the same resolved artifact,
+  and relative `308` redirects preserve query; numbered builds keep old
+  paths. Manual alias UI/API and page tombstones do not exist. SEO
+  canonical/robots/sitemap/structured/social policy is a separate later
+  phase.
 - **Backup/restore (0039):** archives are untrusted; validate the whole
   manifest/inventory/hashes before any DB write. `public_names.owner_id`
   is the only way to distinguish a user's own tombstone from another

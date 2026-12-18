@@ -1,6 +1,6 @@
 # Threat model (initial, Q22 / §10)
 
-Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
+Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation paused
 
 ## Primary risk: untrusted content → Sphinx code exec
 - Generated-only `conf.py`; extension allowlist (any addition = Rule 4 + record).
@@ -177,4 +177,44 @@ Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
 - Supply chain: GPG + SHA256 + CycloneDX SBOM + provenance (Q8); pinned locks; `pip-audit`/`npm audit` + SAST blocking.
 - Error handling: no internals to clients; structured logs without sensitive data.
 
-Risks tracked per milestone; M4 gate: malicious-input build stays jailed; M5: full review.
+## Packaging/release supply chain (0042, approved 2026-12-18; not implemented, paused)
+- **Signing key custody (Q-M5-A/K):** offline Ed25519 GPG primary never
+  stored in GitHub/repo/brain; dedicated Ed25519 signing subkey and
+  passphrase exist only as secrets in the protected GitHub `release`
+  Environment (required reviewer, `v*` tag-only deployment rule); release
+  signing imports the subkey into an ephemeral `GNUPGHOME` after
+  environment approval and never logs secret material. Subkey rotation
+  uses the offline primary and records a new key-rotation entry.
+- **Release integrity gate (Q-M5-B/M):** the annotated `vX.Y.Z` tag must
+  match the repo-root `VERSION` synced to `pyproject.toml` and
+  `package.json`; the full build/SBOM/lint/clean-install matrix must be
+  green on the exact commit before signing/publishing; manual re-runs of
+  an existing tag are allowed only through the same gates.
+- **Artifact verification (Q-M5-K):** detached armored GPG signature
+  `SHA256SUMS.asc` covers `SHA256SUMS` over every release artifact; RPMs
+  carry `rpmsign --addsign` OpenPGP header signatures (`rpm --checksig`);
+  `.deb` provenance uses signed checksums + attestation until apt
+  repository metadata signing lands; `debsigs` rejected.
+- **Provenance (Q-M5-E):** GitHub OIDC SLSA v1 attestations via pinned
+  `actions/attest-build-provenance` v4.2.2 and `actions/attest-sbom`
+  v4.1.0; verified with `gh attestation verify --repo
+  M-s-Tech4TIME/scriptorium`; no long-lived provenance key or cosign in
+  M5.
+- **SBOM/license gate (Q-M5-C/D):** pinned `cyclonedx-py` 9.0.2,
+  `cyclonedx-npm` 7.0.1, `syft` 1.58.0 merged by `cyclonedx-cli` 0.33.1
+  into CycloneDX 1.6 JSON per package; blocking allowlist (MIT, BSD-2/3,
+  Apache-2.0, ISC, PSF-2.0, Python-2.0, MPL-2.0, OFL-1.1, Public Domain)
+  plus explicit Redis RSALv2 exception; missing/unlisted license blocks
+  release pending owner ruling; Redis license/NOTICE shipped.
+- **Lint/CI integrity (Q-M5-F/M/L):** pinned lintian 2.122.0+deb13u1 and
+  rpmlint 2.10.0 fail CI on errors and warnings, info/pedantic logged;
+  allowlist entries require justification, owner approval, and expiry
+  enforced by test/CI. Clean-install matrix uses self-built systemd
+  containers from official base images (Ubuntu 24.04 LTS, Debian 13,
+  Rocky Linux 9 proxy, Fedora 45; PGDG PG18; amd64) with lock/pin-tied
+  caching so stale caches cannot bypass pins; all GitHub Actions pinned
+  by full commit SHA. No M5 code, workflow, or pin is applied yet.
+
+Risks tracked per milestone; M4 gate: malicious-input build stays jailed;
+M5 packaging/release threat review is recorded in decision 0042 and
+implementation is paused pending owner editorial-panel review.

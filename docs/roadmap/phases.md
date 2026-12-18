@@ -1,6 +1,6 @@
 # Roadmap — phases + gates (Q23)
 
-Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
+Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation paused
 
 - **M0 Foundation:** docs/brain/AGENTS, pins/locks, CI skeleton, nfpm skeleton, dev compose. Gate: all green.
 - **M1 Core data + auth:** migrations, RBAC, audit. Gate: IDOR tests.
@@ -28,8 +28,24 @@ Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
   priority, target artifact check, auth-before-redirect, and 0036
   headers; numbered builds untouched; backup/restore/CLI verify support;
   rename-dialog hint copy only. Dedicated SEO phase (per-Athenaeum
-  editorial controls), distribution, and M5 remain; sequencing not yet
-  ruled.
-- **M5 Package+harden:** signed .deb/.rpm, setup/migrate, admin guide, SBOM/provenance. Gate: clean install/upgrade/uninstall ×4 distros.
+  editorial controls) and distribution remain later; M5 decisions are
+  recorded below/0042, implementation paused pending owner review of the
+  editorial panel; sequencing of later phases not yet ruled.
+- **M5 Package+harden — decisions approved (0042, 2026-12-18), NOT
+  implemented, paused for owner editorial-panel review:** signed
+  `.deb`/`.rpm` GitHub Releases (Ed25519 offline primary + protected
+  `release` Environment signing subkey; GPG-signed `SHA256SUMS` +
+  `rpmsign` RPM headers; no static apt/yum repo yet), `VERSION`/annotated
+  `vX.Y.Z` tag gate (first `v0.1.0`), CycloneDX 1.6 SBOMs + blocking
+  license allowlist (Redis RSALv2 exception), GitHub OIDC
+  attestations, lintian/rpmlint error+warning gates with expiring
+  allowlists, self-built systemd-container clean-install ×4 matrix
+  (Ubuntu 24.04 LTS, Debian 13, Rocky Linux 9/RHEL 9 proxy, Fedora 45;
+  amends 0002; PGDG PG18; amd64 only), and packaged `docs/admin/*.md`
+  admin guide absorbing `docs/operations/*`. Details:
+  `docs/decisions/0042-m5-signed-packages.md` +
+  `docs/roadmap/m5-packaging-plan.md`. Gate remains clean
+  install/upgrade/uninstall ×4 distros + lint/SBOM/provenance/signature
+  verification.
 - **Phase A:** versions/git-tags + picker (no v1 rewrite). **Phase B:** Yjs collab over JSON canonical.
 - Open design Q (Phase A UX over time) stays owner-decided; v1 stays Git-ready.

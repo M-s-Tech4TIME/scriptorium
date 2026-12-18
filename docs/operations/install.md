@@ -1,7 +1,6 @@
 # Operations — install/upgrade (target, Q5/Q6)
 
-Last updated: 2026-11-04 / Ref: decision 0040; M5 signed package pipeline
-still pending
+Last updated: 2026-12-18 / Ref: decision 0040; M5 approved 0042, implementation paused
 
 - **Package build:** run `packaging/scripts/fetch-python.sh`,
   `build-app-venv.sh`, `build-venv.sh` and `build-redis.sh` before
@@ -81,6 +80,12 @@ still pending
 - **Server move:** see `docs/operations/server-move.md` (installed as
   `/usr/share/doc/scriptorium/server-move.md`). TLS lifecycle:
   `docs/operations/tls.md`.
-- **M5** adds signing/provenance, the full admin/upgrade guide, and the
-  signed package pipeline; this page records the current packaging
-  contract.
+- **M5** is approved in decision 0042 (2026-12-18) and paused before
+  implementation pending owner editorial-panel review: it adds the
+  signed package release pipeline (GitHub Releases only, amd64; detached
+  GPG `SHA256SUMS` signature + `rpmsign` RPM headers), CycloneDX 1.6
+  SBOMs + blocking license gate, GitHub attestations, lintian/rpmlint
+  error+warning gates, four-distro self-built systemd-container
+  clean-install/upgrade/uninstall matrix, and packaged `docs/admin/*.md`
+  guide absorbing `docs/operations/*`. This page records the current
+  packaging contract until implementation.

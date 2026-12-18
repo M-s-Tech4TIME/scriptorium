@@ -1,8 +1,32 @@
 # TASKS
 
-Last updated: 2026-12-18 / Ref: page-level path aliases (0041) implemented
+Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation paused
 
 ## In progress (max 1–2)
+- [x] M5 planning/decisions (0042, 2026-12-18): owner approved Q-M5-A…M
+      as recommended (Ed25519 offline primary + protected `release`
+      Environment signing subkey; `VERSION` + annotated `vX.Y.Z` tags
+      with tag==VERSION + env approval, first `v0.1.0`; CycloneDX 1.6
+      SBOMs via cyclonedx-py/npm + syft + cyclonedx-cli; Redis RSALv2 +
+      blocking license allowlist; GitHub SLSA attestations;
+      lintian/rpmlint fail on errors+warnings + expiring allowlist;
+      distro baseline amend 0002 → Ubuntu 24.04 LTS, Debian 13, Rocky
+      Linux 9/RHEL 9 proxy, Fedora 45 with self-built systemd containers
+      + PGDG PG18; GitHub Releases only; amd64 only; `docs/admin/*.md`
+      packaged guide; signed `SHA256SUMS` + RPM headers; pinned tools/
+      SHA-pinned actions; full matrix every push/PR with caching).
+      Recorded in `docs/decisions/0042-m5-signed-packages.md`,
+      `docs/roadmap/m5-packaging-plan.md`, 0002 amendment, brain,
+      changelog. Docs-only closeout; no code/workflow/pin changes.
+- [ ] **M5 implementation — PAUSED** (not blocked by a question; owner
+      paused to review the already-built editorial panel first). Resume
+      from `docs/roadmap/m5-packaging-plan.md` + decision 0042 after
+      owner-side GitHub `release` Environment, signing subkey, public
+      key/fingerprint, and `v*` tag protection are confirmed. Then:
+      implement workstreams 1–9 (version/trigger, package build,
+      signing/release, SBOM+license gate, provenance, lintian/rpmlint,
+      clean-install matrix, admin guide, tests/docs), update brain/
+      changelog same commit, local gates + CI ×3 green, ff-only `main`.
 - [x] Page-level path aliases (0041, 2026-12-18): automatic transactional
       alias history for node/grimoire path edits, `latest`/`stable`
       relative `308` fallback with real-file priority/auth/same-artifact
@@ -25,16 +49,17 @@ Last updated: 2026-12-18 / Ref: page-level path aliases (0041) implemented
       0040, and `docs/history/`. Implementation `f7f6d06`; first CI run
       found a test-isolation defect, fixed in `09850d6`; CI ×3 green and
       `main` fast-forwarded to the final `dev` closeout commit.
-- [ ] M5: signed package pipeline (lintian/rpmlint, SBOM/provenance,
-      clean-install matrix) and fold the first-run/TLS runbooks into the
-      admin guide.
+- [ ] M5 implementation — approved in 0042, paused (see above); do not
+      implement before owner resumes after the editorial-panel review.
 - Dedicated SEO phase plan (owner-requested; per-Athenaeum editorial
   controls; no implementation before plan + rulings). Q-EDITOR-1 remains
-  open/non-blocking.
+  open/non-blocking. The editorial panel UI itself was built in 0038;
+  only the per-Athenaeum SEO controls are future.
 
 ## Todo (next phases)
-- [ ] M5: signed package pipeline (lintian/rpmlint, SBOM/provenance,
-      clean-install matrix) and admin guide.
+- [ ] M5 implementation (approved 0042; paused pending editorial-panel
+      review): signed package pipeline + hardening + admin guide per
+      `docs/roadmap/m5-packaging-plan.md`.
 - [ ] Dedicated SEO phase: owner requested a structured, detailed plan;
       every SEO feature/attribute must be per-Athenaeum editorial-panel
       controllable. Do not implement before plan + owner rulings.

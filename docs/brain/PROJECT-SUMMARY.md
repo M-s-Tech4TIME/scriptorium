@@ -1,6 +1,6 @@
 # PROJECT-SUMMARY (brain map, not a copy)
 
-Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
+Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation paused
 
 - **What:** Scriptorium — self-hosted docs platform. Browser WYSIWYG (TipTap) → valid
   Sphinx source (RST default, MyST opt-in) → sandboxed background build → served HTML.
@@ -8,8 +8,9 @@ Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
   FastAPI 0.162.0, SQLA 2.1.6, Alembic 1.20.1, asyncpg 0.32.0, Celery 5.6.3 +
   redis-py 6.4.0 + bundled Redis 8.10.2, PG 18.6 exclusive, Node 26.13.0 LTS,
   React 19.3.1, TS 7.0.2, TipTap 3.32.1, Vite 8.4.4, Vitest 5.0.5,
-  Sphinx 9.2.0, docutils 0.22.4 (0.23 gated), MyST 5.1.0, nfpm 2.x,
-  `cryptography` 50.0.2, `uvicorn-worker` 0.4.0.
+  Sphinx 9.2.0, docutils 0.22.4 (0.23 gated), MyST 5.1.0, nfpm 2.x
+  (M5-approved 2.49.2 not yet applied), `cryptography` 50.0.2,
+  `uvicorn-worker` 0.4.0.
 - **Arch in brief:** monorepo `frontend/ backend/ packaging/`; six systemd
   units (`web`, `worker`, `redis`, `redirect`, TLS renewal service + timer;
   user `scriptorium`); FHS
@@ -86,8 +87,33 @@ Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
   `page_aliases` + remapped restore + CLI verify; rename-dialog hint
   copy only. Implementation `4e1bf16` + CI-discovered ruff-format fix
   `0a4685f`; CI ×3 green on `0a4685f`; `main` fast-forwarded to the
-  final `dev` closeout. M5, distribution, and the dedicated SEO phase
-  remain later; distribution awaits Q-DIST-A…D.
+  final `dev` closeout. **M5 packaging/hardening decisions recorded
+  0042 (2026-12-18), implementation paused pending owner review of the
+  built editorial panel:** Q-M5-A…M approved as recommended — offline
+  Ed25519 GPG primary + protected `release` Environment signing subkey;
+  `VERSION` + annotated `vX.Y.Z` tags with tag==VERSION + env approval
+  (first `v0.1.0`); CycloneDX 1.6 SBOMs via cyclonedx-py 9.0.2 +
+  cyclonedx-npm 7.0.1 + syft 1.58.0 merged by cyclonedx-cli 0.33.1;
+  Redis 8.10.2 RSALv2 election + license/NOTICE + blocking license
+  allowlist; GitHub OIDC attestations (attest-build-provenance v4.2.2 +
+  attest-sbom v4.1.0); lintian 2.122.0+deb13u1/rpmlint 2.10.0 fail on
+  errors+warnings with expiring allowlists; 0002 baseline amended to
+  Ubuntu 24.04 LTS, Debian 13, Rocky Linux 9 (RHEL 9 proxy), Fedora 45
+  with self-built systemd containers + PGDG PG18; GitHub Releases only
+  (static repo deferred); amd64 only; `docs/admin/*.md` packaged guide
+  absorbing `docs/operations/*`; GPG-signed `SHA256SUMS` + `rpmsign` RPM
+  headers (no `debsigs`); pins nfpm 2.49.2, syft 1.58.0, cyclonedx-py
+  9.0.2, cyclonedx-npm 7.0.1, cyclonedx-cli 0.33.1, rpmlint 2.10.0,
+  lintian 2.122.0+deb13u1, attest v4.2.2/v4.1.0, artifact actions
+  v7.0.2/v8.0.2 + full-SHA action pinning; full matrix every push/PR with
+  caching. Docs-only record; no code/workflow/pin changed. Full detail:
+  `docs/decisions/0042-m5-signed-packages.md` +
+  `docs/roadmap/m5-packaging-plan.md`. M5, distribution, and the
+  dedicated SEO phase remain later; distribution awaits Q-DIST-A…D; SEO
+  per-Athenaeum controls remain a dedicated future phase. Owner-side
+  prerequisites before first signed release: protected `release`
+  Environment, offline primary + signing subkey secrets, public
+  key/fingerprint, `v*` tag protection, local `gh` auth.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere

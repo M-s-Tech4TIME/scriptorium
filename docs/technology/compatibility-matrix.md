@@ -42,7 +42,7 @@
 | axe-core | 4.14.0 | 4.14.0 | current | npm |
 | Tabler icons | 3.50.0 | 3.50.0 | MIT, vendored sprite | npm |
 | PostgreSQL | 18.6 exclusive | 18.6 / 19 RC1 excluded | 18 to 2030-11-14 | postgresql.org |
-| nfpm | 2.x (validated 2.48.0) | 2.48.0 | current | goreleaser/nfpm |
+| nfpm | 2.x (validated 2.48.0; M5-approved 2.49.2 not yet applied) | 2.49.2 | current | goreleaser/nfpm |
 
 ## Support matrix (frontend runtime)
 
@@ -76,11 +76,43 @@
 - Known dev-only moderate advisory: `minimatch <=11.0.7` via ESLint 10.13.0's
   `^10.2.5` dependency. The fix requires ESLint 10.17.0 (not approved);
   `npm audit --audit-level=high` passes and production has no minimatch path.
-- Distro check: U24.04/D12/RHEL9/Fedora need only glibc + PostgreSQL client;
-  Python 3.14 and Redis 8.10.2 ship inside the package. PG18 comes from PGDG
-  or the distro module where available.
+- Distro check (approved M5 baseline 0042, implementation pending):
+  Ubuntu 24.04 LTS, Debian 13, Rocky Linux 9 (RHEL 9 proxy), and Fedora
+  45 need only glibc/libgcc + PostgreSQL client; Python 3.14.10 and Redis
+  8.10.2 ship inside the package. PG18 comes from PGDG (`noble`, `trixie`,
+  EL9, Fedora 45). Dropped from the gate: EOL openSUSE Leap 15.6 and
+  Fedora 41/43, plus Debian 12 (replaced by Debian 13). amd64 only;
+  GitHub Releases only (static signed APT/YUM repo deferred).
 - Trio risk: MyST 5.x upper-bounds docutils — 0.23 gated (0003). The
   manual `docutils-0.23-probe` workflow / `scripts/probe-docutils-023.sh`
   is the bump gate; its 2026-10-30 run passed 59 tests with Sphinx 9.2.0,
   but the pin stays 0.22.4 until MyST lifts the metadata cap and the owner
   approves a bump.
+
+## Approved M5 packaging/hardening pins (decision 0042, 2026-12-18 — not yet implemented)
+
+These pins are owner-approved targets for M5; **none has been applied to
+`packaging/nfpm.yaml`, scripts, or workflows yet** (M5 implementation is
+paused pending owner editorial-panel review). Compatibility must be
+validated before applying/committing:
+
+| Tool/action | Approved pin | Use |
+|---|---|---|
+| nfpm | 2.49.2 | `.deb`/`.rpm` build (bump from validated 2.48.0) |
+| syft | 1.58.0 | payload SBOM scan |
+| cyclonedx-py (`cyclonedx-bom`) | 9.0.2 | Python lock SBOMs |
+| cyclonedx-npm | 7.0.1 | frontend lock SBOM |
+| cyclonedx-cli | 0.33.1 | SBOM merge |
+| rpmlint | 2.10.0 | `.rpm` lint |
+| lintian | 2.122.0+deb13u1 | `.deb` lint (Debian 13 stable) |
+| `actions/attest-build-provenance` | v4.2.2 | SLSA provenance attestation |
+| `actions/attest-sbom` | v4.1.0 | SBOM attestation |
+| `actions/upload-artifact` | v7.0.2 | CI artifact upload |
+| `actions/download-artifact` | v8.0.2 | CI artifact download |
+
+All GitHub Actions (including existing `@v7` checkout/setup actions) must
+be pinned by full commit SHA during implementation. Approved distro gate:
+Ubuntu 24.04 LTS, Debian 13, Rocky Linux 9 (RHEL 9 proxy), Fedora 45 in
+self-built systemd containers with PG18 from PGDG; amd64 only; GitHub
+Releases only. Full contract:
+`docs/decisions/0042-m5-signed-packages.md`.

@@ -1,11 +1,11 @@
 # DECISIONS-INDEX
 
-Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
+Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation paused
 
 | ID | One-line | Status | Date | Approver |
 |---|---|---|---|---|
 | 0001 | Section 8 distribution/packaging/repo (Q1–Q9 monorepo/nfpm/systemd/FHS/migrate/bundled/GPG/Releases) | accepted | 2026-10-16 | owner |
-| 0002 | Distro baselines (Ubuntu 24.04, Debian 12, RHEL 9, Fedora, Leap 15.6) | accepted | 2026-10-16 | owner |
+| 0002 | Distro baselines (originally Ubuntu 24.04, Debian 12, RHEL 9, Fedora, Leap 15.6; **amended by 0042**: Ubuntu 24.04 LTS, Debian 13, Rocky Linux 9/RHEL 9 proxy, Fedora 45) | accepted | 2026-10-16 | owner |
 | 0003 | Version set Rule 5 (Q10–Q12: Py3.12, docutils gate, proceed §9) | accepted | 2026-10-16 | owner |
 | 0004 | PG 18.x exclusive + LTS/proven principle (Q15) | accepted | 2026-10-16 | owner |
 | 0005 | Framework/queue/storage (Q13 FastAPI, Q14 Celery+Redis, Q17 fs+DB) | accepted | 2026-10-16 | owner |
@@ -45,8 +45,9 @@ Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
 | 0039 | Backup/restore (A1/B3/C1/D1/E1): Editorial = content/media/names/ever-published successful builds+artifacts, Full adds failed builds/logs/all successful artifacts; both ZIP and `.tar.gz` with one manifest; on-demand no retention (Editorial sync stream, Full Celery job + 15-min single-use signed download); restore creates a fresh Athenaeum owned by the importer, nulls unmatched identities, never exports users/memberships/refresh tokens/audit; reclaim free or same-user-tombstoned names, otherwise auto-suffix; migration 0010 (`public_names.owner_id`, `backup_jobs`) | accepted | 2026-11-01 | owner |
 | 0040 | Server move/first-run + built-in TLS (Q-SM-A…E/G…M = A1/B1/C1/D2/E1/G1/H1/I1/J2/K1/L1/M1; revised F = F-A1…F-L1; O1 ownership): shared no-shell-eval config, CLI setup/migrate/user/backup export/restore/verify, strict-name move restore (API keeps auto-suffix), native HTTPS 443 + HTTP→HTTPS 308, local ECDSA P-384 CA + P-256 leaf, TLS 1.2/1.3 ECDHE+AEAD, daily renewal/5 versions/import/rollback/prune/HSTS, `cryptography` + `uvicorn-worker`, all app paths `scriptorium:scriptorium` except systemd/package metadata, external PG data, and `ca.key` (`root:root 0600`) | accepted | 2026-11-03 (implemented 2026-11-04) | owner |
 | 0041 | Page-level path aliases (amends 0036 B1): automatic transactional alias history for node slug rename, node re-parent (subtree), and grimoire slug rename (incl. book master); cross-Athenaeum move drops old-site aliases and creates none on target; `latest`/`stable` relative `308` fallback after auth/real-file miss with same-artifact target existence check, query preservation, flattened chains, and 0036 headers; numbered `/b/{n}/` immutable; no manual alias API/UI, no page tombstones, deletion cascades, freed paths reusable/retargetable; backup/restore optional `page_aliases` field + CLI verify; rename-dialog hint only | accepted | 2026-12-18 | owner |
+| 0042 | M5 signed package pipeline + hardening (Q-M5-A…M = A1/B1/C1/D1/E1/F1/G1/H1/I1/J1/K1/L1/M1): Ed25519 offline primary + protected `release` Environment signing subkey; `VERSION` + bump sync + annotated `vX.Y.Z` tags + env approval (first `v0.1.0`); CycloneDX 1.6 SBOMs via cyclonedx-py/npm+syft+cyclonedx-cli; Redis RSALv2 + blocking license allowlist; GitHub SLSA attestations; lintian/rpmlint fail on errors+warnings with expiring allowlist; distro baseline amended to Ubuntu 24.04 LTS, Debian 13, Rocky 9/RHEL 9 proxy, Fedora 45 with self-built systemd containers + PGDG PG18; GitHub Releases only; amd64 only; `docs/admin/*.md` guide packaged; GPG-signed `SHA256SUMS` + `rpm --checksig` RPM headers; pinned latest tools/actions SHA-pinned; full matrix every push/PR with caching. Accepted 2026-12-18; **implementation not started — paused pending owner editorial-panel review** | accepted (implementation paused) | 2026-12-18 | owner |
 
-Full records: `docs/decisions/0001-*.md` … `0041-*.md`.
+Full records: `docs/decisions/0001-*.md` … `0042-*.md`.
 Pending: none.
 
-Last updated: 2026-12-18 / Ref: page-level path aliases (0041) implemented
+Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation paused
