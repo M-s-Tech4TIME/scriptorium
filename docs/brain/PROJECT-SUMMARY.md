@@ -1,13 +1,13 @@
 # PROJECT-SUMMARY (brain map, not a copy)
 
-Last updated: 2026-11-04 / Ref: server-move/first-run + built-in TLS (0040)
+Last updated: 2026-12-18 / Ref: security baseline lock fixes; page aliases in progress
 
 - **What:** Scriptorium — self-hosted docs platform. Browser WYSIWYG (TipTap) → valid
   Sphinx source (RST default, MyST opt-in) → sandboxed background build → served HTML.
 - **Stack (frozen, Rule 5; 0037/0040):** Python 3.14.10 bundled (PBS 20261026),
   FastAPI 0.162.0, SQLA 2.1.6, Alembic 1.20.1, asyncpg 0.32.0, Celery 5.6.3 +
   redis-py 6.4.0 + bundled Redis 8.10.2, PG 18.6 exclusive, Node 26.13.0 LTS,
-  React 19.3.1, TS 7.0.2, TipTap 3.32.1, Vite 8.3.5, Vitest 5.0.5,
+  React 19.3.1, TS 7.0.2, TipTap 3.32.1, Vite 8.4.4, Vitest 5.0.5,
   Sphinx 9.2.0, docutils 0.22.4 (0.23 gated), MyST 5.1.0, nfpm 2.x,
   `cryptography` 50.0.2, `uvicorn-worker` 0.4.0.
 - **Arch in brief:** monorepo `frontend/ backend/ packaging/`; `web` + `worker` +

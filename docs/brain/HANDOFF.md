@@ -1,6 +1,20 @@
 # HANDOFF
 
-Last updated: 2026-11-04 / Ref: server-move/first-run + built-in TLS (0040); Dependabot cleanup
+Last updated: 2026-12-18 / Ref: security baseline lock fixes; page aliases in progress
+
+## Security baseline (2026-12-18)
+
+Owner approved minimal lock fixes with the frozen stack unchanged:
+backend dev lock `filelock==4.6.2` + `opentelemetry-api==1.45.2`
+(matches prod; uv 0.14.0 compile preserving all other pins), frontend
+`dompurify==3.5.1`, `vite==8.4.4`, plus non-force `npm audit fix`
+(`cross-spawn==7.1.2`, `@eslint/config-array==0.23.7`, nested
+`minimatch==11.0.18`). Remaining 2 moderate `minimatch` findings via
+pinned ESLint 10.13.0 are documented; `npm audit --audit-level=high`
+passes. Verified locally with live PG18.6/Redis: backend **220 passed**
+(`-W error`), ruff/format/mypy clean, `pip-audit --strict` clean;
+frontend `npm ci`, typecheck, lint, format check, **19 tests**, build,
+and audit pass. See `docs/changelog/2026-12-18-security-baseline.md`.
 
 ## CI housekeeping (2026-11-04)
 

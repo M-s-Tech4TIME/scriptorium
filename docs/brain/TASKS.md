@@ -1,8 +1,12 @@
 # TASKS
 
-Last updated: 2026-11-04 / Ref: server-move/first-run + built-in TLS (0040)
+Last updated: 2026-12-18 / Ref: security baseline lock fixes; page aliases in progress
 
 ## In progress (max 1–2)
+- [x] Security baseline lock fixes (2026-12-18): owner approved minimal
+      backend dev-lock and frontend audit fixes; frozen stack unchanged;
+      remaining moderate minimatch advisory documented.
+- [ ] Page aliases: owner-approved later phase; plan/rulings first.
 - [x] Server move/first-run provisioning + built-in TLS (0040): owner
       rulings A1–M1 + revised F + O1; shared config loader, full CLI
       (`setup`, `migrate`, `user create/list`, `backup export`,

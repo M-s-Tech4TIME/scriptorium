@@ -1,6 +1,17 @@
 # CURRENT-STATE
 
-Last updated: 2026-11-04 / Ref: server-move/first-run + built-in TLS (0040); Dependabot cleanup
+Last updated: 2026-12-18 / Ref: security baseline lock fixes; page aliases in progress
+
+- **Security baseline (2026-12-18):** owner approved minimal lock fixes
+  (Option A) with frozen stack unchanged. Backend dev lock:
+  `filelock==4.6.2`, `opentelemetry-api==1.45.2` (matching prod);
+  frontend: `dompurify==3.5.1`, `vite==8.4.4`, and non-force audit
+  updates (`cross-spawn==7.1.2`, `@eslint/config-array==0.23.7`,
+  nested `minimatch==11.0.18`). Remaining 2 moderate `minimatch`
+  findings via pinned ESLint 10.13.0 are documented; high/critical gate
+  passes. Live backend **220 passed** with PG18.6/Redis; frontend
+  typecheck/lint/format/19 tests/build/audit pass; `pip-audit --strict`
+  clean. See `docs/changelog/2026-12-18-security-baseline.md`.
 
 - **CI housekeeping (2026-11-04):** owner approved removing the unused
   `docker` ecosystem from `.github/dependabot.yml`; the repository has no

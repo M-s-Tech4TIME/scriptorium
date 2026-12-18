@@ -1,6 +1,6 @@
 # Frontend support matrix and dependency policy
 
-Last updated: 2026-10-31 / Ref: editor/content completion tranche
+Last updated: 2026-12-18 / Ref: security baseline lock fixes
 
 ## Runtime and toolchain
 
@@ -10,7 +10,7 @@ Last updated: 2026-10-31 / Ref: editor/content completion tranche
 | npm | 11.20.0 | Bundled with Node 26.13.0; `packageManager` pin |
 | React / React DOM | 19.3.1 | Only actively supported major |
 | TypeScript | 7.0.2 | Owner override 0006; `tsc --noEmit` is the type gate |
-| Vite | 8.3.5 | Build/dev server |
+| Vite | 8.4.4 | Build/dev server |
 | Vitest | 5.0.5 | Unit/component tests |
 | jsdom | 30.1.3 | DOM test environment |
 | MSW | 3.0.3 | Network mocks |
@@ -32,7 +32,7 @@ Last updated: 2026-10-31 / Ref: editor/content completion tranche
 | `@hookform/resolvers` | 6.0.2 | RHF/Zod bridge |
 | Radix primitives | latest per primitive, exact pins | Dialog, menu, tabs, tooltip, toast, popover, select, switch, checkbox, radio, accordion, alert-dialog, label, separator, slot |
 | Tabler icons | 3.50.0 | MIT; public theme sprite remains 3.36.0 |
-| DOMPurify | 3.4.17 | Sanitization boundary |
+| DOMPurify | 3.5.1 | Sanitization boundary |
 | date-fns | 4.4.0 | Dates |
 | nanoid | 6.0.2 | IDs |
 | clsx | 2.1.1 | Class composition |
@@ -80,6 +80,8 @@ auth refresh/error handling.
 
 - `package-lock.json` is committed; every direct dependency is an exact pin.
 - `npm audit --audit-level=high` is blocking in CI and the security workflow.
+  A dev-only moderate `minimatch` advisory remains through ESLint 10.13.0;
+  its fix requires ESLint 10.17.0, which is outside the approved pins.
 - Weekly Dependabot updates for npm, pip, GitHub Actions and Docker.
 - Quarterly upgrade window; security SLA: critical 24h, high 7d, medium 30d,
   low next quarter.

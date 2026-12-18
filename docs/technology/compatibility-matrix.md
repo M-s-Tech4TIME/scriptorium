@@ -1,4 +1,4 @@
-# Compatibility matrix (frozen set, verified 2026-11-04)
+# Compatibility matrix (frozen set, verified 2026-12-18)
 
 | Component | Pinned | Latest stable seen | Support | Verified source |
 |---|---|---|---|---|
@@ -33,7 +33,7 @@
 | Zod | 4.6.7 | 4.6.7 | v4 stable | npm |
 | TypeScript | 7.0.2 (owner override 0006) | 7.0.2 (2026-08-20) | current Go rewrite | npm/GitHub |
 | TipTap | 3.32.1 | 3.32.1 | v3 stable | npm/tiptap.dev |
-| Vite | 8.3.5 | 8.3.5 | current | npm |
+| Vite | 8.4.4 | 8.4.4 | current | npm |
 | Vitest | 5.0.5 | 5.0.5 | current | npm |
 | ESLint | 10.13.0 | 10.13.0 | current | npm |
 | Prettier | 3.9.10 | 3.9.10 | current | npm |
@@ -73,6 +73,9 @@
   Review when typescript-eslint supports `typescript >=7`.
 - docutils 0.22.4 remains a time-boxed exception until MyST lifts its
   `<0.23` cap; the manual probe is the bump gate and is reviewed every 90 days.
+- Known dev-only moderate advisory: `minimatch <=11.0.7` via ESLint 10.13.0's
+  `^10.2.5` dependency. The fix requires ESLint 10.17.0 (not approved);
+  `npm audit --audit-level=high` passes and production has no minimatch path.
 - Distro check: U24.04/D12/RHEL9/Fedora need only glibc + PostgreSQL client;
   Python 3.14 and Redis 8.10.2 ship inside the package. PG18 comes from PGDG
   or the distro module where available.
