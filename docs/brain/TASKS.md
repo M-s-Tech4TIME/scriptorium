@@ -1,12 +1,19 @@
 # TASKS
 
-Last updated: 2026-12-18 / Ref: security baseline lock fixes; page aliases in progress
+Last updated: 2026-12-18 / Ref: page-level path aliases (0041) implemented
 
 ## In progress (max 1–2)
+- [x] Page-level path aliases (0041, 2026-12-18): automatic transactional
+      alias history for node/grimoire path edits, `latest`/`stable`
+      relative `308` fallback with real-file priority/auth/same-artifact
+      target checks/0036 headers, immutable numbered builds, backup/restore/
+      CLI verify support, rename hint copy only; migration `0011pagealiases`;
+      decision 0041 + plan + docs/brain/tests. Local fresh-schema gates
+      green (backend 253 passed, frontend 20 tests); CI closeout recorded
+      after push.
 - [x] Security baseline lock fixes (2026-12-18): owner approved minimal
       backend dev-lock and frontend audit fixes; frozen stack unchanged;
       remaining moderate minimatch advisory documented.
-- [ ] Page aliases: owner-approved later phase; plan/rulings first.
 - [x] Server move/first-run provisioning + built-in TLS (0040): owner
       rulings A1–M1 + revised F + O1; shared config loader, full CLI
       (`setup`, `migrate`, `user create/list`, `backup export`,
@@ -16,7 +23,6 @@ Last updated: 2026-12-18 / Ref: security baseline lock fixes; page aliases in pr
       0040, and `docs/history/`. Implementation `f7f6d06`; first CI run
       found a test-isolation defect, fixed in `09850d6`; CI ×3 green and
       `main` fast-forwarded to the final `dev` closeout commit.
-- [ ] Page aliases: owner-approved later phase; plan/rulings first.
 - [ ] M5: signed package pipeline (lintian/rpmlint, SBOM/provenance,
       clean-install matrix) and fold the first-run/TLS runbooks into the
       admin guide.
@@ -25,6 +31,15 @@ Last updated: 2026-12-18 / Ref: security baseline lock fixes; page aliases in pr
   open/non-blocking.
 
 ## Todo (next phases)
+- [ ] M5: signed package pipeline (lintian/rpmlint, SBOM/provenance,
+      clean-install matrix) and admin guide.
+- [ ] Dedicated SEO phase: owner requested a structured, detailed plan;
+      every SEO feature/attribute must be per-Athenaeum editorial-panel
+      controllable. Do not implement before plan + owner rulings.
+- [ ] Distribution phase (Q-DIST-A…D) + React shell format — concepts
+      ratified in 0026, presented before implementation. Sequencing after
+      URL durability/SEO not yet ruled.
+
 - [x] Backup/restore phase (0039): owner rulings A1/B3/C1/D1/E1;
       Editorial + Full export (ZIP/`.tar.gz`), validation-before-write
       restore, numbered `/b/{n}/` durability, name reclaim/suffix,
@@ -35,13 +50,6 @@ Last updated: 2026-12-18 / Ref: security baseline lock fixes; page aliases in pr
 - [x] Server move/first-run provisioning + built-in TLS (0040): see
       above. Implementation `f7f6d06` + CI-isolation fix `09850d6`;
       CI ×3 green; `main` identical at the final closeout commit.
-- [ ] Page aliases: owner-approved later phase; no implementation yet.
-- [ ] Dedicated SEO phase: owner requested a structured, detailed plan;
-      every SEO feature/attribute must be per-Athenaeum editorial-panel
-      controllable. Do not implement before plan + owner rulings.
-- [ ] Distribution phase (Q-DIST-A…D) + React shell format — concepts
-      ratified in 0026, presented before implementation. Sequencing after
-      URL durability/SEO not yet ruled.
 
 - [x] M4-C3.5 code tranche: theme package + sourcegen + runner +
       loader (75/36 before feedback pass) + offline-but-real

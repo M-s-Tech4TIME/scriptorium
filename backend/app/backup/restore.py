@@ -51,6 +51,7 @@ from app.models import (
     MediaAsset,
     Membership,
     Node,
+    PageAlias,
     PublicName,
 )
 from app.serving.css import MAX_CUSTOM_CSS_BYTES, CustomCssError, sanitize_custom_css
@@ -60,6 +61,7 @@ from app.serving.names import (
     PUBLIC_NAMES_LOCK,
     RESERVED_PUBLIC_SLUGS,
 )
+from app.serving.paths import valid_alias_path
 from app.sphinx.runner import build_config
 
 _MEDIA_URL_RE = re.compile(
@@ -93,6 +95,7 @@ _TOP_LEVEL_KEYS = {
     "builds",
     "pointers",
 }
+_ALLOWED_TOP_LEVEL_KEYS = _TOP_LEVEL_KEYS | {"page_aliases"}
 
 
 @dataclass(frozen=True)
@@ -114,6 +117,7 @@ class _Plan:
     categories: list[dict[str, Any]]
     grimoires: list[dict[str, Any]]
     nodes: list[dict[str, Any]]
+    page_aliases: list[dict[str, Any]]
     documents: list[dict[str, Any]]
     history: list[dict[str, Any]]
     media: list[dict[str, Any]]
@@ -339,7 +343,8 @@ def _validate_inventory(manifest: dict[str, Any], plan: _Plan) -> None:
 
 
 def _parse_plan(manifest: dict[str, Any], data: dict[str, Any]) -> _Plan:
-    if set(data) != _TOP_LEVEL_KEYS:
+    data_keys = set(data)
+    if not _TOP_LEVEL_KEYS <= data_keys or not data_keys <= _ALLOWED_TOP_LEVEL_KEYS:
         raise BackupError("Backup data.json has an unexpected shape.")
     mode = manifest["mode"]
 
@@ -508,6 +513,48 @@ def _parse_plan(manifest: dict[str, Any], data: dict[str, Any]) -> _Plan:
             if parent is None or parent["grimoire_id"] != row["grimoire_id"]:
                 raise BackupError("A node references a parent in another tree.")
     _node_levels(nodes)
+
+    page_aliases: list[dict[str, Any]] = []
+    seen_alias_paths: set[str] = set()
+    raw_aliases = data.get("page_aliases", [])
+    for index, row in enumerate(_dict_list(raw_aliases, "page_aliases")):
+        path = _text(row.get("path"), f"page_aliases[{index}].path")
+        if not valid_alias_path(path):
+            raise BackupError(f"page_aliases[{index}].path is not a valid page path.")
+        if path in seen_alias_paths:
+            raise BackupError("Backup page aliases contain a duplicate path.")
+        seen_alias_paths.add(path)
+        raw_target_node = row.get("target_node_id")
+        raw_target_grimoire = row.get("target_grimoire_id")
+        target_node_id = (
+            _uuid(raw_target_node, f"page_aliases[{index}].target_node_id")
+            if raw_target_node is not None
+            else None
+        )
+        target_grimoire_id = (
+            _uuid(raw_target_grimoire, f"page_aliases[{index}].target_grimoire_id")
+            if raw_target_grimoire is not None
+            else None
+        )
+        if (target_node_id is None) == (target_grimoire_id is None):
+            raise BackupError("A page alias must target exactly one node or grimoire.")
+        if target_node_id is not None and target_node_id not in node_ids:
+            raise BackupError("A page alias references an unknown node.")
+        if target_grimoire_id is not None and target_grimoire_id not in grimoire_ids:
+            raise BackupError("A page alias references an unknown grimoire.")
+        page_aliases.append(
+            {
+                "path": path,
+                "target_node_id": target_node_id,
+                "target_grimoire_id": target_grimoire_id,
+                "created_at": _timestamp(
+                    row.get("created_at"), f"page_aliases[{index}].created_at"
+                ),
+                "updated_at": _timestamp(
+                    row.get("updated_at"), f"page_aliases[{index}].updated_at"
+                ),
+            }
+        )
 
     documents: list[dict[str, Any]] = []
     document_ids: set[uuid.UUID] = set()
@@ -737,9 +784,8 @@ def _parse_plan(manifest: dict[str, Any], data: dict[str, Any]) -> _Plan:
         if target["status"] != "ok":
             raise BackupError("A publication pointer targets a failed build.")
 
-    counts = {
-        key: _int(manifest["counts"].get(key), f"counts.{key}") for key in _COUNT_KEYS
-    }
+    raw_counts = manifest["counts"]
+    counts = {key: _int(raw_counts.get(key), f"counts.{key}") for key in _COUNT_KEYS}
     actual = {
         "categories": len(categories),
         "grimoires": len(grimoires),
@@ -749,7 +795,17 @@ def _parse_plan(manifest: dict[str, Any], data: dict[str, Any]) -> _Plan:
         "media": len(media),
         "builds": len(builds),
     }
-    if counts != actual:
+    has_alias_data = "page_aliases" in data
+    has_alias_count = "page_aliases" in raw_counts
+    if has_alias_data != has_alias_count:
+        raise BackupError("Backup counts do not match its rows.")
+    if has_alias_count:
+        counts["page_aliases"] = _int(
+            raw_counts.get("page_aliases"), "counts.page_aliases"
+        )
+        if counts != {**actual, "page_aliases": len(page_aliases)}:
+            raise BackupError("Backup counts do not match its rows.")
+    elif counts != actual:
         raise BackupError("Backup counts do not match its rows.")
 
     source = _as_dict(manifest["source"], "source")
@@ -761,6 +817,7 @@ def _parse_plan(manifest: dict[str, Any], data: dict[str, Any]) -> _Plan:
         categories=categories,
         grimoires=grimoires,
         nodes=nodes,
+        page_aliases=page_aliases,
         documents=documents,
         history=history,
         media=media,
@@ -1101,6 +1158,28 @@ async def _import_plan(
                 )
             )
         await session.flush()
+
+    for row in plan.page_aliases:
+        session.add(
+            PageAlias(
+                id=uuid.uuid4(),
+                athenaeum_id=new_athenaeum_id,
+                path=row["path"],
+                target_node_id=(
+                    node_map[row["target_node_id"]]
+                    if row["target_node_id"] is not None
+                    else None
+                ),
+                target_grimoire_id=(
+                    grimoire_map[row["target_grimoire_id"]]
+                    if row["target_grimoire_id"] is not None
+                    else None
+                ),
+                created_at=row["created_at"],
+                updated_at=row["updated_at"],
+            )
+        )
+    await session.flush()
 
     document_map: dict[uuid.UUID, uuid.UUID] = {}
     for row in plan.documents:

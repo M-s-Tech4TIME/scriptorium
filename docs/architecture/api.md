@@ -1,6 +1,6 @@
 # API surface — auth, athenaeums, categories, grimoires, documents, media, serving, backups
 
-Last updated: 2026-11-01 / Ref: backup/restore phase (0039)
+Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
 
 ## Conventions
 
@@ -66,7 +66,7 @@ is equally unreachable).
 | GET `/grimoires` | member rows only | `{id,athenaeum_id,slug,title,source_format,theme,category_id,created_by,role}` |
 | POST `/grimoires` `{athenaeum_id,slug,title,source_format?,theme?,category_id?}` | owner of the athenaeum | missing `athenaeum_id` → `422`; foreign athenaeum → `404`; category must belong to **that same Athenaeum** (`404` otherwise); slug allowlist `[a-z0-9-]+` → else `422`; dup slug → `409`; creator becomes `owner` member atomically |
 | GET `/grimoires/{id}` | any member | `404` outsider |
-| PATCH `/grimoires/{id}` `{title?, slug?, theme?, category_id?, athenaeum_id?}` | owner (`403` member) | explicit `category_id: null` clears to Uncategorized; `source_format` immutable; **`slug` renamable (0021)** — global uniqueness → `409`, `[a-z0-9-]+`/`null` → `422`; **`athenaeum_id` = cross-Athenaeum move** → target must be owned (`404`), `null` target → `422` (no floating grimoires), same-id no-op; audit `grimoire_moved` on move else `grimoire_patched` |
+| PATCH `/grimoires/{id}` `{title?, slug?, theme?, category_id?, athenaeum_id?}` | owner (`403` member) | explicit `category_id: null` clears to Uncategorized; `source_format` immutable; **`slug` renamable (0021)** — global uniqueness → `409`, `[a-z0-9-]+`/`null` → `422`; slug rename records automatic page aliases for every node and the book master (0041); **`athenaeum_id` = cross-Athenaeum move** → target must be owned (`404`), `null` target → `422` (no floating grimoires), same-id no-op; moves drop old-site aliases and create none on the target (0041); audit `grimoire_moved` on move else `grimoire_patched` |
 | POST `/grimoires/{id}/duplicate` `{athenaeum_id?, slug?, title?}` | owner (`403` member) | **deep copy (0025)**: tree + head documents as v1 (no history clone), fresh owner-only roster, same `source_format`/`theme`; slug caller-supplied (`409` collision, `422` regex) or auto-derived `…-copy`, `…-copy-2`…; target library any the caller owns (default source's; foreign → `404`); copy-of-copy allowed; audit `grimoire_duplicated` |
 | DELETE `/grimoires/{id}` | owner (`403` member) | cascades nodes/documents/builds/memberships |
 
@@ -80,8 +80,8 @@ unbounded depth). Vocabulary per 0022: chapters = in-book folders
 |---|---|---|
 | GET `/grimoires/{gid}/tree` | any member | `{grimoire_id, nodes:[{id,parent_id,kind,title,slug,position,children}]}` — siblings ordered 1..n by `position` |
 | POST `/grimoires/{gid}/nodes` `{parent_id?, kind, title, slug}` | owner | `parent_id` omitted/`null` → root set; slug `[a-z0-9-]+` → `422`; sibling-set collision → `409`; position auto = max+1 |
-| PATCH `/grimoires/{gid}/nodes/{id}` `{title?, slug?, parent_id?, position?}` | owner | slugs renamable (0021: sibling-set uniqueness → `409`, `[a-z0-9-]+`/`null` → `422`); re-parent by `parent_id` presence — same Grimoire only (`404`), `null` = return to root set; **cycle guard `409`** (never under self/descendant); `position` = 1-based insert-displacement (Q-M3-4=A, one transaction), position `null` → `422` |
-| DELETE `/grimoires/{gid}/nodes/{id}` | owner | **refused `409` while the node holds sub-nodes or a folio document (D1=A)** — nothing cascades by choice; emptied → `204`, no audit row on refusal |
+| PATCH `/grimoires/{gid}/nodes/{id}` `{title?, slug?, parent_id?, position?}` | owner | slugs renamable (0021: sibling-set uniqueness → `409`, `[a-z0-9-]+`/`null` → `422`); re-parent by `parent_id` presence — same Grimoire only (`404`), `null` = return to root set; **cycle guard `409`** (never under self/descendant); `position` = 1-based insert-displacement (Q-M3-4=A, one transaction), position `null` → `422`; path-changing slug/re-parent edits record automatic page aliases for the node and moved descendants in the same transaction (0041) |
+| DELETE `/grimoires/{gid}/nodes/{id}` | owner | **refused `409` while the node holds sub-nodes or a folio document (D1=A)** — nothing cascades by choice; emptied → `204`, no audit row on refusal; aliases targeting the node cascade on delete (0041) |
 
 Kinds do not restrict nesting (any node may parent another — Sphinx allows
 documents as toctree parents; 0023 micro-default). Foreign
@@ -163,11 +163,21 @@ public for `is_public=true`; otherwise owner or any member (bearer or
 Directories redirect to a trailing slash; missing files, traversal paths,
 unpublished numbered builds, and non-manifest-backed artifacts are `404`.
 Canonical redirects use a relative `Location` and preserve the query.
-Alias redirects use a relative `Location`, preserve the suffix/query, and
-flatten to the current canonical name. Every file response carries the
-manifest-derived CSP and the E2 security headers; private file and redirect
-responses add `private, no-store`, `Vary: Cookie`, and
-`X-Robots-Tag: noindex, nofollow`; public alias redirects are `no-cache`.
+Public-name alias redirects use a relative `Location`, preserve the
+suffix/query, and flatten to the current canonical name. Every file
+response carries the manifest-derived CSP and the E2 security headers;
+private file and redirect responses add `private, no-store`,
+`Vary: Cookie`, and `X-Robots-Tag: noindex, nofollow`; public alias
+redirects are `no-cache`.
+
+**Page-level path aliases (0041):** for `latest`/`stable` only, after
+auth and channel build resolution, real files/directories win; on a miss
+the requested docname is looked up in `page_aliases`, the target's
+current docname is resolved, and it must exist in that same resolved
+artifact. The response is a relative `308` under the current canonical
+public slug in the same channel (query preserved; public `no-cache` /
+private 0036 headers). Chains flatten; numbered `/b/{n}/` serving never
+uses aliases and stays immutable. There is no alias management API.
 
 ## Backups (`routers/backups.py`, 0039)
 
@@ -183,9 +193,13 @@ input and are fully validated before any database write (see
 | GET `/backup-jobs/{job_id}/download?token=…` | signed token | streams the Full archive; single-use, 15-minute window, deleted after send/expiry; no bearer required |
 | POST `/backups/restore` (raw archive body) | authenticated | container and mode auto-detected from the manifest; Editorial → `201` `{athenaeum_id,title,public_slug,mode,warnings,counts}`; Full → `202` job whose `result_athenaeum_id` is set on success |
 
-Editorial carries content, media, names, and every ever-published
-successful build with its artifact; Full adds failed builds, build logs,
-and artifacts for every successful build. Restored build numbers,
+Editorial carries content, media, names, page-path aliases (0041), and
+every ever-published successful build with its artifact; Full adds failed
+builds, build logs, and artifacts for every successful build. `page_aliases`
+is an optional additive field in `scriptorium-backup@1` data and counts:
+legacy archives without it restore empty, while present data must match
+its count and every path/target/duplicate/XOR is validated before writes
+(target ids are remapped on restore). Restored build numbers,
 `latest`/`stable` pointers, and public names survive where available.
 Unmatched user identities are nulled; the importer owns the new site.
 Full-restore alias-collision warnings are recorded in the

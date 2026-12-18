@@ -51,8 +51,18 @@ from app.config import (
 )
 from app.db import get_database_url
 from app.media import get_media_root
-from app.models import Athenaeum, Build, MediaAsset, PublicName, User
+from app.models import (
+    Athenaeum,
+    Build,
+    Grimoire,
+    MediaAsset,
+    Node,
+    PageAlias,
+    PublicName,
+    User,
+)
 from app.serving.manifest import read_artifact_manifest
+from app.serving.paths import valid_alias_path
 from app.sphinx.runner import build_config
 from app.tls import (
     TlsError,
@@ -537,6 +547,35 @@ async def _verify_database(url: str, alembic_ini: str) -> VerifyReport:
                             f"{prefix}: build #{build.build_number} manifest number "
                             "does not match.",
                         )
+            aliases = (await session.execute(select(PageAlias))).scalars().all()
+            for alias in aliases:
+                prefix = f"Page alias {alias.path}"
+                report.check(
+                    valid_alias_path(alias.path),
+                    f"{prefix}: path syntax is invalid.",
+                )
+                if alias.target_node_id is not None:
+                    node = await session.get(Node, alias.target_node_id)
+                    grimoire = (
+                        await session.get(Grimoire, node.grimoire_id)
+                        if node is not None
+                        else None
+                    )
+                    report.check(
+                        grimoire is not None
+                        and grimoire.athenaeum_id == alias.athenaeum_id,
+                        f"{prefix}: node target is missing or outside its Athenaeum.",
+                    )
+                elif alias.target_grimoire_id is not None:
+                    grimoire = await session.get(Grimoire, alias.target_grimoire_id)
+                    report.check(
+                        grimoire is not None
+                        and grimoire.athenaeum_id == alias.athenaeum_id,
+                        f"{prefix}: grimoire target is missing or outside its "
+                        "Athenaeum.",
+                    )
+                else:
+                    report.check(False, f"{prefix}: has no target.")
             media = (await session.execute(select(MediaAsset))).scalars().all()
             for asset in media:
                 path = get_media_root() / asset.storage_path

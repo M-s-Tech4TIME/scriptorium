@@ -1,6 +1,40 @@
 # CURRENT-STATE
 
-Last updated: 2026-12-18 / Ref: security baseline lock fixes; page aliases in progress
+Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
+
+- **Page-level path aliases (0041, 2026-12-18):** owner-approved phase
+  implemented. Migration `0011pagealiases` creates `page_aliases`
+  (Athenaeum-scoped old docname → node or grimoire master; path regex +
+  target XOR checks; unique `(athenaeum_id, path)`; cascading FKs).
+  `app/serving/paths.py` mirrors sourcegen docnames (leaf `index` →
+  `index-p`, raw ancestors, master `{book}/index`). `app/page_aliases.py`
+  locks the grimoire, snapshots docnames, records aliases on path-changing
+  node slug/re-parent edits (node + moved descendants) and grimoire slug
+  renames (all nodes + master), upserts/retargets freed paths, drops
+  old-site aliases without creating target aliases on cross-Athenaeum
+  moves, and resolves targets to their current docname. Serving falls
+  back only in `latest`/`stable` after auth and real-file miss; requires
+  the target to exist in the same resolved build artifact; returns a
+  relative `308` under the current canonical public slug in the same
+  channel with query preserved; public `no-cache` / private 0036 headers;
+  chains flatten; deletion cascades (no page tombstones); numbered
+  `/b/{n}/` builds are immutable and alias-free. Editorial/Full backups
+  include the optional additive `page_aliases` field/count; restore
+  validates path syntax/duplicates/XOR/target existence/count parity and
+  remaps target ids; legacy archives without it restore empty; CLI
+  `verify` checks paths and Athenaeum ownership. Frontend change is only
+  the rename-dialog hint copy (+ `TreePanel.test.tsx`). New tests:
+  `test_page_aliases.py` (path/sourcegen parity), `test_page_aliases_live.py`
+  (mutations), `test_page_aliases_serving.py` (live serving),
+  `test_page_aliases_backup.py` (backup/restore/CLI), migration table
+  check. Local fresh-schema gates with live PG18.6/Redis: backend **253
+  passed** (`-W error`), ruff check/format and mypy strict clean;
+  frontend typecheck/lint/format check/**20 tests**/build/audit pass;
+  docs validator and `pip-audit --strict` pass. Docs: decision 0041,
+  plan, architecture/threat/roadmap/history/onboarding/structure/index/
+  changelog/brain, plus approved drift fixes (overview unit count,
+  frontend module notes, 0039/0040 session logs). CI closeout is
+  recorded after push.
 
 - **Security baseline (2026-12-18):** owner approved minimal lock fixes
   (Option A) with frozen stack unchanged. Backend dev lock:
@@ -392,13 +426,13 @@ Last updated: 2026-12-18 / Ref: security baseline lock fixes; page aliases in pr
   `base_level` staging fix.
 - **Remote:** `git@github.com:M-s-Tech4TIME/scriptorium.git` (public).
   `dev` carries M3 + M4 implementation + serving + URL durability +
-  backup/restore + server move/TLS; `main` is fast-forwarded to the same
-  commit at each closeout (0013).
+  backup/restore + server move/TLS + page-level path aliases; `main` is
+  fast-forwarded to the same commit at each closeout (0013).
 - **Known/limitations (documented, not bugs):** docutils 0.22.4 inline
   markup does not nest — 0017 fail-loud matrix in
   `docs/technology/conversion.md`; RST writer rejects mark-run edge spaces,
   mark combinations, and heading level skips; MyST keeps them via HTML
-  paths. Live-DB tests migrate to the current head (`0010backup`).
+  paths. Live-DB tests migrate to the current head (`0011pagealiases`).
   Search on the static artifact requires JavaScript; `file://` previews
   degrade to folio/heading links without snippets; candidate/group/row
   caps are 10/8/6; a build-time section index is the documented scale
@@ -407,9 +441,11 @@ Last updated: 2026-12-18 / Ref: security baseline lock fixes; page aliases in pr
   immutable-cached, so making a site private cannot recall copies already
   cached at those URLs (0035 disclosure); custom CSS has no at-rules
   (including `@media`), custom JS, or remote assets; public names are
-  owner-renamable (0036), but page-level path aliases are deferred (B1),
-  so `latest`/`stable` page paths can change after an editor rename while
-  numbered builds keep their old paths. SEO canonical/sitemap/robots/
+  owner-renamable (0036); page-level path aliases (0041) automatically
+  redirect old `latest`/`stable` paths to current paths when the target
+  exists in the same resolved artifact (no manual alias API/UI, no page
+  tombstones, numbered builds keep old paths; cross-Athenaeum moves drop
+  old-site aliases). SEO canonical/sitemap/robots/
   structured/social policy is a dedicated later phase with per-Athenaeum
   editorial controls; distribution is not implemented. Backup/restore
   (0039): Editorial preserves every ever-published successful build and
@@ -425,6 +461,5 @@ Last updated: 2026-12-18 / Ref: security baseline lock fixes; page aliases in pr
   (raw dump fallback); imported certificates are never auto-renewed;
   there is no ACME/reverse proxy/HSTS preload; losing the local CA key
   without a backup requires generating a new CA and re-trusting clients;
-  live CLI/backup tests are CI-only here. Page aliases, M5,
-  distribution, and SEO remain later; SEO requires its own plan and
-  owner rulings.
+  live CLI/backup tests are CI-only here. M5, distribution, and SEO
+  remain later; SEO requires its own plan and owner rulings.

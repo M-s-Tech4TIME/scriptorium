@@ -1,6 +1,6 @@
 # Architecture (Q20–Q22, Section 10)
 
-Last updated: 2026-11-04 / Ref: server-move/first-run + built-in TLS (0040)
+Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
 
 ```
 [HTTP :80] --308--> [HTTPS :443, built-in TLS] <--REST /api/v1-- [Browser: React 19.3 + TipTap 3.32]
@@ -21,7 +21,7 @@ Last updated: 2026-11-04 / Ref: server-move/first-run + built-in TLS (0040)
                          |
        FastAPI /a/{public_slug}/... (0035/0036)
        owner-published latest/stable + numbered builds
-       permanent 308 aliases + tombstones
+       permanent 308 aliases + tombstones + page-path aliases (0041)
        manifest-derived CSP + E2 security headers
 ```
 
@@ -52,8 +52,19 @@ Last updated: 2026-11-04 / Ref: server-move/first-run + built-in TLS (0040)
   styles/handlers, and public/private cache policies. **URL durability
   (0036):** the owner may rename the public name; old names are permanent
   `308` aliases after the same access check, and deletion leaves permanent
-  tombstones. Page-level path aliases and distribution remain later
-  phases.
+  tombstones. **Page-level path aliases (0041):** path-changing
+  node/grimoire edits automatically record old docnames (`{book}/.../{leaf}`
+  or the generated `{book}/index` master) targeting the node/grimoire in
+  the same transaction. In `latest`/`stable` serving, real files win; on a
+  miss the alias is resolved to the target's current docname only if that
+  target exists in the same resolved build artifact, returning a relative
+  `308` under the current canonical public slug in the same channel with
+  the query preserved. Auth runs before the redirect and 0036 public/private
+  headers apply. Chains flatten; deletion cascades aliases (no page
+  tombstones); numbered `/b/{n}/` builds are immutable and never
+  alias-redirected; there is no manual alias API/UI. Cross-Athenaeum moves
+  drop old-site aliases and create none on the target. Distribution
+  remains a later phase.
 - **Canonical:** TipTap JSON `tiptap@1`; export RST/MyST deterministic; DB tree `nodes` → `toctree`; `conf.py` generated (allowlisted extensions only). V1 media is images/GIF only: uploads are sniffed, stored under `SC_MEDIA_ROOT`, referenced as `/_static/media/{uuid}.{ext}`, validated against the owning grimoire on save, and copied into each build artifact. Video/audio/attachments and bulk import are later.
 - **Backup/restore (0039):** owners export one Athenaeum as a self-contained
   ZIP or `.tar.gz` in **Editorial** (content, media, names, every
@@ -65,8 +76,16 @@ Last updated: 2026-11-04 / Ref: server-move/first-run + built-in TLS (0040)
   build numbers/pointers and reclaimable public names, nulls unmatched
   identities, and rewrites media URLs to fresh asset UUIDs. Archives are
   untrusted input with strict traversal/inventory/hash/size checks.
+  **Page-path aliases (0041):** Editorial and Full include the optional
+  additive `page_aliases` field and count; restore validates path
+  syntax/duplicates/XOR targets/existence/count parity and remaps target
+  ids, while legacy archives without the field restore empty. CLI
+  `verify` validates alias paths and target ownership.
 - **Module boundaries:** `convert/` (pure), `sphinx/` adapter (generation+theming), `worker/` (queue only),
   `routers/` (RBAC per request), `editor/` (schema v1). Third-party behind adapters (Rule 5.4).
 - **Future-proof:** tree + `document_history` version-keyed → Phase A adds `versions` without rewrite;
   JSON canonical is Yjs-compatible → Phase B collab.
-- **Packaging:** `/opt` code, `/etc` config, `/var/lib` data per Q4; 2 units per Q3.
+- **Packaging:** `/opt` code, `/etc` config, `/var/lib` data per Q4;
+  6 systemd units (`scriptorium-web`, `scriptorium-worker`,
+  `scriptorium-redis`, `scriptorium-redirect`, and the
+  `scriptorium-tls-renew` service + timer; 0040).

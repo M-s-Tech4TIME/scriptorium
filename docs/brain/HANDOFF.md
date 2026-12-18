@@ -1,6 +1,43 @@
 # HANDOFF
 
-Last updated: 2026-12-18 / Ref: security baseline lock fixes; page aliases in progress
+Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
+
+## Current tranche (2026-12-18): page-level path aliases 0041
+
+Owner-approved decision 0041 amends 0036 B1 (page-level path aliases).
+
+- **Backend:** new `app/serving/paths.py` (canonical docname/path rules
+  with sourcegen parity), `app/page_aliases.py` (grimoire lock, docname
+  snapshot, upsert-on-change recording, cross-Athenaeum drop, target
+  current-docname resolution), `PageAlias` model + `0011pagealiases`,
+  mutation hooks in `routers/nodes.py` and `routers/grimoires.py`, and
+  `latest`/`stable` alias fallback in `routers/site.py`.
+- **Serving contract:** authorize and resolve channel build first; real
+  files/directories win; alias lookup only on miss; target's current
+  docname must exist in the same resolved artifact; relative `308` under
+  canonical public slug in the same channel with query preserved; public
+  `no-cache` / private `private, no-store` + `Vary: Cookie` +
+  `X-Robots-Tag`; chains flatten; numbered `/b/{n}/` untouched; deletes
+  cascade; freed paths reusable/retargetable on replacement move;
+  cross-Athenaeum moves drop old-site aliases and create none on target.
+- **Backup/CLI:** Editorial + Full include optional additive
+  `page_aliases`/`counts.page_aliases`; restore validates path syntax,
+  duplicates, XOR target shape, target existence, and count parity, then
+  remaps target ids; legacy archives without the field restore empty.
+  CLI export/restore share the core; `verify` checks every alias path and
+  target ownership.
+- **Frontend:** only rename-dialog hint copy changed; new
+  `TreePanel.test.tsx`.
+- **Docs:** decision 0041, `roadmap/page-aliases-plan.md`, architecture/
+  data-model/API/overview/threat/roadmap/history/onboarding/structure/
+  docs index/changelog/brain, plus the approved drift fixes (overview
+  6-unit list, frontend module notes refresh, missing 0039/0040 session
+  logs).
+- **Local gates (fresh schema, live PG18.6/Redis):** backend **253
+  passed** (`pytest -W error`), ruff check/format + mypy strict clean;
+  frontend typecheck/lint/format check/**20 tests**/build/audit pass;
+  docs validator and `pip-audit --strict` pass. CI closeout is appended
+  after push.
 
 ## Security baseline (2026-12-18)
 
@@ -343,21 +380,32 @@ sphinx.md + changelogs + brain synced. The entire C3.5 stack (0029–
 approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
 
 ## Next steps (in order)
-1. **Page aliases:** owner-approved later phase; plan/rulings first.
-2. **M5:** signed package pipeline (lintian/rpmlint, SBOM/provenance,
+1. **M5:** signed package pipeline (lintian/rpmlint, SBOM/provenance,
    clean-install matrix) and fold the first-run/TLS runbooks into the
    admin guide.
-3. **Dedicated SEO phase:** owner requested a structured, detailed plan
+2. **Dedicated SEO phase:** owner requested a structured, detailed plan
    in its own phase; every SEO feature/attribute must be user-controllable
    per Athenaeum in the editorial panel. Do not implement before the
    plan and owner rulings.
-4. **Distribution phase:** present Q-DIST-A…D (credentials, delivery
+3. **Distribution phase:** present Q-DIST-A…D (credentials, delivery
    semantics, target roster, React shell) and wait; do not implement
    before owner approval.
-5. **Junk-sweep before every gate:** re-read written files; grep the
+4. **Junk-sweep before every gate:** re-read written files; grep the
    standing junk markers before committing.
 
 ## Gotchas (carried)
+- **Page aliases (0041):** alias paths are docnames with at least two
+  slug segments (`[a-z0-9-]+`); only a leaf `index` becomes `index-p`
+  while ancestor `index` stays raw, and the grimoire master is
+  `{book}/index`. `latest`/`stable` real files/directories always beat
+  aliases; numbered `/b/{n}/` never consult aliases. Alias upsert on
+  `(athenaeum_id, path)` retargets freed paths when a replacement page
+  moves; deletion cascades (no page tombstones); cross-Athenaeum moves
+  drop old-site aliases and create none on the target. Backup
+  `page_aliases` is optional-additive (both data and count present or
+  both absent; old archives restore empty). There is no manual alias
+  API/UI. Do not add alias handling to numbered serving or relax the
+  same-artifact target existence check.
 - **Shared config loader (0040):** `app/config.py` does no shell
   evaluation. A present-but-empty environment variable wins over the
   file (so `SECRET_KEY=` fails loud). Malformed `KEY=VALUE` lines raise
@@ -407,7 +455,7 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
   engine distribution the build used; in production `SC_BUILD_PYTHON`
   points at the isolated build venv and vendoring follows it
   (`_sphinx_static_dir` subprocess probe).
-- Migrate head `0010backup`; verify migration SQL against older
+- Migrate head `0011pagealiases`; verify migration SQL against older
   definitions before push (C1 lesson). `ck_nodes_kind` is dropped before
   the kind UPDATE runs (values outside the CHECK are otherwise illegal).
   Downgrade re-adds `user_id` as a trailing column — harmless, but

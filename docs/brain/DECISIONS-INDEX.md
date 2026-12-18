@@ -1,6 +1,6 @@
 # DECISIONS-INDEX
 
-Last updated: 2026-11-04 / Ref: server-move/first-run + built-in TLS (0040)
+Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
 
 | ID | One-line | Status | Date | Approver |
 |---|---|---|---|---|
@@ -44,8 +44,9 @@ Last updated: 2026-11-04 / Ref: server-move/first-run + built-in TLS (0040)
 | 0038 | Editor/content completion: V1 React app, image/GIF media with canonical `/_static/media/{uuid}.{ext}` URLs and magic-byte validation, history detail/restore, single-file RST/MyST import; backup/restore (Editorial + Full, numbered URLs preserved), page aliases, M5, and SEO remain separate phases | accepted | 2026-10-31 | owner |
 | 0039 | Backup/restore (A1/B3/C1/D1/E1): Editorial = content/media/names/ever-published successful builds+artifacts, Full adds failed builds/logs/all successful artifacts; both ZIP and `.tar.gz` with one manifest; on-demand no retention (Editorial sync stream, Full Celery job + 15-min single-use signed download); restore creates a fresh Athenaeum owned by the importer, nulls unmatched identities, never exports users/memberships/refresh tokens/audit; reclaim free or same-user-tombstoned names, otherwise auto-suffix; migration 0010 (`public_names.owner_id`, `backup_jobs`) | accepted | 2026-11-01 | owner |
 | 0040 | Server move/first-run + built-in TLS (Q-SM-A…E/G…M = A1/B1/C1/D2/E1/G1/H1/I1/J2/K1/L1/M1; revised F = F-A1…F-L1; O1 ownership): shared no-shell-eval config, CLI setup/migrate/user/backup export/restore/verify, strict-name move restore (API keeps auto-suffix), native HTTPS 443 + HTTP→HTTPS 308, local ECDSA P-384 CA + P-256 leaf, TLS 1.2/1.3 ECDHE+AEAD, daily renewal/5 versions/import/rollback/prune/HSTS, `cryptography` + `uvicorn-worker`, all app paths `scriptorium:scriptorium` except systemd/package metadata, external PG data, and `ca.key` (`root:root 0600`) | accepted | 2026-11-03 (implemented 2026-11-04) | owner |
+| 0041 | Page-level path aliases (amends 0036 B1): automatic transactional alias history for node slug rename, node re-parent (subtree), and grimoire slug rename (incl. book master); cross-Athenaeum move drops old-site aliases and creates none on target; `latest`/`stable` relative `308` fallback after auth/real-file miss with same-artifact target existence check, query preservation, flattened chains, and 0036 headers; numbered `/b/{n}/` immutable; no manual alias API/UI, no page tombstones, deletion cascades, freed paths reusable/retargetable; backup/restore optional `page_aliases` field + CLI verify; rename-dialog hint only | accepted | 2026-12-18 | owner |
 
-Full records: `docs/decisions/0001-*.md` … `0040-*.md`.
+Full records: `docs/decisions/0001-*.md` … `0041-*.md`.
 Pending: none.
 
-Last updated: 2026-11-04 / Ref: 0040 server move/first-run + built-in TLS recorded and implemented
+Last updated: 2026-12-18 / Ref: page-level path aliases (0041) implemented

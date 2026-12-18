@@ -181,7 +181,7 @@ function RenameNodeDialog({
         </Field>
         <Field
           label="Slug"
-          hint="Changing this changes page paths in future builds."
+          hint="Changing this changes the page path; old links redirect to the new path."
         >
           <Input
             value={slug}

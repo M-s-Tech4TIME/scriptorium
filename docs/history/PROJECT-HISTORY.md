@@ -1,6 +1,6 @@
-# Project history — Scriptorium from bootstrap to 2026-11-04
+# Project history — Scriptorium from bootstrap to 2026-12-18
 
-Last updated: 2026-11-04 / Ref: server-move/first-run + built-in TLS (0040)
+Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
 
 This is the long-form, project-wide record. It complements, and never
 replaces, the numbered decisions, changelogs, and the brain. When this
@@ -27,13 +27,14 @@ is an immutable numbered artifact; owners publish it to `latest` and/or
 `stable`, and every ever-published build keeps its numbered URL.
 
 V1 is deliberately bounded: images/GIF only (no video/audio/attachments),
-no page-level path aliases yet, no distribution, no SEO implementation
-until a dedicated plan and owner rulings, and no reverse proxy in the
-built-in TLS contract.
+no distribution, no SEO implementation until a dedicated plan and owner
+rulings, and no reverse proxy in the built-in TLS contract. Page-level
+path aliases are implemented (0041) for `latest`/`stable` only, without
+manual alias management or page tombstones.
 
 ## 2. Source-of-truth hierarchy
 
-1. `docs/decisions/0001-*.md` … `0040-*.md` — binding owner rulings.
+1. `docs/decisions/0001-*.md` … `0041-*.md` — binding owner rulings.
 2. `docs/brain/DECISIONS-INDEX.md` — one-line index and status.
 3. `docs/changelog/*.md` — what each tranche changed.
 4. `docs/brain/CURRENT-STATE.md` + `HANDOFF.md` — live resume state.
@@ -61,12 +62,13 @@ built-in TLS contract.
 | 2026-11-01 | Backup/restore | 0039 | `31ac99d`, `55276ff` | Editorial/Full ZIP/`.tar.gz`, validated restore, numbered URL preservation, Full jobs |
 | 2026-11-03 | Server-move plan | Q-SM-A…M | `6e53875` | Plan + questions only; no implementation before rulings |
 | 2026-11-04 | Server move/first-run + built-in TLS | 0040 | `f7f6d06`, `09850d6` | CLI first-run/move/verify, shared config, native HTTPS + redirect, local CA lifecycle, ownership/sandbox, runbooks |
+| 2026-12-18 | Page-level path aliases | 0041 | this tranche | Migration `0011pagealiases`, automatic alias history, `latest`/`stable` relative `308` fallback, backup/restore/verify support |
 
 Every tranche above was committed with docs/brain updates and, from
 Rule 7 onward, verified green in all three CI workflows before the next
 tranche stacked on it.
 
-## 4. Decision ledger (0001–0040)
+## 4. Decision ledger (0001–0041)
 
 | ID | Binding content |
 |---|---|
@@ -110,6 +112,7 @@ tranche stacked on it.
 | 0038 | Editor/content completion: React app, image/GIF media, history restore, single-file import |
 | 0039 | Backup/restore: Editorial/Full, ZIP/`.tar.gz`, validated restore, importer-owned, numbered URLs preserved |
 | 0040 | Server move/first-run + built-in TLS: CLI lifecycle, strict names, local CA, native HTTPS, HTTP 308, ownership O1 |
+| 0041 | Page-level path aliases (amends 0036 B1): automatic transactional alias history for node/grimoire path edits, `latest`/`stable` relative `308` fallback with real-file priority/auth/artifact target checks, immutable numbered builds, backup/restore/verify support, rename hint only |
 
 ## 5. Capability ledger
 
@@ -144,11 +147,22 @@ tranche stacked on it.
 - Public names are owner-renamable; old names become permanent aliases;
   deletion leaves permanent tombstones; names are never reused; alias
   redirects are `308` after authorization.
+- Page-level path aliases (0041): path-changing node/grimoire edits
+  automatically record old docnames targeting the node/grimoire in the
+  same transaction; `latest`/`stable` real files win, misses resolve a
+  current target existing in the same artifact to a relative `308` under
+  the current public slug (query preserved, auth-first, 0036 headers,
+  flattened chains); deletion cascades (no page tombstones); freed paths
+  are reusable/retargetable; numbered `/b/{n}/` builds are never
+  alias-redirected; cross-Athenaeum moves drop old-site aliases and create
+  none on the target; backups carry optional `page_aliases` with remapped
+  restore ids and CLI verify ownership checks.
 
 ### Backup, restore, and move
-- 0039: Editorial (content, media, names, every ever-published
-  successful build + artifact) and Full (adds failed builds, logs, and
-  all successful artifacts), ZIP or `.tar.gz`, one manifest.
+- 0039: Editorial (content, media, names, page aliases from 0041, every
+  ever-published successful build + artifact) and Full (adds failed
+  builds, logs, and all successful artifacts), ZIP or `.tar.gz`, one
+  manifest.
 - Editorial streams synchronously; Full runs as a Celery job with a
   15-minute single-use HMAC download; no server-side retention.
 - Restore validates the whole archive before any write, creates a fresh
@@ -233,8 +247,12 @@ tranche stacked on it.
    protocol/cipher policy, CA key root-only.
 9. Every app path is `scriptorium:scriptorium` except the three accepted
    exceptions.
-10. No SEO implementation, M5 signing/provenance, page aliases, or
-    distribution before their own plans and owner rulings.
+10. No SEO implementation, M5 signing/provenance, or distribution before
+    their own plans and owner rulings.
+11. Page-level aliases apply only to `latest`/`stable`; real files win,
+    auth runs before redirect, targets must exist in the same resolved
+    artifact, numbered builds stay immutable, and there is no manual
+    alias management or page tombstone.
 
 ## 7. Stack at the end of this record
 
@@ -246,7 +264,7 @@ tranche stacked on it.
 - Celery 5.6.3, redis-py 6.4.0, bundled Redis 8.10.2.
 - Sphinx 9.2.0, docutils 0.22.4 (0.23 gated), MyST-Parser 5.1.0.
 - Node 26.13.0 LTS / npm 11.20.0, React 19.3.1, TypeScript 7.0.2,
-  TipTap 3.32.1, Vite 8.3.5, Vitest 5.0.5, ESLint 10.13.0,
+  TipTap 3.32.1, Vite 8.4.4, Vitest 5.0.5, ESLint 10.13.0,
   Prettier 3.9.10, Playwright 1.64.1, Testing Library 16.3.3,
   axe-core 4.14.0, Tabler icons 3.50.0.
 - nfpm 2.x (validated 2.48.0).
@@ -277,8 +295,10 @@ plus the lockfiles.
 
 ## 9. Known limitations and deferred work
 
-- No page-level path aliases (B1 deferred); editor renames can change
-  `latest`/`stable` page paths while numbered builds keep old paths.
+- Page-level aliases cover `latest`/`stable` only; there is no manual
+  alias API/UI, page tombstone, or path reservation, and an emptied or
+  unpublished target returns `404` until it exists again in the resolved
+  artifact.
 - No SEO implementation: canonical host/channel, robots/sitemap,
   structured data, social metadata, and per-Athenaeum editorial controls
   require a dedicated plan and owner rulings.
@@ -322,5 +342,5 @@ In short:
    otherwise expect skips and rely on CI for live coverage.
 5. Run the full local gates, then `git status`/`git log` and the brain
    resume protocol.
-6. Continue only from `HANDOFF.md`; do not start SEO, M5, page aliases,
-   or distribution without the owner's plan/rulings.
+6. Continue only from `HANDOFF.md`; do not start SEO, M5, or
+   distribution without the owner's plan/rulings.

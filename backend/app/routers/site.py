@@ -31,7 +31,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import get_optional_user_id
 from app.db import get_session
-from app.models import Athenaeum, Build, PublicName
+from app.models import Athenaeum, Build, PageAlias, PublicName
+from app.page_aliases import resolve_alias_docname
 from app.serving.access import can_read_athenaeum
 from app.serving.artifacts import safe_file, servable_artifact
 from app.serving.security import artifact_headers
@@ -161,6 +162,20 @@ def _alias_redirect(
     )
 
 
+def _requested_docname(url_path: str) -> str | None:
+    """Map a channel URL path to a page-alias docname, when one can exist."""
+    relative = url_path.lstrip("/")
+    if not relative:
+        return None
+    if relative.endswith("/"):
+        return f"{relative}index"
+    if relative.endswith(".html"):
+        return relative[:-5]
+    if "/" not in relative:
+        return f"{relative}/index"
+    return None
+
+
 async def _serve(
     request: Request,
     build: Build,
@@ -168,6 +183,8 @@ async def _serve(
     url_path: str,
     *,
     immutable: bool,
+    session: AsyncSession | None = None,
+    channel: str | None = None,
 ) -> FileResponse | RedirectResponse:
     servable = servable_artifact(build)
     if servable is None:
@@ -191,6 +208,26 @@ async def _serve(
 
     target = safe_file(html_root, url_path)
     if target is None:
+        if session is not None and channel is not None:
+            docname = _requested_docname(url_path)
+            if docname is not None:
+                alias = await session.scalar(
+                    select(PageAlias).where(
+                        PageAlias.athenaeum_id == athenaeum.id,
+                        PageAlias.path == docname,
+                    )
+                )
+                if alias is not None:
+                    resolved = await resolve_alias_docname(session, athenaeum.id, alias)
+                    if resolved is not None and (
+                        safe_file(html_root, f"/{resolved}.html") is not None
+                    ):
+                        return _redirect(
+                            f"/a/{athenaeum.public_slug}/{channel}/{resolved}.html",
+                            request,
+                            private=not athenaeum.is_public,
+                            status_code=status.HTTP_308_PERMANENT_REDIRECT,
+                        )
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found.")
     headers = artifact_headers(
         manifest,
@@ -215,7 +252,15 @@ async def _serve_channel(
     build = await _channel_build(session, athenaeum, channel)
     if build is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found.")
-    return await _serve(request, build, athenaeum, url_path, immutable=False)
+    return await _serve(
+        request,
+        build,
+        athenaeum,
+        url_path,
+        immutable=False,
+        session=session,
+        channel=channel,
+    )
 
 
 @router.get("/a/{public_slug}")

@@ -25,6 +25,7 @@ from app.models import (
     GrimoireCategory,
     MediaAsset,
     Node,
+    PageAlias,
     PublicName,
 )
 from app.sphinx.runner import build_config
@@ -115,6 +116,15 @@ async def load_snapshot(
                 select(PublicName)
                 .where(PublicName.athenaeum_id == athenaeum_id)
                 .order_by(PublicName.created_at, PublicName.slug)
+            )
+        ).all()
+    )
+    aliases = list(
+        (
+            await session.scalars(
+                select(PageAlias)
+                .where(PageAlias.athenaeum_id == athenaeum_id)
+                .order_by(PageAlias.path)
             )
         ).all()
     )
@@ -298,6 +308,20 @@ async def load_snapshot(
             }
             for row in names
         ],
+        "page_aliases": [
+            {
+                "path": row.path,
+                "target_node_id": (
+                    str(row.target_node_id) if row.target_node_id else None
+                ),
+                "target_grimoire_id": (
+                    str(row.target_grimoire_id) if row.target_grimoire_id else None
+                ),
+                "created_at": _iso(row.created_at),
+                "updated_at": _iso(row.updated_at),
+            }
+            for row in aliases
+        ],
         "categories": [
             {
                 "id": str(row.id),
@@ -381,6 +405,7 @@ async def load_snapshot(
         "document_history": len(history),
         "media": len(media),
         "builds": len(builds),
+        "page_aliases": len(aliases),
     }
     return Snapshot(
         data=data,

@@ -1,6 +1,6 @@
 # Data model — native library hierarchy, generic ordered tree (0021 / 0020 / 0018 / Q21)
 
-Last updated: 2026-11-01 / Ref: backup/restore phase (0039)
+Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
 
 The canonical, ground-up structure is the Athenaeum hierarchy (decision
 0020): every user owns one or more **Athenaeums** (libraries — one complete
@@ -22,6 +22,7 @@ users ──owns──> athenaeums ──contains──> grimoire_categories (se
 - `grimoires(id UUID PK, athenaeum_id FK athenaeums NOT NULL CASCADE, category_id FK NULL→grimoire_categories ON DELETE SET NULL, slug UNIQUE, title, source_format rst|myst DEFAULT rst, theme, created_by FK, created_at)` — every grimoire lives in an Athenaeum (0020 Q-M3-10=A); rename from `projects` (0018 Q-M3-5=A, migration 0003). Slug is **renamable** (0021, amending 0018); cross-Athenaeum moves happen via grimoire PATCH to an Athenaeum the caller owns (audit `grimoire_moved`).
 - `memberships(user_id FK, grimoire_id FK, role owner|editor|viewer, PK(user_id,grimoire_id))` — sharing stays **grimoire-level only** (0020 Q-M3-12=A); no Athenaeum-level sharing yet (future decision first).
 - `nodes(id UUID PK, grimoire_id FK, parent_id FK NULL=root, kind chapter|folio, title, slug, position INT, UNIQUE(grimoire_id,parent_id,slug))` — drives TOC + `toctree`; reorder = atomic sibling-position ops (Q-M3-4=A). `kind` is **`chapter|folio`** since 0022 (was 0010's `category|page`; migration 0005).
+- `page_aliases(id UUID PK, athenaeum_id FK athenaeums CASCADE, path TEXT CHECK canonical docname, target_node_id FK nodes CASCADE NULL, target_grimoire_id FK grimoires CASCADE NULL, created_at, updated_at, UNIQUE(athenaeum_id, path))` — automatic page-path history (0041, migration `0011pagealiases`). Exactly one target node or target grimoire (master) via check constraint; path syntax is at least two `[a-z0-9-]+` slug segments (docname without `.html`, sourcegen parity via `app/serving/paths.py`). Path-changing node/grimoire edits upsert rows in the same transaction; cross-Athenaeum grimoire moves drop old-site aliases and create none on the target; deletes cascade aliases (no tombstones). Backups carry the optional additive `page_aliases` field and restore remaps target ids.
 - `documents(id UUID PK, node_id FK UNIQUE, tiptap_json JSONB, source_text TEXT (server-derived cache of the canonical JSON, Q-M3-3=A), source_format, version INT, updated_by FK, updated_at)` — JSON canonical.
 - `document_history(id UUID PK, document_id FK, version INT, tiptap_json JSONB, source_text TEXT, author FK, at)` — append-only; `PUT` with `expected_version` mismatches → 409 (Q-M3-2=A). Restore appends a new version copied from history; it never rewrites old rows.
 - `media_assets(id UUID PK, grimoire_id FK grimoires CASCADE, filename, content_type, size_bytes, sha256, storage_path, created_by FK users NULL SET NULL, created_at)` — V1 image/GIF assets (migration 0009). The row is the authorization/metadata source; bytes live under `SC_MEDIA_ROOT` at `storage_path` (`{id[:2]}/{id}.{ext}`). `content_type` is one of PNG/JPEG/GIF/WebP/AVIF and is sniffed from magic bytes, never trusted from the upload header. Canonical document image URLs are `/_static/media/{id}.{ext}`; the build copies referenced files into the artifact. SVG, remote URLs, and non-image uploads are rejected.
@@ -37,7 +38,8 @@ categories/grimoires into it), 0005 folio/chapter `kind` vocabulary (0022), 0006
 per-Athenaeum build numbers (0026), 0007 serving fields/public slug/pointers
 (0035), 0008 public-name registry/aliases/tombstones (0036), 0009 media
 assets (V1 images/GIF), 0010 backup/restore (`public_names.owner_id` +
-`backup_jobs`, 0039). Old migrations are never edited.
+`backup_jobs`, 0039), 0011 page-level path aliases (`page_aliases`, 0041).
+Old migrations are never edited.
 
 Slugs allowlisted `[a-z0-9-]+`. Sources are no longer held in a persistent
 per-grimoire jail — 0026 supersedes `/var/lib/scriptorium/sources/<grimoire>/`:

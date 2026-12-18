@@ -290,6 +290,48 @@ class Node(Base):
     )
 
 
+class PageAlias(Base):
+    """Automatic page-level path history (decision 0041).
+
+    A path changed by a node rename/re-parent or grimoire rename records
+    its old docname targeting the node or the generated book-master
+    document. Aliases are scoped per Athenaeum; deleting a target (or the
+    Athenaeum) cascades them — there are no page tombstones.
+    """
+
+    __tablename__ = "page_aliases"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    athenaeum_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("athenaeums.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    path: Mapped[str] = mapped_column(Text, nullable=False)
+    target_node_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("nodes.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    target_grimoire_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("grimoires.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    created_at: Mapped[datetime] = _now()
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+    __table_args__ = (
+        UniqueConstraint("athenaeum_id", "path", name="uq_page_aliases_path"),
+        CheckConstraint(
+            "path ~ '^[a-z0-9-]+(/[a-z0-9-]+)+$'",
+            name="ck_page_aliases_path",
+        ),
+        CheckConstraint(
+            "(target_node_id IS NULL) <> (target_grimoire_id IS NULL)",
+            name="ck_page_aliases_target",
+        ),
+    )
+
+
 class Document(Base):
     """Editor content for a page-node. TipTap JSON is canonical (decision 0010)."""
 

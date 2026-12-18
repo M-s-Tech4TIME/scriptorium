@@ -1,6 +1,6 @@
 # Threat model (initial, Q22 / §10)
 
-Last updated: 2026-11-04 / Ref: server-move/first-run + built-in TLS (0040)
+Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
 
 ## Primary risk: untrusted content → Sphinx code exec
 - Generated-only `conf.py`; extension allowlist (any addition = Rule 4 + record).
@@ -56,6 +56,21 @@ Last updated: 2026-11-04 / Ref: server-move/first-run + built-in TLS (0040)
   preserved, never echoed into a scheme/host. Alias redirects are `308`
   with `no-cache` (public) or `private, no-store` + `Vary: Cookie` +
   `X-Robots-Tag` (private).
+- **Page-path alias abuse / leakage (0041):** alias rows are automatic
+  history only (no manual create/delete API or UI); paths are validated
+  docnames (`[a-z0-9-]+` segments, at least book+leaf) and upserts happen
+  inside locked mutating transactions. Serving authorizes the current
+  Athenaeum before alias resolution and only redirects after confirming
+  the target's current docname exists in the same resolved `latest`/
+  `stable` artifact; `Location` is relative under the validated canonical
+  public slug and never echoes user input. Private alias responses keep
+  `private, no-store` + `Vary: Cookie` + `X-Robots-Tag`, public ones
+  `no-cache`. Real files win, numbered `/b/{n}/` builds never consult
+  aliases, deletion cascades aliases (no page tombstones), and
+  cross-Athenaeum moves drop old-site aliases. Restore validates alias
+  path syntax, duplicates, XOR target shape, target existence, and
+  data/count parity before writes and remaps target ids; CLI verify
+  re-checks path syntax and Athenaeum ownership.
 
 ## Transport risks → built-in TLS (0040)
 - **Plaintext exposure:** there is no plaintext application listener. The
@@ -144,7 +159,9 @@ Last updated: 2026-11-04 / Ref: server-move/first-run + built-in TLS (0040)
   hardlinks, devices, duplicate or file/directory-colliding entries,
   encrypted ZIP entries, undeclared/missing entries, hash or size
   mismatches, invalid JSON/rows/FKs/cycles, and media/build payloads that
-  do not match their rows. Limits: 8 GiB archive, 16 GiB expanded, 200,000
+  do not match their rows. Optional `page_aliases` rows are validated for
+  path grammar, duplicate paths, target shape/existence, and count
+  parity before writes. Limits: 8 GiB archive, 16 GiB expanded, 200,000
   entries, 512 MiB per entry. Validation/extraction completes before any
   DB write; filesystem staging is cleaned on failure and the import is one
   transaction. Full archives live outside the web root and download only

@@ -1,6 +1,6 @@
 # PROJECT-SUMMARY (brain map, not a copy)
 
-Last updated: 2026-12-18 / Ref: security baseline lock fixes; page aliases in progress
+Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
 
 - **What:** Scriptorium — self-hosted docs platform. Browser WYSIWYG (TipTap) → valid
   Sphinx source (RST default, MyST opt-in) → sandboxed background build → served HTML.
@@ -10,8 +10,9 @@ Last updated: 2026-12-18 / Ref: security baseline lock fixes; page aliases in pr
   React 19.3.1, TS 7.0.2, TipTap 3.32.1, Vite 8.4.4, Vitest 5.0.5,
   Sphinx 9.2.0, docutils 0.22.4 (0.23 gated), MyST 5.1.0, nfpm 2.x,
   `cryptography` 50.0.2, `uvicorn-worker` 0.4.0.
-- **Arch in brief:** monorepo `frontend/ backend/ packaging/`; `web` + `worker` +
-  `redis` + `redirect` systemd units (user `scriptorium`); FHS
+- **Arch in brief:** monorepo `frontend/ backend/ packaging/`; six systemd
+  units (`web`, `worker`, `redis`, `redirect`, TLS renewal service + timer;
+  user `scriptorium`); FHS
   `/opt`+`/etc/scriptorium`+`/var/lib|log|cache`; TipTap-JSON canonical
   (`tiptap@1`); DB tree `nodes` drives `toctree`; builds = limited-subprocess
   Sphinx 9.2.0 sandbox, `-W` (0026); built-in TLS on 443 + HTTP→HTTPS 308
@@ -74,8 +75,17 @@ Last updated: 2026-12-18 / Ref: security baseline lock fixes; page aliases in pr
   `docs/history/` (project history + environment-migration handoff).
   Implementation `f7f6d06`; the first CI run found a test-isolation
   defect, fixed in `09850d6`; CI ×3 green and `main` fast-forwarded to
-  the final `dev` closeout commit. Page aliases, M5, distribution, and
-  the dedicated SEO phase remain later; distribution awaits Q-DIST-A…D.
+  the final `dev` closeout commit. **Page-level path aliases 0041
+  implemented (2026-12-18):** migration head `0011pagealiases`
+  (`page_aliases`); automatic transactional history for node/grimoire
+  path edits; `latest`/`stable` relative `308` fallback after auth and
+  real-file miss with same-artifact target existence and 0036 headers;
+  chains flatten; numbered builds immutable; delete cascades and freed
+  paths are reusable; cross-Athenaeum moves drop old-site aliases and
+  create none on the target; Editorial/Full backup optional
+  `page_aliases` + remapped restore + CLI verify; rename-dialog hint
+  copy only. M5, distribution, and the dedicated SEO phase remain later;
+  distribution awaits Q-DIST-A…D.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere

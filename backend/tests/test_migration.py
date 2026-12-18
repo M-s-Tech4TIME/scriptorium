@@ -1,8 +1,8 @@
 """Migration round-trip against live PG18 (runs in CI via postgres:18 service).
 
-Upgrade to head, assert the Q21 tables (incl. `athenaeums`, 0020, and
-`public_names`, 0036), downgrade to base, upgrade again (idempotency proof
-for `scriptorium-admin migrate`).
+Upgrade to head, assert the Q21 tables (incl. `athenaeums`, 0020,
+`public_names`, 0036, and `page_aliases`, 0041), downgrade to base, upgrade
+again (idempotency proof for `scriptorium-admin migrate`).
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ EXPECTED_TABLES = {
     "audit_log",
     "refresh_tokens",
     "public_names",
+    "page_aliases",
 }
 
 

@@ -1,6 +1,6 @@
 # Layout + naming (monorepo under scriptorium/, decision 0012)
 
-Last updated: 2026-11-04 / Ref: server-move/first-run + built-in TLS (0040)
+Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
 
 Repo root contains only `scriptorium/` (+ `.git`). All work happens under `scriptorium/`.
 
@@ -23,5 +23,5 @@ Naming: `scriptorium-web/worker/redis/redirect` units, `scriptorium` user,
 `root:root 0600`), `/var/lib/scriptorium/{artifacts,media,backups}`
 (0026/0038/0039), tables (0012-era list; renames since:
 `projects`→`grimoires` 0003, plus athenaeums/grimoire_categories/
-refresh_tokens/public_names/media_assets/backup_jobs — current model in
+refresh_tokens/public_names/media_assets/backup_jobs/page_aliases — current model in
 data-model.md). API prefix `/api/v1/*`. Any rename = Rule 4 decision.

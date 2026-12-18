@@ -1,6 +1,6 @@
 # OPEN-QUESTIONS
 
-Last updated: 2026-11-04 / Ref: Q-SM-A…M resolved by 0040; server move/TLS implemented
+Last updated: 2026-12-18 / Ref: page-level path aliases (0041) implemented; Q-SM resolved by 0040
 
 | ID | Question | Blocks | Asked |
 |---|---|---|---|
@@ -93,11 +93,19 @@ style, first-party copy script, zero asset-injecting extensions v1,
 uniform `--sd-page-ink` callout body ink. A future second color scheme
 (`[data-theme]`) is its own later ruling, not an open question here.
 
+**Page-level path aliases (0041): RESOLVED and implemented 2026-12-18.**
+The owner-approved contract amends 0036 B1 only; see
+`docs/decisions/0041-page-path-aliases.md` and
+`docs/roadmap/page-aliases-plan.md`. No alias question remains open;
+manual alias management, page tombstones, and SEO policy remain out of
+scope/later phases.
+
 **Backup/restore (Q-BK-A…E, asked 2026-10-31): RESOLVED by owner
 2026-11-01 (A1/B3/C1/D1/E1, decision 0039) and implemented.** Editorial
 and Full both preserve numbered `/b/{n}/` URLs; ZIP and `.tar.gz` are both
 supported; Full is async with no retention; the importer owns the restored
 site with unmatched identities nulled; restore creates a fresh Athenaeum
 and reclaims only free or same-user-tombstoned names. The server-move/
-first-run + built-in TLS phase (Q-SM-A…M, decision 0040) is implemented;
-page aliases, M5, distribution, and SEO remain later phases.
+first-run + built-in TLS phase (Q-SM-A…M, decision 0040) and page-level
+path aliases (0041) are implemented; M5, distribution, and SEO remain
+later phases.

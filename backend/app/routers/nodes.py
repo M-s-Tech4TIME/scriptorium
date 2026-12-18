@@ -24,6 +24,12 @@ from app.audit import add_audit
 from app.auth import get_current_user_id, require_membership
 from app.db import get_session
 from app.models import Document, Node
+from app.page_aliases import (
+    docnames_for,
+    grimoire_nodes,
+    lock_grimoire,
+    record_path_aliases,
+)
 
 router = APIRouter(prefix="/api/v1/grimoires/{grimoire_id}", tags=["tree"])
 
@@ -205,9 +211,18 @@ async def patch_node(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> dict[str, object]:
     await _require_owner(grimoire_id, user_id, session)
+    grimoire = await lock_grimoire(session, grimoire_id)
+    if grimoire is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Grimoire not found."
+        )
     node = await _node_in_grimoire(grimoire_id, node_id, session)
+    nodes = await grimoire_nodes(session, grimoire_id)
+    old_book_slug = grimoire.slug
+    old_docnames = docnames_for(old_book_slug, nodes)
     provided = body.model_fields_set
     reparented = False
+    path_changed = False
 
     if "title" in provided:
         if body.title is None:
@@ -238,6 +253,8 @@ async def patch_node(
                     if walker.parent_id is not None
                     else None
                 )
+        if target != node.parent_id:
+            path_changed = True
         node.parent_id = target
         reparented = True
 
@@ -261,6 +278,7 @@ async def patch_node(
                     status_code=status.HTTP_409_CONFLICT,
                     detail="Slug already exists here.",
                 )
+            path_changed = True
             node.slug = body.slug
 
     if "position" in provided:
@@ -286,6 +304,19 @@ async def patch_node(
                 update(Node).where(Node.id == moved_id).values(position=new_pos)
             )
         node.position = index + 1
+
+    if path_changed:
+        new_docnames = docnames_for(grimoire.slug, nodes)
+        await record_path_aliases(
+            session,
+            athenaeum_id=grimoire.athenaeum_id,
+            grimoire_id=grimoire.id,
+            old_book_slug=old_book_slug,
+            new_book_slug=grimoire.slug,
+            old_docnames=old_docnames,
+            new_docnames=new_docnames,
+            nodes=nodes,
+        )
 
     add_audit(
         session,
@@ -316,6 +347,10 @@ async def delete_node(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> Response:
     await _require_owner(grimoire_id, user_id, session)
+    if await lock_grimoire(session, grimoire_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Grimoire not found."
+        )
     node = await _node_in_grimoire(grimoire_id, node_id, session)
     children = await session.scalar(
         select(func.count()).select_from(Node).where(Node.parent_id == node_id)

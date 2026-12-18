@@ -1,15 +1,16 @@
 # MODULE-NOTES — backend (planned, M1)
 
-Last updated: 2026-11-04 / Ref: server-move/first-run + built-in TLS (0040)
+Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
 - Purpose: FastAPI API + SQLA models + convert/sphinx adapters + Celery worker.
-- Key files: `backend/app/{routers,schemas,models,convert,sphinx,serving,worker,backup,tls}/`, `backend/alembic/`, `backend/app/config.py`, `backend/app/cli.py`.
+- Key files: `backend/app/{routers,schemas,models,convert,sphinx,serving,worker,backup,tls}/`, `backend/alembic/`, `backend/app/config.py`, `backend/app/cli.py`, `backend/app/page_aliases.py`.
 - Interfaces: REST `/api/v1/*` (RBAC per request); browser `/a/{public_slug}/...` serving; `convert.export(tiptap,format)`; `sphinx.build(snapshot)`; backup export/restore routes; CLI `setup`/`migrate`/`user`/`backup export`/`restore`/`verify`/`tls`.
 - Invariants: DB drives toctree/conf.py; TipTap JSON canonical; PG18+ only; -W error.
 - Config (0040 M1): `app/config.py` is the one loader for `/etc/scriptorium/config.env`; no shell evaluation, malformed lines fail loud, environment wins (including empty). All app readers migrated.
 - TLS (0040): `app/tls/` owns CA/leaf generation, SAN normalization, import validation, hardened `ssl_context_factory`, versioned activation with reload rollback, HSTS, and the HTTP→HTTPS 308 app. `TlsUvicornWorker` requires certfile/keyfile and disables proxy headers. CA key is `root:root 0600`; app paths are `scriptorium:scriptorium`.
 - CLI (0040): root/`scriptorium` only; `setup`/`verify` read-only; `migrate` PG18-gated; `user create` uses a TTY prompt or `--password-stdin` (12–1024, Argon2id); `restore` requires an existing importer, refuses a non-empty target unless `--force`, and passes `strict_names=True` (live name/other-owner tombstone fails; API keeps auto-suffix).
 - Serving: only `ok` + valid `manifest.json` artifacts publish/serve; artifact root jail; strict manifest-derived CSP; private-default visibility; numbered builds immutable.
-- URL durability (0036): `PublicName` is the single global namespace (current/alias/tombstone; slug PK; nullable FK `SET NULL`); owner-only `PATCH /athenaeums/{id}/public-slug`; old names permanent `308` aliases after auth; deletion tombstones; reversion allowed; no rebuild; page-path aliases deferred.
+- URL durability (0036): `PublicName` is the single global namespace (current/alias/tombstone; slug PK; nullable FK `SET NULL`); owner-only `PATCH /athenaeums/{id}/public-slug`; old names permanent `308` aliases after auth; deletion tombstones; reversion allowed; no rebuild.
+- Page-level aliases (0041): `PageAlias`/migration `0011pagealiases`; `app/serving/paths.py` mirrors sourcegen docnames (leaf `index`→`index-p`, raw ancestors, master `{book}/index`); `app/page_aliases.py` locks the grimoire, snapshots old docnames, upserts old paths on node/grimoire path changes, drops old-site aliases on cross-Athenaeum moves, resolves targets to current docnames. Serving (`site.py`) falls back only in `latest`/`stable` after auth/real-file miss and only when the target exists in the same resolved artifact; relative `308`, same channel, query preserved, 0036 headers; numbered `/b/{n}/` untouched; deletes cascade; freed paths reusable/retargetable. Backups carry optional `page_aliases` (count parity, validation, ID remap, legacy empty); CLI `verify` checks path syntax and Athenaeum ownership. No manual alias API/UI; no page tombstones.
 - Media (0038): `media_assets` owns bytes under `SC_MEDIA_ROOT`; uploads
   are magic-byte sniffed (PNG/JPEG/GIF/WebP/AVIF), 10 MiB capped, atomic;
   canonical refs are `/_static/media/{uuid}.{ext}`; document saves reject
@@ -32,5 +33,6 @@ Last updated: 2026-11-04 / Ref: server-move/first-run + built-in TLS (0040)
   register the three task names; dispatch failure marks the job/build
   failed and returns 503.
 - Tests: `backend/tests/` (IDOR, round-trip, build-jailed, serving
-  aliases/tombstones, media upload/ownership, history restore, backup
-  archive hardening, live-DB backup round-trips).
+  aliases/tombstones, page-alias path/mutation/serving/backup/CLI,
+  media upload/ownership, history restore, backup archive hardening,
+  live-DB backup round-trips).

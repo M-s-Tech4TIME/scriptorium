@@ -37,6 +37,13 @@ from app.models import (
     Node,
     User,
 )
+from app.page_aliases import (
+    docnames_for,
+    drop_grimoire_aliases,
+    grimoire_nodes,
+    lock_grimoire,
+    record_path_aliases,
+)
 
 router = APIRouter(prefix="/api/v1/grimoires", tags=["grimoires"])
 
@@ -215,11 +222,20 @@ async def patch_grimoire(
     user_id: Annotated[uuid.UUID, Depends(get_current_user_id)],
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> dict[str, object]:
-    grimoire, role = await _role_grimoire(
-        grimoire_id, user_id, session, need_owner=True
-    )
+    await _role_grimoire(grimoire_id, user_id, session, need_owner=True)
+    grimoire = await lock_grimoire(session, grimoire_id)
+    if grimoire is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Grimoire not found."
+        )
+    role = "owner"
+    nodes = await grimoire_nodes(session, grimoire_id)
+    old_athenaeum_id = grimoire.athenaeum_id
+    old_book_slug = grimoire.slug
+    old_docnames = docnames_for(old_book_slug, nodes)
     provided = body.model_fields_set
     moved = False
+    slug_changed = False
     if "athenaeum_id" in provided:
         target = body.athenaeum_id
         if target is None:
@@ -249,6 +265,7 @@ async def patch_grimoire(
                     status_code=status.HTTP_409_CONFLICT, detail="Slug already exists."
                 )
             grimoire.slug = body.slug
+            slug_changed = True
     if "category_id" in provided:
         scope = grimoire.athenaeum_id
         await _verify_category(scope, body.category_id, session)
@@ -257,6 +274,20 @@ async def patch_grimoire(
         grimoire.title = body.title
     if body.theme is not None:
         grimoire.theme = body.theme
+    if moved:
+        await drop_grimoire_aliases(session, old_athenaeum_id, grimoire_id)
+    elif slug_changed:
+        new_docnames = docnames_for(grimoire.slug, nodes)
+        await record_path_aliases(
+            session,
+            athenaeum_id=grimoire.athenaeum_id,
+            grimoire_id=grimoire.id,
+            old_book_slug=old_book_slug,
+            new_book_slug=grimoire.slug,
+            old_docnames=old_docnames,
+            new_docnames=new_docnames,
+            nodes=nodes,
+        )
     add_audit(
         session,
         actor=user_id,

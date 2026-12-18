@@ -1,6 +1,6 @@
 # GLOSSARY
 
-Last updated: 2026-11-04 / Ref: 0040 server move/first-run + built-in TLS
+Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
 
 - **Athenaeum (Library):** one user's complete documentation project — the library layer (`athenaeums`, 0020).
 - **Grimoire-category (Section):** a folder/section inside a Library grouping Grimoires (`grimoire_categories`, per-Athenaeum, 0020 Q-M3-9=A). **Single membership**: a Grimoire belongs to exactly one Section or Uncategorized; "same book on two shelves" is served by duplication (0022/0023 record), not shared membership.
@@ -15,6 +15,7 @@ Last updated: 2026-11-04 / Ref: 0040 server move/first-run + built-in TLS
 - **Public name (public slug):** globally unique URL name (`athenaeums.public_slug`) independent of the per-owner editor slug (0035 D1). The owner may rename it; the old value becomes a permanent alias (0036).
 - **Public-name alias:** a retired `public_names` row that redirects `308` to the current canonical name after the current site's access check; never reused by another site (0036).
 - **Public-name tombstone:** a `public_names` row left after Athenaeum deletion (`athenaeum_id NULL`); old URLs return `404` and the name can never be claimed again (0036).
+- **Page-level path alias:** an automatic `page_aliases` row mapping an old canonical docname (without `.html`) to a target node or grimoire master within one Athenaeum; `latest`/`stable` serving resolves the target's current path and returns a relative `308` when the target exists in the same resolved artifact (0041). No manual API/UI and no page tombstones.
 - **Manifest:** `manifest.json` beside a build's `html/`, listing artifact inventory/SHA-256, inline-script CSP hashes, identity, and custom-CSS hash; the serving/export contract (0035 E2).
 - **Custom CSS:** bounded, namespaced owner skin input materialized as external `_static/custom.css` at build time; no at-rules/remote assets/scripts (0035 E2).
 - **TLS root:** `SC_TLS_ROOT` (default `/etc/scriptorium/tls`) holding `ca.pem`, `ca.key`, `state.json`, `current`, and versioned leaves (0040).
