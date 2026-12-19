@@ -1,10 +1,11 @@
 # Codebase map — "Where is X? Where do I change Y?"
 
-Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
+Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043)
 
 | Want | Edit |
 |---|---|
 | TipTap schema / nodes | `frontend/src/editor/EditorSurface.tsx`, `backend/app/conversion/tiptap.py` |
+| Editor toolbar / typography parity | `frontend/src/editor/EditorSurface.tsx`, `frontend/src/styles.css`, `frontend/public/fonts/` (0043) |
 | RST/MyST export + round-trip | `backend/app/conversion/` + `backend/tests/test_roundtrip*` (M2, high coverage) |
 | TOC/tree API + UI | `backend/app/routers/nodes.py`, `frontend/src/editor/TreePanel.tsx` (M3) |
 | `conf.py`/`toctree` generation | `backend/app/sphinx/sourcegen.py` (generated only, never hand-edit output) |

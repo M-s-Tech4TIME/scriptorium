@@ -17,7 +17,7 @@
 - `changelog/` — per-push entries.
 - `roadmap/` — phases, milestones, gates.
 
-## Status (2026-12-18)
+## Status (2026-12-19)
 M0–M4 implementation, serving (0035), URL durability (0036), backup/restore
 (0039), server move/first-run + built-in TLS (0040), and page-level path
 aliases (0041) are implemented. Decision 0041 adds automatic transactional
@@ -28,7 +28,12 @@ decisions Q-M5-A…M are approved in decision 0042 (amending 0002's distro
 baseline to Ubuntu 24.04 LTS, Debian 13, Rocky Linux 9/RHEL 9 proxy,
 Fedora 45); the execution plan is `roadmap/m5-packaging-plan.md`.
 **M5 implementation is not started** — paused for owner review of the
-already-built editorial panel; no M5 code, workflow, package metadata, or
-dependency pin has changed. Distribution and the dedicated SEO phase
-remain later; SEO still requires its own plan and owner rulings.
-Approved: Q1–Q23, Rules 1–8. See `brain/DECISIONS-INDEX.md`.
+already-built editorial panel. During that review, feedback batch 1
+(decision 0043) is implemented: distinct inline-code/code-block icons,
+icon-only Radix heading menu (Paragraph + H1–H6) with heading levels
+expanded to 1–6, locally vendored Inter faces in the frontend, and
+`.tiptap` typography mirrored to the published `.sd-article` surface.
+No M5 code, workflow, package metadata, or dependency pin has changed.
+Distribution and the dedicated SEO phase remain later; SEO still requires
+its own plan and owner rulings. Approved: Q1–Q23, Rules 1–8. See
+`brain/DECISIONS-INDEX.md`.

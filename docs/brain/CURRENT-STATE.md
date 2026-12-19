@@ -1,6 +1,31 @@
 # CURRENT-STATE
 
-Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation paused for editorial-panel review
+Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043); M5 paused for editorial-panel review
+
+- **Editorial panel feedback batch 1 (0043, 2026-12-19):** owner feedback
+  during editorial-panel review implemented. `frontend/src/editor/EditorSurface.tsx`:
+  inline code uses `IconCode`, code blocks use `IconCodeblock`; repetitive
+  H1–H3 buttons and native text-style `<select>` removed; text style is an
+  icon-only Radix `DropdownMenu` (Pilcrow for Paragraph + H1–H6 icons,
+  accessible labels/checked state, focus restored on close); StarterKit
+  heading levels expanded to 1–6. `frontend/public/fonts/` adds
+  byte-identical published-theme `inter-latin.woff2`,
+  `inter-latin-italic.woff2`, and `OFL-Inter.txt`; `frontend/src/styles.css`
+  adds local `@font-face` (100–900 normal/italic), published sans/mono
+  stacks, heading-trigger/menu styles, and `.tiptap` typography mirrored to
+  `.sd-article` (17px/1.65 Inter and ink; weight-800 H1–H6 sizes/margins;
+  paragraph/list spacing; dark blockquote; inline-code chip; bordered dark
+  pre with 30rem max height; link/blockquote-link colors; rule). New tests
+  `EditorSurface.test.tsx` + `typography.test.ts`; `test/setup.ts` adds
+  jsdom Range layout polyfills. Local gates: frontend format:check, lint,
+  typecheck, **6 files / 27 tests**, build (fonts copied), high-severity
+  audit pass (2 documented moderate minimatch advisories remain); docs
+  validator passes; staging browser verified distinct icons, icon-only
+  Paragraph+H1–H6 menu, H6 application/trigger/focus/undo, local Inter
+  loading (only pre-existing `/favicon.ico` 404). Decision 0043, changelog,
+  NOTICE, frontend docs/module notes, structure/onboarding/roadmap/history
+  updated. No backend/conversion/schema/theme/package/lockfile change. M5
+  remains paused under 0042; CI closeout recorded after push.
 
 - **M5 planning/decisions (0042, 2026-12-18) — approved, NOT implemented,
   paused for owner editorial-panel review:** owner approved all

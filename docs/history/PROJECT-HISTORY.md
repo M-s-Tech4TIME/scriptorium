@@ -1,6 +1,6 @@
-# Project history — Scriptorium from bootstrap to 2026-12-18
+# Project history — Scriptorium from bootstrap to 2026-12-19
 
-Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation paused
+Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043); M5 paused
 
 This is the long-form, project-wide record. It complements, and never
 replaces, the numbered decisions, changelogs, and the brain. When this
@@ -35,11 +35,15 @@ decisions Q-M5-A…M are approved and recorded in decision 0042 (amending
 0002's distro baseline to Ubuntu 24.04 LTS, Debian 13, Rocky Linux 9/RHEL
 9 proxy, Fedora 45), but M5 implementation is paused pending owner review
 of the already-built editorial panel; no M5 code, workflow, package
-metadata, or dependency pin has changed.
+metadata, or dependency pin has changed. During that review, editorial
+feedback batch 1 (0043) is implemented: distinct inline-code/code-block
+icons, an icon-only Radix heading menu for Paragraph + H1–H6 with heading
+levels expanded to 1–6, locally vendored Inter faces, and editor `.tiptap`
+typography mirrored to the published `.sd-article` surface.
 
 ## 2. Source-of-truth hierarchy
 
-1. `docs/decisions/0001-*.md` … `0042-*.md` — binding owner rulings.
+1. `docs/decisions/0001-*.md` … `0043-*.md` — binding owner rulings.
 2. `docs/brain/DECISIONS-INDEX.md` — one-line index and status.
 3. `docs/changelog/*.md` — what each tranche changed.
 4. `docs/brain/CURRENT-STATE.md` + `HANDOFF.md` — live resume state.
@@ -69,12 +73,13 @@ metadata, or dependency pin has changed.
 | 2026-11-04 | Server move/first-run + built-in TLS | 0040 | `f7f6d06`, `09850d6` | CLI first-run/move/verify, shared config, native HTTPS + redirect, local CA lifecycle, ownership/sandbox, runbooks |
 | 2026-12-18 | Page-level path aliases | 0041 | `4e1bf16` + `0a4685f` | Migration `0011pagealiases`, automatic alias history, `latest`/`stable` relative `308` fallback, backup/restore/verify support |
 | 2026-12-18 | M5 packaging/hardening decisions | 0042 | `557d889` | Q-M5-A…M rulings + plan recorded; 0002 distro baseline refreshed; implementation paused pending owner editorial-panel review |
+| 2026-12-19 | Editorial panel feedback batch 1 | 0043 | this tranche | Distinct code/code-block icons, icon-only H1–H6 heading menu, heading levels 1–6, frontend-vendored Inter + published `.tiptap` typography parity; M5 remains paused |
 
 Every tranche above was committed with docs/brain updates and, from
 Rule 7 onward, verified green in all three CI workflows before the next
 tranche stacked on it.
 
-## 4. Decision ledger (0001–0042)
+## 4. Decision ledger (0001–0043)
 
 | ID | Binding content |
 |---|---|
@@ -120,6 +125,7 @@ tranche stacked on it.
 | 0040 | Server move/first-run + built-in TLS: CLI lifecycle, strict names, local CA, native HTTPS, HTTP 308, ownership O1 |
 | 0041 | Page-level path aliases (amends 0036 B1): automatic transactional alias history for node/grimoire path edits, `latest`/`stable` relative `308` fallback with real-file priority/auth/artifact target checks, immutable numbered builds, backup/restore/verify support, rename hint only |
 | 0042 | M5 signed package pipeline/hardening + admin guide (Q-M5-A…M): offline Ed25519 GPG primary + protected `release` Environment signing subkey; `VERSION`/annotated `vX.Y.Z` tags (first `v0.1.0`, tag==VERSION + env approval); CycloneDX 1.6 SBOMs via cyclonedx-py/npm + syft + cyclonedx-cli; Redis RSALv2 + blocking license allowlist; GitHub OIDC SLSA attestations; lintian/rpmlint error+warning gates + expiring allowlists; amends 0002 distro gate to Ubuntu 24.04 LTS/Debian 13/Rocky Linux 9/RHEL 9 proxy/Fedora 45 with self-built systemd containers + PGDG PG18; GitHub Releases only; amd64 only; packaged `docs/admin/*.md` guide; GPG `SHA256SUMS` + `rpmsign` RPM headers; pinned latest tools + full-SHA actions; full matrix every push/PR with caching. Accepted 2026-12-18; implementation not started (paused pending owner editorial-panel review) |
+| 0043 | Editorial panel feedback batch 1: inline code vs code block use distinct but related Tabler icons; repetitive H1–H3 toolbar buttons/native select removed, heading style is icon-only Radix dropdown (Paragraph/Pilcrow + H1–H6) and levels extend to H1–H6; Inter vendored in frontend, `.tiptap` typography mirrors published `.sd-article` content tokens (fonts/weights/sizes/spacing/blockquote/code/pre/link/rule); M5 remains paused under 0042 |
 
 ## 5. Capability ledger
 
@@ -133,6 +139,10 @@ tranche stacked on it.
 
 ### Content model and editor
 - Canonical TipTap JSON `tiptap@1`; deterministic RST/MyST export.
+- Editorial toolbar/typography (0043): distinct inline-code/code-block
+  icons, icon-only Paragraph + H1–H6 Radix style menu, heading levels 1–6,
+  local Inter woff2/OFL copies, and `.tiptap` published `.sd-article`
+  typography parity.
 - Generic tree: chapters/folios, nesting, reorder, cycle guards.
 - Document versioning with `expected_version` 409, history detail/restore,
   single-file RST/MyST import, 409 reload/overwrite in the UI.
@@ -418,7 +428,11 @@ plus the lockfiles.
   closeout commit (ff-only), so both branches are byte-identical (0013).
   **M5 implementation is paused** pending owner editorial-panel review:
   no code, workflow, package metadata, or pin changed.
-- Before this tranche: `dev` `e79bf98`, `main` `e79bf98`.
+- After `c8ff104`, editorial-panel feedback batch 1 (0043) is implemented
+  on `dev` in this tranche; CI closeout is recorded in the final `dev`
+  closeout commit. M5 implementation remains paused pending owner
+  editorial-panel review.
+- Before this tranche: `dev` `c8ff104`, `main` `c8ff104`.
 - Release promotion is ff-only; never rewrite `main`. Feature work lands
   on `dev` first and must be CI-green before promotion.
 

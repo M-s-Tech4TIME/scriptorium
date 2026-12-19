@@ -1,8 +1,8 @@
 # HANDOFF
 
-Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation paused for editorial-panel review
+Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043); M5 paused
 
-## Paused state (2026-12-18): M5 decisions recorded (0042); next is owner editorial-panel review
+## Paused state (2026-12-19): M5 remains paused for editorial-panel review; feedback batch 1 (0043) implemented
 
 Owner selected M5 packaging/hardening as the next tranche and approved
 all **Q-M5-A…M** rulings as recommended on 2026-12-18. The binding record
@@ -85,7 +85,42 @@ clean-install matrix, admin guide, tests/docs); extend
 docs/brain/changelog same commit; local gates; push `dev`; verify CI ×3
 green; closeout brain; ff-only `main` (0013).
 
-## Current tranche (2026-12-18): page-level path aliases 0041
+## Current tranche (2026-12-19): editorial-panel feedback batch 1 (0043)
+
+Owner feedback during editorial-panel review; M5 remains paused under
+0042. No backend, conversion, schema, package, dependency, or published
+theme change.
+
+- **Toolbar:** `frontend/src/editor/EditorSurface.tsx` uses distinct
+  `IconCode` (inline code) and `IconCodeblock` (code blocks); removed the
+  repetitive H1–H3 button group and native text-style `<select>`. Text style
+  is now an icon-only Radix `DropdownMenu` with Pilcrow for Paragraph +
+  H1–H6 icon radio items (accessible labels/titles/checked state, focus
+  restored to editor on close). StarterKit heading levels are 1–6.
+- **Typography:** byte-identical published-theme `inter-latin.woff2`,
+  `inter-latin-italic.woff2`, and `OFL-Inter.txt` vendored in
+  `frontend/public/fonts/`; local `@font-face` (100–900 normal/italic) and
+  published sans/mono stacks in `frontend/src/styles.css`; `.tiptap`
+  mirrors `.sd-article` content tokens (17px/1.65, weight-800 heading scale
+  and spacing, paragraphs/lists, dark blockquote, inline-code chip, bordered
+  dark pre with 30rem max height, links, rules). Shell/chrome and published
+  theme unchanged; subset is latin with published-stack fallback.
+- **Tests:** `frontend/src/editor/EditorSurface.test.tsx`,
+  `frontend/src/editor/typography.test.ts`; `frontend/src/test/setup.ts`
+  Range layout polyfills for ProseMirror focus restoration.
+- **Docs:** decision 0043, changelog, NOTICE (frontend Inter/OFL), frontend
+  support matrix + module notes, structure/onboarding/roadmap/history/docs
+  index/brain.
+- **Local gates:** frontend format:check, lint, typecheck, **6 files / 27
+  tests**, build (fonts in `dist/fonts/`), high-severity audit pass (2
+  documented moderate minimatch advisories unchanged); docs validator
+  passes; staging browser verified icons, heading menu H1–H6, focus
+  restore/undo, and local Inter loading (pre-existing `/favicon.ico` 404
+  only). CI closeout recorded after push.
+- **Next:** await the owner's next editorial-panel feedback batch; keep M5
+  implementation paused until the owner explicitly resumes it.
+
+## Previous tranche (2026-12-18): page-level path aliases 0041
 
 Owner-approved decision 0041 amends 0036 B1 (page-level path aliases).
 
@@ -152,7 +187,7 @@ with `dependency_file_not_found`. The change is config-only; see
 CI ×3 green (lint `41756639817`, security `41756639699`, packaging
 `41756639708`); `main` fast-forwarded to the final closeout commit.
 
-## Current tranche (2026-11-04): server move/first-run + built-in TLS 0040
+## Earlier tranche (2026-11-04): server move/first-run + built-in TLS 0040
 
 Owner rulings Q-SM-A…E and Q-SM-G…M were accepted as recommended;
 revised Q-SM-F (F-A1…F-L1) and ownership ruling O1 were accepted. The
@@ -469,20 +504,30 @@ sphinx.md + changelogs + brain synced. The entire C3.5 stack (0029–
 approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
 
 ## Next steps (in order)
-1. **M5:** signed package pipeline (lintian/rpmlint, SBOM/provenance,
-   clean-install matrix) and fold the first-run/TLS runbooks into the
-   admin guide.
-2. **Dedicated SEO phase:** owner requested a structured, detailed plan
+1. **Editorial-panel review:** continue implementing the owner's
+   incremental feedback batches (batch 1 = 0043; M5 remains paused until
+   the owner explicitly resumes it).
+2. **M5 (when resumed):** signed package pipeline (lintian/rpmlint,
+   SBOM/provenance, clean-install matrix) and fold the first-run/TLS
+   runbooks into the admin guide per 0042 + `docs/roadmap/m5-packaging-plan.md`.
+3. **Dedicated SEO phase:** owner requested a structured, detailed plan
    in its own phase; every SEO feature/attribute must be user-controllable
    per Athenaeum in the editorial panel. Do not implement before the
    plan and owner rulings.
-3. **Distribution phase:** present Q-DIST-A…D (credentials, delivery
+4. **Distribution phase:** present Q-DIST-A…D (credentials, delivery
    semantics, target roster, React shell) and wait; do not implement
    before owner approval.
-4. **Junk-sweep before every gate:** re-read written files; grep the
+5. **Junk-sweep before every gate:** re-read written files; grep the
    standing junk markers before committing.
 
 ## Gotchas (carried)
+- **Editor typography/toolbar (0043):** inline code = `IconCode`, code
+  block = `IconCodeblock`; heading style is one icon-only Radix
+  `DropdownMenu` (Paragraph/Pilcrow + H1–H6); keep StarterKit heading
+  levels 1–6. Fonts in `frontend/public/fonts/` must stay byte-identical
+  to the published theme copies (no CDN); `.tiptap` mirrors `.sd-article`
+  content tokens, not the published shell. Tests need jsdom Range layout
+  polyfills for ProseMirror focus restoration.
 - **Page aliases (0041):** alias paths are docnames with at least two
   slug segments (`[a-z0-9-]+`); only a leaf `index` becomes `index-p`
   while ancestor `index` stays raw, and the grimoire master is

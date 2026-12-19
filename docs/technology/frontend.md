@@ -1,6 +1,6 @@
 # Frontend support matrix and dependency policy
 
-Last updated: 2026-12-18 / Ref: security baseline lock fixes
+Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043)
 
 ## Runtime and toolchain
 
@@ -48,9 +48,16 @@ Last updated: 2026-12-18 / Ref: security baseline lock fixes
   fetch.
 - `src/pages/` — login, dashboard, Athenaeum (grimoires + builds +
   publication settings), grimoire editor.
-- `src/editor/EditorSurface.tsx` — TipTap 3 starter-kit + image extension;
-  toolbar covers headings, marks, lists, quote, code, rule, link, image,
-  undo/redo. `Ctrl/Cmd+S` saves.
+- `src/editor/EditorSurface.tsx` — TipTap 3 starter-kit (heading levels
+  1–6) + image extension; toolbar covers marks, lists, quote, code, rule,
+  link, image, undo/redo. Inline code uses `IconCode` and code blocks use
+  `IconCodeblock`; text style is an icon-only Radix `DropdownMenu` trigger and
+  H1–H6 icon menu (Paragraph via Pilcrow). `Ctrl/Cmd+S` saves.
+- `public/fonts/` — byte-identical copies of the published theme's Inter
+  normal/italic variable woff2 faces + `OFL-Inter.txt`. `src/styles.css`
+  declares local `@font-face` rules and `.tiptap` typography mirroring the
+  published `.sd-article` content surface (Inter 17px/1.65, weight-800 H1–H6
+  scale, blockquote/code/pre/link/rule tokens); zero network.
 - `src/editor/TreePanel.tsx` — tree CRUD; `src/editor/HistoryPanel.tsx` —
   history detail + restore; `src/editor/media.ts` — canonical media URL ↔
   blob URL mapping so the editor never sends blob URLs to the API.
@@ -62,8 +69,9 @@ Last updated: 2026-12-18 / Ref: security baseline lock fixes
 
 `npm run lint`, `npm run format:check`, `npm run typecheck`,
 `npm test`, `npm run build`, and `npm audit --audit-level=high` all run in
-CI. Vitest covers slug/date helpers, media URL mapping/cleanup, and API
-auth refresh/error handling.
+CI. Vitest covers slug/date helpers, media URL mapping/cleanup, API auth
+refresh/error handling, tree rename guidance, editor toolbar/heading menu
+behavior, and published-typography/font parity (6 files / 27 tests).
 
 ## Browser support
 
@@ -87,7 +95,8 @@ auth refresh/error handling.
   low next quarter.
 - CycloneDX SBOM and license checks are release-gate requirements.
 - No CDN, remote fonts, remote scripts or runtime third-party assets; the
-  public theme vendors its own fonts/icons.
+  public theme vendors its own fonts/icons and the editorial frontend
+  vendors the same Inter faces locally (0043).
 - TypeScript is checked by `tsc --noEmit`; ESLint currently covers
   JavaScript/config only because `typescript-eslint 8.72.1` declares
   `typescript >=4.8.4 <6.1.0`. Revisit when that peer range widens.

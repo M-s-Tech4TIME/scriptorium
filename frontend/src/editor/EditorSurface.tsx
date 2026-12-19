@@ -1,3 +1,4 @@
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Editor } from "@tiptap/core";
 import Image from "@tiptap/extension-image";
 import { Placeholder } from "@tiptap/extensions";
@@ -8,15 +9,20 @@ import {
   IconBlockquote,
   IconBold,
   IconCode,
+  IconCodeblock,
   IconH1,
   IconH2,
   IconH3,
+  IconH4,
+  IconH5,
+  IconH6,
   IconItalic,
   IconLink,
   IconList,
   IconListNumbers,
   IconMinus,
   IconPhotoPlus,
+  IconPilcrow,
   IconStrikethrough,
   IconUnderline,
 } from "@tabler/icons-react";
@@ -35,6 +41,26 @@ const EMPTY_DOC = {
   type: "doc",
   content: [{ type: "paragraph" }],
 };
+
+const PARAGRAPH_OPTION = {
+  value: "paragraph",
+  label: "Paragraph",
+  level: null,
+  icon: IconPilcrow,
+} as const;
+
+const HEADING_OPTIONS = [
+  PARAGRAPH_OPTION,
+  { value: "1", label: "Heading 1", level: 1, icon: IconH1 },
+  { value: "2", label: "Heading 2", level: 2, icon: IconH2 },
+  { value: "3", label: "Heading 3", level: 3, icon: IconH3 },
+  { value: "4", label: "Heading 4", level: 4, icon: IconH4 },
+  { value: "5", label: "Heading 5", level: 5, icon: IconH5 },
+  { value: "6", label: "Heading 6", level: 6, icon: IconH6 },
+] as const;
+
+type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+type HeadingValue = (typeof HEADING_OPTIONS)[number]["value"];
 
 function ToolButton({
   label,
@@ -105,7 +131,7 @@ export function EditorSurface({
       editable: canEdit,
       extensions: [
         StarterKit.configure({
-          heading: { levels: [1, 2, 3, 4] },
+          heading: { levels: [1, 2, 3, 4, 5, 6] },
           link: {
             openOnClick: false,
             autolink: true,
@@ -196,43 +222,84 @@ export function EditorSurface({
     setLinkOpen(false);
   };
 
-  const headingLevel = editor?.isActive("heading", { level: 1 })
-    ? "1"
-    : editor?.isActive("heading", { level: 2 })
-      ? "2"
-      : editor?.isActive("heading", { level: 3 })
-        ? "3"
-        : "";
+  const activeHeading = editor?.isActive("heading")
+    ? (editor.getAttributes("heading").level as number | undefined)
+    : undefined;
+  const styleValue: HeadingValue =
+    activeHeading &&
+    HEADING_OPTIONS.some(({ value }) => value === String(activeHeading))
+      ? (String(activeHeading) as HeadingValue)
+      : "paragraph";
+  const currentStyle =
+    HEADING_OPTIONS.find(({ value }) => value === styleValue) ??
+    PARAGRAPH_OPTION;
+  const CurrentStyleIcon = currentStyle.icon;
+
+  const applyStyle = (value: string) => {
+    if (!editor) return;
+    if (value === "paragraph") {
+      editor.chain().focus().setParagraph().run();
+      return;
+    }
+    const level = Number(value);
+    if (level >= 1 && level <= 6) {
+      editor
+        .chain()
+        .focus()
+        .toggleHeading({ level: level as HeadingLevel })
+        .run();
+    }
+  };
 
   return (
     <div className="editor-shell">
       {canEdit && editor ? (
         <div className="editor-toolbar" role="toolbar" aria-label="Formatting">
           <div className="tool-group">
-            <select
-              className="tool-select"
-              aria-label="Text style"
-              value={headingLevel}
-              onChange={(event) => {
-                const value = event.target.value;
-                if (!value) {
-                  editor.chain().focus().setParagraph().run();
-                } else {
-                  editor
-                    .chain()
-                    .focus()
-                    .toggleHeading({
-                      level: Number(value) as 1 | 2 | 3,
-                    })
-                    .run();
-                }
-              }}
-            >
-              <option value="">Paragraph</option>
-              <option value="1">Heading 1</option>
-              <option value="2">Heading 2</option>
-              <option value="3">Heading 3</option>
-            </select>
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger asChild>
+                <button
+                  type="button"
+                  className="heading-trigger"
+                  aria-label="Text style"
+                  title={currentStyle.label}
+                >
+                  <CurrentStyleIcon size={18} aria-hidden="true" />
+                </button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content
+                  className="heading-menu-content"
+                  align="start"
+                  sideOffset={4}
+                  aria-label="Text style"
+                  onCloseAutoFocus={(event) => {
+                    event.preventDefault();
+                    if (editor && !editor.isDestroyed) editor.commands.focus();
+                  }}
+                >
+                  <DropdownMenu.RadioGroup
+                    value={styleValue}
+                    onValueChange={applyStyle}
+                  >
+                    {HEADING_OPTIONS.map((option) => {
+                      const OptionIcon = option.icon;
+                      return (
+                        <DropdownMenu.RadioItem
+                          key={option.value}
+                          value={option.value}
+                          className="heading-menu-item"
+                          aria-label={option.label}
+                          title={option.label}
+                        >
+                          <OptionIcon size={18} aria-hidden="true" />
+                        </DropdownMenu.RadioItem>
+                      );
+                    })}
+                  </DropdownMenu.RadioGroup>
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
           </div>
           <div className="tool-group">
             <ToolButton
@@ -273,35 +340,6 @@ export function EditorSurface({
           </div>
           <div className="tool-group">
             <ToolButton
-              label="Heading 1"
-              active={editor.isActive("heading", { level: 1 })}
-              onClick={() =>
-                editor.chain().focus().toggleHeading({ level: 1 }).run()
-              }
-            >
-              <IconH1 size={18} />
-            </ToolButton>
-            <ToolButton
-              label="Heading 2"
-              active={editor.isActive("heading", { level: 2 })}
-              onClick={() =>
-                editor.chain().focus().toggleHeading({ level: 2 }).run()
-              }
-            >
-              <IconH2 size={18} />
-            </ToolButton>
-            <ToolButton
-              label="Heading 3"
-              active={editor.isActive("heading", { level: 3 })}
-              onClick={() =>
-                editor.chain().focus().toggleHeading({ level: 3 }).run()
-              }
-            >
-              <IconH3 size={18} />
-            </ToolButton>
-          </div>
-          <div className="tool-group">
-            <ToolButton
               label="Bullet list"
               active={editor.isActive("bulletList")}
               onClick={() => editor.chain().focus().toggleBulletList().run()}
@@ -327,7 +365,7 @@ export function EditorSurface({
               active={editor.isActive("codeBlock")}
               onClick={() => editor.chain().focus().toggleCodeBlock().run()}
             >
-              <IconCode size={17} />
+              <IconCodeblock size={17} />
             </ToolButton>
             <ToolButton
               label="Horizontal rule"

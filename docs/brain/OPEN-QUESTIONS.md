@@ -1,6 +1,6 @@
 # OPEN-QUESTIONS
 
-Last updated: 2026-12-18 / Ref: M5 decisions Q-M5-A…M resolved (0042); implementation paused for editorial-panel review
+Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043); M5 paused
 
 | ID | Question | Blocks | Asked |
 |---|---|---|---|
@@ -125,6 +125,12 @@ code, package metadata, workflow, or dependency pin has changed.
 Deferred/separate: static signed APT/YUM repository, arm64, openSUSE
 Leap 16.x/Ubuntu 26.04/RHEL 10, cosign, `debsigs`, Sphinx HTML admin
 guide, Redis replacement.
+
+**Editorial-panel review (2026-12-19):** feedback batch 1 is implemented
+as decision 0043 (distinct code icons, icon-only Paragraph + H1–H6 heading
+menu, frontend-local Inter + published `.tiptap` typography parity). No new
+question is open; M5 implementation remains paused under 0042 until the
+owner resumes it.
 
 **Backup/restore (Q-BK-A…E, asked 2026-10-31): RESOLVED by owner
 2026-11-01 (A1/B3/C1/D1/E1, decision 0039) and implemented.** Editorial

@@ -1,6 +1,6 @@
 # DECISIONS-INDEX
 
-Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation paused
+Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043); M5 paused
 
 | ID | One-line | Status | Date | Approver |
 |---|---|---|---|---|
@@ -46,8 +46,9 @@ Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation pau
 | 0040 | Server move/first-run + built-in TLS (Q-SM-A…E/G…M = A1/B1/C1/D2/E1/G1/H1/I1/J2/K1/L1/M1; revised F = F-A1…F-L1; O1 ownership): shared no-shell-eval config, CLI setup/migrate/user/backup export/restore/verify, strict-name move restore (API keeps auto-suffix), native HTTPS 443 + HTTP→HTTPS 308, local ECDSA P-384 CA + P-256 leaf, TLS 1.2/1.3 ECDHE+AEAD, daily renewal/5 versions/import/rollback/prune/HSTS, `cryptography` + `uvicorn-worker`, all app paths `scriptorium:scriptorium` except systemd/package metadata, external PG data, and `ca.key` (`root:root 0600`) | accepted | 2026-11-03 (implemented 2026-11-04) | owner |
 | 0041 | Page-level path aliases (amends 0036 B1): automatic transactional alias history for node slug rename, node re-parent (subtree), and grimoire slug rename (incl. book master); cross-Athenaeum move drops old-site aliases and creates none on target; `latest`/`stable` relative `308` fallback after auth/real-file miss with same-artifact target existence check, query preservation, flattened chains, and 0036 headers; numbered `/b/{n}/` immutable; no manual alias API/UI, no page tombstones, deletion cascades, freed paths reusable/retargetable; backup/restore optional `page_aliases` field + CLI verify; rename-dialog hint only | accepted | 2026-12-18 | owner |
 | 0042 | M5 signed package pipeline + hardening (Q-M5-A…M = A1/B1/C1/D1/E1/F1/G1/H1/I1/J1/K1/L1/M1): Ed25519 offline primary + protected `release` Environment signing subkey; `VERSION` + bump sync + annotated `vX.Y.Z` tags + env approval (first `v0.1.0`); CycloneDX 1.6 SBOMs via cyclonedx-py/npm+syft+cyclonedx-cli; Redis RSALv2 + blocking license allowlist; GitHub SLSA attestations; lintian/rpmlint fail on errors+warnings with expiring allowlist; distro baseline amended to Ubuntu 24.04 LTS, Debian 13, Rocky 9/RHEL 9 proxy, Fedora 45 with self-built systemd containers + PGDG PG18; GitHub Releases only; amd64 only; `docs/admin/*.md` guide packaged; GPG-signed `SHA256SUMS` + `rpm --checksig` RPM headers; pinned latest tools/actions SHA-pinned; full matrix every push/PR with caching. Accepted 2026-12-18; **implementation not started — paused pending owner editorial-panel review** | accepted (implementation paused) | 2026-12-18 | owner |
+| 0043 | Editorial panel feedback batch 1: inline code vs code block use different but related Tabler icons (`IconCode`/`IconCodeblock`); repetitive H1–H3 buttons/native select removed and heading style becomes icon-only Radix dropdown (Paragraph/Pilcrow + H1–H6); heading levels extended to H1–H6; Inter vendored locally in frontend and `.tiptap` typography mirrored to published `.sd-article` (fonts/weights/sizes/spacing/blockquote/code/pre/link/rule); M5 remains paused under 0042 | accepted | 2026-12-19 | owner |
 
-Full records: `docs/decisions/0001-*.md` … `0042-*.md`.
+Full records: `docs/decisions/0001-*.md` … `0043-*.md`.
 Pending: none.
 
-Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation paused
+Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043); M5 paused

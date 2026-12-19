@@ -1,10 +1,10 @@
 # Roadmap — phases + gates (Q23)
 
-Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation paused
+Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043); M5 paused
 
 - **M0 Foundation:** docs/brain/AGENTS, pins/locks, CI skeleton, nfpm skeleton, dev compose. Gate: all green.
 - **M1 Core data + auth:** migrations, RBAC, audit. Gate: IDOR tests.
-- **M2 Editor↔source:** TipTap v1 + RST/MyST export + round-trip suite. Gate: zero-warning suite. **Editor/content completion (2026-10-31):** React editor app (auth, dashboard, Athenaeum/build panel, tree, TipTap surface, history restore, single-file RST/MyST import), media images/GIF upload + authenticated preview + build copying, and `GET /auth/me`; frontend typecheck/build/lint/format/Vitest gates added to CI.
+- **M2 Editor↔source:** TipTap v1 + RST/MyST export + round-trip suite. Gate: zero-warning suite. **Editor/content completion (2026-10-31):** React editor app (auth, dashboard, Athenaeum/build panel, tree, TipTap surface, history restore, single-file RST/MyST import), media images/GIF upload + authenticated preview + build copying, and `GET /auth/me`; frontend typecheck/build/lint/format/Vitest gates added to CI. **Editorial-panel review feedback batch 1 (0043, 2026-12-19):** distinct inline-code/code-block icons; icon-only Radix heading menu (Paragraph + H1–H6) with heading levels expanded to 1–6; Inter vendored in `frontend/public/fonts/` and `.tiptap` typography mirrored to the published `.sd-article` content surface; M5 remains paused.
 - **M3 Structure/TOC UX:** tree CRUD/reorder/nest + toctree/conf.py gen. Gate: UX acceptance.
 - **M4 Build+serve+theme:** Celery → sandboxed Sphinx → artifacts + own
   Scriptorium theme. **C1–C4 complete/pushed 2026-10-24 (`1add6c8`, CI ×3):** build design/sandbox,

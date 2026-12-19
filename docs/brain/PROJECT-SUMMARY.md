@@ -1,6 +1,6 @@
 # PROJECT-SUMMARY (brain map, not a copy)
 
-Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation paused
+Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043); M5 paused
 
 - **What:** Scriptorium — self-hosted docs platform. Browser WYSIWYG (TipTap) → valid
   Sphinx source (RST default, MyST opt-in) → sandboxed background build → served HTML.
@@ -117,6 +117,13 @@ Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation pau
   docs-only commit `557d889`; all three workflows green on `557d889`
   (lint-type-test `50332503518`, security `50332503382`, packaging
   `50332503484`); `main` fast-forwarded to final `dev` closeout commit.
+  While M5 remains paused for owner editorial-panel review, feedback
+  batch 1 (0043, 2026-12-19) is implemented: distinct inline-code/code-block
+  icons; icon-only Radix heading menu (Paragraph + H1–H6) with heading
+  levels 1–6; byte-identical Inter normal/italic woff2 + OFL vendored in
+  `frontend/public/fonts/`; `.tiptap` typography mirrored to the published
+  `.sd-article` content surface. Frontend gates pass (6 files / 27 tests);
+  M5 implementation remains paused under 0042.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere

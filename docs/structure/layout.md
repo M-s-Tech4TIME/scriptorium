@@ -1,6 +1,6 @@
 # Layout + naming (monorepo under scriptorium/, decision 0012)
 
-Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
+Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043)
 
 Repo root contains only `scriptorium/` (+ `.git`). All work happens under `scriptorium/`.
 
@@ -9,7 +9,7 @@ project-scriptorium/
 └── scriptorium/
     ├── AGENTS.md  project-details.md  docker-compose.yml
     ├── backend/ (FastAPI: app/{routers,schemas,models,convert,sphinx,serving,worker,backup,tls}/ alembic/ tests/ pyproject.toml typings/)
-    ├── frontend/ (React+TS+TipTap: src/{editor,components,pages}/ package.json tsconfig.json)
+    ├── frontend/ (React+TS+TipTap: src/{editor,components,pages}/ public/fonts/ package.json tsconfig.json)
     ├── packaging/ (nfpm.yaml; build-requirements.{in,lock}; config.env.example;
     │   systemd/scriptorium-{web,worker,redis,redirect,tls-renew}.service + scriptorium-tls-renew.timer;
     │   scripts/{build-app-venv,build-venv,postinst,prerm})

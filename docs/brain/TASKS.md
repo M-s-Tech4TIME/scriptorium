@@ -1,8 +1,16 @@
 # TASKS
 
-Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation paused
+Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043); M5 paused
 
 ## In progress (max 1–2)
+- [x] Editorial panel feedback batch 1 (0043, 2026-12-19): distinct inline
+      code/code block icons; removed repetitive H1–H3 buttons/native select
+      for an icon-only Radix Paragraph + H1–H6 dropdown; heading levels
+      1–6; frontend-local byte-identical Inter woff2 + OFL and `.tiptap`
+      typography parity with published `.sd-article`; tests
+      `EditorSurface.test.tsx` + `typography.test.ts`; local frontend gates
+      pass (6 files / 27 tests), staging browser verified, docs validator
+      passes. M5 remains paused; CI closeout recorded after push.
 - [x] M5 planning/decisions (0042, 2026-12-18): owner approved Q-M5-A…M
       as recommended (Ed25519 offline primary + protected `release`
       Environment signing subkey; `VERSION` + annotated `vX.Y.Z` tags
@@ -22,7 +30,8 @@ Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation pau
       `50332503518`, security `50332503382`, packaging `50332503484`);
       `main` fast-forwarded to final `dev` closeout commit.
 - [ ] **M5 implementation — PAUSED** (not blocked by a question; owner
-      paused to review the already-built editorial panel first). Resume
+      paused to review the already-built editorial panel; feedback batch 1
+      is complete in 0043, await further batches/explicit resume). Resume
       from `docs/roadmap/m5-packaging-plan.md` + decision 0042 after
       owner-side GitHub `release` Environment, signing subkey, public
       key/fingerprint, and `v*` tag protection are confirmed. Then:
@@ -60,6 +69,9 @@ Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation pau
   only the per-Athenaeum SEO controls are future.
 
 ## Todo (next phases)
+- [ ] Continue the owner's editorial-panel review feedback batches
+      (batch 1 complete in 0043); implement each approved batch and keep
+      M5 paused until the owner explicitly resumes it.
 - [ ] M5 implementation (approved 0042; paused pending editorial-panel
       review): signed package pipeline + hardening + admin guide per
       `docs/roadmap/m5-packaging-plan.md`.
