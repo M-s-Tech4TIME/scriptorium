@@ -68,6 +68,11 @@ vocabulary/copy (Athenaeum/Grimoire/chapter/folio).
   bodies carrying both `parent_id` and `position`; keyboard move mode
   Space grab/arrow selection/live announcements/Enter drop/Escape cancel/
   focus return. Scratch drag-lab athenaeums were deleted afterward.
+- Implementation commit `b95c8fb` pushed to `dev`; all three workflows
+  green on `b95c8fb` (lint-type-test `50443638111`, security
+  `50443638824`, packaging `50443638184`); brain closeout committed and
+  `main` fast-forwarded (ff-only) to final closeout commit; M5 remains
+  paused.
 
 ## Observations outside this batch
 

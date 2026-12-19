@@ -31,8 +31,11 @@ Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044); M5 paus
   before/inside/after/root-end + auto-expand + overlay + PATCH payloads,
   keyboard move mode/drop/cancel/focus return. Decision 0044, changelog,
   frontend docs/module notes, structure/onboarding/roadmap/history/docs
-  index updated. M5 remains paused under 0042. CI closeout recorded after
-  push.
+  index updated. M5 remains paused under 0042. Implementation commit
+  `b95c8fb`; all three workflows green on `b95c8fb` (lint-type-test
+  `50443638111`, security `50443638824`, packaging `50443638184`); brain
+  closeout committed and `main` fast-forwarded (ff-only) to the final
+  `dev` closeout commit.
 
 - **Editorial panel feedback batch 1 (0043, 2026-12-19):** owner feedback
   during editorial-panel review implemented. `frontend/src/editor/EditorSurface.tsx`:

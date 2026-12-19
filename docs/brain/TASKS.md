@@ -15,8 +15,11 @@ Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044); M5 paus
       `EditorSurface.test.tsx`, backend combined reparent+position
       regression. Local gates: frontend **8 files / 53 tests** etc. pass,
       backend ruff/format/mypy + tree tests pass, staging browser
-      verified; docs validator passes. M5 remains paused; commit/CI
-      closeout recorded in the brain closeout commit.
+      verified; docs validator passes. M5 remains paused; implementation
+      commit `b95c8fb`, all three workflows green on `b95c8fb` (lint-type-test
+      `50443638111`, security `50443638824`, packaging `50443638184`);
+      brain closeout committed and `main` fast-forwarded (ff-only) to
+      final `dev` closeout commit.
 - [x] Editorial panel feedback batch 1 (0043, 2026-12-19): distinct inline
       code/code block icons; removed repetitive H1–H3 buttons/native select
       for an icon-only Radix Paragraph + H1–H6 dropdown; heading levels

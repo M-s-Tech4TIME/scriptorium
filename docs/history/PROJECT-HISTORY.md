@@ -80,7 +80,7 @@ icon-only back link to the parent athenaeum; and editorial vocabulary
 | 2026-12-18 | Page-level path aliases | 0041 | `4e1bf16` + `0a4685f` | Migration `0011pagealiases`, automatic alias history, `latest`/`stable` relative `308` fallback, backup/restore/verify support |
 | 2026-12-18 | M5 packaging/hardening decisions | 0042 | `557d889` | Q-M5-A…M rulings + plan recorded; 0002 distro baseline refreshed; implementation paused pending owner editorial-panel review |
 | 2026-12-19 | Editorial panel feedback batch 1 | 0043 | `e8773eb` | Distinct code/code-block icons, icon-only H1–H6 heading menu, heading levels 1–6, frontend-vendored Inter + published `.tiptap` typography parity; M5 remains paused |
-| 2026-12-19 | Editorial panel feedback batch 2 | 0044 | implementation on `dev` | Standalone Paragraph button beside icon-only H1–H6 menu, dnd-kit drag/drop + keyboard tree organization, icon-only athenaeum back link, editorial vocabulary; dnd-kit pins; M5 remains paused |
+| 2026-12-19 | Editorial panel feedback batch 2 | 0044 | `b95c8fb` | Standalone Paragraph button beside icon-only H1–H6 menu, dnd-kit drag/drop + keyboard tree organization, icon-only athenaeum back link, editorial vocabulary; dnd-kit pins; M5 remains paused |
 
 Every tranche above was committed with docs/brain updates and, from
 Rule 7 onward, verified green in all three CI workflows before the next
@@ -448,8 +448,11 @@ plus the lockfiles.
   byte-identical (0013). M5 implementation remains paused pending owner
   editorial-panel review.
 - After `e3b216b`, editorial-panel feedback batch 2 (0044) is implemented
-  on `dev` (implementation commit and CI closeout details recorded in the
-  brain closeout commit). Dependencies added: exact dnd-kit pins
+  in `b95c8fb` on `dev`. All three workflows are green on `b95c8fb`
+  (lint-type-test `50443638111`, security `50443638824`, packaging
+  `50443638184`); brain closeout is committed and `main` is fast-forwarded
+  (ff-only) to the final `dev` closeout commit, so both branches are
+  byte-identical (0013). Dependencies added: exact dnd-kit pins
   `@dnd-kit/core@6.3.1`, `@dnd-kit/sortable@10.0.0`,
   `@dnd-kit/utilities@3.2.2` (MIT). M5 implementation remains paused
   pending owner editorial-panel review.

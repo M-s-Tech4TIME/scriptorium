@@ -132,8 +132,11 @@ Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044); M5 paus
   link to the parent athenaeum; editorial vocabulary (Athenaeum/Grimoire/
   chapter/folio) and approved copy; exact `@dnd-kit/core@6.3.1`,
   `@dnd-kit/sortable@10.0.0`, `@dnd-kit/utilities@3.2.2` (MIT) pins.
-  Frontend gates pass (8 files / 53 tests); `main`/CI closeout recorded
-  in the brain closeout commit. M5 implementation remains paused under 0042.
+  Frontend gates pass (8 files / 53 tests). Pushed as `b95c8fb`; all
+  three workflows green on `b95c8fb` (lint-type-test `50443638111`,
+  security `50443638824`, packaging `50443638184`); `main` fast-forwarded
+  to the final `dev` closeout commit. M5 implementation remains paused
+  under 0042.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere

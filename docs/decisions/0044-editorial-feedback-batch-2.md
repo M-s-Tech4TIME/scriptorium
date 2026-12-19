@@ -1,6 +1,6 @@
 # 0044 — Editorial panel feedback batch 2: Paragraph control, drag-and-drop organization, back control, editorial vocabulary
 
-- **Status:** accepted and implemented
+- **Status:** accepted and implemented (implementation commit `b95c8fb`)
 - **Decided:** 2026-12-19 (owner feedback delivered during editorial-panel review)
 - **Scope:** editorial panel toolbar/tree/header interactions and editorial UI
   vocabulary across the frontend. M5 implementation remains paused under
@@ -165,7 +165,10 @@ user-facing editorial copy.
   move); keyboard move mode (Space grab, arrow target/placement selection,
   live-region messages, drop inside, Escape cancel, focus return); two
   scratch athenaeums created for verification were removed afterward.
-- CI and closeout details are recorded in the brain closeout commit.
+- Implementation commit `b95c8fb` pushed to `dev`; all three workflows
+  are green on `b95c8fb` (lint-type-test `50443638111`, security
+  `50443638824`, packaging `50443638184`); brain closeout committed on
+  `dev` and `main` fast-forwarded (ff-only) to the final closeout commit.
 
 ## Disclosures and limits
 

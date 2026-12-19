@@ -148,9 +148,11 @@ backend edit is regression test
   heading menu, pointer drag reorder/nest/root-end/auto-expand/overlay/
   focus return/PATCH payloads, and keyboard move mode drop/cancel/focus
   return. Scratch drag-lab athenaeums removed after verification.
-- **CI and closeout:** recorded in the brain closeout commit after push
-  (all three workflows must be green on the implementation commit;
-  then ff-only `main`).
+- **CI and closeout:** implementation commit `b95c8fb` pushed to `dev`;
+  all three workflows green on `b95c8fb` (lint-type-test `50443638111`,
+  security `50443638824`, packaging `50443638184`); brain closeout
+  committed and `main` fast-forwarded (ff-only) to the final `dev`
+  closeout commit.
 - **Next:** await the owner's next editorial-panel feedback batch; keep
   M5 implementation paused until the owner explicitly resumes it.
 
