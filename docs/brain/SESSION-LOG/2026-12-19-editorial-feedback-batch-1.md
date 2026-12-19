@@ -43,8 +43,11 @@ published site's typography in the editor content surface.
   trigger icon update, focus restoration, Undo back to H1, and local Inter
   normal/italic font loading. Only pre-existing `/favicon.ico` 404 (plus
   staging auth noise) observed.
-- CI closeout is recorded with the final `dev` closeout commit; M5
-  implementation remains paused.
+- Implementation committed and pushed as `e8773eb`; all three workflows
+  green on `e8773eb` (lint-type-test `50435326790`, security `50435326783`,
+  packaging `50435326787`). Brain closeout committed on `dev` and `main`
+  fast-forwarded (ff-only) to the final closeout commit; M5 implementation
+  remains paused.
 
 ## Observations outside this batch
 

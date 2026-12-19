@@ -122,8 +122,11 @@ Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043); M5 paus
   icons; icon-only Radix heading menu (Paragraph + H1–H6) with heading
   levels 1–6; byte-identical Inter normal/italic woff2 + OFL vendored in
   `frontend/public/fonts/`; `.tiptap` typography mirrored to the published
-  `.sd-article` content surface. Frontend gates pass (6 files / 27 tests);
-  M5 implementation remains paused under 0042.
+  `.sd-article` content surface. Frontend gates pass (6 files / 27 tests).
+  Pushed as `e8773eb`; all three workflows green on `e8773eb` (lint-type-test
+  `50435326790`, security `50435326783`, packaging `50435326787`); `main`
+  fast-forwarded to the final `dev` closeout commit. M5 implementation
+  remains paused under 0042.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere

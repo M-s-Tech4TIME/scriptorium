@@ -54,7 +54,10 @@ remains paused.
   restore, Undo back to H1, and local Inter normal/italic loading. The only
   non-auth console error observed is the pre-existing missing `/favicon.ico`
   404.
-- CI closeout is recorded after push in `docs/brain/` and this changelog.
+- CI green on implementation commit `e8773eb`: lint-type-test
+  `50435326790`, security `50435326783`, packaging `50435326787`. Brain
+  closeout was committed on `dev` and `main` was fast-forwarded (ff-only) to
+  the final closeout commit so both branches are byte-identical.
 
 ## Known limits / next
 

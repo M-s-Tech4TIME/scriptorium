@@ -1,6 +1,6 @@
 # 0043 — Editorial panel feedback batch 1: distinct code icons, icon-only H1–H6 heading menu, Inter/theme typography parity
 
-- **Status:** accepted and implemented
+- **Status:** accepted and implemented (implementation commit `e8773eb`)
 - **Decided:** 2026-12-19 (owner feedback delivered during editorial-panel review)
 - **Scope:** editorial toolbar controls and `.tiptap` document-content typography.
   M5 implementation remains paused under decision 0042; no backend, conversion,
@@ -86,7 +86,10 @@ own spacing/spelling rather than previewing the published site.
   editor focus, and Undo returns the document to H1. Inter normal/italic
   requests load from `/fonts/`; the only observed console error not caused by
   staging auth noise is the pre-existing missing `/favicon.ico` 404.
-- CI and final closeout details are recorded in the brain closeout commit.
+- CI green on `e8773eb`: lint-type-test run `50435326790`, security run
+  `50435326783`, packaging run `50435326787`. `dev` was then closed out with
+  the brain closeout commit and `main` fast-forwarded (ff-only) to it so both
+  branches are byte-identical.
 
 ## Disclosures and limits
 

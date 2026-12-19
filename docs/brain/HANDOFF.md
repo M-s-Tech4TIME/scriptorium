@@ -116,7 +116,11 @@ theme change.
   documented moderate minimatch advisories unchanged); docs validator
   passes; staging browser verified icons, heading menu H1–H6, focus
   restore/undo, and local Inter loading (pre-existing `/favicon.ico` 404
-  only). CI closeout recorded after push.
+  only).
+- **CI and closeout:** implementation commit `e8773eb` pushed to `dev`; all
+  three workflows green on `e8773eb` (lint-type-test `50435326790`, security
+  `50435326783`, packaging `50435326787`); brain closeout committed and
+  `main` fast-forwarded (ff-only) to the final `dev` closeout commit.
 - **Next:** await the owner's next editorial-panel feedback batch; keep M5
   implementation paused until the owner explicitly resumes it.
 

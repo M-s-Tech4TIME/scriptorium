@@ -73,7 +73,7 @@ typography mirrored to the published `.sd-article` surface.
 | 2026-11-04 | Server move/first-run + built-in TLS | 0040 | `f7f6d06`, `09850d6` | CLI first-run/move/verify, shared config, native HTTPS + redirect, local CA lifecycle, ownership/sandbox, runbooks |
 | 2026-12-18 | Page-level path aliases | 0041 | `4e1bf16` + `0a4685f` | Migration `0011pagealiases`, automatic alias history, `latest`/`stable` relative `308` fallback, backup/restore/verify support |
 | 2026-12-18 | M5 packaging/hardening decisions | 0042 | `557d889` | Q-M5-A…M rulings + plan recorded; 0002 distro baseline refreshed; implementation paused pending owner editorial-panel review |
-| 2026-12-19 | Editorial panel feedback batch 1 | 0043 | this tranche | Distinct code/code-block icons, icon-only H1–H6 heading menu, heading levels 1–6, frontend-vendored Inter + published `.tiptap` typography parity; M5 remains paused |
+| 2026-12-19 | Editorial panel feedback batch 1 | 0043 | `e8773eb` | Distinct code/code-block icons, icon-only H1–H6 heading menu, heading levels 1–6, frontend-vendored Inter + published `.tiptap` typography parity; M5 remains paused |
 
 Every tranche above was committed with docs/brain updates and, from
 Rule 7 onward, verified green in all three CI workflows before the next
@@ -429,8 +429,11 @@ plus the lockfiles.
   **M5 implementation is paused** pending owner editorial-panel review:
   no code, workflow, package metadata, or pin changed.
 - After `c8ff104`, editorial-panel feedback batch 1 (0043) is implemented
-  on `dev` in this tranche; CI closeout is recorded in the final `dev`
-  closeout commit. M5 implementation remains paused pending owner
+  in `e8773eb` on `dev`. All three workflows are green on `e8773eb`
+  (lint-type-test `50435326790`, security `50435326783`, packaging
+  `50435326787`); brain closeout is committed and `main` is fast-forwarded
+  (ff-only) to the final `dev` closeout commit, so both branches are
+  byte-identical (0013). M5 implementation remains paused pending owner
   editorial-panel review.
 - Before this tranche: `dev` `c8ff104`, `main` `c8ff104`.
 - Release promotion is ff-only; never rewrite `main`. Feature work lands

@@ -10,7 +10,10 @@ Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043); M5 paus
       typography parity with published `.sd-article`; tests
       `EditorSurface.test.tsx` + `typography.test.ts`; local frontend gates
       pass (6 files / 27 tests), staging browser verified, docs validator
-      passes. M5 remains paused; CI closeout recorded after push.
+      passes. M5 remains paused; implementation commit `e8773eb`, all three
+      workflows green on `e8773eb` (lint-type-test `50435326790`, security
+      `50435326783`, packaging `50435326787`); brain closeout committed and
+      `main` fast-forwarded (ff-only) to final `dev` closeout commit.
 - [x] M5 planning/decisions (0042, 2026-12-18): owner approved Q-M5-A…M
       as recommended (Ed25519 offline primary + protected `release`
       Environment signing subkey; `VERSION` + annotated `vX.Y.Z` tags

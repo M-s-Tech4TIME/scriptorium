@@ -25,7 +25,10 @@ Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043); M5 paus
   loading (only pre-existing `/favicon.ico` 404). Decision 0043, changelog,
   NOTICE, frontend docs/module notes, structure/onboarding/roadmap/history
   updated. No backend/conversion/schema/theme/package/lockfile change. M5
-  remains paused under 0042; CI closeout recorded after push.
+  remains paused under 0042. Implementation commit `e8773eb`; all three
+  workflows green on `e8773eb` (lint-type-test `50435326790`, security
+  `50435326783`, packaging `50435326787`); brain closeout committed and
+  `main` fast-forwarded (ff-only) to the final `dev` closeout commit.
 
 - **M5 planning/decisions (0042, 2026-12-18) — approved, NOT implemented,
   paused for owner editorial-panel review:** owner approved all
