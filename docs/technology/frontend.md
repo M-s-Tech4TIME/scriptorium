@@ -1,6 +1,6 @@
 # Frontend support matrix and dependency policy
 
-Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043)
+Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044)
 
 ## Runtime and toolchain
 
@@ -25,6 +25,9 @@ Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043)
 | Item | Pin | Notes |
 |---|---|---|
 | TipTap | 3.32.1 | Headless editor; JSON canonical `tiptap@1` |
+| `@dnd-kit/core` | 6.3.1 | MIT; tree drag/drop coordination, overlay, drop sensors |
+| `@dnd-kit/sortable` | 10.0.0 | MIT; pinned with dnd-kit set (0044) |
+| `@dnd-kit/utilities` | 3.2.2 | MIT; pinned with dnd-kit set (0044) |
 | React Router | 8.5.1 | Routing |
 | TanStack Query | 5.105.0 | Server state |
 | React Hook Form | 7.91.0 | Forms |
@@ -51,27 +54,43 @@ Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043)
 - `src/editor/EditorSurface.tsx` — TipTap 3 starter-kit (heading levels
   1–6) + image extension; toolbar covers marks, lists, quote, code, rule,
   link, image, undo/redo. Inline code uses `IconCode` and code blocks use
-  `IconCodeblock`; text style is an icon-only Radix `DropdownMenu` trigger and
-  H1–H6 icon menu (Paragraph via Pilcrow). `Ctrl/Cmd+S` saves.
+  `IconCodeblock`; a standalone icon-only `Paragraph` (Pilcrow) button with
+  `aria-pressed` sits beside an icon-only `"Heading level"` Radix
+  `DropdownMenu` that lists H1–H6 only (generic `IconHeading` trigger in
+  paragraphs; active `Hn` trigger in headings; editor focus restored on
+  close). `Ctrl/Cmd+S` saves.
 - `public/fonts/` — byte-identical copies of the published theme's Inter
   normal/italic variable woff2 faces + `OFL-Inter.txt`. `src/styles.css`
   declares local `@font-face` rules and `.tiptap` typography mirroring the
   published `.sd-article` content surface (Inter 17px/1.65, weight-800 H1–H6
   scale, blockquote/code/pre/link/rule tokens); zero network.
-- `src/editor/TreePanel.tsx` — tree CRUD; `src/editor/HistoryPanel.tsx` —
-  history detail + restore; `src/editor/media.ts` — canonical media URL ↔
-  blob URL mapping so the editor never sends blob URLs to the API.
+- `src/editor/TreePanel.tsx` — tree CRUD plus dnd-kit pointer/touch drag
+  organization (visible grip handles when editing, overlay, three drop zones
+  per row, root-end drop area, collapsed-target auto-expand), custom keyboard
+  move mode (Space/Enter grab, arrows select target/placement, Enter/Space
+  drop, Escape cancel, focus return, live-region announcements), and
+  optimistic move mutation with rollback/error banner; `src/editor/treeMove.ts`
+  holds the pure tree move/visible-flatten helpers. Tree heading is
+  `"Contents"`; chapter/folio copy is kind-aware.
+- `src/editor/HistoryPanel.tsx` — history detail + restore;
+  `src/editor/media.ts` — canonical media URL ↔ blob URL mapping so the
+  editor never sends blob URLs to the API.
 - `src/pages/GrimoirePage.tsx` — document load/save with
   `expected_version`, 409 conflict reload/overwrite, single-file
-  RST/MyST import, source preview, unsaved-change guard, history restore.
+  RST/MyST import, source preview, unsaved-change guard, history restore;
+  icon-only `.back-link` back to the parent athenaeum (`"Back to
+  athenaeum"`), dynamic chapter/folio loading/discard/error copy, and
+  editorial vocabulary across dashboard/Athenaeum/backup/auth screens.
 
 ## Gates
 
 `npm run lint`, `npm run format:check`, `npm run typecheck`,
 `npm test`, `npm run build`, and `npm audit --audit-level=high` all run in
 CI. Vitest covers slug/date helpers, media URL mapping/cleanup, API auth
-refresh/error handling, tree rename guidance, editor toolbar/heading menu
-behavior, and published-typography/font parity (6 files / 27 tests).
+refresh/error handling, tree rename guidance/move helpers/keyboard move
+mode/rollback, editor toolbar/heading menu behavior,
+published-typography/font parity, and grimoire back/loading copy (8 files /
+53 tests).
 
 ## Browser support
 
@@ -87,6 +106,7 @@ behavior, and published-typography/font parity (6 files / 27 tests).
 ## Security and upgrade policy
 
 - `package-lock.json` is committed; every direct dependency is an exact pin.
+  dnd-kit packages (0044) are MIT; no NOTICE change was required.
 - `npm audit --audit-level=high` is blocking in CI and the security workflow.
   A dev-only moderate `minimatch` advisory remains through ESLint 10.13.0;
   its fix requires ESLint 10.17.0, which is outside the approved pins.

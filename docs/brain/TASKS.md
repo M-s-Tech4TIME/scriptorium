@@ -1,8 +1,22 @@
 # TASKS
 
-Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043); M5 paused
+Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044); M5 paused
 
 ## In progress (max 1–2)
+- [x] Editorial panel feedback batch 2 (0044, 2026-12-19): standalone
+      Paragraph (Pilcrow, `aria-pressed`) button beside icon-only
+      `Heading level` H1–H6 menu; dnd-kit pointer/touch tree drag +
+      explicit keyboard move mode for chapters/folios with optimistic
+      single-PATCH moves/rollback; icon-only `Back to athenaeum` link;
+      Athenaeum/Grimoire/chapter/folio vocabulary and approved copy;
+      pins `@dnd-kit/core@6.3.1`, `@dnd-kit/sortable@10.0.0`,
+      `@dnd-kit/utilities@3.2.2`; tests `treeMove.test.ts`,
+      `GrimoirePage.test.tsx`, expanded `TreePanel.test.tsx` /
+      `EditorSurface.test.tsx`, backend combined reparent+position
+      regression. Local gates: frontend **8 files / 53 tests** etc. pass,
+      backend ruff/format/mypy + tree tests pass, staging browser
+      verified; docs validator passes. M5 remains paused; commit/CI
+      closeout recorded in the brain closeout commit.
 - [x] Editorial panel feedback batch 1 (0043, 2026-12-19): distinct inline
       code/code block icons; removed repetitive H1–H3 buttons/native select
       for an icon-only Radix Paragraph + H1–H6 dropdown; heading levels
@@ -33,8 +47,9 @@ Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043); M5 paus
       `50332503518`, security `50332503382`, packaging `50332503484`);
       `main` fast-forwarded to final `dev` closeout commit.
 - [ ] **M5 implementation — PAUSED** (not blocked by a question; owner
-      paused to review the already-built editorial panel; feedback batch 1
-      is complete in 0043, await further batches/explicit resume). Resume
+      paused to review the already-built editorial panel; feedback
+      batches 1–2 are complete in 0043–0044, await further batches/explicit
+      resume). Resume
       from `docs/roadmap/m5-packaging-plan.md` + decision 0042 after
       owner-side GitHub `release` Environment, signing subkey, public
       key/fingerprint, and `v*` tag protection are confirmed. Then:
@@ -73,8 +88,8 @@ Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043); M5 paus
 
 ## Todo (next phases)
 - [ ] Continue the owner's editorial-panel review feedback batches
-      (batch 1 complete in 0043); implement each approved batch and keep
-      M5 paused until the owner explicitly resumes it.
+      (batches 1–2 complete in 0043–0044); implement each approved batch
+      and keep M5 paused until the owner explicitly resumes it.
 - [ ] M5 implementation (approved 0042; paused pending editorial-panel
       review): signed package pipeline + hardening + admin guide per
       `docs/roadmap/m5-packaging-plan.md`.

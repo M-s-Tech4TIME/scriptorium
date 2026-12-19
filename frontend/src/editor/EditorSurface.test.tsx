@@ -45,30 +45,40 @@ describe("EditorSurface toolbar", () => {
     );
   });
 
-  it("keeps style selection in an icon-only dropdown with H1–H6", async () => {
+  it("renders a standalone Paragraph button beside an icon-only H1–H6 heading menu", async () => {
     const user = userEvent.setup();
     renderEditor();
 
+    const paragraph = await screen.findByRole("button", {
+      name: "Paragraph",
+    });
+    const trigger = screen.getByRole("button", { name: "Heading level" });
+    expect(paragraph).toHaveAttribute("aria-pressed", "true");
+    expect(paragraph).toHaveClass("active");
+    expect(paragraph.querySelector(".tabler-icon-pilcrow")).not.toBeNull();
+    expect(paragraph.parentElement).toBe(trigger.parentElement);
     expect(
-      screen.queryByRole("combobox", { name: "Text style" }),
+      paragraph.compareDocumentPosition(trigger) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(trigger).toHaveAttribute("title", "Heading");
+    expect(trigger.querySelector(".tabler-icon-heading")).not.toBeNull();
+
+    expect(
+      screen.queryByRole("combobox", { name: "Heading level" }),
     ).not.toBeInTheDocument();
-    for (const level of [1, 2, 3]) {
+    for (const level of [1, 2, 3, 4, 5, 6]) {
       expect(
         screen.queryByRole("button", { name: `Heading ${level}` }),
       ).not.toBeInTheDocument();
     }
 
-    const trigger = await screen.findByRole("button", { name: "Text style" });
-    expect(trigger).toHaveAttribute("title", "Paragraph");
-    expect(trigger.querySelector(".tabler-icon-pilcrow")).not.toBeNull();
-
     await user.click(trigger);
 
     expect(
-      await screen.findByRole("menuitemradio", { name: "Paragraph" }),
-    ).toHaveClass("heading-menu-item");
-    const levels = [1, 2, 3, 4, 5, 6];
-    for (const level of levels) {
+      screen.queryByRole("menuitemradio", { name: "Paragraph" }),
+    ).not.toBeInTheDocument();
+    for (const level of [1, 2, 3, 4, 5, 6]) {
       const item = screen.getByRole("menuitemradio", {
         name: `Heading ${level}`,
       });
@@ -77,11 +87,14 @@ describe("EditorSurface toolbar", () => {
     }
   });
 
-  it("applies all heading levels including H6 and can return to paragraph", async () => {
+  it("applies all heading levels including H6 and uses Paragraph to return from headings", async () => {
     const user = userEvent.setup();
     const { onChange } = renderEditor();
 
-    const trigger = await screen.findByRole("button", { name: "Text style" });
+    const paragraph = await screen.findByRole("button", {
+      name: "Paragraph",
+    });
+    const trigger = screen.getByRole("button", { name: "Heading level" });
     await user.click(trigger);
     await user.click(
       await screen.findByRole("menuitemradio", { name: "Heading 6" }),
@@ -99,12 +112,19 @@ describe("EditorSurface toolbar", () => {
     await waitFor(() => {
       expect(trigger).toHaveAttribute("title", "Heading 6");
       expect(trigger.querySelector(".tabler-icon-h-6")).not.toBeNull();
+      expect(paragraph).toHaveAttribute("aria-pressed", "false");
+      expect(paragraph).not.toHaveClass("active");
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
     });
 
     await user.click(trigger);
-    await user.click(
-      await screen.findByRole("menuitemradio", { name: "Paragraph" }),
-    );
+    for (const level of [1, 2, 3, 4, 5, 6]) {
+      expect(
+        screen.getByRole("menuitemradio", { name: `Heading ${level}` }),
+      ).toBeInTheDocument();
+    }
+    await user.keyboard("{Escape}");
+    await user.click(paragraph);
 
     await waitFor(() => {
       const content = onChange.mock.calls.at(-1)?.[0] as
@@ -112,8 +132,26 @@ describe("EditorSurface toolbar", () => {
       expect(content?.content?.[0]?.type).toBe("paragraph");
     });
     await waitFor(() => {
-      expect(trigger).toHaveAttribute("title", "Paragraph");
-      expect(trigger.querySelector(".tabler-icon-pilcrow")).not.toBeNull();
+      expect(trigger).toHaveAttribute("title", "Heading");
+      expect(trigger.querySelector(".tabler-icon-heading")).not.toBeNull();
+      expect(paragraph).toHaveAttribute("aria-pressed", "true");
+      expect(paragraph).toHaveClass("active");
+    });
+  });
+
+  it("restores editor focus after selecting a heading from the menu", async () => {
+    const user = userEvent.setup();
+    renderEditor();
+
+    const trigger = await screen.findByRole("button", {
+      name: "Heading level",
+    });
+    await user.click(trigger);
+    await user.keyboard("{ArrowDown}{Enter}");
+
+    await waitFor(() => {
+      expect(trigger).toHaveAttribute("title", "Heading 1");
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
     });
   });
 });

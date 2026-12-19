@@ -31,7 +31,7 @@ const LoginPage = lazy(() =>
 function RouteFallback() {
   return (
     <div className="boot-screen">
-      <Spinner label="Opening the library…" />
+      <Spinner label="Opening the athenaeum…" />
     </div>
   );
 }

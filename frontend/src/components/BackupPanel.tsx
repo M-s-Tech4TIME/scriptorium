@@ -117,7 +117,9 @@ export function BackupPanel({ athenaeumId }: { athenaeumId: string }) {
     },
     onError: (err) =>
       setError(
-        err instanceof ApiError ? err.message : "Could not export the library.",
+        err instanceof ApiError
+          ? err.message
+          : "Could not export the athenaeum.",
       ),
   });
 
@@ -151,8 +153,8 @@ export function BackupPanel({ athenaeumId }: { athenaeumId: string }) {
       <div className="section-head">
         <h2 id="backup-title">Backup &amp; restore</h2>
         <p className="muted">
-          Take this library out of Scriptorium, or restore an archive as a new
-          library. Restoring never merges into an existing site.
+          Take this athenaeum out of Scriptorium, or restore an archive as a new
+          athenaeum. Restoring never merges into an existing site.
         </p>
       </div>
 
@@ -254,7 +256,7 @@ export function BackupPanel({ athenaeumId }: { athenaeumId: string }) {
             <h3>Restore</h3>
             <p className="muted small">
               The archive is verified before anything is written. A successful
-              restore creates a new library owned by you and keeps its build
+              restore creates a new athenaeum owned by you and keeps its build
               numbers and public names when they are available.
             </p>
           </div>
@@ -298,7 +300,7 @@ export function BackupPanel({ athenaeumId }: { athenaeumId: string }) {
                 <code>/a/{restored.public_slug}/</code>
               </p>
               <Link className="text-link" to={`/a/${restored.athenaeum_id}`}>
-                Open the restored library
+                Open the restored athenaeum
               </Link>
               {restored.warnings.length ? (
                 <ul className="backup-warnings">
@@ -320,12 +322,12 @@ export function BackupPanel({ athenaeumId }: { athenaeumId: string }) {
                     <code>/a/{restoredSite.data.public_slug}/</code>
                   </>
                 ) : (
-                  "as a new library."
+                  "as a new athenaeum."
                 )}
               </p>
               {restoredSiteId ? (
                 <Link className="text-link" to={`/a/${restoredSiteId}`}>
-                  Open the restored library
+                  Open the restored athenaeum
                 </Link>
               ) : null}
               <p className="muted small">

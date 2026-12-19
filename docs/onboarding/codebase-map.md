@@ -1,13 +1,13 @@
 # Codebase map — "Where is X? Where do I change Y?"
 
-Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043)
+Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044)
 
 | Want | Edit |
 |---|---|
 | TipTap schema / nodes | `frontend/src/editor/EditorSurface.tsx`, `backend/app/conversion/tiptap.py` |
-| Editor toolbar / typography parity | `frontend/src/editor/EditorSurface.tsx`, `frontend/src/styles.css`, `frontend/public/fonts/` (0043) |
+| Editor toolbar / typography parity | `frontend/src/editor/EditorSurface.tsx`, `frontend/src/styles.css`, `frontend/public/fonts/` (0043/0044) |
 | RST/MyST export + round-trip | `backend/app/conversion/` + `backend/tests/test_roundtrip*` (M2, high coverage) |
-| TOC/tree API + UI | `backend/app/routers/nodes.py`, `frontend/src/editor/TreePanel.tsx` (M3) |
+| TOC/tree API + UI | `backend/app/routers/nodes.py`, `frontend/src/editor/TreePanel.tsx` + `treeMove.ts` (M3; DnD/keyboard organization 0044) |
 | `conf.py`/`toctree` generation | `backend/app/sphinx/sourcegen.py` (generated only, never hand-edit output) |
 | Build worker + sandbox | `backend/app/worker/` + `backend/app/sphinx/runner.py` + `packaging/systemd/*` (M4) |
 | Published theme | `backend/app/sphinx/theme/scriptorium/` — Scriptorium own theme, engine inherited (0027) |

@@ -131,7 +131,9 @@ export function GrimoirePage() {
           setEditorKey((key) => key + 1);
         } else {
           setDocumentError(
-            err instanceof ApiError ? err.message : "Could not load this page.",
+            err instanceof ApiError
+              ? err.message
+              : "Could not load this chapter or folio.",
           );
         }
       } finally {
@@ -302,7 +304,7 @@ export function GrimoirePage() {
           }
         />
         <Link to="/" className="text-link">
-          Back to libraries
+          Back to athenaeums
         </Link>
       </div>
     );
@@ -314,9 +316,13 @@ export function GrimoirePage() {
     <div className="editor-shell-page">
       <header className="editor-head">
         <div className="editor-head-left">
-          <Link to={`/a/${book.athenaeum_id}`} className="back-link">
-            <IconArrowLeft size={16} aria-hidden="true" />
-            Library
+          <Link
+            to={`/a/${book.athenaeum_id}`}
+            className="back-link"
+            aria-label="Back to athenaeum"
+            title="Back to athenaeum"
+          >
+            <IconArrowLeft size={18} aria-hidden="true" />
           </Link>
           <div>
             <div className="title-with-pill">
@@ -327,7 +333,7 @@ export function GrimoirePage() {
               </span>
             </div>
             <p className="muted small">
-              {selectedNode ? selectedNode.title : "Select a page"}
+              {selectedNode ? selectedNode.title : "Select a chapter or folio"}
               {dirty
                 ? " · Unsaved changes"
                 : document
@@ -419,11 +425,17 @@ export function GrimoirePage() {
 
         <section className="editor-main">
           {!nodeId ? (
-            <EmptyState title="Choose a page">
-              <p>Select a folio in the tree, or add a new one.</p>
+            <EmptyState title="Choose a chapter or folio">
+              <p>Select a chapter or folio in Contents, or add a new one.</p>
             </EmptyState>
           ) : documentLoading || !editorContent ? (
-            <Spinner label="Loading page…" />
+            <Spinner
+              label={
+                selectedNode
+                  ? `Loading ${selectedNode.kind}…`
+                  : "Loading content…"
+              }
+            />
           ) : documentError ? (
             <ErrorBanner message={documentError} />
           ) : (
@@ -482,7 +494,7 @@ export function GrimoirePage() {
           if (!open && blocker.state === "blocked") blocker.reset();
         }}
         title="Discard unsaved changes?"
-        message="This page has changes that have not been saved. Leaving now discards them."
+        message={`This ${selectedNode?.kind ?? "document"} has changes that have not been saved. Leaving now discards them.`}
         confirmLabel="Discard and leave"
         destructive
         onConfirm={() => {

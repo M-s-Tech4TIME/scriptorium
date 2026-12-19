@@ -1,6 +1,6 @@
 # Layout + naming (monorepo under scriptorium/, decision 0012)
 
-Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043)
+Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044)
 
 Repo root contains only `scriptorium/` (+ `.git`). All work happens under `scriptorium/`.
 

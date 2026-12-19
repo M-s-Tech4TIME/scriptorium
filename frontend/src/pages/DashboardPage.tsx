@@ -42,7 +42,7 @@ function CreateAthenaeumDialog({
     },
     onError: (err) =>
       setError(
-        err instanceof ApiError ? err.message : "Could not create library.",
+        err instanceof ApiError ? err.message : "Could not create athenaeum.",
       ),
   });
 
@@ -60,7 +60,7 @@ function CreateAthenaeumDialog({
   };
 
   return (
-    <Modal open={open} onOpenChange={onOpenChange} title="New library">
+    <Modal open={open} onOpenChange={onOpenChange} title="New athenaeum">
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -96,7 +96,7 @@ function CreateAthenaeumDialog({
         <div className="dialog-actions">
           <Button onClick={() => onOpenChange(false)}>Cancel</Button>
           <Button type="submit" variant="primary" disabled={mutation.isPending}>
-            {mutation.isPending ? "Creating…" : "Create library"}
+            {mutation.isPending ? "Creating…" : "Create athenaeum"}
           </Button>
         </div>
       </form>
@@ -145,27 +145,27 @@ export function DashboardPage() {
     <div className="page">
       <header className="page-head">
         <div>
-          <p className="eyebrow">Library desk</p>
+          <p className="eyebrow">Athenaeum desk</p>
           <h1>Your Athenaeums</h1>
           <p className="muted">
-            Each library is one published documentation site. Grimoires are the
-            books inside it.
+            Each athenaeum is one published documentation site; grimoires are
+            the documentation sets inside it.
           </p>
         </div>
         <Button variant="primary" onClick={() => setCreateOpen(true)}>
           <IconPlus size={17} aria-hidden="true" />
-          New library
+          New athenaeum
         </Button>
       </header>
 
       {athenaeums.isLoading ? (
-        <Spinner label="Loading libraries…" />
+        <Spinner label="Loading athenaeums…" />
       ) : athenaeums.isError ? (
         <ErrorBanner
           message={
             athenaeums.error instanceof ApiError
               ? athenaeums.error.message
-              : "Could not load libraries."
+              : "Could not load athenaeums."
           }
         />
       ) : athenaeums.data?.length ? (
@@ -175,12 +175,12 @@ export function DashboardPage() {
           ))}
         </div>
       ) : (
-        <EmptyState title="No libraries yet">
+        <EmptyState title="No athenaeums yet">
           <p>
             Create your first Athenaeum, then add a grimoire and start writing.
           </p>
           <Button variant="primary" onClick={() => setCreateOpen(true)}>
-            Create a library
+            Create an athenaeum
           </Button>
         </EmptyState>
       )}

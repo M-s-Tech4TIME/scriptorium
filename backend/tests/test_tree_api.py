@@ -418,6 +418,53 @@ def test_node_patch_reorder_reparent_cycle_and_slug() -> None:
 
 
 @needs_db
+def test_node_patch_combined_reparent_and_position() -> None:
+    """A single PATCH with parent_id + position moves and inserts atomically."""
+    users = asyncio.run(_seed_users(1))
+    me = users[0]
+
+    async def run() -> None:
+        async with _client() as client:
+            aid = await _mk_lib(client, me, "combined")
+            g = await _mk_grimoire(client, me, aid, "combined-book", "Combined")
+            gid = str(g["id"])
+
+            ch1 = await _mk_node(client, me, gid, "chapter", "ch-one", "One")
+            ch2 = await _mk_node(client, me, gid, "chapter", "ch-two", "Two")
+            keep = await _mk_node(client, me, gid, "folio", "keep", "Keep", ch2["id"])
+            moved = await _mk_node(
+                client, me, gid, "folio", "moved", "Moved", ch2["id"]
+            )
+            source = await _mk_node(
+                client, me, gid, "folio", "source", "Source", ch1["id"]
+            )
+
+            patched = await client.patch(
+                f"/api/v1/grimoires/{gid}/nodes/{source['id']}",
+                json={"parent_id": ch2["id"], "position": 2},
+                headers=_headers(me),
+            )
+            assert patched.status_code == 200
+            assert patched.json()["parent_id"] == ch2["id"]
+            assert patched.json()["position"] == 2
+
+            tree = (
+                await client.get(f"/api/v1/grimoires/{gid}/tree", headers=_headers(me))
+            ).json()
+            by_id = {node["id"]: node for node in tree["nodes"]}
+            assert [n["id"] for n in by_id[ch2["id"]]["children"]] == [
+                keep["id"],
+                source["id"],
+                moved["id"],
+            ]
+            assert [n["position"] for n in by_id[ch2["id"]]["children"]] == [1, 2, 3]
+            assert [n["id"] for n in by_id[ch1["id"]]["children"]] == []
+            assert await _audit_action("node_moved") >= 1
+
+    _run(run())
+
+
+@needs_db
 def test_node_delete_refusal_then_success() -> None:
     users = asyncio.run(_seed_users(1))
     me = users[0]

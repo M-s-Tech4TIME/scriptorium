@@ -16,6 +16,7 @@ import {
   IconH4,
   IconH5,
   IconH6,
+  IconHeading,
   IconItalic,
   IconLink,
   IconList,
@@ -42,15 +43,7 @@ const EMPTY_DOC = {
   content: [{ type: "paragraph" }],
 };
 
-const PARAGRAPH_OPTION = {
-  value: "paragraph",
-  label: "Paragraph",
-  level: null,
-  icon: IconPilcrow,
-} as const;
-
 const HEADING_OPTIONS = [
-  PARAGRAPH_OPTION,
   { value: "1", label: "Heading 1", level: 1, icon: IconH1 },
   { value: "2", label: "Heading 2", level: 2, icon: IconH2 },
   { value: "3", label: "Heading 3", level: 3, icon: IconH3 },
@@ -60,7 +53,6 @@ const HEADING_OPTIONS = [
 ] as const;
 
 type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
-type HeadingValue = (typeof HEADING_OPTIONS)[number]["value"];
 
 function ToolButton({
   label,
@@ -146,7 +138,7 @@ export function EditorSurface({
         Placeholder.configure({
           placeholder: canEdit
             ? "Start writing, or import an RST/MyST file…"
-            : "This page has no content yet.",
+            : "This document has no content yet.",
         }),
       ],
       content: (initialContent as never) ?? EMPTY_DOC,
@@ -225,28 +217,21 @@ export function EditorSurface({
   const activeHeading = editor?.isActive("heading")
     ? (editor.getAttributes("heading").level as number | undefined)
     : undefined;
-  const styleValue: HeadingValue =
-    activeHeading &&
-    HEADING_OPTIONS.some(({ value }) => value === String(activeHeading))
-      ? (String(activeHeading) as HeadingValue)
-      : "paragraph";
-  const currentStyle =
-    HEADING_OPTIONS.find(({ value }) => value === styleValue) ??
-    PARAGRAPH_OPTION;
-  const CurrentStyleIcon = currentStyle.icon;
+  const activeHeadingOption =
+    activeHeading !== undefined
+      ? HEADING_OPTIONS.find(({ level }) => level === activeHeading)
+      : undefined;
+  const currentHeadingLabel = activeHeadingOption?.label ?? "Heading";
+  const CurrentHeadingIcon = activeHeadingOption?.icon ?? IconHeading;
 
-  const applyStyle = (value: string) => {
+  const applyHeading = (value: string) => {
     if (!editor) return;
-    if (value === "paragraph") {
-      editor.chain().focus().setParagraph().run();
-      return;
-    }
     const level = Number(value);
     if (level >= 1 && level <= 6) {
       editor
         .chain()
         .focus()
-        .toggleHeading({ level: level as HeadingLevel })
+        .setHeading({ level: level as HeadingLevel })
         .run();
     }
   };
@@ -256,15 +241,22 @@ export function EditorSurface({
       {canEdit && editor ? (
         <div className="editor-toolbar" role="toolbar" aria-label="Formatting">
           <div className="tool-group">
+            <ToolButton
+              label="Paragraph"
+              active={activeHeadingOption === undefined}
+              onClick={() => editor.chain().focus().setParagraph().run()}
+            >
+              <IconPilcrow size={17} />
+            </ToolButton>
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
                 <button
                   type="button"
                   className="heading-trigger"
-                  aria-label="Text style"
-                  title={currentStyle.label}
+                  aria-label="Heading level"
+                  title={currentHeadingLabel}
                 >
-                  <CurrentStyleIcon size={18} aria-hidden="true" />
+                  <CurrentHeadingIcon size={18} aria-hidden="true" />
                 </button>
               </DropdownMenu.Trigger>
               <DropdownMenu.Portal>
@@ -272,15 +264,15 @@ export function EditorSurface({
                   className="heading-menu-content"
                   align="start"
                   sideOffset={4}
-                  aria-label="Text style"
+                  aria-label="Heading level"
                   onCloseAutoFocus={(event) => {
                     event.preventDefault();
                     if (editor && !editor.isDestroyed) editor.commands.focus();
                   }}
                 >
                   <DropdownMenu.RadioGroup
-                    value={styleValue}
-                    onValueChange={applyStyle}
+                    value={activeHeadingOption?.value ?? ""}
+                    onValueChange={applyHeading}
                   >
                     {HEADING_OPTIONS.map((option) => {
                       const OptionIcon = option.icon;

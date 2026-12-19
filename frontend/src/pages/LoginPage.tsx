@@ -57,7 +57,7 @@ export function LoginPage() {
         </div>
         <div className="login-brand-copy">
           <p className="eyebrow">Self-hosted documentation</p>
-          <h1>Write the book. Publish the library.</h1>
+          <h1>Write the grimoire. Publish the athenaeum.</h1>
           <p>
             A calm, structured editor for teams that care about durable URLs,
             clean Sphinx output, and owning their own content.

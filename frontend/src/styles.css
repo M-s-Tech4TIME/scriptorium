@@ -129,6 +129,18 @@ pre {
   font-size: 0.82rem;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .text-link {
   display: inline-flex;
   align-items: center;
@@ -170,8 +182,10 @@ pre {
 
 .button:focus-visible,
 .icon-button:focus-visible,
+.back-link:focus-visible,
 .tool-button:focus-visible,
 .heading-trigger:focus-visible,
+.tree-drag-handle:focus-visible,
 .tree-label:focus-visible,
 .history-row:focus-visible {
   outline: 2px solid var(--accent);
@@ -746,12 +760,31 @@ pre {
 
 .back-link {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
-  gap: 0.3rem;
-  color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 600;
-  white-space: nowrap;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  transition:
+    background 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease,
+    transform 80ms ease;
+}
+
+.back-link:hover {
+  border-color: var(--accent);
+  background: var(--surface-2);
+  color: var(--accent-strong);
+  text-decoration: none;
+}
+
+.back-link:active {
+  transform: translateY(1px);
 }
 
 .editor-layout {
@@ -802,9 +835,10 @@ pre {
 }
 
 .tree-row {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.15rem;
+  gap: 0.05rem;
   min-height: 34px;
   padding-right: 0.25rem;
   border-radius: 7px;
@@ -813,6 +847,132 @@ pre {
 .tree-row:hover,
 .tree-row.selected {
   background: var(--accent-soft);
+}
+
+.tree-panel.is-dragging .tree-row {
+  min-height: 40px;
+}
+
+.tree-row.dragging {
+  opacity: 0.35;
+}
+
+.tree-row.drop-inside {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.tree-row.drop-before::before,
+.tree-row.drop-after::after {
+  position: absolute;
+  right: 4px;
+  left: 8px;
+  z-index: 2;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  content: "";
+  pointer-events: none;
+}
+
+.tree-row.drop-before::before {
+  top: -1px;
+}
+
+.tree-row.drop-after::after {
+  bottom: -1px;
+}
+
+.tree-drop-zones {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tree-drop-zone {
+  position: absolute;
+  right: 0;
+  left: 0;
+}
+
+.tree-drop-before {
+  top: 0;
+  height: 30%;
+}
+
+.tree-drop-inside {
+  top: 30%;
+  height: 40%;
+}
+
+.tree-drop-after {
+  bottom: 0;
+  height: 30%;
+}
+
+.tree-drag-handle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.tree-drag-handle:hover {
+  background: rgb(47 107 85 / 10%);
+  color: var(--ink);
+}
+
+.tree-drag-handle:active {
+  cursor: grabbing;
+}
+
+.tree-row.keyboard-source .tree-drag-handle {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.tree-root-drop {
+  margin-top: 0.4rem;
+  padding: 0.45rem 0.5rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  text-align: center;
+}
+
+.tree-root-drop.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.tree-drag-overlay {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 240px;
+  padding: 0.35rem 0.65rem;
+  overflow: hidden;
+  border: 1px solid var(--accent);
+  border-radius: 7px;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: grabbing;
 }
 
 .tree-toggle {

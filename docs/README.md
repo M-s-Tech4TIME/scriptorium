@@ -33,7 +33,13 @@ already-built editorial panel. During that review, feedback batch 1
 icon-only Radix heading menu (Paragraph + H1–H6) with heading levels
 expanded to 1–6, locally vendored Inter faces in the frontend, and
 `.tiptap` typography mirrored to the published `.sd-article` surface.
-No M5 code, workflow, package metadata, or dependency pin has changed.
-Distribution and the dedicated SEO phase remain later; SEO still requires
-its own plan and owner rulings. Approved: Q1–Q23, Rules 1–8. See
+Feedback batch 2 (decision 0044) is also implemented: a standalone
+Paragraph button beside the icon-only H1–H6 heading menu; drag-and-drop
+and explicit keyboard organization of chapters/folios (`@dnd-kit/core`
+6.3.1, sortable 10.0.0, utilities 3.2.2, MIT); an icon-only back link to
+the parent athenaeum; and editorial vocabulary (Athenaeum, Grimoire,
+chapters, folios) across editorial UI copy. No M5 code, workflow, package
+metadata, or M5 dependency pin has changed. Distribution and the
+dedicated SEO phase remain later; SEO still requires its own plan and
+owner rulings. Approved: Q1–Q23, Rules 1–8. See
 `brain/DECISIONS-INDEX.md`.

@@ -1,6 +1,38 @@
 # CURRENT-STATE
 
-Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043); M5 paused for editorial-panel review
+Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044); M5 paused for editorial-panel review
+
+- **Editorial panel feedback batch 2 (0044, 2026-12-19):** owner feedback
+  implemented during editorial-panel review. Toolbar:
+  `EditorSurface.tsx` adds a standalone icon-only `Paragraph` (Pilcrow)
+  button with `aria-pressed`, immediately before the icon-only
+  `"Heading level"` Radix dropdown (H1–H6 only; generic `IconHeading` in
+  paragraphs, active `Hn` in headings, focus restored). Tree:
+  `TreePanel.tsx` + `treeMove.ts` add dnd-kit pointer/touch drag
+  organization (grip handles when editing, overlay, three drop zones per
+  row, root-end area, collapsed-target auto-expand, subtree blocking) and
+  an explicit keyboard move mode (Space/Enter grab, arrows target/placement,
+  Enter/Space drop, Escape cancel, focus return, live announcements); moves
+  send one `PATCH` with `parent_id` + 1-based `position`, skip no-ops,
+  update the cache optimistically with rollback/error banner, and
+  invalidate `["tree", grimoireId]`. Header: icon-only `.back-link` to
+  `/a/{athenaeum_id}` (`"Back to athenaeum"`); `"Library"` text removed.
+  Copy uses Athenaeum/Grimoire/chapter/folio vocabulary and approved
+  copy; `"Librarian"` and internal identifiers unchanged. New exact
+  dnd-kit pins `@dnd-kit/core@6.3.1`, `@dnd-kit/sortable@10.0.0`,
+  `@dnd-kit/utilities@3.2.2` (MIT; no NOTICE change); no backend API/
+  schema/conversion/theme change, plus backend regression test
+  `test_node_patch_combined_reparent_and_position`. Local gates: frontend
+  format:check, lint, typecheck, **8 files / 53 tests**, build, high
+  audit pass (same 2 moderate minimatch advisories remain); backend ruff
+  check/format, mypy strict, and `pytest tests/test_tree_api.py -q`
+  (5 tests) pass; docs validator passes; staging browser verified
+  vocabulary, back link, Paragraph/heading menu, pointer drag
+  before/inside/after/root-end + auto-expand + overlay + PATCH payloads,
+  keyboard move mode/drop/cancel/focus return. Decision 0044, changelog,
+  frontend docs/module notes, structure/onboarding/roadmap/history/docs
+  index updated. M5 remains paused under 0042. CI closeout recorded after
+  push.
 
 - **Editorial panel feedback batch 1 (0043, 2026-12-19):** owner feedback
   during editorial-panel review implemented. `frontend/src/editor/EditorSurface.tsx`:

@@ -89,7 +89,7 @@ function CreateGrimoireDialog({
         </Field>
         <Field
           label="Slug"
-          hint="Used in page paths inside the published site."
+          hint="Used in chapter and folio paths inside the published site."
         >
           <Input
             value={slug}
@@ -177,7 +177,7 @@ function SettingsDialog({
   });
 
   return (
-    <Modal open={open} onOpenChange={onOpenChange} title="Library settings">
+    <Modal open={open} onOpenChange={onOpenChange} title="Athenaeum settings">
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -221,7 +221,7 @@ function SettingsDialog({
             onChange={(event) => setIsPublic(event.target.checked)}
           />
           <span>
-            <strong>Public library</strong>
+            <strong>Public athenaeum</strong>
             <span className="muted">
               {" "}
               — visitors can read published channels without signing in.
@@ -392,7 +392,7 @@ export function AthenaeumPage() {
   if (athenaeum.isLoading) {
     return (
       <div className="page">
-        <Spinner label="Loading library…" />
+        <Spinner label="Loading athenaeum…" />
       </div>
     );
   }
@@ -403,11 +403,11 @@ export function AthenaeumPage() {
           message={
             athenaeum.error instanceof ApiError
               ? athenaeum.error.message
-              : "Library not found."
+              : "Athenaeum not found."
           }
         />
         <Link to="/" className="text-link">
-          Back to libraries
+          Back to athenaeums
         </Link>
       </div>
     );
@@ -424,7 +424,7 @@ export function AthenaeumPage() {
   return (
     <div className="page">
       <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link to="/">Libraries</Link>
+        <Link to="/">Athenaeums</Link>
         <span aria-hidden="true">/</span>
         <span>{lib.title}</span>
       </nav>
@@ -465,7 +465,7 @@ export function AthenaeumPage() {
         <section>
           <div className="section-head">
             <h2>Grimoires</h2>
-            <p className="muted">The books that make up this site.</p>
+            <p className="muted">The grimoires that make up this athenaeum.</p>
           </div>
           {grimoires.isLoading ? (
             <Spinner label="Loading grimoires…" />
@@ -481,7 +481,7 @@ export function AthenaeumPage() {
             </div>
           ) : (
             <EmptyState title="No grimoires yet">
-              <p>Add a book, then create its first folio.</p>
+              <p>Add a grimoire, then create its first folio.</p>
               <Button variant="primary" onClick={() => setCreateOpen(true)}>
                 Create a grimoire
               </Button>

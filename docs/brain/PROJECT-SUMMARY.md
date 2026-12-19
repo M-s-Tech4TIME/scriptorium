@@ -1,6 +1,6 @@
 # PROJECT-SUMMARY (brain map, not a copy)
 
-Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043); M5 paused
+Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044); M5 paused
 
 - **What:** Scriptorium — self-hosted docs platform. Browser WYSIWYG (TipTap) → valid
   Sphinx source (RST default, MyST opt-in) → sandboxed background build → served HTML.
@@ -125,8 +125,15 @@ Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043); M5 paus
   `.sd-article` content surface. Frontend gates pass (6 files / 27 tests).
   Pushed as `e8773eb`; all three workflows green on `e8773eb` (lint-type-test
   `50435326790`, security `50435326783`, packaging `50435326787`); `main`
-  fast-forwarded to the final `dev` closeout commit. M5 implementation
-  remains paused under 0042.
+  fast-forwarded to the final `dev` closeout commit. Feedback batch 2
+  (0044, 2026-12-19) is implemented: standalone Paragraph button beside
+  icon-only H1–H6 menu; dnd-kit drag/drop + explicit keyboard move mode
+  for chapters/folios with optimistic single-PATCH moves; icon-only back
+  link to the parent athenaeum; editorial vocabulary (Athenaeum/Grimoire/
+  chapter/folio) and approved copy; exact `@dnd-kit/core@6.3.1`,
+  `@dnd-kit/sortable@10.0.0`, `@dnd-kit/utilities@3.2.2` (MIT) pins.
+  Frontend gates pass (8 files / 53 tests); `main`/CI closeout recorded
+  in the brain closeout commit. M5 implementation remains paused under 0042.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere

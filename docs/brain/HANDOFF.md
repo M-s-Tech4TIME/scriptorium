@@ -1,8 +1,8 @@
 # HANDOFF
 
-Last updated: 2026-12-19 / Ref: editorial panel feedback batch 1 (0043); M5 paused
+Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044); M5 paused
 
-## Paused state (2026-12-19): M5 remains paused for editorial-panel review; feedback batch 1 (0043) implemented
+## Paused state (2026-12-19): M5 remains paused for editorial-panel review; feedback batches 1 (0043) and 2 (0044) implemented
 
 Owner selected M5 packaging/hardening as the next tranche and approved
 all **Q-M5-A…M** rulings as recommended on 2026-12-18. The binding record
@@ -85,7 +85,76 @@ clean-install matrix, admin guide, tests/docs); extend
 docs/brain/changelog same commit; local gates; push `dev`; verify CI ×3
 green; closeout brain; ff-only `main` (0013).
 
-## Current tranche (2026-12-19): editorial-panel feedback batch 1 (0043)
+## Current tranche (2026-12-19): editorial-panel feedback batch 2 (0044)
+
+Owner feedback during editorial-panel review; M5 remains paused under
+0042. No backend API/schema/conversion/theme/package change; the only
+backend edit is regression test
+`test_node_patch_combined_reparent_and_position`.
+
+- **Toolbar:** `frontend/src/editor/EditorSurface.tsx` now has a
+  standalone icon-only `Paragraph` (Pilcrow) button with `aria-pressed`,
+  immediately left of an icon-only `"Heading level"` Radix dropdown that
+  lists H1–H6 only. In paragraphs the trigger shows generic `IconHeading`
+  (`"Heading"`); in headings it shows the active `Hn` icon/title; focus
+  restoration on close is preserved.
+- **Tree organization:** `frontend/src/editor/TreePanel.tsx` +
+  new pure helpers `frontend/src/editor/treeMove.ts` (tests in
+  `treeMove.test.ts`) add drag-and-drop via exact pins
+  `@dnd-kit/core@6.3.1`, `@dnd-kit/sortable@10.0.0`,
+  `@dnd-kit/utilities@3.2.2` (MIT; lockfile updated, no NOTICE change).
+  Any chapter/folio can contain children; dragged subtree/self are
+  blocked. Pointer drag uses visible grip handles when `canEdit`,
+  `DragOverlay`, auto-scroll, three drop zones per row (before/inside/
+  after, enlarged hit areas while dragging), root-end drop area, and
+  collapsed-target auto-expansion. Keyboard move mode: Space/Enter grab,
+  Up/Down target, Left/Right placement, Enter/Space drop, Escape cancel,
+  Tab cancel, focus return to moved handle, polite live-region
+  announcements. Move contract: destination parent + 1-based position
+  excluding dragged subtree, one `PATCH /grimoires/{id}/nodes/{nodeId}`
+  with both `parent_id` and `position`, skip no-ops, optimistic cache
+  update with rollback + error banner, invalidate `["tree", grimoireId]`
+  on success, disable overlapping moves while pending; selected node
+  unchanged. Delete confirmation copy is kind-aware and cannot delete
+  non-empty/saved nodes.
+- **Back control:** `frontend/src/pages/GrimoirePage.tsx` header shows an
+  icon-only `.back-link` to `/a/{grimoire.athenaeum_id}` (`IconArrowLeft`,
+  accessible name/title `"Back to athenaeum"`); the `"Library"` text is
+  removed. The link targets `/a/{athenaeum_id}` and does not depend on
+  browser history.
+- **Vocabulary/copy:** Athenaeum (not library), Grimoire (not book),
+  chapters group pages/folios (folio = single page) across editorial UI:
+  shared loading/login, dashboard (`"Athenaeum desk"`), Athenaeum settings/
+  public/backup, tree (`"Contents"`, kind-aware add/rename/delete, hints),
+  editor loading/empty/error/discard, error back link (`"Back to
+  athenaeums"`). `"Librarian"` wording and internal CSS/API/type
+  identifiers unchanged.
+- **Tests:** `frontend/src/editor/treeMove.test.ts` (helper unit tests,
+  including source-sibling renumbering); expanded `TreePanel.test.tsx`
+  (14 tests: vocabulary, handles, keyboard mode, no-op skip, subtree
+  protection, auto-expand, optimistic rollback/error, Escape cancel);
+  updated `EditorSurface.test.tsx`; added `GrimoirePage.test.tsx` (back
+  link, dynamic loading copy/fallback); backend
+  `backend/tests/test_tree_api.py` combined reparent+position test.
+- **Docs:** decision 0044, changelog, frontend support matrix + module
+  notes, structure/onboarding/roadmap/history/docs index/brain; no
+  NOTICE change.
+- **Local gates:** frontend format:check, lint, typecheck, **8 files / 53
+  tests**, build, high-severity audit pass (same two documented moderate
+  minimatch advisories via pinned ESLint 10.13.0 remain); backend ruff
+  check/format + mypy strict clean, `pytest tests/test_tree_api.py -q`
+  passed 5 tests (live review PG/Redis); `bash scripts/validate-docs.sh`
+  passes. Staging browser verified vocabulary, back link, Paragraph/
+  heading menu, pointer drag reorder/nest/root-end/auto-expand/overlay/
+  focus return/PATCH payloads, and keyboard move mode drop/cancel/focus
+  return. Scratch drag-lab athenaeums removed after verification.
+- **CI and closeout:** recorded in the brain closeout commit after push
+  (all three workflows must be green on the implementation commit;
+  then ff-only `main`).
+- **Next:** await the owner's next editorial-panel feedback batch; keep
+  M5 implementation paused until the owner explicitly resumes it.
+
+## Previous tranche (2026-12-19): editorial-panel feedback batch 1 (0043)
 
 Owner feedback during editorial-panel review; M5 remains paused under
 0042. No backend, conversion, schema, package, dependency, or published
@@ -509,8 +578,8 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
 
 ## Next steps (in order)
 1. **Editorial-panel review:** continue implementing the owner's
-   incremental feedback batches (batch 1 = 0043; M5 remains paused until
-   the owner explicitly resumes it).
+   incremental feedback batches (batches 1–2 = 0043–0044; M5 remains
+   paused until the owner explicitly resumes it).
 2. **M5 (when resumed):** signed package pipeline (lintian/rpmlint,
    SBOM/provenance, clean-install matrix) and fold the first-run/TLS
    runbooks into the admin guide per 0042 + `docs/roadmap/m5-packaging-plan.md`.
@@ -525,9 +594,31 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
    standing junk markers before committing.
 
 ## Gotchas (carried)
-- **Editor typography/toolbar (0043):** inline code = `IconCode`, code
-  block = `IconCodeblock`; heading style is one icon-only Radix
-  `DropdownMenu` (Paragraph/Pilcrow + H1–H6); keep StarterKit heading
+- **Editor tree DnD/keyboard (0044):** dnd-kit pins are exactly
+  `@dnd-kit/core@6.3.1`, `@dnd-kit/sortable@10.0.0`,
+  `@dnd-kit/utilities@3.2.2` (MIT). Any chapter/folio can contain
+  children; block the dragged node and descendants as drop targets.
+  Pointer drag uses grip handles (only when `canEdit`), `DragOverlay`,
+  three drop zones per row, root-end drop area, and expanded 40px rows
+  while `.tree-panel.is-dragging`. Keyboard mode is custom (dnd-kit's
+  keyboard sensor is not registered): Space/Enter grabs, Up/Down selects
+  visible targets, Left/Right selects before/inside/after, Enter/Space
+  drops, Escape/Tab cancels, focus returns to the handle, live region
+  announces target/placement. Moves must compute destination siblings
+  excluding the dragged subtree, send one `PATCH` with `parent_id` and
+  1-based `position`, skip no-ops, update cache optimistically with
+  rollback/error banner, and invalidate `["tree", grimoireId]`; overlapping
+  moves are disabled while pending.
+- **Editorial vocabulary (0044):** UI says Athenaeum (not library),
+  Grimoire (not book), chapter/folio; `"Librarian"` wording and internal
+  CSS/API/type identifiers (e.g. `library-*`, `book`) stay unchanged.
+  Tree heading `"Contents"`; back control is icon-only `.back-link`
+  (`aria-label`/`title` `"Back to athenaeum"`) to `/a/{athenaeum_id}`.
+  Copy is kind-aware in tree dialogs/delete confirmation/editor loading.
+- **Editor typography/toolbar (0043/0044):** inline code = `IconCode`,
+  code block = `IconCodeblock`; standalone `Paragraph` (Pilcrow) button
+  with `aria-pressed` sits immediately before the icon-only `"Heading
+  level"` Radix `DropdownMenu` (H1–H6 only); keep StarterKit heading
   levels 1–6. Fonts in `frontend/public/fonts/` must stay byte-identical
   to the published theme copies (no CDN); `.tiptap` mirrors `.sd-article`
   content tokens, not the published shell. Tests need jsdom Range layout
