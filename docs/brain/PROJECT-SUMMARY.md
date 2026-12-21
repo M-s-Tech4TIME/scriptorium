@@ -148,8 +148,10 @@ Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); M5 paus
   nested/list/quote/code/image/CJK, and import hardening (disabled file
   insertion/raw, `{eval-rst}` rejection, warning-level failure, scoped
   directives); backend targeted tests 99 passed, frontend gates 9 files /
-  69 tests. Implementation commit on `dev`; CI closeout recorded in the
-  brain after push. M5 implementation remains paused under 0042.
+  69 tests. Pushed as `278b76d`; all three workflows green on `278b76d`
+  (lint-type-test `50714172535`, security `50714172613`, packaging
+  `50714172529`); `main` fast-forwarded to the final `dev` closeout
+  commit. M5 implementation remains paused under 0042.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere

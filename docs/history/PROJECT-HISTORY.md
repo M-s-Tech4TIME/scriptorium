@@ -88,7 +88,7 @@ fails on warning-level messages. No M5 implementation has started.
 | 2026-12-18 | M5 packaging/hardening decisions | 0042 | `557d889` | Q-M5-A…M rulings + plan recorded; 0002 distro baseline refreshed; implementation paused pending owner editorial-panel review |
 | 2026-12-19 | Editorial panel feedback batch 1 | 0043 | `e8773eb` | Distinct code/code-block icons, icon-only H1–H6 heading menu, heading levels 1–6, frontend-vendored Inter + published `.tiptap` typography parity; M5 remains paused |
 | 2026-12-19 | Editorial panel feedback batch 2 | 0044 | `b95c8fb` | Standalone Paragraph button beside icon-only H1–H6 menu, dnd-kit drag/drop + keyboard tree organization, icon-only athenaeum back link, editorial vocabulary; dnd-kit pins; M5 remains paused |
-| 2026-12-20 | Editorial panel feedback batch 3 | 0045 | batch-3 commit on `dev` | Heading→Paragraph→Admonition toolbar; 11-kind callout editing + RST/MyST round-trip + theme CSS parity; import hardening (disabled file insertion/raw, warning-level failure); no new dependency/migration; M5 remains paused |
+| 2026-12-20 | Editorial panel feedback batch 3 | 0045 | `278b76d` | Heading→Paragraph→Admonition toolbar; 11-kind callout editing + RST/MyST round-trip + theme CSS parity; import hardening (disabled file insertion/raw, warning-level failure); no new dependency/migration; M5 remains paused |
 
 Every tranche above was committed with docs/brain updates and, from
 Rule 7 onward, verified green in all three CI workflows before the next
@@ -475,10 +475,12 @@ plus the lockfiles.
   `@dnd-kit/utilities@3.2.2` (MIT). M5 implementation remains paused
   pending owner editorial-panel review.
 - After `e4cfb7f`, editorial-panel feedback batch 3 (0045) is implemented
-  on `dev`; no dependency or migration was added. The implementation
-  commit is the batch-3 `feat` commit on `dev`; CI ×3 closeout and the
-  final `main` fast-forward are recorded in the brain after push. M5
-  implementation remains paused pending owner editorial-panel review.
+  in `278b76d` on `dev`; no dependency or migration was added. All three
+  workflows are green on `278b76d` (lint-type-test `50714172535`, security
+  `50714172613`, packaging `50714172529`); brain closeout is committed and
+  `main` is fast-forwarded (ff-only) to the final `dev` closeout commit, so
+  both branches are byte-identical (0013). M5 implementation remains paused
+  pending owner editorial-panel review.
 - Before this tranche: `dev` `e4cfb7f`, `main` `e4cfb7f`.
 - Release promotion is ff-only; never rewrite `main`. Feature work lands
   on `dev` first and must be CI-green before promotion.

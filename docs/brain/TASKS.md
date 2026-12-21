@@ -13,9 +13,11 @@ Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); M5 paus
       422 canonical/restore errors; no new dependency/migration. Local
       gates: backend targeted **99 passed**, frontend **9 files / 69
       tests**, docs validator passes, browser verified with mocked API +
-      real converters. Implementation commit on `dev`; CI ×3 closeout and
-      `main` ff-only fast-forward recorded in brain after push. M5 remains
-      paused under 0042.
+      real converters. Implementation commit `278b76d`; all three
+      workflows green on `278b76d` (lint-type-test `50714172535`,
+      security `50714172613`, packaging `50714172529`); brain closeout
+      committed and `main` fast-forwarded (ff-only) to the final `dev`
+      closeout commit. M5 remains paused under 0042.
 - [x] Editorial panel feedback batch 2 (0044, 2026-12-19): standalone
       Paragraph (Pilcrow, `aria-pressed`) button beside icon-only
       `Heading level` H1–H6 menu; dnd-kit pointer/touch tree drag +

@@ -40,8 +40,10 @@ Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); M5 paus
   with a mocked API calling the real converters. Decision 0045, changelog,
   technology/architecture/threat/structure/onboarding/roadmap/history/docs
   index and brain updated. No DB migration. M5 remains paused under 0042.
-  Implementation commit on `dev`; CI ×3 closeout and `main` ff-only
-  fast-forward recorded after push.
+  Implementation commit `278b76d`; all three workflows green on `278b76d`
+  (lint-type-test `50714172535`, security `50714172613`, packaging
+  `50714172529`); brain closeout committed and `main` fast-forwarded
+  (ff-only) to the final `dev` closeout commit.
 
 - **Editorial panel feedback batch 2 (0044, 2026-12-19):** owner feedback
   implemented during editorial-panel review. Toolbar:

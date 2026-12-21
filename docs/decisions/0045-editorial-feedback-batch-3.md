@@ -1,6 +1,6 @@
 # 0045 — Editorial panel feedback batch 3: toolbar swap, Sphinx callouts, import hardening
 
-- **Status:** accepted and implemented
+- **Status:** accepted and implemented (implementation commit `278b76d`)
 - **Decided:** 2026-12-20 (owner feedback delivered during editorial-panel review)
 - **Scope:** editorial toolbar order, admonition/callout editing and
   round-trip support (RST + MyST), import security hardening, canonical
@@ -150,8 +150,10 @@ hole.
   tests**, production build, and `npm audit --audit-level=high` pass (same
   two moderate `minimatch` advisories remain; no new dependency).
 - `bash scripts/validate-docs.sh` passes.
-- Live staging/browser and CI closeout details are recorded in the brain
-  closeout commit.
+- Implementation commit `278b76d` pushed to `dev` with all three
+  workflows green on `278b76d` (lint-type-test `50714172535`, security
+  `50714172613`, packaging `50714172529`); brain closeout committed on
+  `dev` and `main` fast-forwarded (ff-only) to the final closeout commit.
 
 ## Disclosures and limits
 

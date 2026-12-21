@@ -167,9 +167,11 @@ Owner feedback during editorial-panel review; M5 remains paused under
   API calling real backend converters: toolbar order, menu, insert/
   convert/remove, title validation/blur restore, static read-only
   titles, RST/MyST round-trip, `422` include/eval-rst/versionadded.
-- **CI and closeout:** implementation commit on `dev`; CI ×3 verification
-  and `main` ff-only fast-forward recorded in the brain closeout commit
-  after push. M5 remains paused under 0042.
+- **CI and closeout:** implementation commit `278b76d` pushed to `dev`;
+  all three workflows green on `278b76d` (lint-type-test `50714172535`,
+  security `50714172613`, packaging `50714172529`); brain closeout
+  committed and `main` fast-forwarded (ff-only) to the final `dev`
+  closeout commit. M5 remains paused under 0042.
 - **Next:** await the owner's next editorial-panel feedback batch; keep
   M5 implementation paused until the owner explicitly resumes it.
 

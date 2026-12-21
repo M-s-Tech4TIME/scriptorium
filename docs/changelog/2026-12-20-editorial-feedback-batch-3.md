@@ -108,8 +108,10 @@ warning-level degradation.
   auto-focus/selection, empty-title validation, and blur restore; static
   typed/read-only titles; RST/MyST save round-trips; and `422` failures
   for `.. include::`, MyST `{eval-rst}`, and RST `versionadded`.
-- Implementation commit on `dev`; CI closeout details are recorded in the
-  brain closeout commit.
+- Implementation commit `278b76d` pushed to `dev`; all three workflows
+  green on `278b76d` (lint-type-test `50714172535`, security
+  `50714172613`, packaging `50714172529`); brain closeout committed and
+  `main` fast-forwarded (ff-only) to the final closeout commit.
 
 ## Known limits / next
 
