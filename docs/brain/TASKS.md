@@ -8,8 +8,11 @@ Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; editorial panel feed
       translation contract, capabilities through 0045, approved next
       batches (code language, alignment), future directions, guardrails;
       linked from docs index/roadmap/project-details §1/brain; changelog
-      + session log. Docs validator passes; commit/CI pending closeout.
-      M5 remains paused under 0042.
+      + session log. Docs validator passes. Implementation commit
+      `5e01385`; all three workflows green on `5e01385` (lint-type-test
+      `50847045948`, security `50847045519`, packaging `50847045495`);
+      brain closeout committed and `main` fast-forwarded (ff-only) to the
+      final `dev` closeout commit. M5 remains paused under 0042.
 - [ ] Decision 0046 — code-block language selection (owner-ruled
       2026-12-21, next): curated allowlist + Code, alias normalization,
       `text`→Code, searchable combobox `Search languages…`, manual only,

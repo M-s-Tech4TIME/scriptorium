@@ -484,11 +484,14 @@ plus the lockfiles.
 - After `0c872bd`, the owner requested the long-term product vision be
   recorded: native Microsoft Word-like authoring with Sphinx as the
   engine. `docs/vision.md` is added (docs-only) on `dev` and linked from
-  the docs index, roadmap, brain, and `project-details.md` §1; CI
-  verification/closeout pending. M5 implementation remains paused
-  pending owner editorial-panel review. Next approved batches: decision
-  0046 (code-block language selection) and decision 0047 (text
-  alignment).
+  the docs index, roadmap, brain, and `project-details.md` §1.
+  Implementation commit `5e01385`; all three workflows green on
+  `5e01385` (lint-type-test `50847045948`, security `50847045519`,
+  packaging `50847045495`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. M5
+  implementation remains paused pending owner editorial-panel review.
+  Next approved batches: decision 0046 (code-block language selection)
+  and decision 0047 (text alignment).
 - Before this tranche: `dev` `0c872bd`, `main` `0c872bd`.
 - Release promotion is ff-only; never rewrite `main`. Feature work lands
   on `dev` first and must be CI-green before promotion.

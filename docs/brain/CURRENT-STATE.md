@@ -13,7 +13,12 @@ Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; editorial panel feed
   `docs/brain/PROJECT-SUMMARY.md`, and `project-details.md` §1 (owner
   brief preserved). Brain, history, session log, changelog updated. No
   code/dependency/schema/migration/M5 change; docs validator passes.
-  Implementation commit pending CI verification.
+  Implementation commit `5e01385`; all three workflows green on `5e01385`
+  (lint-type-test `50847045948`, security `50847045519`, packaging
+  `50847045495`); brain closeout committed and `main` fast-forwarded
+  (ff-only) to the final `dev` closeout commit. Next approved batches:
+  0046 code-block language selection, then 0047 text alignment; M5
+  remains paused under 0042.
 
 - **Editorial panel feedback batch 3 (0045, 2026-12-20):** owner feedback
   implemented during editorial-panel review. Toolbar order is icon-only

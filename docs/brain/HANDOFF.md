@@ -105,6 +105,10 @@ Sphinx as the engine. M5 remains paused under 0042.
   session log), `docs/history/PROJECT-HISTORY.md`, and
   `docs/changelog/2026-12-21-vision.md`. No code/dependency/schema/
   migration/workflow/M5 change.
+- **Implementation/CI:** commit `5e01385` on `dev`; all three workflows
+  green on `5e01385` (lint-type-test `50847045948`, security
+  `50847045519`, packaging `50847045495`); brain closeout committed and
+  `main` fast-forwarded (ff-only) to the final `dev` closeout commit.
 - **Next approved batches (owner ruled in Plan mode 2026-12-21):**
   1. **0046 — code-block language selection:** curated ~41-language
      allowlist + **Code** (no language), common source shorthands
