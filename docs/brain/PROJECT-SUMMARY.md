@@ -171,8 +171,10 @@ Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; code-block language 
   no live syntax coloring, published theme label parity, and direct exact
   pin of the already-installed `@tiptap/extension-code-block@3.32.1`;
   backend targeted tests 183 passed, frontend gates 10 files / 83 tests.
-  Implementation commit on `dev`; CI closeout recorded in the brain after
-  push. M5 implementation remains paused under 0042.
+  Pushed as `192ae17`; all three workflows green on `192ae17`
+  (lint-type-test `50856701860`, security `50856701843`, packaging
+  `50856701848`); `main` fast-forwarded to the final `dev` closeout
+  commit. M5 implementation remains paused under 0042.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere

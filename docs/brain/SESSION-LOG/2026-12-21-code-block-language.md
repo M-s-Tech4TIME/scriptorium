@@ -61,6 +61,11 @@ code-block extension.
   restore, Rust selection, Code clearing `attrs.language`, copy success
   check, read-only static badge, no syntax token spans, and RST/MyST save
   round-trips.
+- Implementation commit `192ae17` pushed to `dev`; all three workflows
+  green on `192ae17` (lint-type-test `50856701860`, security
+  `50856701843`, packaging `50856701848`); brain closeout committed and
+  `main` fast-forwarded (ff-only) to the final closeout commit; M5
+  remains paused.
 
 ## Observations outside this batch
 

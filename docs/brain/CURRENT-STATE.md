@@ -43,8 +43,10 @@ Last updated: 2026-12-21 / Ref: code-block language selection (0046); M5 paused 
   structure/onboarding/roadmap/history/docs index and brain updated.
   Legacy stored canonical documents with non-approved languages now fail
   loudly on save/export/build; the picker is the repair path.
-  Implementation commit on `dev`; CI ×3 closeout and `main` ff-only
-  fast-forward recorded after push.
+  Implementation commit `192ae17`; all three workflows green on `192ae17`
+  (lint-type-test `50856701860`, security `50856701843`, packaging
+  `50856701848`); brain closeout committed and `main` fast-forwarded
+  (ff-only) to the final `dev` closeout commit.
 
 - **Vision documentation (2026-12-21, docs-only):** added `docs/vision.md`
   recording the owner's native Microsoft Word-like authoring vision with

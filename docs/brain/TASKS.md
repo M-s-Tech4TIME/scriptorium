@@ -19,9 +19,11 @@ Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; code-block language 
       typecheck/build/high audit pass; docs validator passes; browser
       verified chrome/combobox/keyboard/focus/filtering/Code clear/copy/
       read-only/no syntax spans/RST+MyST save with mocked API + real
-      converters. Implementation commit on `dev`; CI ×3 closeout and
-      `main` ff-only fast-forward recorded in brain after push. M5 remains
-      paused under 0042.
+      converters. Implementation commit `192ae17`; all three workflows
+      green on `192ae17` (lint-type-test `50856701860`, security
+      `50856701843`, packaging `50856701848`); brain closeout committed
+      and `main` fast-forwarded (ff-only) to the final `dev` closeout
+      commit. M5 remains paused under 0042.
 - [ ] Decision 0047 — text alignment (owner-ruled 2026-12-21, next):
       paragraphs/headings incl. nested; 4 icon-only buttons
       (`Left align`, `Center align`, `Right align`, `Justify`);

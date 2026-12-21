@@ -88,8 +88,10 @@ validation with fail-loud behavior.
   (`attrs` omitted), copy success check, read-only static badge without
   toolbar/combobox, no syntax token spans in the editor, and RST/MyST
   saves emitting canonical `.. code:: yaml` / fenced `rust` source.
-- Implementation commit on `dev`; CI closeout details are recorded in the
-  brain closeout commit.
+- Implementation commit `192ae17` pushed to `dev`; all three workflows
+  green on `192ae17` (lint-type-test `50856701860`, security
+  `50856701843`, packaging `50856701848`); brain closeout committed and
+  `main` fast-forwarded (ff-only) to the final closeout commit.
 
 ## Known limits / next
 

@@ -147,9 +147,11 @@ a direct exact pin).
   `yml`→YAML filtering, keyboard/focus restore, Rust/Code selection and
   canonical `source_text` save, copy success check, read-only static
   badge, no syntax token spans, RST/MyST round-trips.
-- **CI and closeout:** implementation commit on `dev`; CI ×3 verification
-  and `main` ff-only fast-forward recorded in the brain closeout commit
-  after push. M5 remains paused under 0042.
+- **CI and closeout:** implementation commit `192ae17` pushed to `dev`;
+  all three workflows green on `192ae17` (lint-type-test `50856701860`,
+  security `50856701843`, packaging `50856701848`); brain closeout
+  committed and `main` fast-forwarded (ff-only) to the final `dev`
+  closeout commit. M5 remains paused under 0042.
 - **Next:** implement decision 0047 text alignment (paragraphs/headings
   incl. nested; four icon-only toolbar buttons; canonical `textAlign`
   with left omitted; RST/MyST `rst-class` round-trip; `sd-align-left`

@@ -96,7 +96,7 @@ direct exact pin. No M5 implementation has started.
 | 2026-12-19 | Editorial panel feedback batch 1 | 0043 | `e8773eb` | Distinct code/code-block icons, icon-only H1–H6 heading menu, heading levels 1–6, frontend-vendored Inter + published `.tiptap` typography parity; M5 remains paused |
 | 2026-12-19 | Editorial panel feedback batch 2 | 0044 | `b95c8fb` | Standalone Paragraph button beside icon-only H1–H6 menu, dnd-kit drag/drop + keyboard tree organization, icon-only athenaeum back link, editorial vocabulary; dnd-kit pins; M5 remains paused |
 | 2026-12-20 | Editorial panel feedback batch 3 | 0045 | `278b76d` | Heading→Paragraph→Admonition toolbar; 11-kind callout editing + RST/MyST round-trip + theme CSS parity; import hardening (disabled file insertion/raw, warning-level failure); no new dependency/migration; M5 remains paused |
-| 2026-12-21 | Code-block language selection | 0046 | 0046 commit on `dev` | Curated 41-language allowlist + Code; source alias/case normalization + `text`→Code; strict canonical/import/export validation/422; searchable manual combobox in mirrored published code chrome with copy, no editor syntax coloring; theme label parity; direct pin of existing `@tiptap/extension-code-block@3.32.1`; no migration; M5 remains paused |
+| 2026-12-21 | Code-block language selection | 0046 | `192ae17` | Curated 41-language allowlist + Code; source alias/case normalization + `text`→Code; strict canonical/import/export validation/422; searchable manual combobox in mirrored published code chrome with copy, no editor syntax coloring; theme label parity; direct pin of existing `@tiptap/extension-code-block@3.32.1`; no migration; M5 remains paused |
 
 Every tranche above was committed with docs/brain updates and, from
 Rule 7 onward, verified green in all three CI workflows before the next
@@ -510,11 +510,13 @@ plus the lockfiles.
   Next approved batches: decision 0046 (code-block language selection)
   and decision 0047 (text alignment).
 - After `0b63f47`, code-block language selection (0046) is implemented
-  on `dev`; no migration was added and the only dependency change is the
-  direct exact pin `@tiptap/extension-code-block@3.32.1` (already
-  installed transitively via StarterKit). The implementation commit is
-  the 0046 `feat` commit on `dev`; CI ×3 closeout and the final `main`
-  fast-forward are recorded in the brain after push. M5 implementation
+  in `192ae17` on `dev`; no migration was added and the only dependency
+  change is the direct exact pin `@tiptap/extension-code-block@3.32.1`
+  (already installed transitively via StarterKit). All three workflows
+  are green on `192ae17` (lint-type-test `50856701860`, security
+  `50856701843`, packaging `50856701848`); brain closeout is committed
+  and `main` is fast-forwarded (ff-only) to the final `dev` closeout
+  commit, so both branches are byte-identical (0013). M5 implementation
   remains paused pending owner editorial-panel review.
 - Before this tranche: `dev` `0b63f47`, `main` `0b63f47`.
 - Release promotion is ff-only; never rewrite `main`. Feature work lands

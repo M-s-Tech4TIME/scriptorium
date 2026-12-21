@@ -1,6 +1,6 @@
 # 0046 — Code-block language selection
 
-- **Status:** accepted and implemented
+- **Status:** accepted and implemented (implementation commit `192ae17`)
 - **Decided:** 2026-12-21 (owner ruled in Plan mode)
 - **Scope:** curated code-block language allowlist + Code (no language),
   source alias normalization, searchable editor language picker with
@@ -219,8 +219,10 @@ Additional source rules:
   copy success check; read-only static badge without a combobox or
   toolbar; no Pygments token spans inside the editor; RST and MyST save
   round-trips emitting `.. code:: yaml` / fenced `rust` source.
-- Implementation commit on `dev`; CI closeout details are recorded in the
-  brain closeout commit.
+- Implementation commit `192ae17` pushed to `dev` with all three
+  workflows green on `192ae17` (lint-type-test `50856701860`, security
+  `50856701843`, packaging `50856701848`); brain closeout committed on
+  `dev` and `main` fast-forwarded (ff-only) to the final closeout commit.
 
 ## Disclosures and limits
 
