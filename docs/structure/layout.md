@@ -1,6 +1,6 @@
 # Layout + naming (monorepo under scriptorium/, decision 0012)
 
-Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044)
+Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
 
 Repo root contains only `scriptorium/` (+ `.git`). All work happens under `scriptorium/`.
 
@@ -25,3 +25,6 @@ Naming: `scriptorium-web/worker/redis/redirect` units, `scriptorium` user,
 `projects`→`grimoires` 0003, plus athenaeums/grimoire_categories/
 refresh_tokens/public_names/media_assets/backup_jobs/page_aliases — current model in
 data-model.md). API prefix `/api/v1/*`. Any rename = Rule 4 decision.
+Editor callouts live in `frontend/src/editor/admonitions.ts` +
+`admonitionExtension.ts`; conversion/validation lives in
+`backend/app/conversion/{tiptap,import_doc,export_rst,export_myst}.py` (0045).

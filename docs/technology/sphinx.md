@@ -1,6 +1,6 @@
 # Technology — Sphinx 9.2.0 + docutils 0.22.4 + MyST-Parser 5.1.0
 
-Last updated: 2026-10-30 / Ref: stack-upgrade phase (0037)
+Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
 
 - Versions (locked): Sphinx 9.2.0, docutils 0.22.4 (0.23 gated —
   MyST 5.x upper-bounds docutils; manual probe before bump, decision 0003),
@@ -135,6 +135,22 @@ Last updated: 2026-10-30 / Ref: stack-upgrade phase (0037)
   because it prepends the page title at level 1, so an authored body may
   start at `h2` (and then use `h3`); standalone exports keep the 0017
   fail-loud default, so a first heading above `h1` still raises.
+- **Callout authoring (0045):** the editor and conversion layer support
+  the 11 published admonition kinds (`note`, `seealso`, `tip`, `hint`,
+  `important`, `attention`, `caution`, `warning`, `danger`, `error`,
+  generic `admonition`) in RST and MyST. Typed kinds use Sphinx's fixed
+  labels from `sphinx.locale.admonitionlabels` (Attention, Caution,
+  Danger, Error, Hint, Important, Note, See also, Tip, Warning); generic
+  callouts carry an authored plain-text title. The published
+  `theme/scriptorium/static/scriptorium.css` is authoritative for the
+  callout palette/structure, including the current danger wine/plum/skull
+  row from 0031 (superseding 0028's stale danger table); the editor
+  mirrors it and `frontend/src/editor/typography.test.ts` pins parity.
+  Sphinx version-change directives (`versionadded`, `versionchanged`,
+  `deprecated`, `versionremoved`, and `version-*` aliases) and
+  `:collapsible:` admonitions are intentionally excluded and fail import;
+  source import also disables file insertion/raw directives and treats
+  docutils warning-level messages (`level >= 2`) as failures.
 - **Runner (M4-C3, 0026 P3):** `app/sphinx/runner.py` materializes the
   plan into `/var/lib/scriptorium/builds/{build_id}/` (FHS default;
   `SC_BUILD_ROOT` dev override) and runs `python -m sphinx -W -b html .

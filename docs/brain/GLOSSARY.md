@@ -1,6 +1,6 @@
 # GLOSSARY
 
-Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044)
+Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
 
 - **Athenaeum:** one user's complete documentation project — the top-level publication layer (`athenaeums`, 0020). Editorial UI vocabulary uses “Athenaeum” (0044); internal `library` CSS/API/type identifiers and `"Librarian"` wording remain valid historical names.
 - **Grimoire-category (Section):** a folder/section inside an Athenaeum grouping Grimoires (`grimoire_categories`, per-Athenaeum, 0020 Q-M3-9=A). **Single membership**: a Grimoire belongs to exactly one Section or Uncategorized; "same book on two shelves" is served by duplication (0022/0023 record), not shared membership.
@@ -9,6 +9,7 @@ Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044)
 - **Folio:** in-book page/file node (`nodes.kind='folio'`; renamed from 0010's `page` by 0022) + its `documents` row; a single page. The actual `.rst`/`.md` materializes at build time — TipTap JSON stays canonical (0010/Q21).
 - **Node:** ordered-tree row (`nodes` table, kind `chapter|folio`) driving TOC/`toctree`.
 - **Document:** editor content for a folio; canonical `tiptap_json` (`tiptap@1`), derived `source_text` (Q-M3-3=A).
+- **Admonition (callout):** Sphinx callout block represented by one canonical TipTap `admonition` node `{kind, title?}` for the 11 published kinds (`note`, `seealso`, `tip`, `hint`, `important`, `attention`, `caution`, `warning`, `danger`, `error`, generic `admonition`). Typed kinds omit `title` and render fixed Sphinx labels; generic requires a plain-text title; version-change directives and `:collapsible:` are excluded (0045).
 - **Source format:** per-Grimoire `rst` (default) or `myst`; export target, not canonical.
 - **Build:** queued Sphinx job (`builds` row) producing a versioned, immutable HTML artifact + `manifest.json` from generated sources.
 - **Publication pointer:** owner-selected `latest`/`stable` build reference on an Athenaeum; aliases resolve through it, while numbered builds stay immutable (0035 A2).

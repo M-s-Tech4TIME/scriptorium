@@ -1,6 +1,6 @@
 # API surface — auth, athenaeums, categories, grimoires, documents, media, serving, backups
 
-Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
+Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
 
 ## Conventions
 
@@ -95,7 +95,7 @@ server-derived (Q-M3-3=A). Optimistic concurrency per Q-M3-2=A.
 | Route | Access | Notes |
 |---|---|---|
 | GET `/grimoires/{gid}/nodes/{nid}/document` | any member | `404` until the first save |
-| PUT `…/document` `{tiptap_json \| source_text, expected_version}` | editor/owner (`403` viewer) | exactly one content field; `expected_version` required (`0` = create assertion); mismatch → `409` with expected/current, nothing written; import mode runs the M2 importer, `ConversionError` → `422`; every save: version+1, history append, source re-derived from canonical TipTap via the grimoire's `source_format`; audit `document_saved` |
+| PUT `…/document` `{tiptap_json \| source_text, expected_version}` | editor/owner (`403` viewer) | exactly one content field; `expected_version` required (`0` = create assertion); mismatch → `409` with expected/current, nothing written; import mode runs the M2 importer, `ConversionError` → `422`; canonical TipTap is validated on save/restore too (including the `admonition` node shape/title/heading rules) and `ConversionError` → `422`; every save: version+1, history append, source re-derived from canonical TipTap via the grimoire's `source_format`; audit `document_saved` |
 | GET `…/document/history` | any member | metadata list `{version, author, at}` — blobs omitted (0024) |
 | GET `…/document/history/{version}` | any member | one history row `{document_id,version,tiptap_json,source_text,author,at}`; unknown version → `404` |
 | POST `…/document/history/{version}/restore` `{expected_version}` | editor/owner (`403` viewer) | appends a **new** version copied from history (history stays immutable); stale `expected_version` → `409`; re-validates media refs → `422`; audit `document_restored` |

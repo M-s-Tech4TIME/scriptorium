@@ -1,8 +1,21 @@
 # TASKS
 
-Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044); M5 paused
+Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); M5 paused
 
 ## In progress (max 1–2)
+- [x] Editorial panel feedback batch 3 (0045, 2026-12-20): toolbar order
+      Heading level → Paragraph → Admonition; 11 published callout kinds
+      with one canonical `admonition` node, editor insert/convert/remove,
+      generic title validation, read-only static titles, published-theme
+      CSS parity, RST/MyST round-trip incl. nested/list/quote/code/image/
+      CJK, import hardening (disabled file insertion/raw, `{eval-rst}`
+      rejection, warning-level `>=2` failure, scoped directives), HTTP
+      422 canonical/restore errors; no new dependency/migration. Local
+      gates: backend targeted **99 passed**, frontend **9 files / 69
+      tests**, docs validator passes, browser verified with mocked API +
+      real converters. Implementation commit on `dev`; CI ×3 closeout and
+      `main` ff-only fast-forward recorded in brain after push. M5 remains
+      paused under 0042.
 - [x] Editorial panel feedback batch 2 (0044, 2026-12-19): standalone
       Paragraph (Pilcrow, `aria-pressed`) button beside icon-only
       `Heading level` H1–H6 menu; dnd-kit pointer/touch tree drag +
@@ -51,7 +64,7 @@ Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044); M5 paus
       `main` fast-forwarded to final `dev` closeout commit.
 - [ ] **M5 implementation — PAUSED** (not blocked by a question; owner
       paused to review the already-built editorial panel; feedback
-      batches 1–2 are complete in 0043–0044, await further batches/explicit
+      batches 1–3 are complete in 0043–0045, await further batches/explicit
       resume). Resume
       from `docs/roadmap/m5-packaging-plan.md` + decision 0042 after
       owner-side GitHub `release` Environment, signing subkey, public
@@ -91,7 +104,7 @@ Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044); M5 paus
 
 ## Todo (next phases)
 - [ ] Continue the owner's editorial-panel review feedback batches
-      (batches 1–2 complete in 0043–0044); implement each approved batch
+      (batches 1–3 complete in 0043–0045); implement each approved batch
       and keep M5 paused until the owner explicitly resumes it.
 - [ ] M5 implementation (approved 0042; paused pending editorial-panel
       review): signed package pipeline + hardening + admin guide per

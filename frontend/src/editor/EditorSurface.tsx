@@ -4,12 +4,17 @@ import Image from "@tiptap/extension-image";
 import { Placeholder } from "@tiptap/extensions";
 import StarterKit from "@tiptap/starter-kit";
 import {
+  IconAlertOctagon,
+  IconAlertTriangle,
   IconArrowBackUp,
   IconArrowForwardUp,
   IconBlockquote,
   IconBold,
+  IconBookmarks,
+  IconBulb,
   IconCode,
   IconCodeblock,
+  IconFlag,
   IconH1,
   IconH2,
   IconH3,
@@ -17,15 +22,19 @@ import {
   IconH5,
   IconH6,
   IconHeading,
+  IconInfoCircle,
   IconItalic,
   IconLink,
   IconList,
   IconListNumbers,
+  IconMessageCircle,
   IconMinus,
   IconPhotoPlus,
   IconPilcrow,
+  IconSkull,
   IconStrikethrough,
   IconUnderline,
+  IconUnlink,
 } from "@tabler/icons-react";
 import {
   useEffect,
@@ -37,6 +46,14 @@ import {
 } from "react";
 
 import { Button, Field, Input, Modal } from "../components/ui";
+import { Admonition } from "./admonitionExtension";
+import {
+  ADMONITION_TYPES,
+  admonitionNodeAttrs,
+  canonicalizeAdmonitions,
+  isAdmonitionKind,
+  type AdmonitionKind,
+} from "./admonitions";
 
 const EMPTY_DOC = {
   type: "doc",
@@ -52,7 +69,102 @@ const HEADING_OPTIONS = [
   { value: "6", label: "Heading 6", level: 6, icon: IconH6 },
 ] as const;
 
+const ADMONITION_ICONS: Record<AdmonitionKind, typeof IconMessageCircle> = {
+  note: IconInfoCircle,
+  seealso: IconBookmarks,
+  tip: IconBulb,
+  hint: IconBulb,
+  important: IconFlag,
+  attention: IconAlertTriangle,
+  caution: IconAlertTriangle,
+  warning: IconAlertTriangle,
+  danger: IconSkull,
+  error: IconAlertOctagon,
+  admonition: IconMessageCircle,
+};
+
 type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+
+function activeAdmonitionOf(editor: Editor) {
+  const { selection } = editor.state;
+  for (let depth = selection.$from.depth; depth > 0; depth -= 1) {
+    const node = selection.$from.node(depth);
+    if (node.type.name !== "admonition") continue;
+    const rawKind = node.attrs.kind;
+    const kind: AdmonitionKind = isAdmonitionKind(rawKind) ? rawKind : "note";
+    return { pos: selection.$from.before(depth), kind, node };
+  }
+  const selected = (
+    selection as typeof selection & {
+      node?: (typeof selection)["$from"]["parent"];
+    }
+  ).node;
+  if (selected?.type.name === "admonition") {
+    const rawKind = selected.attrs.kind;
+    const kind: AdmonitionKind = isAdmonitionKind(rawKind) ? rawKind : "note";
+    return { pos: selection.from, kind, node: selected };
+  }
+  return null;
+}
+
+function focusAdmonitionTitle(editor: Editor, pos: number): boolean {
+  let scope: globalThis.Node | null = null;
+  try {
+    scope = editor.view.nodeDOM(pos);
+  } catch {
+    scope = null;
+  }
+  const root = scope instanceof HTMLElement ? scope : editor.view.dom;
+  const input = root.querySelector<HTMLInputElement>(".admonition-title-input");
+  if (!input) return false;
+  input.focus();
+  input.select();
+  return true;
+}
+
+function nearestAdmonition(editor: Editor) {
+  const selectionFrom = editor.state.selection.from;
+  let bestPos = -1;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  editor.state.doc.descendants((node, pos) => {
+    if (node.type.name !== "admonition") return;
+    const end = pos + node.nodeSize;
+    const distance =
+      selectionFrom < pos
+        ? pos - selectionFrom
+        : selectionFrom > end
+          ? selectionFrom - end
+          : 0;
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      bestPos = pos;
+    }
+  });
+  return bestPos >= 0 ? { pos: bestPos } : null;
+}
+
+function nearestTextPosition(doc: Editor["state"]["doc"], pos: number) {
+  let best: number | null = null;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  doc.descendants((node, offset) => {
+    if (!node.isTextblock) return true;
+    const start = offset + 1;
+    const end = offset + node.nodeSize - 1;
+    const candidate = Math.min(Math.max(pos, start), end);
+    const distance = Math.abs(candidate - pos);
+    const preferForward =
+      distance === bestDistance &&
+      best !== null &&
+      candidate >= pos &&
+      best < pos;
+    if (distance < bestDistance || preferForward) {
+      bestDistance = distance;
+      best = candidate;
+    }
+    return false;
+  });
+  return best;
+}
 
 function ToolButton({
   label,
@@ -104,6 +216,7 @@ export function EditorSurface({
   const saveRef = useRef(onSave);
   const changeRef = useRef(onChange);
   const dirtyRef = useRef(onDirtyChange);
+  const focusAdmonitionTitleRef = useRef(false);
   const [editor, setEditor] = useState<Editor | null>(null);
   const [linkOpen, setLinkOpen] = useState(false);
   const [linkValue, setLinkValue] = useState("");
@@ -130,6 +243,7 @@ export function EditorSurface({
             defaultProtocol: "https",
           },
         }),
+        Admonition,
         Image.configure({
           inline: false,
           allowBase64: false,
@@ -153,7 +267,7 @@ export function EditorSurface({
             event.key.toLowerCase() === "s"
           ) {
             event.preventDefault();
-            saveRef.current(instance.getJSON());
+            saveRef.current(canonicalizeAdmonitions(instance.getJSON()));
             return true;
           }
           return false;
@@ -161,7 +275,7 @@ export function EditorSurface({
       },
       onUpdate: ({ editor: current }) => {
         dirtyRef.current(true);
-        changeRef.current?.(current.getJSON());
+        changeRef.current?.(canonicalizeAdmonitions(current.getJSON()));
       },
     });
     setEditor(instance);
@@ -223,6 +337,10 @@ export function EditorSurface({
       : undefined;
   const currentHeadingLabel = activeHeadingOption?.label ?? "Heading";
   const CurrentHeadingIcon = activeHeadingOption?.icon ?? IconHeading;
+  const activeAdmonition = editor ? activeAdmonitionOf(editor) : null;
+  const CurrentAdmonitionIcon = activeAdmonition
+    ? ADMONITION_ICONS[activeAdmonition.kind]
+    : IconMessageCircle;
 
   const applyHeading = (value: string) => {
     if (!editor) return;
@@ -236,18 +354,80 @@ export function EditorSurface({
     }
   };
 
+  const applyAdmonitionKind = (value: string) => {
+    if (!editor || !isAdmonitionKind(value)) return;
+    const active = activeAdmonitionOf(editor);
+    if (active) {
+      if (active.kind === value) {
+        focusAdmonitionTitleRef.current = value === "admonition";
+        return;
+      }
+      const attrs = admonitionNodeAttrs(value);
+      editor
+        .chain()
+        .command(({ tr }) => {
+          const node = tr.doc.nodeAt(active.pos);
+          if (!node || node.type.name !== "admonition") return false;
+          tr.setNodeMarkup(active.pos, undefined, attrs);
+          return true;
+        })
+        .run();
+      focusAdmonitionTitleRef.current = value === "admonition";
+      return;
+    }
+
+    const attrs = admonitionNodeAttrs(value);
+    const inserted = editor
+      .chain()
+      .insertContent({
+        type: "admonition",
+        attrs,
+        content: [{ type: "paragraph" }],
+      })
+      .run();
+    if (inserted) {
+      const target = nearestAdmonition(editor);
+      if (target) {
+        const inside = Math.min(target.pos + 2, editor.state.doc.content.size);
+        editor.commands.setTextSelection(inside);
+      }
+    }
+    focusAdmonitionTitleRef.current = value === "admonition";
+  };
+
+  const removeAdmonition = () => {
+    if (!editor) return;
+    const active = activeAdmonitionOf(editor);
+    if (!active) return;
+    focusAdmonitionTitleRef.current = false;
+    const contentStart = active.pos + 1;
+    const selectedFrom = editor.state.selection.from;
+    const inside =
+      selectedFrom >= contentStart &&
+      selectedFrom <= contentStart + active.node.content.size;
+    const relative = inside ? selectedFrom - contentStart : 0;
+    const target = active.pos + relative;
+    editor
+      .chain()
+      .focus()
+      .command(({ tr }) => {
+        const node = tr.doc.nodeAt(active.pos);
+        if (!node || node.type.name !== "admonition") return false;
+        tr.replaceWith(active.pos, active.pos + node.nodeSize, node.content);
+        return true;
+      })
+      .run();
+    const resolved = nearestTextPosition(editor.state.doc, target);
+    if (resolved !== null) {
+      editor.commands.setTextSelection(resolved);
+    }
+  };
+
   return (
     <div className="editor-shell">
       {canEdit && editor ? (
         <div className="editor-toolbar" role="toolbar" aria-label="Formatting">
           <div className="tool-group">
-            <ToolButton
-              label="Paragraph"
-              active={activeHeadingOption === undefined}
-              onClick={() => editor.chain().focus().setParagraph().run()}
-            >
-              <IconPilcrow size={17} />
-            </ToolButton>
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
                 <button
@@ -289,6 +469,91 @@ export function EditorSurface({
                       );
                     })}
                   </DropdownMenu.RadioGroup>
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
+            <ToolButton
+              label="Paragraph"
+              active={activeHeadingOption === undefined}
+              onClick={() => editor.chain().focus().setParagraph().run()}
+            >
+              <IconPilcrow size={17} />
+            </ToolButton>
+            <DropdownMenu.Root
+              onOpenChange={(open) => {
+                if (open) focusAdmonitionTitleRef.current = false;
+              }}
+            >
+              <DropdownMenu.Trigger asChild>
+                <button
+                  type="button"
+                  className={`admonition-trigger ${
+                    activeAdmonition ? "active" : ""
+                  }`.trim()}
+                  aria-label="Admonition"
+                  title="Admonition"
+                  data-kind={activeAdmonition?.kind}
+                >
+                  <CurrentAdmonitionIcon size={18} aria-hidden="true" />
+                </button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content
+                  className="admonition-menu-content"
+                  align="start"
+                  sideOffset={4}
+                  aria-label="Admonition"
+                  onCloseAutoFocus={(event) => {
+                    event.preventDefault();
+                    if (!editor || editor.isDestroyed) return;
+                    if (focusAdmonitionTitleRef.current) {
+                      focusAdmonitionTitleRef.current = false;
+                      const current = activeAdmonitionOf(editor);
+                      if (
+                        current &&
+                        current.kind === "admonition" &&
+                        focusAdmonitionTitle(editor, current.pos)
+                      ) {
+                        return;
+                      }
+                    }
+                    editor.commands.focus();
+                  }}
+                >
+                  <DropdownMenu.RadioGroup
+                    value={activeAdmonition?.kind ?? ""}
+                    onValueChange={applyAdmonitionKind}
+                  >
+                    {ADMONITION_TYPES.map((option) => {
+                      const OptionIcon = ADMONITION_ICONS[option.kind];
+                      return (
+                        <DropdownMenu.RadioItem
+                          key={option.kind}
+                          value={option.kind}
+                          className="admonition-menu-item"
+                          aria-label={option.label}
+                          title={option.label}
+                        >
+                          <OptionIcon size={18} aria-hidden="true" />
+                          <span>{option.label}</span>
+                        </DropdownMenu.RadioItem>
+                      );
+                    })}
+                  </DropdownMenu.RadioGroup>
+                  {activeAdmonition ? (
+                    <>
+                      <DropdownMenu.Separator className="admonition-menu-separator" />
+                      <DropdownMenu.Item
+                        className="admonition-menu-item admonition-remove-item"
+                        aria-label="Remove admonition"
+                        title="Remove admonition"
+                        onSelect={removeAdmonition}
+                      >
+                        <IconUnlink size={18} aria-hidden="true" />
+                        <span>Remove admonition</span>
+                      </DropdownMenu.Item>
+                    </>
+                  ) : null}
                 </DropdownMenu.Content>
               </DropdownMenu.Portal>
             </DropdownMenu.Root>

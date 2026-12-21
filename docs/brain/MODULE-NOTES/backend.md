@@ -1,6 +1,6 @@
 # MODULE-NOTES — backend (planned, M1)
 
-Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
+Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
 - Purpose: FastAPI API + SQLA models + convert/sphinx adapters + Celery worker.
 - Key files: `backend/app/{routers,schemas,models,convert,sphinx,serving,worker,backup,tls}/`, `backend/alembic/`, `backend/app/config.py`, `backend/app/cli.py`, `backend/app/page_aliases.py`.
 - Interfaces: REST `/api/v1/*` (RBAC per request); browser `/a/{public_slug}/...` serving; `convert.export(tiptap,format)`; `sphinx.build(snapshot)`; backup export/restore routes; CLI `setup`/`migrate`/`user`/`backup export`/`restore`/`verify`/`tls`.
@@ -32,7 +32,23 @@ Last updated: 2026-12-18 / Ref: page-level path aliases (0041)
   discovery (`app/worker/celery.py`) and `include=["app.worker.tasks"]`
   register the three task names; dispatch failure marks the job/build
   failed and returns 503.
-- Tests: `backend/tests/` (IDOR, round-trip, build-jailed, serving
+- Conversion/admonitions (0045): `app/conversion/tiptap.py` owns
+  `ConversionError` and canonical validation of one `admonition` node
+  `{kind,title?}` for 11 kinds (typed omits title; generic requires
+  trimmed single-line non-empty plain-text title; headings rejected at any
+  depth; empty dropped; nesting allowed). `import_doc.py` imports RST +
+  MyST with `colon_fence`, scoped `admonition`/`seealso` registrations,
+  explicit MyST renderer/parser pipeline rejecting `{eval-rst}`, disabled
+  docutils file insertion/raw (`.. include::`/`.. raw::` fail), warning
+  level `>=2` failure, and rubric/heading rejection. `export_rst.py`/
+  `export_myst.py` round-trip all 11 kinds incl. nested/list/quote/code/
+  image/CJK with escaping, dynamic fences, indentation, and RST
+  blockquote `..` markers. Version-change/collapsible admonitions,
+  `:class:`/`:name:`, and markup titles fail loudly. `documents.py` maps
+  invalid canonical TipTap and save/import/restore `ConversionError` to
+  HTTP `422`; `sourcegen.py` imports `ConversionError` from `tiptap`.
+- Tests: `backend/tests/` (IDOR, round-trip incl. admonitions/security,
+  build-jailed, serving
   aliases/tombstones, page-alias path/mutation/serving/backup/CLI,
   media upload/ownership, history restore, backup archive hardening,
   live-DB backup round-trips).

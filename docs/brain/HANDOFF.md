@@ -1,8 +1,8 @@
 # HANDOFF
 
-Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044); M5 paused
+Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); M5 paused
 
-## Paused state (2026-12-19): M5 remains paused for editorial-panel review; feedback batches 1 (0043) and 2 (0044) implemented
+## Paused state (2026-12-21): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045) implemented
 
 Owner selected M5 packaging/hardening as the next tranche and approved
 all **Q-M5-A…M** rulings as recommended on 2026-12-18. The binding record
@@ -85,7 +85,95 @@ clean-install matrix, admin guide, tests/docs); extend
 docs/brain/changelog same commit; local gates; push `dev`; verify CI ×3
 green; closeout brain; ff-only `main` (0013).
 
-## Current tranche (2026-12-19): editorial-panel feedback batch 2 (0044)
+## Current tranche (2026-12-20): editorial-panel feedback batch 3 (0045)
+
+Owner feedback during editorial-panel review; M5 remains paused under
+0042. No new dependency and no database migration.
+
+- **Toolbar order:** `frontend/src/editor/EditorSurface.tsx` now puts the
+  icon-only `"Heading level"` H1–H6 Radix dropdown first, the standalone
+  icon-only `Paragraph` (Pilcrow) button with `aria-pressed` second, and
+  the icon-only `"Admonition"` dropdown third; labels/titles, active `Hn`
+  trigger, and focus restoration preserved.
+- **Canonical schema:** `backend/app/conversion/tiptap.py` validates one
+  `admonition` node `{type:"admonition", attrs:{kind,title?},
+  content:[…]}` for all 11 kinds (`note`, `seealso`, `tip`, `hint`,
+  `important`, `attention`, `caution`, `warning`, `danger`, `error`,
+  generic `admonition`). Typed kinds carry only `kind` (omit/forbid
+  `title`); generic requires trimmed single-line non-empty plain-text
+  `attrs.title`; headings are rejected at any depth; empty admonitions
+  are dropped; nested callouts/lists/quotes/code/images are allowed.
+  Invalid canonical shapes raise `ConversionError` (`422` on save/import/
+  restore). `ConversionError` moved to `conversion/tiptap.py` and is
+  imported from there by `import_doc`, `documents`, `sourcegen`, and
+  `conversion.__init__`.
+- **Editor UI/title rules:** `frontend/src/editor/admonitions.ts` holds
+  the ordered 11 kinds, Sphinx fixed titles (Attention, Caution, Danger,
+  Error, Hint, Important, Note, See also, Tip, Warning), generic default
+  `Admonition`, and canonical serializer; `admonitionExtension.ts` is the
+  custom node + DOM NodeView. Dropdown labels: `Note`, `See also`, `Tip`,
+  `Hint`, `Important`, `Attention`, `Caution`, `Warning`, `Danger`,
+  `Error`, `Custom admonition`, plus `Remove admonition` when inside a
+  callout. Inside callouts the menu reflects active kind and converts in
+  place preserving body; remove unwraps body incl. nested/sole callouts;
+  outside inserts at cursor. Generic callout renders an inline
+  auto-focused/selected input labelled `Admonition title`; empty shows
+  `Enter a title for the admonition.`; blur restores last valid title.
+  Typed and read-only documents render static titles (no input/toolbar).
+- **Theme parity:** `frontend/src/styles.css` mirrors the current
+  published `theme/scriptorium/static/scriptorium.css` for generic + 10
+  types: rule/tint/ink vars and Tabler mask icons, 3px left rule,
+  `24px 0` margin, `12px 16px` padding, `0 2px 2px 0` radius, uniform
+  `#14201a` body ink, UI-font 600/0.9em title, link `#1f6b53`/hover
+  `#25795b`, paragraph spacing + last-child reset. Published CSS wins
+  over stale 0028 danger table (current 0031 danger wine/plum/skull).
+  `typography.test.ts` pins full parity.
+- **Import/export:** RST+MyST handle all 11 kinds, nested callouts,
+  lists, blockquotes, code, images, CJK/punctuation titles. MyST import
+  enables `colon_fence` and registers `seealso` without starting Sphinx;
+  explicit import renderer/parser pipeline rejects `{eval-rst}` and
+  excludes the raw-replacement pass. MyST export uses backtick fences
+  with dynamic widening + indentation; RST escapes generic titles, omits
+  typed titles, and emits a dropped `..` marker before blockquotes where
+  docutils would absorb the quote. Version-change directives
+  (`versionadded/changed/deprecated/removed` + hyphen aliases) and
+  `:collapsible:` fail loudly; `:class:`/`:name:` and inline-markup
+  titles rejected.
+- **Security:** import sets `file_insertion_enabled=False` and
+  `raw_enabled=False`; `.. include::` / `.. raw::` and fenced forms fail
+  loudly; docutils system messages at `level >= 2` (warning and above)
+  fail import (previously only ≥3); directive overrides scoped to one
+  parse and `directives._directives` restored.
+- **Tests:** backend `test_roundtrip.py` (all 11 kinds, nested/list/
+  quote/code/image/CJK, punctuation titles, colon fence, registry
+  restore, version aliases/collapsible/eval-rst/include/raw/class/name/
+  markup titles/headings, canonical invalid shapes), `test_theme_build.py`
+  (all 11 callouts build), DB-gated `test_document_api.py` canonical/
+  restore 422 regression; frontend `admonitions.test.ts` (7),
+  expanded `EditorSurface.test.tsx` (toolbar order, 11-kind menu,
+  insert/convert/remove incl. nested/sole unwrap, title validation,
+  read-only), `typography.test.ts` (11-callout parity).
+- **Docs:** decision 0045, changelog, conversion/tiptap/sphinx/frontend
+  technology, architecture API, threat model, structure/onboarding/
+  roadmap/history/docs index, brain; no NOTICE change.
+- **Local gates:** backend targeted `pytest tests/test_roundtrip.py
+  tests/test_theme_build.py -q` **99 passed**, ruff check/format + mypy
+  strict clean; full local pytest has only the two pre-existing TLS
+  redirect config failures (local `/etc/scriptorium/config.env`
+  `SC_TLS_REDIRECT_HOST=catalystforge`), DB tests skipped locally.
+  Frontend format:check/lint/typecheck/Vitest **9 files / 69 tests**/
+  build/high audit pass (same 2 moderate minimatch advisories); docs
+  validator passes. Browser verification on Vite dev server with mocked
+  API calling real backend converters: toolbar order, menu, insert/
+  convert/remove, title validation/blur restore, static read-only
+  titles, RST/MyST round-trip, `422` include/eval-rst/versionadded.
+- **CI and closeout:** implementation commit on `dev`; CI ×3 verification
+  and `main` ff-only fast-forward recorded in the brain closeout commit
+  after push. M5 remains paused under 0042.
+- **Next:** await the owner's next editorial-panel feedback batch; keep
+  M5 implementation paused until the owner explicitly resumes it.
+
+## Previous tranche (2026-12-19): editorial-panel feedback batch 2 (0044)
 
 Owner feedback during editorial-panel review; M5 remains paused under
 0042. No backend API/schema/conversion/theme/package change; the only
@@ -580,7 +668,7 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
 
 ## Next steps (in order)
 1. **Editorial-panel review:** continue implementing the owner's
-   incremental feedback batches (batches 1–2 = 0043–0044; M5 remains
+   incremental feedback batches (batches 1–3 = 0043–0045; M5 remains
    paused until the owner explicitly resumes it).
 2. **M5 (when resumed):** signed package pipeline (lintian/rpmlint,
    SBOM/provenance, clean-install matrix) and fold the first-run/TLS
@@ -617,14 +705,25 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
   Tree heading `"Contents"`; back control is icon-only `.back-link`
   (`aria-label`/`title` `"Back to athenaeum"`) to `/a/{athenaeum_id}`.
   Copy is kind-aware in tree dialogs/delete confirmation/editor loading.
-- **Editor typography/toolbar (0043/0044):** inline code = `IconCode`,
-  code block = `IconCodeblock`; standalone `Paragraph` (Pilcrow) button
-  with `aria-pressed` sits immediately before the icon-only `"Heading
-  level"` Radix `DropdownMenu` (H1–H6 only); keep StarterKit heading
-  levels 1–6. Fonts in `frontend/public/fonts/` must stay byte-identical
-  to the published theme copies (no CDN); `.tiptap` mirrors `.sd-article`
-  content tokens, not the published shell. Tests need jsdom Range layout
-  polyfills for ProseMirror focus restoration.
+- **Editor typography/toolbar (0043/0044/0045):** inline code is
+  `IconCode`, code block is `IconCodeblock`; toolbar order is icon-only
+  `"Heading level"` Radix dropdown (H1–H6 only), standalone `Paragraph`
+  (Pilcrow) button with `aria-pressed`, then icon-only `Admonition`
+  dropdown; keep StarterKit heading levels 1–6. Fonts in
+  `frontend/public/fonts/` must stay byte-identical to the published
+  theme copies (no CDN); `.tiptap` mirrors `.sd-article` content tokens,
+  not the published shell. Tests need jsdom Range layout polyfills for
+  ProseMirror focus restoration.
+- **Admonitions/callouts (0045):** published `scriptorium.css` is
+  authoritative for the 11-kind palette/structure (including current
+  danger wine/plum/skull over 0028's stale table); `typography.test.ts`
+  parses both stylesheets. Typed kinds must omit title; generic title is
+  trimmed single-line non-empty plain text; headings inside callouts are
+  rejected; empty callouts drop; nested callouts allowed. Conversion
+  error type lives in `app.conversion.tiptap` and all callers import it
+  from there. Import disables file insertion/raw, rejects `{eval-rst}`,
+  fails on docutils `level >= 2`, and scopes directive registry
+  overrides. Version-change/collapsible admonitions are excluded.
 - **Page aliases (0041):** alias paths are docnames with at least two
   slug segments (`[a-z0-9-]+`); only a leaf `index` becomes `index-p`
   while ancestor `index` stays raw, and the grimoire master is

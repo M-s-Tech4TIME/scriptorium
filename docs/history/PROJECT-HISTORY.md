@@ -1,6 +1,6 @@
-# Project history — Scriptorium from bootstrap to 2026-12-19
+# Project history — Scriptorium from bootstrap to 2026-12-21
 
-Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044); M5 paused
+Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); M5 paused
 
 This is the long-form, project-wide record. It complements, and never
 replaces, the numbered decisions, changelogs, and the brain. When this
@@ -45,11 +45,18 @@ icon-only H1–H6 heading menu; drag-and-drop and explicit keyboard
 organization for chapters/folios via `@dnd-kit/core@6.3.1`,
 `@dnd-kit/sortable@10.0.0`, and `@dnd-kit/utilities@3.2.2` (MIT); an
 icon-only back link to the parent athenaeum; and editorial vocabulary
-(Athenaeum/Grimoire/chapter/folio) across editorial UI copy.
+(Athenaeum/Grimoire/chapter/folio) across editorial UI copy. Feedback
+batch 3 (0045) is also implemented: toolbar order is Heading level →
+Paragraph → Admonition; all 11 published callout kinds use one canonical
+`admonition` node with RST/MyST round-trips, nested/list/quote/code/image/
+CJK coverage, editor insert/convert/remove plus generic title validation
+and static read-only titles, and published-theme CSS parity; source
+import disables file insertion/raw directives, rejects `{eval-rst}`, and
+fails on warning-level messages. No M5 implementation has started.
 
 ## 2. Source-of-truth hierarchy
 
-1. `docs/decisions/0001-*.md` … `0044-*.md` — binding owner rulings.
+1. `docs/decisions/0001-*.md` … `0045-*.md` — binding owner rulings.
 2. `docs/brain/DECISIONS-INDEX.md` — one-line index and status.
 3. `docs/changelog/*.md` — what each tranche changed.
 4. `docs/brain/CURRENT-STATE.md` + `HANDOFF.md` — live resume state.
@@ -81,12 +88,13 @@ icon-only back link to the parent athenaeum; and editorial vocabulary
 | 2026-12-18 | M5 packaging/hardening decisions | 0042 | `557d889` | Q-M5-A…M rulings + plan recorded; 0002 distro baseline refreshed; implementation paused pending owner editorial-panel review |
 | 2026-12-19 | Editorial panel feedback batch 1 | 0043 | `e8773eb` | Distinct code/code-block icons, icon-only H1–H6 heading menu, heading levels 1–6, frontend-vendored Inter + published `.tiptap` typography parity; M5 remains paused |
 | 2026-12-19 | Editorial panel feedback batch 2 | 0044 | `b95c8fb` | Standalone Paragraph button beside icon-only H1–H6 menu, dnd-kit drag/drop + keyboard tree organization, icon-only athenaeum back link, editorial vocabulary; dnd-kit pins; M5 remains paused |
+| 2026-12-20 | Editorial panel feedback batch 3 | 0045 | batch-3 commit on `dev` | Heading→Paragraph→Admonition toolbar; 11-kind callout editing + RST/MyST round-trip + theme CSS parity; import hardening (disabled file insertion/raw, warning-level failure); no new dependency/migration; M5 remains paused |
 
 Every tranche above was committed with docs/brain updates and, from
 Rule 7 onward, verified green in all three CI workflows before the next
 tranche stacked on it.
 
-## 4. Decision ledger (0001–0044)
+## 4. Decision ledger (0001–0045)
 
 | ID | Binding content |
 |---|---|
@@ -134,6 +142,7 @@ tranche stacked on it.
 | 0042 | M5 signed package pipeline/hardening + admin guide (Q-M5-A…M): offline Ed25519 GPG primary + protected `release` Environment signing subkey; `VERSION`/annotated `vX.Y.Z` tags (first `v0.1.0`, tag==VERSION + env approval); CycloneDX 1.6 SBOMs via cyclonedx-py/npm + syft + cyclonedx-cli; Redis RSALv2 + blocking license allowlist; GitHub OIDC SLSA attestations; lintian/rpmlint error+warning gates + expiring allowlists; amends 0002 distro gate to Ubuntu 24.04 LTS/Debian 13/Rocky Linux 9/RHEL 9 proxy/Fedora 45 with self-built systemd containers + PGDG PG18; GitHub Releases only; amd64 only; packaged `docs/admin/*.md` guide; GPG `SHA256SUMS` + `rpmsign` RPM headers; pinned latest tools + full-SHA actions; full matrix every push/PR with caching. Accepted 2026-12-18; implementation not started (paused pending owner editorial-panel review) |
 | 0043 | Editorial panel feedback batch 1: inline code vs code block use distinct but related Tabler icons; repetitive H1–H3 toolbar buttons/native select removed, heading style is icon-only Radix dropdown (Paragraph/Pilcrow + H1–H6) and levels extend to H1–H6; Inter vendored in frontend, `.tiptap` typography mirrors published `.sd-article` content tokens (fonts/weights/sizes/spacing/blockquote/code/pre/link/rule); M5 remains paused under 0042 |
 | 0044 | Editorial panel feedback batch 2: standalone `Paragraph` button beside icon-only `Heading level` H1–H6 menu; dnd-kit drag/drop + explicit keyboard move mode for chapters/folios (subtree protection, three drop zones, root-end, auto-expand, optimistic PATCH with rollback); icon-only `Back to athenaeum` link; Athenaeum/Grimoire/chapter/folio editorial vocabulary and approved copy; dnd-kit pins `6.3.1`/`10.0.0`/`3.2.2`; M5 remains paused under 0042 |
+| 0045 | Editorial panel feedback batch 3: toolbar order Heading level → Paragraph → Admonition; one canonical `admonition` node for 11 published kinds (typed title omitted, generic plain-text title required, headings rejected, empty dropped, nesting allowed); editor insert/convert/remove + generic title validation/read-only titles; published-theme callout CSS parity; RST/MyST round-trip incl. nested/list/quote/code/image/CJK; import disables file insertion/raw, rejects `{eval-rst}`, fails warning-level messages, scopes directives; version-change/collapsible admonitions excluded; no new dependency/migration; M5 remains paused under 0042 |
 
 ## 5. Capability ledger
 
@@ -151,6 +160,15 @@ tranche stacked on it.
   icons, standalone Paragraph button + icon-only H1–H6 Radix style menu,
   heading levels 1–6, local Inter woff2/OFL copies, and `.tiptap`
   published `.sd-article` typography parity.
+- Callouts (0045): all 11 published admonition kinds are authorable in
+  the editor and round-trip through RST and MyST; typed kinds use fixed
+  Sphinx labels, the generic kind uses an authored plain-text title,
+  headings are rejected, empty callouts are dropped, and nested
+  callouts/lists/quotes/code/images are supported. Editor CSS mirrors the
+  published palette/structure. Source import disables docutils file
+  insertion/raw directives, rejects `{eval-rst}`, and treats warning-level
+  messages as failures; version-change and collapsible admonitions are
+  excluded and fail loudly.
 - Generic tree: chapters/folios, nesting, reorder, cycle guards.
 - Tree organization (0044): drag/drop and explicit keyboard move mode for
   chapters/folios at every nesting level, optimistic single-PATCH moves
@@ -456,7 +474,12 @@ plus the lockfiles.
   `@dnd-kit/core@6.3.1`, `@dnd-kit/sortable@10.0.0`,
   `@dnd-kit/utilities@3.2.2` (MIT). M5 implementation remains paused
   pending owner editorial-panel review.
-- Before this tranche: `dev` `e3b216b`, `main` `e3b216b`.
+- After `e4cfb7f`, editorial-panel feedback batch 3 (0045) is implemented
+  on `dev`; no dependency or migration was added. The implementation
+  commit is the batch-3 `feat` commit on `dev`; CI ×3 closeout and the
+  final `main` fast-forward are recorded in the brain after push. M5
+  implementation remains paused pending owner editorial-panel review.
+- Before this tranche: `dev` `e4cfb7f`, `main` `e4cfb7f`.
 - Release promotion is ff-only; never rewrite `main`. Feature work lands
   on `dev` first and must be CI-green before promotion.
 

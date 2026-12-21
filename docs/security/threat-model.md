@@ -1,6 +1,6 @@
 # Threat model (initial, Q22 / §10)
 
-Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation paused
+Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
 
 ## Primary risk: untrusted content → Sphinx code exec
 - Generated-only `conf.py`; extension allowlist (any addition = Rule 4 + record).
@@ -154,6 +154,16 @@ Last updated: 2026-12-18 / Ref: M5 decisions recorded (0042); implementation pau
   rows (not user paths), the runner normalizes the canonical leading `/`
   then refuses non-`_static/media/`, traversal, or backslash paths, and
   missing files fail the build loudly.
+- **Untrusted source import (0045):** RST/MyST import disables docutils
+  file insertion and raw directives (`file_insertion_enabled=False`,
+  `raw_enabled=False`), rejects MyST `{eval-rst}`, and treats warning-level
+  and above system messages (`level >= 2`) as failures, so `.. include::`,
+  `.. raw::`, and unsupported directives cannot silently read files,
+  inject raw HTML, or degrade. Admonition directive overrides are scoped to
+  one parse and docutils' global registry is restored; generic/typed
+  directives reject unsupported `:class:`/`:name:` options and
+  inline-markup titles. Canonical `admonition` nodes are re-validated on
+  save/restore and invalid shapes return `422`.
 - **Backup archive attacks (0039):** restore treats every archive as
   untrusted. It rejects absolute/traversal/backslash paths, symlinks,
   hardlinks, devices, duplicate or file/directory-colliding entries,

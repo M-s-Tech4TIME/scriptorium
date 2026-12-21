@@ -1,6 +1,6 @@
 # DECISIONS-INDEX
 
-Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044); M5 paused
+Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); M5 paused
 
 | ID | One-line | Status | Date | Approver |
 |---|---|---|---|---|
@@ -48,8 +48,9 @@ Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044); M5 paus
 | 0042 | M5 signed package pipeline + hardening (Q-M5-A…M = A1/B1/C1/D1/E1/F1/G1/H1/I1/J1/K1/L1/M1): Ed25519 offline primary + protected `release` Environment signing subkey; `VERSION` + bump sync + annotated `vX.Y.Z` tags + env approval (first `v0.1.0`); CycloneDX 1.6 SBOMs via cyclonedx-py/npm+syft+cyclonedx-cli; Redis RSALv2 + blocking license allowlist; GitHub SLSA attestations; lintian/rpmlint fail on errors+warnings with expiring allowlist; distro baseline amended to Ubuntu 24.04 LTS, Debian 13, Rocky 9/RHEL 9 proxy, Fedora 45 with self-built systemd containers + PGDG PG18; GitHub Releases only; amd64 only; `docs/admin/*.md` guide packaged; GPG-signed `SHA256SUMS` + `rpm --checksig` RPM headers; pinned latest tools/actions SHA-pinned; full matrix every push/PR with caching. Accepted 2026-12-18; **implementation not started — paused pending owner editorial-panel review** | accepted (implementation paused) | 2026-12-18 | owner |
 | 0043 | Editorial panel feedback batch 1: inline code vs code block use different but related Tabler icons (`IconCode`/`IconCodeblock`); repetitive H1–H3 buttons/native select removed and heading style becomes icon-only Radix dropdown (Paragraph/Pilcrow + H1–H6); heading levels extended to H1–H6; Inter vendored locally in frontend and `.tiptap` typography mirrored to published `.sd-article` (fonts/weights/sizes/spacing/blockquote/code/pre/link/rule); M5 remains paused under 0042 | accepted | 2026-12-19 | owner |
 | 0044 | Editorial panel feedback batch 2: standalone Paragraph button (`Pilcrow`, `aria-pressed`) beside icon-only `Heading level` H1–H6 dropdown; drag-and-drop + explicit keyboard organization of chapters/folios at every nesting level (subtree protection, three drop zones, root-end area, auto-expand, optimistic single `PATCH` with `parent_id`+1-based `position`, rollback/error banner, cache invalidation); icon-only `Back to athenaeum` link; Athenaeum/Grimoire/chapter/folio editorial vocabulary + approved copy; exact dnd-kit pins `6.3.1`/`10.0.0`/`3.2.2` (MIT); M5 remains paused under 0042 | accepted | 2026-12-19 | owner |
+| 0045 | Editorial panel feedback batch 3: toolbar order Heading level H1–H6 → Paragraph → Admonition; one canonical `admonition` node `{kind,title?}` for 11 published kinds (typed omits title; generic needs trimmed single-line non-empty plain-text title; headings rejected; empty dropped; nesting allowed; invalid canonical → 422); version-change/collapsible admonitions excluded and fail loudly; editor icon-only Admonition dropdown (insert/convert/remove, active kind, generic title input/validation, read-only static titles) + published-theme CSS parity test; RST/MyST round-trip for all kinds incl. nested/list/quote/code/image/CJK; import hardened (disabled file insertion/raw, `{eval-rst}` rejection, warning-level `>=2` failure, scoped directives); no new dependency/migration; M5 remains paused under 0042 | accepted | 2026-12-20 | owner |
 
-Full records: `docs/decisions/0001-*.md` … `0044-*.md`.
+Full records: `docs/decisions/0001-*.md` … `0045-*.md`.
 Pending: none.
 
-Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044); M5 paused
+Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); M5 paused

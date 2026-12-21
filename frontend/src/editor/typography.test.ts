@@ -4,6 +4,13 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
+const themeCss = readFileSync(
+  resolve(
+    process.cwd(),
+    "../backend/app/sphinx/theme/scriptorium/static/scriptorium.css",
+  ),
+  "utf8",
+);
 const fontPath = (name: string) => resolve(process.cwd(), "public/fonts", name);
 const themeFontPath = (name: string) =>
   resolve(
@@ -12,13 +19,105 @@ const themeFontPath = (name: string) =>
     name,
   );
 
-const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+type Rule = { selector: string; body: string };
+
+function parseRules(source: string): Rule[] {
+  const stripped = source.replace(/\/\*[\s\S]*?\*\//g, "");
+  return [...stripped.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(
+    ([, rawSelector = "", body = ""]) => ({
+      selector: rawSelector.replace(/\s+/g, " ").trim(),
+      body,
+    }),
+  );
+}
+
+const rules = parseRules(css);
+const themeRules = parseRules(themeCss);
+
+function blocksIn(source: Rule[], selector: string, name: string): string[] {
+  const matches = source
+    .filter((rule) => rule.selector === selector)
+    .map((rule) => rule.body);
+  if (!matches.length) throw new Error(`missing ${name} CSS block ${selector}`);
+  return matches;
+}
 
 function block(selector: string): string {
-  for (const [, rawSelector = "", body = ""] of rules) {
-    if (rawSelector.replace(/\s+/g, " ").trim() === selector) return body;
+  return blocksIn(rules, selector, "editor")[0] ?? "";
+}
+
+function declarations(body: string): Map<string, string> {
+  const found = new Map<string, string>();
+  for (const match of body.matchAll(/([a-zA-Z-][\w-]*)\s*:\s*([^;]+);/g)) {
+    const name = match[1] ?? "";
+    const value = (match[2] ?? "").replace(/\s+/g, " ").trim();
+    if (name) found.set(name, value);
   }
-  throw new Error(`missing CSS block ${selector}`);
+  return found;
+}
+
+function combinedDeclarations(
+  source: Rule[],
+  selector: string,
+  name: string,
+): Map<string, string> {
+  const found = new Map<string, string>();
+  for (const body of blocksIn(source, selector, name)) {
+    for (const [prop, value] of declarations(body)) found.set(prop, value);
+  }
+  return found;
+}
+
+function declaration(
+  source: Rule[],
+  selector: string,
+  property: string,
+  name: string,
+): string {
+  const value = combinedDeclarations(source, selector, name).get(property);
+  if (value === undefined) {
+    throw new Error(
+      `missing ${name} CSS declaration ${selector} { ${property} }`,
+    );
+  }
+  return value;
+}
+
+const themeVariables = new Map<string, string>();
+for (const body of blocksIn(themeRules, ":root", "theme")) {
+  for (const [prop, value] of declarations(body)) {
+    if (prop.startsWith("--")) themeVariables.set(prop, value);
+  }
+}
+
+function resolveThemeTokens(value: string): string {
+  let current = value;
+  for (let depth = 0; depth < 10; depth += 1) {
+    const next = current.replace(/var\((--[\w-]+)\)/g, (match, name) => {
+      return themeVariables.get(name) ?? match;
+    });
+    if (next === current) break;
+    current = next;
+  }
+  return current.replace(/\s+/g, " ").trim();
+}
+
+function normalizedColor(value: string): string {
+  const resolved = resolveThemeTokens(value).toLowerCase();
+  const hex = resolved.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);
+  if (!hex) return resolved;
+  const digits = hex[1] ?? "";
+  if (digits.length === 3) {
+    return "#" + [...digits].map((digit) => digit + digit).join("");
+  }
+  return `#${digits}`;
+}
+
+function normalizedCssValue(value: string): string {
+  return resolveThemeTokens(value)
+    .replace(/,\s+/g, ", ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function compact(body: string): string {
@@ -136,6 +235,164 @@ describe("editor typography parity with the published theme", () => {
     );
     expect(compact(block(".tiptap hr"))).toContain(
       "border-top: 1px solid #cfd8cf;",
+    );
+  });
+  it("mirrors the published 11-callout palette, icons, and structure", () => {
+    const kinds = [
+      "",
+      "note",
+      "seealso",
+      "tip",
+      "hint",
+      "important",
+      "attention",
+      "caution",
+      "warning",
+      "danger",
+      "error",
+    ] as const;
+    for (const kind of kinds) {
+      const themeSelector = kind ? `.admonition.${kind}` : ".admonition";
+      const editorSelector = kind
+        ? `.tiptap .admonition.${kind}`
+        : ".tiptap .admonition";
+      for (const property of ["--sd-adm-rule", "--sd-adm-bg", "--sd-adm-ink"]) {
+        const themeValue = normalizedColor(
+          declaration(themeRules, themeSelector, property, "theme"),
+        );
+        const editorValue = normalizedColor(
+          declaration(rules, editorSelector, property, "editor"),
+        );
+        expect(editorValue, `${kind || "generic"} ${property}`).toBe(
+          themeValue,
+        );
+      }
+      expect(
+        declaration(rules, editorSelector, "--sd-adm-icon", "editor").trim(),
+        `${kind || "generic"} icon mask`,
+      ).toBe(
+        declaration(themeRules, themeSelector, "--sd-adm-icon", "theme").trim(),
+      );
+    }
+
+    const base = combinedDeclarations(rules, ".tiptap .admonition", "editor");
+    const themeBase = combinedDeclarations(themeRules, ".admonition", "theme");
+    expect(base.get("margin")).toBe(
+      normalizedCssValue(themeBase.get("margin") ?? ""),
+    );
+    expect(base.get("padding")).toBe(
+      normalizedCssValue(themeBase.get("padding") ?? ""),
+    );
+    expect(base.get("border-left")).toBe(themeBase.get("border-left"));
+    expect(base.get("border-radius")).toBe(
+      normalizedCssValue(themeBase.get("border-radius") ?? ""),
+    );
+    expect(base.get("background")).toBe(themeBase.get("background"));
+    expect(normalizedColor(base.get("color") ?? "")).toBe(
+      normalizedColor(themeBase.get("color") ?? ""),
+    );
+
+    const paragraph = combinedDeclarations(
+      rules,
+      ".tiptap .admonition p",
+      "editor",
+    );
+    const themeParagraph = combinedDeclarations(
+      themeRules,
+      ".admonition p",
+      "theme",
+    );
+    expect(paragraph.get("margin")).toBe(
+      normalizedCssValue(themeParagraph.get("margin") ?? ""),
+    );
+    expect(
+      declaration(
+        rules,
+        ".tiptap .admonition > :last-child",
+        "margin-bottom",
+        "editor",
+      ),
+    ).toBe(
+      declaration(
+        themeRules,
+        ".admonition > :last-child",
+        "margin-bottom",
+        "theme",
+      ),
+    );
+    expect(
+      declaration(
+        rules,
+        ".tiptap .admonition-body > :last-child",
+        "margin-bottom",
+        "editor",
+      ),
+    ).toBe("0");
+
+    const title = combinedDeclarations(
+      rules,
+      ".tiptap .admonition-title",
+      "editor",
+    );
+    const themeTitle = combinedDeclarations(
+      themeRules,
+      ".admonition-title",
+      "theme",
+    );
+    expect(title.get("display")).toBe(themeTitle.get("display"));
+    expect(title.get("align-items")).toBe(themeTitle.get("align-items"));
+    expect(title.get("gap")).toBe(
+      normalizedCssValue(themeTitle.get("gap") ?? ""),
+    );
+    expect(title.get("margin")).toBe(
+      normalizedCssValue(themeTitle.get("margin") ?? ""),
+    );
+    expect(normalizedCssValue(title.get("font-family") ?? "")).toBe(
+      normalizedCssValue(themeTitle.get("font-family") ?? ""),
+    );
+    expect(title.get("font-weight")).toBe(themeTitle.get("font-weight"));
+    expect(title.get("font-size")).toBe(themeTitle.get("font-size"));
+    expect(title.get("color")).toBe(themeTitle.get("color"));
+
+    const marker = combinedDeclarations(
+      rules,
+      ".tiptap .admonition-title::before",
+      "editor",
+    );
+    const themeMarker = combinedDeclarations(
+      themeRules,
+      ".admonition-title::before",
+      "theme",
+    );
+    for (const property of [
+      "content",
+      "width",
+      "height",
+      "flex",
+      "background",
+      "-webkit-mask",
+      "mask",
+    ]) {
+      expect(marker.get(property), `title marker ${property}`).toBe(
+        themeMarker.get(property),
+      );
+    }
+
+    const link = combinedDeclarations(rules, ".tiptap .admonition a", "editor");
+    expect(normalizedColor(link.get("color") ?? "")).toBe(
+      normalizedColor(
+        declaration(themeRules, ".admonition a", "color", "theme"),
+      ),
+    );
+    const hover = combinedDeclarations(
+      rules,
+      ".tiptap .admonition a:hover",
+      "editor",
+    );
+    expect(normalizedColor(hover.get("color") ?? "")).toBe(
+      normalizedColor(
+        declaration(themeRules, ".admonition a:hover", "color", "theme"),
+      ),
     );
   });
 });

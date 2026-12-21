@@ -552,6 +552,102 @@ def test_run_build_theme_artifact(
     assert (Path(str(outcome.artifact_path)) / "build.log").is_file()
 
 
+def _callout_doc() -> dict[str, Any]:
+    labels = {
+        "note": "Note",
+        "seealso": "See also",
+        "tip": "Tip",
+        "hint": "Hint",
+        "important": "Important",
+        "attention": "Attention",
+        "caution": "Caution",
+        "warning": "Warning",
+        "danger": "Danger",
+        "error": "Error",
+    }
+    content: list[dict[str, Any]] = []
+    for kind in (*labels, "admonition"):
+        attrs: dict[str, Any] = {"kind": kind}
+        if kind == "admonition":
+            attrs["title"] = "Custom title"
+        content.append(
+            {
+                "type": "admonition",
+                "attrs": attrs,
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [{"type": "text", "text": f"{kind} body"}],
+                    }
+                ],
+            }
+        )
+    return {"type": "doc", "content": content}
+
+
+def test_run_build_renders_all_admonition_kinds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Both source formats stage all 11 callouts with titles and the theme."""
+    monkeypatch.setenv("SC_ARTIFACT_ROOT", str(tmp_path / "artifacts"))
+    monkeypatch.setenv("SC_BUILD_ROOT", str(tmp_path / "builds"))
+    books = [
+        StagedBook(
+            slug=f"{fmt}-callouts",
+            title=f"{fmt} callouts",
+            source_format=fmt,
+            nodes=(
+                SnapshotNode(
+                    id="one",
+                    kind="folio",
+                    slug="one",
+                    title="One",
+                    tiptap=_callout_doc(),
+                ),
+            ),
+            category_label=None,
+        )
+        for fmt in ("rst", "myst")
+    ]
+    plan = plan_site("Athos", books, site_id="athos")
+    outcome = run_build(plan, uuid.uuid4(), uuid.uuid4(), 1, site_id="athos")
+    assert outcome.ok, (
+        Path(outcome.log_path).read_text() if outcome.log_path else outcome
+    )
+    artifact = Path(str(outcome.artifact_path)) / "html"
+    labels = {
+        "note": "Note",
+        "seealso": "See also",
+        "tip": "Tip",
+        "hint": "Hint",
+        "important": "Important",
+        "attention": "Attention",
+        "caution": "Caution",
+        "warning": "Warning",
+        "danger": "Danger",
+        "error": "Error",
+    }
+    for fmt in ("rst", "myst"):
+        page = (artifact / f"{fmt}-callouts" / "one.html").read_text()
+        for kind, label in labels.items():
+            assert re.search(
+                rf'class="[^"]*\badmonition\b[^"]*\b{kind}\b[^"]*"', page
+            ), f"{fmt}: missing {kind} admonition container"
+            assert f'<p class="admonition-title">{label}</p>' in page, (
+                f"{fmt}: missing fixed title {label}"
+            )
+            assert f"{kind} body" in page
+        assert re.search(r'class="[^"]*\badmonition\b[^"]*"', page), (
+            f"{fmt}: missing generic admonition"
+        )
+        assert '<p class="admonition-title">Custom title</p>' in page
+        assert "admonition body" in page
+    theme_css = (artifact / "_static" / "scriptorium.css").read_text()
+    assert ".admonition-title::before" in theme_css
+    assert "--sd-adm-icon" in theme_css
+    assert ".admonition.danger" in theme_css
+
+
 def test_run_build_custom_css_is_external_and_namespaced(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

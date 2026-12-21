@@ -25,7 +25,7 @@ from sqlalchemy.ext.asyncio import (
 
 from app.auth import create_token_pair
 from app.main import app
-from app.models import AuditLog, User
+from app.models import AuditLog, Document, DocumentHistory, User
 from tests.conftest import LIVE_DB_URL, app_teardown, needs_db
 
 _SECRET = "m3-test-only-secret-not-a-real-credential"
@@ -325,6 +325,299 @@ def test_document_import_from_source_and_errors() -> None:
             assert cross_get.status_code == 404  # node not in this grimoire
 
             assert await _audit_action("document_saved") >= 2
+
+    _run(run())
+
+
+@needs_db
+def test_document_admonitions_canonical_validation_and_restore_errors() -> None:
+    users = asyncio.run(_seed_users(1))
+    me = users[0]
+
+    async def run() -> None:
+        async with _client() as client:
+            aid = await _mk_lib(client, me, "admins")
+            g = await _mk_grimoire(client, me, aid, "admins-book", "Admins book")
+            gid = str(g["id"])
+            folio = await _mk_folio(client, me, gid, "admins-folio")
+            base = f"/api/v1/grimoires/{gid}/nodes/{folio['id']}/document"
+            valid_doc = {
+                "type": "doc",
+                "content": [
+                    {
+                        "type": "admonition",
+                        "attrs": {"kind": "note"},
+                        "content": [
+                            {
+                                "type": "paragraph",
+                                "content": [{"type": "text", "text": "Note body"}],
+                            }
+                        ],
+                    },
+                    {
+                        "type": "admonition",
+                        "attrs": {"kind": "admonition", "title": "Custom title"},
+                        "content": [
+                            {
+                                "type": "paragraph",
+                                "content": [{"type": "text", "text": "Custom"}],
+                            }
+                        ],
+                    },
+                ],
+            }
+            saved = await client.put(
+                base,
+                json={"tiptap_json": valid_doc, "expected_version": 0},
+                headers=_headers(me),
+            )
+            assert saved.status_code == 200
+            assert saved.json()["tiptap_json"] == valid_doc
+            assert ".. note::" in saved.json()["source_text"]
+            assert ".. admonition:: Custom title" in saved.json()["source_text"]
+
+            invalid_docs = [
+                {
+                    "type": "doc",
+                    "content": [
+                        {
+                            "type": "admonition",
+                            "attrs": {"kind": "bogus"},
+                            "content": [
+                                {
+                                    "type": "paragraph",
+                                    "content": [{"type": "text", "text": "x"}],
+                                }
+                            ],
+                        }
+                    ],
+                },
+                {
+                    "type": "doc",
+                    "content": [
+                        {
+                            "type": "admonition",
+                            "attrs": {"kind": "admonition"},
+                            "content": [
+                                {
+                                    "type": "paragraph",
+                                    "content": [{"type": "text", "text": "x"}],
+                                }
+                            ],
+                        }
+                    ],
+                },
+                {
+                    "type": "doc",
+                    "content": [
+                        {
+                            "type": "admonition",
+                            "attrs": {"kind": "admonition", "title": "  "},
+                            "content": [
+                                {
+                                    "type": "paragraph",
+                                    "content": [{"type": "text", "text": "x"}],
+                                }
+                            ],
+                        }
+                    ],
+                },
+                {
+                    "type": "doc",
+                    "content": [
+                        {
+                            "type": "admonition",
+                            "attrs": {"kind": "note", "title": "Note"},
+                            "content": [
+                                {
+                                    "type": "paragraph",
+                                    "content": [{"type": "text", "text": "x"}],
+                                }
+                            ],
+                        }
+                    ],
+                },
+                {
+                    "type": "doc",
+                    "content": [
+                        {
+                            "type": "admonition",
+                            "attrs": {"kind": "note"},
+                            "content": [
+                                {
+                                    "type": "heading",
+                                    "attrs": {"level": 1},
+                                    "content": [{"type": "text", "text": "Head"}],
+                                }
+                            ],
+                        }
+                    ],
+                },
+                {
+                    "type": "doc",
+                    "content": [
+                        {
+                            "type": "admonition",
+                            "attrs": {"kind": "note", "extra": "x"},
+                            "content": [
+                                {
+                                    "type": "paragraph",
+                                    "content": [{"type": "text", "text": "x"}],
+                                }
+                            ],
+                        }
+                    ],
+                },
+            ]
+            for invalid in invalid_docs:
+                bad = await client.put(
+                    base,
+                    json={"tiptap_json": invalid, "expected_version": 1},
+                    headers=_headers(me),
+                )
+                assert bad.status_code == 422
+                assert bad.json()["detail"]
+
+            # Canonical JSON still fails when the RST writer cannot represent
+            # it (combined inline marks) — exporter ConversionError is a 422.
+            unrepresentable = {
+                "type": "doc",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "x",
+                                "marks": [
+                                    {"type": "bold"},
+                                    {"type": "italic"},
+                                ],
+                            }
+                        ],
+                    }
+                ],
+            }
+            bad_export = await client.put(
+                base,
+                json={"tiptap_json": unrepresentable, "expected_version": 1},
+                headers=_headers(me),
+            )
+            assert bad_export.status_code == 422
+            assert "combined inline marks" in bad_export.json()["detail"]
+
+            for unsafe_source in (
+                ".. include:: /etc/passwd\n",
+                ".. raw:: html\n\n   <b>x</b>\n",
+                ".. note::\n   :collapsible:\n\n   hi\n",
+            ):
+                bad_import = await client.put(
+                    base,
+                    json={"source_text": unsafe_source, "expected_version": 1},
+                    headers=_headers(me),
+                )
+                assert bad_import.status_code == 422
+
+            imported = await client.put(
+                base,
+                json={
+                    "source_text": ".. seealso::\n\n   See this.\n",
+                    "expected_version": 1,
+                },
+                headers=_headers(me),
+            )
+            assert imported.status_code == 200
+            assert imported.json()["tiptap_json"]["content"][0] == {
+                "type": "admonition",
+                "attrs": {"kind": "seealso"},
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [{"type": "text", "text": "See this."}],
+                    }
+                ],
+            }
+
+            myst_g = await _mk_grimoire(
+                client, me, aid, "admins-myst", "Admins myst", source_format="myst"
+            )
+            myst_folio = await _mk_folio(
+                client, me, str(myst_g["id"]), "admins-myst-folio"
+            )
+            myst_base = (
+                f"/api/v1/grimoires/{myst_g['id']}/nodes/{myst_folio['id']}/document"
+            )
+            myst_bad = await client.put(
+                myst_base,
+                json={
+                    "source_text": "```{eval-rst}\n.. note::\n\n   hi\n```\n",
+                    "expected_version": 0,
+                },
+                headers=_headers(me),
+            )
+            assert myst_bad.status_code == 422
+            myst_ok = await client.put(
+                myst_base,
+                json={
+                    "source_text": "```{tip}\nUseful.\n```\n",
+                    "expected_version": 0,
+                },
+                headers=_headers(me),
+            )
+            assert myst_ok.status_code == 200
+            assert myst_ok.json()["tiptap_json"]["content"][0]["attrs"] == {
+                "kind": "tip"
+            }
+
+            # Simulate a corrupted/legacy history payload: restore must map
+            # ConversionError to 422 (not 500) and leave the document alone.
+            engine = create_async_engine(LIVE_DB_URL)
+            maker = async_sessionmaker(
+                engine, expire_on_commit=False, class_=AsyncSession
+            )
+            try:
+                async with maker() as session:
+                    doc_row = (
+                        await session.scalars(
+                            select(Document).where(
+                                Document.node_id == uuid.UUID(str(folio["id"]))
+                            )
+                        )
+                    ).one()
+                    history_row = (
+                        await session.scalars(
+                            select(DocumentHistory).where(
+                                DocumentHistory.document_id == doc_row.id,
+                                DocumentHistory.version == 1,
+                            )
+                        )
+                    ).one()
+                    history_row.tiptap_json = {
+                        "type": "doc",
+                        "content": [
+                            {
+                                "type": "admonition",
+                                "attrs": {"kind": "bogus"},
+                                "content": [
+                                    {
+                                        "type": "paragraph",
+                                        "content": [{"type": "text", "text": "bad"}],
+                                    }
+                                ],
+                            }
+                        ],
+                    }
+                    await session.commit()
+            finally:
+                await engine.dispose()
+
+            bad_restore = await client.post(
+                f"{base}/history/1/restore",
+                json={"expected_version": 2},
+                headers=_headers(me),
+            )
+            assert bad_restore.status_code == 422
+            assert "Unknown admonition kind" in bad_restore.json()["detail"]
 
     _run(run())
 

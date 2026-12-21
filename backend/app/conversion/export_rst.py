@@ -17,8 +17,7 @@ import textwrap
 
 from docutils.utils import column_width
 
-from .import_doc import ConversionError
-from .tiptap import Node
+from .tiptap import ADMONITION_KINDS, ConversionError, Node
 
 _LEVEL_CHARS = {1: "=", 2: "-", 3: "~", 4: "^", 5: '"', 6: "+"}
 
@@ -166,12 +165,38 @@ def _paragraph_lines(content: list[Node], indent: str, roles: set[str]) -> list[
     return [indent + lines[0]]
 
 
+_RST_ABSORBING_BLOCKS = frozenset(
+    {
+        "admonition",
+        "blockquote",
+        "bulletList",
+        "codeBlock",
+        "horizontalRule",
+        "image",
+        "orderedList",
+    }
+)
+
+
 def _blocks_str(blocks: list[Node], indent: str, roles: set[str]) -> str:
     parts: list[str] = []
+    previous_kind: str | None = None
     for block in blocks:
         rendered = _block_str(block, indent, roles)
-        if rendered.strip():
-            parts.append(rendered)
+        if not rendered.strip():
+            continue
+        # A block quote renders as an indented block. docutils would
+        # otherwise absorb it into an indented container's baseline or into
+        # a preceding construct that consumes following indented content.
+        # A comment pins the container baseline without adding converted
+        # content (comments are dropped on import).
+        block_kind = block.get("type")
+        if block_kind == "blockquote" and (
+            indent or previous_kind in _RST_ABSORBING_BLOCKS
+        ):
+            rendered = f"{indent}..\n\n{rendered}"
+        parts.append(rendered)
+        previous_kind = block_kind
     return "\n\n".join(parts)
 
 
@@ -191,11 +216,37 @@ def _block_str(node: Node, indent: str, roles: set[str]) -> str:
     if kind == "blockquote":
         # Any indented block after a blank line is a docutils block quote.
         return _blocks_str(content, indent + "    ", roles)
+    if kind == "admonition":
+        return _admonition(node, indent, roles)
     if kind == "horizontalRule":
         return indent + "----"
     if kind == "image":
         return _image(node, indent)
     raise ConversionError(f"Unsupported block node {kind!r} for RST export.")
+
+
+def _admonition(node: Node, indent: str, roles: set[str]) -> str:
+    attrs = node.get("attrs") or {}
+    kind = attrs.get("kind")
+    if not isinstance(kind, str) or kind not in ADMONITION_KINDS:
+        raise ConversionError(f"Unknown admonition kind {kind!r}.")
+    if kind == "admonition":
+        title = attrs.get("title")
+        if not isinstance(title, str):
+            raise ConversionError("Custom admonition requires a plain-text title.")
+        if not title.strip() or "\n" in title or "\r" in title:
+            raise ConversionError(
+                "Custom admonition title must be a non-empty single line."
+            )
+        head = f".. admonition:: {_escape(title)}"
+    else:
+        if "title" in attrs:
+            raise ConversionError("Typed admonitions omit the title attribute.")
+        head = f".. {kind}::"
+    body = _blocks_str(node.get("content") or [], indent + "   ", roles)
+    if not body.strip():
+        return ""
+    return f"{indent}{head}\n\n{body}"
 
 
 def _image(node: Node, indent: str) -> str:
@@ -292,7 +343,7 @@ def _scan_heading_skips(blocks: list[Node], last: list[int]) -> None:
                 _scan_heading_skips(item.get("content") or [], last)
 
 
-PARAGRAPHISH = {"paragraph", "blockquote", "bulletList", "orderedList"}
+PARAGRAPHISH = {"admonition", "paragraph", "blockquote", "bulletList", "orderedList"}
 
 
 def export_rst(doc: Node, *, base_level: int = 0) -> str:

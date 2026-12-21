@@ -38,8 +38,15 @@ Paragraph button beside the icon-only H1–H6 heading menu; drag-and-drop
 and explicit keyboard organization of chapters/folios (`@dnd-kit/core`
 6.3.1, sortable 10.0.0, utilities 3.2.2, MIT); an icon-only back link to
 the parent athenaeum; and editorial vocabulary (Athenaeum, Grimoire,
-chapters, folios) across editorial UI copy. No M5 code, workflow, package
-metadata, or M5 dependency pin has changed. Distribution and the
-dedicated SEO phase remain later; SEO still requires its own plan and
-owner rulings. Approved: Q1–Q23, Rules 1–8. See
+chapters, folios) across editorial UI copy. Feedback batch 3 (decision
+0045) is also implemented: the first toolbar controls are the icon-only
+Heading level H1–H6 dropdown, the standalone Paragraph button, then the
+Admonition dropdown; all 11 published callout kinds round-trip through
+RST and MyST and are editable in the editor (insert/convert/remove,
+generic title validation, static read-only titles) with published-theme
+CSS parity; source import now disables file insertion/raw directives,
+rejects `{eval-rst}`, and fails on warning-level messages. No M5 code,
+workflow, package metadata, or M5 dependency pin has changed.
+Distribution and the dedicated SEO phase remain later; SEO still
+requires its own plan and owner rulings. Approved: Q1–Q23, Rules 1–8. See
 `brain/DECISIONS-INDEX.md`.

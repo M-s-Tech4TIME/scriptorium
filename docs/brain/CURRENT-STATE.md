@@ -1,6 +1,47 @@
 # CURRENT-STATE
 
-Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044); M5 paused for editorial-panel review
+Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); M5 paused for editorial-panel review
+
+- **Editorial panel feedback batch 3 (0045, 2026-12-20):** owner feedback
+  implemented during editorial-panel review. Toolbar order is icon-only
+  `Heading level` H1–H6 dropdown → standalone `Paragraph` button →
+  icon-only `Admonition` dropdown (all labels/titles/`aria-pressed`/focus
+  restoration preserved). Callouts: one canonical `admonition` node
+  `{type, attrs:{kind, title?}, content}` for all 11 published kinds
+  (`note`, `seealso`, `tip`, `hint`, `important`, `attention`, `caution`,
+  `warning`, `danger`, `error`, generic `admonition`); typed kinds omit
+  title, generic requires a trimmed single-line non-empty plain-text title;
+  headings rejected at any depth; empty admonitions dropped; nesting
+  allowed; invalid canonical shapes raise `ConversionError`. Editor UI
+  (`admonitions.ts`, `admonitionExtension.ts`, `EditorSurface.tsx`):
+  11-kind menu with icon+label, active-kind reflection, in-place
+  conversion preserving body, `Remove admonition` unwrap (nested/sole
+  callout), cursor insertion, generic inline auto-focused/selected title
+  input labelled `Admonition title` with default `Admonition`, empty
+  validation `Enter a title for the admonition.`, blur restore, static
+  typed/read-only titles. `styles.css` mirrors the current published
+  callout palette/structure for all 11 kinds incl. current danger
+  wine/plum/skull; `typography.test.ts` pins parity. Backend conversion:
+  RST/MyST import+export for all 11 kinds incl. nested/list/quote/code/
+  image/CJK; MyST `colon_fence` + `seealso` registration without Sphinx;
+  dynamic fences, title escaping, RST blockquote `..` marker; import
+  disables file insertion/raw, rejects `{eval-rst}`, fails on docutils
+  `level >= 2` (previously ≥3), scopes directive registry; version-change
+  directives/aliases and `:collapsible:` excluded/fail loudly.
+  `ConversionError` lives in `conversion/tiptap.py`; invalid canonical
+  TipTap and save/import/restore conversion errors return HTTP `422`.
+  Tests: backend targeted **99 passed** (roundtrip + theme build), ruff
+  check/format + mypy strict clean; full local pytest only the two
+  pre-existing TLS redirect config failures; DB-gated API test skips
+  locally. Frontend gates: format/lint/typecheck, **9 files / 69 tests**,
+  build, high audit pass (same 2 moderate minimatch advisories; no new
+  dependency); docs validator passes; browser verified toolbar/menu/
+  insert/convert/remove/title validation/read-only/round-trip/security 422
+  with a mocked API calling the real converters. Decision 0045, changelog,
+  technology/architecture/threat/structure/onboarding/roadmap/history/docs
+  index and brain updated. No DB migration. M5 remains paused under 0042.
+  Implementation commit on `dev`; CI ×3 closeout and `main` ff-only
+  fast-forward recorded after push.
 
 - **Editorial panel feedback batch 2 (0044, 2026-12-19):** owner feedback
   implemented during editorial-panel review. Toolbar:

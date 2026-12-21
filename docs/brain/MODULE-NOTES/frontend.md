@@ -1,6 +1,6 @@
 # MODULE-NOTES — frontend (V1 app)
 
-Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044)
+Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
 
 - Purpose: React 19.3.1 + TypeScript 7.0.2 + TipTap 3.32.1 WYSIWYG,
   tree/TOC management, publishing controls, and media upload UX.
@@ -12,12 +12,19 @@ Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044)
     `ApiError`, authenticated media blob fetch;
   - `frontend/src/pages/` — login, dashboard, Athenaeum, grimoire editor;
   - `frontend/src/editor/EditorSurface.tsx` — TipTap starter-kit (heading
-    levels 1–6) + image; standalone `Paragraph` (Pilcrow) button beside
-    H1–H6-only icon menu; distinct `IconCode`/`IconCodeblock` glyphs;
+    levels 1–6) + image; toolbar order is icon-only `Heading level`
+    H1–H6 dropdown → standalone `Paragraph` (Pilcrow) button →
+    icon-only `Admonition` dropdown; distinct `IconCode`/`IconCodeblock`
+    glyphs;
+  - `frontend/src/editor/admonitions.ts` + `admonitionExtension.ts` —
+    11-kind callout metadata/fixed titles/canonical serializer and custom
+    TipTap node + DOM NodeView (generic inline title input/validation,
+    static typed/read-only titles);
   - `frontend/src/editor/TreePanel.tsx` + `treeMove.ts` — tree CRUD,
     dnd-kit drag organization, keyboard move mode, optimistic moves, copy;
   - `frontend/src/styles.css` — local Inter faces + `.tiptap` published
-    typography parity; back/drag/drop/overlay/keyboard/focus styles;
+    typography parity + 11-kind callout palette/structure parity;
+    back/drag/drop/overlay/keyboard/focus/admonition-menu styles;
     `frontend/public/fonts/` — byte-identical theme Inter woff2 + OFL copies;
   - `frontend/src/pages/GrimoirePage.tsx` — editor page, icon-only
     `.back-link`, copy; `HistoryPanel.tsx`, `media.ts`.
@@ -35,20 +42,34 @@ Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044)
   and `npm audit --audit-level=high`; CI runs all six.
 - Lint caveat: typescript-eslint 8.72.1 excludes TS 7, so ESLint covers
   JS/config only; `tsc --noEmit` is the type gate.
-- Tests (53, 8 files): `src/lib/format.test.ts`, `src/editor/media.test.ts`,
+- Tests (69, 9 files): `src/lib/format.test.ts`, `src/editor/media.test.ts`,
   `src/api/client.test.ts`, `src/editor/TreePanel.test.tsx`,
-  `src/editor/treeMove.test.ts`, `src/editor/EditorSurface.test.tsx`,
+  `src/editor/treeMove.test.ts`, `src/editor/admonitions.test.ts`,
+  `src/editor/EditorSurface.test.tsx`,
   `src/editor/typography.test.ts`, `src/pages/GrimoirePage.test.tsx`.
-- Editor toolbar/typography (0043 + 0044): inline code = `IconCode`, code
-  block = `IconCodeblock`; standalone `Paragraph` (Pilcrow) button with
-  `aria-pressed` immediately before the icon-only Radix `DropdownMenu`
-  (`aria-label="Heading level"`; Heading 1–6 only; generic `IconHeading` in
-  paragraphs; active `Hn` trigger; focus restored on close). Keep heading
-  levels `[1,2,3,4,5,6]`. Inter normal/italic + OFL are vendored locally (no
-  CDN) and `.tiptap` mirrors published `.sd-article` tokens;
-  `typography.test.ts` pins byte-identical font/license copies and CSS
+- Editor toolbar/typography (0043–0045): inline code = `IconCode`, code
+  block = `IconCodeblock`; toolbar order is icon-only Radix `DropdownMenu`
+  (`aria-label="Heading level"`; Heading 1–6 only; generic `IconHeading`
+  in paragraphs; active `Hn` trigger; focus restored on close), standalone
+  `Paragraph` (Pilcrow) button with `aria-pressed`, then icon-only
+  `Admonition` dropdown. Keep heading levels `[1,2,3,4,5,6]`. Inter
+  normal/italic + OFL are vendored locally (no CDN) and `.tiptap` mirrors
+  published `.sd-article` tokens; `typography.test.ts` pins byte-identical
+  font/license copies, typography, and both stylesheets' 11-callout CSS
   parity. `src/test/setup.ts` polyfills jsdom Range layout methods for
   ProseMirror focus restore.
+- Admonitions (0045): `admonitions.ts` owns ordered kinds + Sphinx fixed
+  titles + generic default `Admonition` + canonical serializer (typed
+  `title` stripped; generic blank defaulted). `admonitionExtension.ts`
+  renders static typed/read-only titles and generic inline auto-focused/
+  selected input labelled `Admonition title` with validation
+  `Enter a title for the admonition.` and blur restore. Menu labels:
+  `Note`, `See also`, `Tip`, `Hint`, `Important`, `Attention`, `Caution`,
+  `Warning`, `Danger`, `Error`, `Custom admonition`, plus `Remove
+  admonition` inside a callout. Inside callouts converts in place
+  preserving body; remove unwraps body (nested/sole callout safe);
+  outside inserts at cursor. Keep editor CSS aligned with the current
+  published `scriptorium.css` (danger = current wine/plum/skull rule).
 - Tree organization (0044): `@dnd-kit/core@6.3.1`, `sortable@10.0.0`,
   `utilities@3.2.2` (MIT); any chapter/folio can contain children; dragged
   node + descendants are blocked; grip handles only when `canEdit`;

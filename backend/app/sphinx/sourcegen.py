@@ -47,7 +47,7 @@ from typing import Any
 
 from app.conversion.export_myst import export_myst
 from app.conversion.export_rst import export_rst
-from app.conversion.import_doc import ConversionError
+from app.conversion.tiptap import ConversionError
 from app.serving.css import CustomCssError, sanitize_custom_css
 
 THEME_BASE = "scriptorium"

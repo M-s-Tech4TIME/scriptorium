@@ -10,10 +10,10 @@ with strike/underline on one run (code span + tags are siblings).
 from __future__ import annotations
 
 import re
+import string
 import textwrap
 
-from .import_doc import ConversionError
-from .tiptap import Node
+from .tiptap import ADMONITION_KINDS, ConversionError, Node
 
 # CommonMark ASCII punctuation may be backslash-escaped.
 _ESC = str.maketrans({c: "\\" + c for c in "\\`*_~[]<#"})
@@ -158,15 +158,63 @@ def _block_str(node: Node, indent: str) -> str:
         return _list(node, indent, ordered=True)
     if kind == "blockquote":
         inner = _blocks_str(content, indent + "    ")
-        return "\n".join(
-            (indent + "> " + line.lstrip()) if line else (indent + ">")
-            for line in textwrap.indent(inner, indent).split("\n")
-        )
+        base = indent + "    "
+        quote_lines: list[str] = []
+        for line in inner.split("\n"):
+            if line.startswith(base):
+                line = line[len(base) :]
+            else:
+                line = line.lstrip()
+            quote_lines.append((indent + "> " + line) if line else (indent + ">"))
+        return "\n".join(quote_lines)
+    if kind == "admonition":
+        return _admonition(node, indent)
     if kind == "horizontalRule":
         return indent + "---"
     if kind == "image":
         return _image(node, indent)
     raise ConversionError(f"Unsupported block node {kind!r} for MyST export.")
+
+
+_MYST_TITLE_ESCAPES = str.maketrans(
+    {c: "\\" + c for c in string.punctuation if c != "`"}
+)
+
+
+def _myst_admonition_title(title: str) -> str:
+    """Escape a single-line generic title for a MyST fence argument."""
+    return title.translate(_MYST_TITLE_ESCAPES).replace("`", "&#96;")
+
+
+def _admonition_fence(body: str) -> str:
+    """Pick a backtick fence wider than every backtick run in the body."""
+    runs = re.findall(r"`+", body)
+    return "`" * max(3, max((len(run) for run in runs), default=0) + 1)
+
+
+def _admonition(node: Node, indent: str) -> str:
+    attrs = node.get("attrs") or {}
+    kind = attrs.get("kind")
+    if not isinstance(kind, str) or kind not in ADMONITION_KINDS:
+        raise ConversionError(f"Unknown admonition kind {kind!r}.")
+    if kind == "admonition":
+        title = attrs.get("title")
+        if not isinstance(title, str):
+            raise ConversionError("Custom admonition requires a plain-text title.")
+        if not title.strip() or "\n" in title or "\r" in title:
+            raise ConversionError(
+                "Custom admonition title must be a non-empty single line."
+            )
+        label = f"{{admonition}} {_myst_admonition_title(title)}"
+    else:
+        if "title" in attrs:
+            raise ConversionError("Typed admonitions omit the title attribute.")
+        label = f"{{{kind}}}"
+    body = _blocks_str(node.get("content") or [], indent)
+    if not body.strip():
+        return ""
+    fence = _admonition_fence(body)
+    return f"{indent}{fence}{label}\n{body}\n{indent}{fence}"
 
 
 def _image(node: Node, indent: str) -> str:
@@ -238,7 +286,7 @@ def _scan_heading_skips(blocks: list[Node], last: list[int]) -> None:
                 _scan_heading_skips(item.get("content") or [], last)
 
 
-PARAGRAPHISH = {"paragraph", "blockquote", "bulletList", "orderedList"}
+PARAGRAPHISH = {"admonition", "paragraph", "blockquote", "bulletList", "orderedList"}
 
 
 def export_myst(doc: Node, *, base_level: int = 0) -> str:

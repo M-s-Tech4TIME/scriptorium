@@ -1,6 +1,6 @@
 # OPEN-QUESTIONS
 
-Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044); M5 paused
+Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); M5 paused
 
 | ID | Question | Blocks | Asked |
 |---|---|---|---|
@@ -126,15 +126,19 @@ Deferred/separate: static signed APT/YUM repository, arm64, openSUSE
 Leap 16.x/Ubuntu 26.04/RHEL 10, cosign, `debsigs`, Sphinx HTML admin
 guide, Redis replacement.
 
-**Editorial-panel review (2026-12-19):** feedback batch 1 is implemented
-as decision 0043 (distinct code icons, icon-only Paragraph + H1–H6 heading
-menu, frontend-local Inter + published `.tiptap` typography parity).
-Feedback batch 2 is implemented as decision 0044 (standalone Paragraph
-button beside the icon-only H1–H6 menu; dnd-kit drag/drop + explicit
-keyboard organization of chapters/folios; icon-only `Back to athenaeum`
-link; Athenaeum/Grimoire/chapter/folio editorial vocabulary and approved
-copy; dnd-kit pins). No new question is open; M5 implementation remains
-paused under 0042 until the owner resumes it.
+**Editorial-panel review (2026-12-19/20):** feedback batch 1 is
+implemented as decision 0043 (distinct code icons, icon-only Paragraph +
+H1–H6 heading menu, frontend-local Inter + published `.tiptap` typography
+parity). Feedback batch 2 is implemented as decision 0044 (standalone
+Paragraph button beside the icon-only H1–H6 menu; dnd-kit drag/drop +
+explicit keyboard organization of chapters/folios; icon-only `Back to
+athenaeum` link; Athenaeum/Grimoire/chapter/folio editorial vocabulary
+and approved copy; dnd-kit pins). Feedback batch 3 is implemented as
+decision 0045 (Heading level → Paragraph → Admonition toolbar order;
+11-kind callout editing, canonical `admonition` schema, RST/MyST
+round-trip, published-theme CSS parity, and source-import hardening with
+no new dependency/migration). No new question is open; M5 implementation
+remains paused under 0042 until the owner resumes it.
 
 **Backup/restore (Q-BK-A…E, asked 2026-10-31): RESOLVED by owner
 2026-11-01 (A1/B3/C1/D1/E1, decision 0039) and implemented.** Editorial

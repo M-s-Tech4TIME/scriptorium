@@ -1,6 +1,6 @@
 # Conversion layer (M2, decision 0017)
 
-Last updated: 2026-10-31 / Ref: editor/content completion tranche
+Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
 
 TipTap JSON (`tiptap@1`) ↔ reStructuredText / MyST. Single canonical form for
 storage; the converters are the only place that knows both representations.
@@ -21,7 +21,12 @@ backend/app/conversion/
 - empty paragraphs / empty containers dropped,
 - falsy attrs omitted: `start` 1 on ordered lists, empty `language`,
 - code-block text loses its trailing newline,
-- `hardBreak` is a node (never a `"\n"` text node).
+- `hardBreak` is a node (never a `"\n"` text node),
+- one `admonition` node shape (`{type:"admonition", attrs:{kind,title?},
+  content:[…]}`) with typed kinds omitting `title` and the generic kind
+  requiring a trimmed, single-line, non-empty plain-text title; headings
+  anywhere inside a callout are rejected, empty callouts are dropped, and
+  nested callouts/lists/quotes/code/images are preserved.
 
 Writers additionally merge adjacent text runs that share identical marks —
 the same invariant the importer guarantees, so JSON output is stable
@@ -34,8 +39,16 @@ MyST via `myst_parser.parsers.docutils_.Parser`. `report_level`/`halt_level`
 are pushed to 5 (nothing printed); the walker inspects system messages
 itself
 
-- level ≥ 3 (error/severe) → `ConversionError` — import fails loudly,
-- level 1–2 (info/warning) → tolerated (e.g. non-consecutive headings).
+- level ≥ 2 (warning/error/severe) → `ConversionError` — import fails
+  loudly; warning-level constructs may not silently degrade,
+- level 0–1 (debug/info) → tolerated.
+
+Import is hardened for untrusted source: docutils file insertion and raw
+directives are disabled (`file_insertion_enabled=False`,
+`raw_enabled=False`), MyST `{eval-rst}` is rejected explicitly, and
+`.. include::` / `.. raw::` (and their fenced forms) therefore fail with
+`ConversionError`. Admonition directive registrations are scoped to one
+parse and docutils' global registry is restored afterward.
 
 Shape notes (probe-verified, docutils 0.22.4 / myst-parser 5.1.0)
 
@@ -59,6 +72,16 @@ Shape notes (probe-verified, docutils 0.22.4 / myst-parser 5.1.0)
 - Images import as TipTap `image` nodes with `src`/`alt`/`title`. The
   document API accepts only local media URLs owned by the same grimoire
   (`/_static/media/{uuid}.{ext}`); remote/data/inline images are rejected.
+- Admonitions import for the 11 published kinds (`note`, `seealso`,
+  `tip`, `hint`, `important`, `attention`, `caution`, `warning`,
+  `danger`, `error`, generic `admonition`). Typed kinds carry only
+  `kind`; the generic kind takes its authored title (plain text only).
+  MyST import enables `colon_fence` and registers `seealso` without
+  starting Sphinx. Version-change directives (`versionadded`,
+  `versionchanged`, `deprecated`, `versionremoved`, and `version-*`
+  aliases), `:collapsible:`, `:class:`/`:name:` options, and headings
+  inside callouts fail loudly. Nested callouts, lists, blockquotes, code,
+  images, and CJK content are supported.
 - Tables, footnotes, math and other out-of-scope constructs raise
   `ConversionError` (Q-M2-1 = editor starter-kit set plus images).
 
@@ -105,6 +128,19 @@ lookalikes, parenthesized enumerators).
 - Image sources must be canonical media URLs; uploads are sniffed and
   validated at the API boundary, then copied into each build artifact.
 
+### Admonitions
+
+- RST: typed directives (`.. note::`, `.. seealso::`, …) omit titles;
+  generic `.. admonition:: <title>` escapes the title. Bodies are
+  indented; nested callouts and block content round-trip.
+- MyST: fenced `` ```{note} `` / `` ```{admonition} <title> `` forms;
+  fence width grows past the longest backtick run in the body, and
+  nested fences are indented correctly. Standalone image paragraphs are
+  lifted so the image node survives re-import.
+- RST blockquotes emit a dropped `..` comment marker when inside an
+  indented container (or after a block that can absorb following indented
+  content) so docutils does not fold the quote into the preceding block.
+
 ## Guarantees
 
 For every corpus case in `tests/test_roundtrip.py`, in both directions
@@ -112,3 +148,7 @@ For every corpus case in `tests/test_roundtrip.py`, in both directions
 1. `export(canon(doc))` → `import` → JSON equals the canonical doc,
 2. re-exporting the imported JSON returns the identical source text
    (idempotency).
+
+The corpus includes all 11 admonition kinds plus nested callouts,
+lists, quotes, code, images, punctuation/CJK titles, and the RST/MyST
+security and unsupported-construct failures.

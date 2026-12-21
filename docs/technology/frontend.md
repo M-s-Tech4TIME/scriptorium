@@ -1,6 +1,6 @@
 # Frontend support matrix and dependency policy
 
-Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044)
+Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
 
 ## Runtime and toolchain
 
@@ -54,16 +54,31 @@ Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044)
 - `src/editor/EditorSurface.tsx` — TipTap 3 starter-kit (heading levels
   1–6) + image extension; toolbar covers marks, lists, quote, code, rule,
   link, image, undo/redo. Inline code uses `IconCode` and code blocks use
-  `IconCodeblock`; a standalone icon-only `Paragraph` (Pilcrow) button with
-  `aria-pressed` sits beside an icon-only `"Heading level"` Radix
-  `DropdownMenu` that lists H1–H6 only (generic `IconHeading` trigger in
+  `IconCodeblock`; the first controls are an icon-only `"Heading level"`
+  Radix `DropdownMenu` listing H1–H6 (generic `IconHeading` trigger in
   paragraphs; active `Hn` trigger in headings; editor focus restored on
-  close). `Ctrl/Cmd+S` saves.
+  close) followed by a standalone icon-only `Paragraph` (Pilcrow) button
+  with `aria-pressed`, then an icon-only `"Admonition"` dropdown. The
+  admonition menu lists all 11 kinds (`Note`, `See also`, `Tip`, `Hint`,
+  `Important`, `Attention`, `Caution`, `Warning`, `Danger`, `Error`,
+  `Custom admonition`), reflects the active kind, converts in place
+  preserving the body, inserts at the cursor outside a callout, and offers
+  `Remove admonition` to unwrap the body. `Ctrl/Cmd+S` saves.
+- `src/editor/admonitions.ts` — kind metadata/order, fixed Sphinx titles,
+  generic default `Admonition`, canonical JSON serializer (typed titles
+  stripped; generic blank titles defaulted).
+- `src/editor/admonitionExtension.ts` — custom TipTap `admonition` node +
+  DOM NodeView; static typed/read-only titles; generic inline
+  auto-focused/selected title input labelled `Admonition title`, empty
+  validation `Enter a title for the admonition.`, and blur restore.
 - `public/fonts/` — byte-identical copies of the published theme's Inter
   normal/italic variable woff2 faces + `OFL-Inter.txt`. `src/styles.css`
-  declares local `@font-face` rules and `.tiptap` typography mirroring the
+  declares local `@font-face` rules, `.tiptap` typography mirroring the
   published `.sd-article` content surface (Inter 17px/1.65, weight-800 H1–H6
-  scale, blockquote/code/pre/link/rule tokens); zero network.
+  scale, blockquote/code/pre/link/rule tokens), and callout CSS mirroring
+  the published 11-kind palette/structure (3px left rule, tint, mask icon,
+  UI-font 600/0.9em title, uniform body ink, link/hover colors, spacing);
+  zero network.
 - `src/editor/TreePanel.tsx` — tree CRUD plus dnd-kit pointer/touch drag
   organization (visible grip handles when editing, overlay, three drop zones
   per row, root-end drop area, collapsed-target auto-expand), custom keyboard
@@ -88,9 +103,9 @@ Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044)
 `npm test`, `npm run build`, and `npm audit --audit-level=high` all run in
 CI. Vitest covers slug/date helpers, media URL mapping/cleanup, API auth
 refresh/error handling, tree rename guidance/move helpers/keyboard move
-mode/rollback, editor toolbar/heading menu behavior,
-published-typography/font parity, and grimoire back/loading copy (8 files /
-53 tests).
+mode/rollback, editor toolbar/heading/admonition behavior, published
+typography/callout CSS parity, and grimoire back/loading copy (9 files /
+69 tests).
 
 ## Browser support
 
@@ -106,7 +121,8 @@ published-typography/font parity, and grimoire back/loading copy (8 files /
 ## Security and upgrade policy
 
 - `package-lock.json` is committed; every direct dependency is an exact pin.
-  dnd-kit packages (0044) are MIT; no NOTICE change was required.
+  dnd-kit packages (0044) are MIT; no NOTICE change was required. Batch 3
+  (0045) added no dependency.
 - `npm audit --audit-level=high` is blocking in CI and the security workflow.
   A dev-only moderate `minimatch` advisory remains through ESLint 10.13.0;
   its fix requires ESLint 10.17.0, which is outside the approved pins.

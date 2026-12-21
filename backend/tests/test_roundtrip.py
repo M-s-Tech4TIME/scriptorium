@@ -16,8 +16,8 @@ import pytest
 
 from app.conversion.export_myst import export_myst
 from app.conversion.export_rst import export_rst
-from app.conversion.import_doc import ConversionError, import_document
-from app.conversion.tiptap import Mark, Node, canon_doc, new_text
+from app.conversion.import_doc import import_document
+from app.conversion.tiptap import ConversionError, Mark, Node, canon_doc, new_text
 
 BOTH = ("rst", "myst")
 
@@ -49,6 +49,28 @@ def dl(text: str, *marks: str) -> Node:
     return new_text(
         text, marks=[{"type": m} for m in marks] + [link("https://x.example")]
     )
+
+
+def adm(kind: str, *content: Node, title: str | None = None) -> Node:
+    attrs: dict[str, object] = {"kind": kind}
+    if title is not None:
+        attrs["title"] = title
+    return {"type": "admonition", "attrs": attrs, "content": list(content)}
+
+
+ADMONITION_KINDS = (
+    "note",
+    "seealso",
+    "tip",
+    "hint",
+    "important",
+    "attention",
+    "caution",
+    "warning",
+    "danger",
+    "error",
+    "admonition",
+)
 
 
 ROUNDTRIP_CORPUS: list[tuple[str, Node, tuple[str, ...]]] = [
@@ -205,6 +227,136 @@ ROUNDTRIP_CORPUS: list[tuple[str, Node, tuple[str, ...]]] = [
         ),
         BOTH,
     ),
+    (
+        "admonition-all-kinds",
+        doc(
+            *[
+                adm(
+                    kind,
+                    p(t(f"{kind} body")),
+                    title="Custom" if kind == "admonition" else None,
+                )
+                for kind in ADMONITION_KINDS
+            ]
+        ),
+        BOTH,
+    ),
+    (
+        "admonition-generic-title-punctuation",
+        doc(
+            adm(
+                "admonition",
+                p(t("body with "), t("code", "code"), t(" and "), dl("link")),
+                title="A `code` title: *stars* [x] #tag",
+            )
+        ),
+        BOTH,
+    ),
+    (
+        "admonition-cjk",
+        doc(
+            adm(
+                "admonition",
+                p(t("正文 with "), t("强调", "bold"), t(" 和 "), t("代码", "code")),
+                title="自定义标题",
+            )
+        ),
+        BOTH,
+    ),
+    (
+        "admonition-nested",
+        doc(
+            adm(
+                "note",
+                p(t("outer body")),
+                adm("tip", p(t("inner body"))),
+                adm("admonition", p(t("deep body")), title="Custom nested"),
+            )
+        ),
+        BOTH,
+    ),
+    (
+        "admonition-list",
+        doc(
+            adm(
+                "caution",
+                p(t("intro")),
+                {
+                    "type": "bulletList",
+                    "content": [
+                        {"type": "listItem", "content": [p(t("one"))]},
+                        {
+                            "type": "listItem",
+                            "content": [
+                                p(t("two")),
+                                adm("warning", p(t("nested in list item"))),
+                            ],
+                        },
+                    ],
+                },
+            ),
+            {
+                "type": "bulletList",
+                "content": [
+                    {
+                        "type": "listItem",
+                        "content": [
+                            p(t("item before")),
+                            adm("danger", p(t("callout in list"))),
+                        ],
+                    }
+                ],
+            },
+        ),
+        BOTH,
+    ),
+    (
+        "admonition-quote",
+        doc(
+            {"type": "blockquote", "content": [p(t("before quote"))]},
+            adm(
+                "important",
+                p(t("intro")),
+                {"type": "blockquote", "content": [p(t("quoted inside"))]},
+                {"type": "blockquote", "content": [p(t("second quote inside"))]},
+            ),
+            {"type": "blockquote", "content": [p(t("after callout"))]},
+            adm(
+                "seealso",
+                {"type": "blockquote", "content": [p(t("only quote inside"))]},
+            ),
+        ),
+        BOTH,
+    ),
+    (
+        "admonition-code",
+        doc(
+            adm(
+                "danger",
+                p(t("watch:")),
+                {
+                    "type": "codeBlock",
+                    "attrs": {"language": "python"},
+                    "content": [new_text("def f(x):\n    return x\n")],
+                },
+                p(t("done")),
+            )
+        ),
+        BOTH,
+    ),
+    (
+        "admonition-image",
+        doc(
+            adm(
+                "hint",
+                p(t("figure:")),
+                {"type": "image", "attrs": {"src": "img.png", "alt": "alt text"}},
+                p(t("after figure")),
+            ),
+            {"type": "image", "attrs": {"src": "after.png", "alt": "after"}},
+        ),
+        BOTH,
+    ),
 ]
 
 
@@ -289,6 +441,94 @@ FAIL_LOUD_IMPORT: list[tuple[str, str, str]] = [
     ),
     ("myst-image", "P ![alt](img.png)\n", "Unsupported inline node"),
     ("myst-unclosed-strike", "P <s>no close\n", "Unclosed inline HTML"),
+    # Admonition security: disabled file insertion/raw directives fail loud
+    # (file_insertion_enabled/raw_enabled are off; myst raw injects nothing).
+    ("rst-include", ".. include:: /etc/passwd\n", "docutils errors"),
+    ("rst-raw", ".. raw:: html\n\n   <b>x</b>\n", "docutils errors"),
+    ("myst-include", "```{include} /etc/passwd\n```\n", "docutils errors"),
+    ("myst-raw", "```{raw} html\n<b>x</b>\n```\n", "docutils errors"),
+    (
+        "myst-eval-rst-colon",
+        ":::{eval-rst}\n.. note::\n\n   hi\n:::\n",
+        "docutils errors",
+    ),
+    (
+        "myst-eval-rst-backtick",
+        "```{eval-rst}\n.. note::\n\n   hi\n```\n",
+        "{eval-rst} directive is not supported",
+    ),
+    # Version-change directives and collapsible admonitions are excluded.
+    ("rst-versionadded", ".. versionadded:: 1.0\n\n   x\n", "docutils errors"),
+    ("rst-versionchanged", ".. versionchanged:: 1.0\n\n   x\n", "docutils errors"),
+    ("rst-deprecated", ".. deprecated:: 1.0\n\n   x\n", "docutils errors"),
+    ("rst-versionremoved", ".. versionremoved:: 1.0\n\n   x\n", "docutils errors"),
+    ("rst-version-added", ".. version-added:: 1.0\n\n   x\n", "docutils errors"),
+    ("rst-version-changed", ".. version-changed:: 1.0\n\n   x\n", "docutils errors"),
+    (
+        "rst-version-deprecated",
+        ".. version-deprecated:: 1.0\n\n   x\n",
+        "docutils errors",
+    ),
+    ("rst-version-removed", ".. version-removed:: 1.0\n\n   x\n", "docutils errors"),
+    ("myst-versionadded", "```{versionadded} 1.0\nx\n```\n", "docutils errors"),
+    ("myst-versionchanged", "```{versionchanged} 1.0\nx\n```\n", "docutils errors"),
+    ("myst-deprecated", "```{deprecated} 1.0\nx\n```\n", "docutils errors"),
+    ("myst-versionremoved", "```{versionremoved} 1.0\nx\n```\n", "docutils errors"),
+    ("myst-version-added", "```{version-added} 1.0\nx\n```\n", "docutils errors"),
+    ("myst-version-changed", "```{version-changed} 1.0\nx\n```\n", "docutils errors"),
+    (
+        "myst-version-deprecated",
+        "```{version-deprecated} 1.0\nx\n```\n",
+        "docutils errors",
+    ),
+    ("myst-version-removed", "```{version-removed} 1.0\nx\n```\n", "docutils errors"),
+    ("rst-collapsible", ".. note::\n   :collapsible:\n\n   hi\n", "docutils errors"),
+    ("myst-collapsible", "```{note}\n:collapsible:\nhi\n```\n", "docutils errors"),
+    # Admonition options/classes/names and unsupported shapes fail loud.
+    ("rst-note-class", ".. note::\n   :class: foo\n\n   hi\n", ":class:"),
+    ("rst-note-name", ".. note::\n   :name: foo\n\n   hi\n", ":name:"),
+    (
+        "rst-generic-class",
+        ".. admonition:: Title\n   :class: foo\n\n   hi\n",
+        ":class:",
+    ),
+    (
+        "rst-generic-name",
+        ".. admonition:: Title\n   :name: foo\n\n   hi\n",
+        ":name:",
+    ),
+    ("myst-note-class", "```{note}\n:class: foo\nhi\n```\n", ":class:"),
+    ("myst-note-name", "```{note}\n:name: foo\nhi\n```\n", ":name:"),
+    (
+        "myst-generic-class",
+        "```{admonition} Title\n:class: foo\nhi\n```\n",
+        ":class:",
+    ),
+    (
+        "myst-generic-name",
+        "```{admonition} Title\n:name: foo\nhi\n```\n",
+        ":name:",
+    ),
+    (
+        "rst-generic-markup-title",
+        ".. admonition:: *em*\n\n   hi\n",
+        "plain text",
+    ),
+    (
+        "myst-generic-markup-title",
+        "```{admonition} *em*\nhi\n```\n",
+        "plain text",
+    ),
+    (
+        "rst-heading-in-note",
+        ".. note::\n\n   Head\n   ====\n\n   hi\n",
+        "docutils errors",
+    ),
+    (
+        "myst-heading-in-note",
+        "```{note}\n# Head\n\nhi\n```\n",
+        "Headings are not allowed",
+    ),
 ]
 
 
@@ -296,6 +536,159 @@ FAIL_LOUD_IMPORT: list[tuple[str, str, str]] = [
 def test_fail_loud_import(name: str, source: str, fragment: str) -> None:
     with pytest.raises(ConversionError, match=fragment):
         import_document(source, "rst" if name.startswith("rst") else "myst")
+
+
+def test_import_myst_colon_fence_admonitions() -> None:
+    source = "::::{note}\nouter\n\n:::{tip}\ninner\n:::\n::::\n"
+    got = import_document(source, "myst")
+    assert got == canon_doc(doc(adm("note", p(t("outer")), adm("tip", p(t("inner"))))))
+
+
+def test_admonition_directive_registry_is_restored() -> None:
+    from docutils.parsers.rst import directives
+
+    registry = directives._directives
+    missing = object()
+    before = {name: registry.get(name, missing) for name in ("admonition", "seealso")}
+    assert import_document(".. seealso::\n\n   hi\n", "rst")["content"][0]["attrs"] == {
+        "kind": "seealso"
+    }
+    with pytest.raises(ConversionError):
+        import_document(".. include:: /etc/passwd\n", "rst")
+    after = {name: registry.get(name, missing) for name in ("admonition", "seealso")}
+    assert before == after
+
+
+CANON_INVALID: list[tuple[str, Node, str]] = [
+    (
+        "missing-attrs",
+        {"type": "admonition", "content": [p(t("x"))]},
+        "requires attrs",
+    ),
+    (
+        "unknown-kind",
+        {"type": "admonition", "attrs": {"kind": "todo"}, "content": [p(t("x"))]},
+        "Unknown admonition kind",
+    ),
+    (
+        "missing-kind",
+        {"type": "admonition", "attrs": {}, "content": [p(t("x"))]},
+        "Unknown admonition kind",
+    ),
+    (
+        "generic-missing-title",
+        {
+            "type": "admonition",
+            "attrs": {"kind": "admonition"},
+            "content": [p(t("x"))],
+        },
+        "requires a plain-text title",
+    ),
+    (
+        "generic-nonstring-title",
+        {
+            "type": "admonition",
+            "attrs": {"kind": "admonition", "title": 3},
+            "content": [p(t("x"))],
+        },
+        "requires a plain-text title",
+    ),
+    (
+        "generic-empty-title",
+        {
+            "type": "admonition",
+            "attrs": {"kind": "admonition", "title": "  "},
+            "content": [p(t("x"))],
+        },
+        "must not be empty",
+    ),
+    (
+        "generic-multiline-title",
+        {
+            "type": "admonition",
+            "attrs": {"kind": "admonition", "title": "a\nb"},
+            "content": [p(t("x"))],
+        },
+        "single line",
+    ),
+    (
+        "typed-title",
+        {
+            "type": "admonition",
+            "attrs": {"kind": "note", "title": "Note"},
+            "content": [p(t("x"))],
+        },
+        "omit the title",
+    ),
+    (
+        "unknown-attr",
+        {
+            "type": "admonition",
+            "attrs": {"kind": "note", "class": "foo"},
+            "content": [p(t("x"))],
+        },
+        "unsupported attrs",
+    ),
+    (
+        "heading-direct",
+        adm(
+            "note",
+            {"type": "heading", "attrs": {"level": 1}, "content": [t("Head")]},
+        ),
+        "Headings are not allowed",
+    ),
+    (
+        "heading-deep",
+        adm(
+            "note",
+            {
+                "type": "bulletList",
+                "content": [
+                    {
+                        "type": "listItem",
+                        "content": [
+                            {
+                                "type": "heading",
+                                "attrs": {"level": 2},
+                                "content": [t("Head")],
+                            }
+                        ],
+                    }
+                ],
+            },
+        ),
+        "Headings are not allowed",
+    ),
+]
+
+
+@pytest.mark.parametrize("name,node,fragment", CANON_INVALID)
+def test_canon_doc_rejects_invalid_admonitions(
+    name: str, node: Node, fragment: str
+) -> None:
+    with pytest.raises(ConversionError, match=fragment):
+        canon_doc(doc(node))
+
+
+def test_canon_doc_trims_generic_title_and_drops_empty_admonitions() -> None:
+    trimmed = canon_doc(doc(adm("admonition", p(t("body")), title="  Custom  ")))
+    assert trimmed["content"][0]["attrs"] == {
+        "kind": "admonition",
+        "title": "Custom",
+    }
+    dropped = canon_doc(
+        doc(
+            p(t("before")),
+            adm("note"),
+            adm("admonition", title="Only title"),
+            adm("tip", p(t(""))),
+            p(t("after")),
+        )
+    )
+    assert [block["type"] for block in dropped["content"]] == [
+        "paragraph",
+        "paragraph",
+    ]
 
 
 def test_import_rst_no_language_literal_block() -> None:

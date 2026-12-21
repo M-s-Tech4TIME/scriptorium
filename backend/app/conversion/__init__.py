@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from .export_myst import export_myst
 from .export_rst import export_rst
-from .import_doc import ConversionError, import_document
+from .import_doc import import_document
+from .tiptap import ConversionError
 
 __all__ = ["ConversionError", "export_myst", "export_rst", "import_document"]

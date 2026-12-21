@@ -1,6 +1,6 @@
 # PROJECT-SUMMARY (brain map, not a copy)
 
-Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044); M5 paused
+Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); M5 paused
 
 - **What:** Scriptorium — self-hosted docs platform. Browser WYSIWYG (TipTap) → valid
   Sphinx source (RST default, MyST opt-in) → sandboxed background build → served HTML.
@@ -22,7 +22,12 @@ Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044); M5 paus
 - **Depth:** `docs/architecture/`, `docs/decisions/`, `docs/technology/compatibility-matrix.md`.
 - **M2 (conversion) key facts:** docutils 0.22.4 inline markup never nests —
   RST export = one mark per run + fail-loud matrix; MyST carries the editor
-  set via HTML paths. See `docs/technology/conversion.md` + 0017.
+  set via HTML paths. Admonitions (0045): 11 published kinds share one
+  `admonition` node; typed kinds omit title, generic requires plain-text
+  title; headings rejected/empty dropped/nesting allowed; RST+MyST
+  round-trip; import disables file insertion/raw, rejects `{eval-rst}`,
+  and fails on warning-level (`>=2`) messages. See
+  `docs/technology/conversion.md` + 0017/0045.
 - **M4 status (as of this sync):** M3 C1–C6 complete, green ×3
   (0021–0025 landed). **M4-C1 + C2 + C3 + C3.5 complete:** 0026
   per-Athenaeum numbered builds, `sourcegen.py` deterministic staging,
@@ -135,8 +140,16 @@ Last updated: 2026-12-19 / Ref: editorial panel feedback batch 2 (0044); M5 paus
   Frontend gates pass (8 files / 53 tests). Pushed as `b95c8fb`; all
   three workflows green on `b95c8fb` (lint-type-test `50443638111`,
   security `50443638824`, packaging `50443638184`); `main` fast-forwarded
-  to the final `dev` closeout commit. M5 implementation remains paused
-  under 0042.
+  to the final `dev` closeout commit. Feedback batch 3 (0045, 2026-12-20)
+  is implemented: Heading→Paragraph→Admonition toolbar order; 11 published
+  callout kinds with one canonical `admonition` node, editor
+  insert/convert/remove + generic title validation + read-only static
+  titles, published-theme CSS parity, RST/MyST round-trips incl.
+  nested/list/quote/code/image/CJK, and import hardening (disabled file
+  insertion/raw, `{eval-rst}` rejection, warning-level failure, scoped
+  directives); backend targeted tests 99 passed, frontend gates 9 files /
+  69 tests. Implementation commit on `dev`; CI closeout recorded in the
+  brain after push. M5 implementation remains paused under 0042.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere

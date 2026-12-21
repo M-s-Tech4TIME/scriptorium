@@ -24,8 +24,8 @@ from app.audit import add_audit
 from app.auth import get_current_user_id, require_membership
 from app.conversion.export_myst import export_myst
 from app.conversion.export_rst import export_rst
-from app.conversion.import_doc import ConversionError, import_document
-from app.conversion.tiptap import canon_doc
+from app.conversion.import_doc import import_document
+from app.conversion.tiptap import ConversionError, canon_doc
 from app.db import get_session
 from app.media import MediaRefError, validate_media_refs
 from app.models import Document, DocumentHistory, Grimoire, Node
@@ -158,21 +158,20 @@ async def put_document(
     grimoire = await session.get(Grimoire, grimoire_id)
     assert grimoire is not None  # membership resolved, so the row exists
     imported = source_in is not None
-    if imported:
-        assert source_in is not None  # narrowing for mypy
-        try:
-            canonical = canon_doc(import_document(source_in, grimoire.source_format))
-        except ConversionError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
-            ) from exc
-    else:
-        assert tiptap_in is not None
-        canonical = canon_doc(tiptap_in)
-
     fmt = grimoire.source_format
     exporter = export_rst if fmt == "rst" else export_myst
-    derived_source = exporter(canonical)
+    try:
+        if imported:
+            assert source_in is not None  # narrowing for mypy
+            canonical = canon_doc(import_document(source_in, fmt))
+        else:
+            assert tiptap_in is not None
+            canonical = canon_doc(tiptap_in)
+        derived_source = exporter(canonical)
+    except ConversionError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
+        ) from exc
 
     try:
         await validate_media_refs(canonical, grimoire_id, session)
@@ -329,9 +328,14 @@ async def restore_history_version(
 
     grimoire = await session.get(Grimoire, grimoire_id)
     assert grimoire is not None  # membership resolved, so the row exists
-    canonical = canon_doc(row.tiptap_json)
     exporter = export_rst if grimoire.source_format == "rst" else export_myst
-    derived_source = exporter(canonical)
+    try:
+        canonical = canon_doc(row.tiptap_json)
+        derived_source = exporter(canonical)
+    except ConversionError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
+        ) from exc
     try:
         await validate_media_refs(canonical, grimoire_id, session)
     except MediaRefError as exc:
