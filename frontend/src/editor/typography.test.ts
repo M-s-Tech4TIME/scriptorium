@@ -395,4 +395,111 @@ describe("editor typography parity with the published theme", () => {
       ),
     );
   });
+
+  it("mirrors the published code-block chrome and copy button", () => {
+    const parity = (
+      editorSelector: string,
+      themeSelector: string,
+      properties: readonly string[],
+    ) => {
+      for (const property of properties) {
+        const editorValue = normalizedCssValue(
+          declaration(rules, editorSelector, property, "editor"),
+        ).toLowerCase();
+        const themeValue = normalizedCssValue(
+          declaration(themeRules, themeSelector, property, "theme"),
+        ).toLowerCase();
+        expect(editorValue, `${editorSelector} { ${property} }`).toBe(
+          themeValue,
+        );
+      }
+    };
+
+    parity(".tiptap .sd-icon", ".sd-icon", ["width", "height", "flex"]);
+    // Published blocks carry .highlight (border/background/margin) and
+    // .sd-cb (flex chrome) on the same wrapper; the editor node view has no
+    // Pygments wrapper, so .sd-cb mirrors both.
+    parity(".tiptap .sd-cb", ".sd-cb", [
+      "display",
+      "flex-direction",
+      "overflow",
+    ]);
+    parity(".tiptap .sd-cb", ".sd-article .highlight", [
+      "position",
+      "margin",
+      "border",
+      "border-radius",
+      "background",
+    ]);
+    parity(".tiptap .sd-cb pre", ".sd-article .highlight pre", [
+      "margin",
+      "padding",
+      "overflow",
+      "max-height",
+      "color",
+      "font-size",
+      "line-height",
+    ]);
+    const editorPre = combinedDeclarations(
+      rules,
+      ".tiptap .sd-cb pre",
+      "editor",
+    );
+    expect(editorPre.get("border")).toBe("0");
+    expect(editorPre.get("border-radius")).toBe("0");
+    expect(editorPre.get("background")).toBe("transparent");
+
+    parity(".tiptap .sd-cb-head", ".sd-cb-head", [
+      "display",
+      "align-items",
+      "gap",
+      "padding",
+      "background",
+      "border-bottom",
+      "font-family",
+      "font-size",
+      "font-weight",
+      "letter-spacing",
+    ]);
+    parity(".tiptap .sd-cb-lang", ".sd-cb-lang", [
+      "display",
+      "align-items",
+      "gap",
+      "color",
+    ]);
+    parity(".tiptap .sd-cb-lang .sd-icon", ".sd-cb-lang .sd-icon", ["color"]);
+    parity(".tiptap .sd-cb-lang > span:empty", ".sd-cb-lang > span:empty", [
+      "display",
+    ]);
+    parity(".tiptap .sd-cb-head .sd-copy", ".sd-cb-head .sd-copy", [
+      "position",
+      "margin-left",
+    ]);
+    parity(".tiptap .sd-copy", ".sd-copy", [
+      "width",
+      "height",
+      "display",
+      "align-items",
+      "justify-content",
+      "color",
+      "background",
+      "border",
+      "border-radius",
+      "cursor",
+      "padding",
+    ]);
+    parity(".tiptap .sd-copy:hover", ".sd-copy:hover", [
+      "color",
+      "border-color",
+    ]);
+    parity(".tiptap .sd-copy.sd-copied", ".sd-copy.sd-copied", [
+      "color",
+      "border-color",
+    ]);
+    parity(".tiptap .sd-copy .sd-icon", ".sd-copy .sd-icon", [
+      "pointer-events",
+    ]);
+    // No live syntax coloring in the editor: Pygments token rules stay out.
+    expect(css).not.toContain(".sd-syn-");
+  });
 });

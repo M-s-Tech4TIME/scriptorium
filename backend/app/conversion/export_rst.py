@@ -17,6 +17,7 @@ import textwrap
 
 from docutils.utils import column_width
 
+from .languages import LanguageError, export_language
 from .tiptap import ADMONITION_KINDS, ConversionError, Node
 
 _LEVEL_CHARS = {1: "=", 2: "-", 3: "~", 4: "^", 5: '"', 6: "+"}
@@ -288,7 +289,10 @@ def _code_block(node: Node, indent: str) -> str:
     for child in node.get("content") or []:
         if child.get("type") == "text":
             text += str(child.get("text", ""))
-    lang = (node.get("attrs") or {}).get("language")
+    try:
+        lang = export_language((node.get("attrs") or {}).get("language"))
+    except LanguageError as exc:
+        raise ConversionError(str(exc)) from exc
     code_lines = text.split("\n")
     while code_lines and not code_lines[-1]:
         code_lines.pop()

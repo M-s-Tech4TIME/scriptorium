@@ -1,6 +1,6 @@
 # Conversion layer (M2, decision 0017)
 
-Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
+Last updated: 2026-12-21 / Ref: code-block language selection (0046)
 
 TipTap JSON (`tiptap@1`) ↔ reStructuredText / MyST. Single canonical form for
 storage; the converters are the only place that knows both representations.
@@ -8,6 +8,7 @@ storage; the converters are the only place that knows both representations.
 ```
 backend/app/conversion/
 ├── tiptap.py      typed builders + canon_doc (the canonicalizer)
+├── languages.py   curated code languages + source alias rules (0046)
 ├── import_doc.py  import_document(text, "rst" | "myst") → TipTap JSON
 ├── export_rst.py   TipTap JSON → RST
 └── export_myst.py  TipTap JSON → MyST (CommonMark)
@@ -21,6 +22,8 @@ backend/app/conversion/
 - empty paragraphs / empty containers dropped,
 - falsy attrs omitted: `start` 1 on ordered lists, empty `language`,
 - code-block text loses its trailing newline,
+- code-block `language` is validated against the curated canonical
+  allowlist and omitted when absent, `null`, or empty (0046),
 - `hardBreak` is a node (never a `"\n"` text node),
 - one `admonition` node shape (`{type:"admonition", attrs:{kind,title?},
   content:[…]}`) with typed kinds omitting `title` and the generic kind
@@ -53,7 +56,10 @@ parse and docutils' global registry is restored afterward.
 Shape notes (probe-verified, docutils 0.22.4 / myst-parser 5.1.0)
 
 - code language lives in `literal_block` classes (`['code', 'python']`);
-  plain `::` blocks have no class.
+  plain `::` blocks have no class. Import treats `[]`/`['code']` as Code,
+  normalizes approved source shorthands/case and maps `text` to Code, and
+  fails loudly on unknown tokens, extra classes, or a non-`code` leading
+  class (0046).
 - RST strike/underline come from `.. role:: strike|underline` as `inline`
   nodes carrying a class; role content is plain text (no nested markup).
 - MyST strike/underline arrive as raw HTML markers `<s>…</s>`, `<u>…</u>`,
@@ -120,6 +126,14 @@ lookalikes, parenthesized enumerators).
 - heading level skips fail loud like RST (docutils builds the same
   hierarchy from the token stream).
 
+### Code blocks
+
+- RST emits `.. code:: <canonical-id>` or plain `::` for Code; MyST emits a
+  fenced block with the canonical info string. Exporters validate the
+  canonical allowlist and fail loudly on aliases, `default`/`none`, or
+  non-string values (0046). Every canonical id is a pinned-Pygments lexer,
+  so published highlighting remains intact.
+
 ### Images
 
 - RST: `.. image:: <src>` with optional `:alt:`/`:title:`; the writer
@@ -150,5 +164,6 @@ For every corpus case in `tests/test_roundtrip.py`, in both directions
    (idempotency).
 
 The corpus includes all 11 admonition kinds plus nested callouts,
-lists, quotes, code, images, punctuation/CJK titles, and the RST/MyST
-security and unsupported-construct failures.
+lists, quotes, code, images, punctuation/CJK titles, all 41 canonical
+code languages and source aliases in both directions, and the RST/MyST
+security, code-language, and unsupported-construct failures.

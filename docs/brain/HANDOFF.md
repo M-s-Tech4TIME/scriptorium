@@ -1,8 +1,8 @@
 # HANDOFF
 
-Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; editorial panel feedback batch 3 (0045); M5 paused
+Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; code-block language selection (0046); M5 paused
 
-## Paused state (2026-12-21): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045) implemented; vision documented; next batches code language + alignment approved
+## Paused state (2026-12-21): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045) and code-block language selection (0046) implemented; vision documented; next batch text alignment (0047) approved
 
 Owner selected M5 packaging/hardening as the next tranche and approved
 all **Q-M5-A…M** rulings as recommended on 2026-12-18. The binding record
@@ -85,7 +85,78 @@ clean-install matrix, admin guide, tests/docs); extend
 docs/brain/changelog same commit; local gates; push `dev`; verify CI ×3
 green; closeout brain; ff-only `main` (0013).
 
-## Current tranche (2026-12-21): vision documentation (docs-only)
+## Current tranche (2026-12-21): code-block language selection (0046)
+
+Owner-approved follow-up to the vision record, implemented while M5
+remains paused under 0042. No database migration; no new package (only
+the already-installed `@tiptap/extension-code-block@3.32.1` promoted to
+a direct exact pin).
+
+- **Allowlist/aliases:** 41 canonical language ids + **Code** (no
+  language) with approved labels; 15 source aliases normalize on import
+  (`py`, `js`, `ts`, `yml`, `sh`, `ps1`, `postgres`, `c++`, `cs`,
+  `restructuredtext`, `md`, `tex`, `docker`, `make`, `proto`); canonical
+  ids accepted case-insensitively on source import; `text`→Code;
+  `default`/`none` rejected; legacy theme `myst` label preserved but not
+  offered in the editor. `backend/app/conversion/languages.py` centralizes
+  labels, aliases, `LanguageError`, and canonical/source/export helpers.
+- **Validation:** `tiptap.py` validates exact canonical
+  `codeBlock.attrs.language` in `canon_doc` (omits absent/null/empty;
+  other invalid/non-string/alias/uppercase values raise `ConversionError`
+  → `422`); `import_doc.py` `_code_language` accepts only
+  `[]`/`['code']`/`['code', token]` and fails loudly on unknown tokens,
+  extra classes, or non-`code` leading classes; `export_rst.py` /
+  `export_myst.py` validate canonical export and fail loudly.
+- **Editor:** `frontend/src/editor/codeLanguages.ts` holds metadata,
+  aliases, filter/label helpers, source normalization, and
+  canonicalizer; `codeBlockExtension.tsx` extends the direct exact pin
+  with a custom NodeView mirroring `.sd-cb` chrome: non-editable header
+  with code icon, language button (`Code block language: <label>`,
+  matching `title`), Radix popover searchable combobox (`Search
+  languages`, placeholder `Search languages…`, 42 options, checked
+  current, Code clears), keyboard navigation/home/end/enter/escape,
+  focus restoration, copy button success check (`.sd-copied`), static
+  read-only badge, and fence input rules normalizing aliases while
+  preserving unknown tokens. No live syntax coloring. `EditorSurface.tsx`
+  disables StarterKit code block, registers the custom node, and composes
+  `canonicalizeCodeBlocks(canonicalizeAdmonitions(...))`. `styles.css`
+  mirrors published code chrome + popover styles; `typography.test.ts`
+  pins parity and asserts no `.sd-syn-` in editor CSS.
+- **Theme:** `scriptorium.js` `LANG_NAMES` maps all 41 canonical ids to
+  approved labels plus legacy `myst`; missing/`default`/`none`/`text`/
+  unknown fallbacks (0034) unchanged; published HTML keeps Pygments spans
+  and outer `highlight-<lang>` + inner `highlight` wrapper contract.
+- **Tests:** backend `test_roundtrip.py` (all 41 canonical RST/MyST
+  round-trips, Pygments lexer validity, alias/case/text normalization,
+  canonical invalid/alias/uppercase/default/none/non-string rejections,
+  fail-loud unknown token/extra class imports, exporter rejection, omitted
+  empty language), `test_document_api.py` (DB-gated valid python save + 422
+  canonical/import errors), `test_theme_search_js.py` (generated 41-label
+  assertions + legacy fallbacks), `test_theme_build.py` (published
+  `highlight-python` wrapper/Pygments spans); frontend
+  `codeLanguages.test.ts`, expanded `EditorSurface.test.tsx`, expanded
+  `typography.test.ts`.
+- **Gates:** backend targeted `pytest tests/test_roundtrip.py
+  tests/test_theme_search_js.py tests/test_theme_build.py -q` **183
+  passed**; ruff check/format (110 files), mypy strict (97 files) clean;
+  full local pytest 331 passed/64 skipped with only the two pre-existing
+  TLS redirect config failures. Frontend format:check, lint, typecheck,
+  Vitest **10 files / 83 tests**, production build, high audit pass; docs
+  validator passes. Browser verification on Vite dev server with mocked
+  API calling real converters: chrome/header, 42-option combobox,
+  `yml`→YAML filtering, keyboard/focus restore, Rust/Code selection and
+  canonical `source_text` save, copy success check, read-only static
+  badge, no syntax token spans, RST/MyST round-trips.
+- **CI and closeout:** implementation commit on `dev`; CI ×3 verification
+  and `main` ff-only fast-forward recorded in the brain closeout commit
+  after push. M5 remains paused under 0042.
+- **Next:** implement decision 0047 text alignment (paragraphs/headings
+  incl. nested; four icon-only toolbar buttons; canonical `textAlign`
+  with left omitted; RST/MyST `rst-class` round-trip; `sd-align-left`
+  normalize; unknown/conflicting classes fail loudly 422; scoped theme
+  CSS/parity tests).
+
+## Previous tranche (2026-12-21): vision documentation (docs-only)
 
 Owner asked to record the long-term product vision in project
 documentation: a native Microsoft Word-like authoring experience with
@@ -110,7 +181,7 @@ Sphinx as the engine. M5 remains paused under 0042.
   `50847045519`, packaging `50847045495`); brain closeout committed and
   `main` fast-forwarded (ff-only) to the final `dev` closeout commit.
 - **Next approved batches (owner ruled in Plan mode 2026-12-21):**
-  1. **0046 — code-block language selection:** curated ~41-language
+  1. **0046 — code-block language selection:** curated 41-language
      allowlist + **Code** (no language), common source shorthands
      normalized to canonical aliases, `text` → Code/no language; published
      code-block chrome (icon header, language badge, copy button) mirrored

@@ -1380,6 +1380,211 @@ pre {
   font-size: inherit;
 }
 
+/* Code-block chrome mirroring scriptorium.css (0046) — no live syntax
+   coloring in the editor; the published theme remains Pygments-highlighted. */
+.tiptap .sd-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.tiptap .sd-cb {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin: 24px 0;
+  border: 1px solid #24382f;
+  border-radius: 2px;
+  background: #0f1a15;
+}
+
+.tiptap .sd-cb pre {
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  border-radius: 0;
+  overflow: auto;
+  max-height: 30rem;
+  background: transparent;
+  color: #e8efe4;
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  line-height: 1.55;
+}
+
+.tiptap .sd-cb-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #16251e;
+  border-bottom: 1px solid #24382f;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    sans-serif;
+  font-size: 0.8em;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.tiptap .sd-cb-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #e8efe4;
+}
+
+.tiptap .sd-cb-lang .sd-icon {
+  color: #4fb39a;
+}
+
+.tiptap .sd-cb-lang > span:empty {
+  display: none;
+}
+
+.tiptap button.sd-cb-lang {
+  margin: -2px -4px;
+  padding: 2px 4px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.tiptap button.sd-cb-lang:hover {
+  border-color: #24382f;
+  background: #0f1a15;
+}
+
+.tiptap button.sd-cb-lang[data-state="open"] {
+  border-color: #4fb39a;
+}
+
+.tiptap button.sd-cb-lang:focus-visible {
+  outline: 2px solid #4fb39a;
+  outline-offset: 2px;
+}
+
+.tiptap .sd-cb-head .sd-copy {
+  position: static;
+  margin-left: auto;
+}
+
+.tiptap .sd-copy {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #a9bbaf;
+  background: #16251e;
+  border: 1px solid #24382f;
+  border-radius: 2px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.tiptap .sd-copy:hover {
+  color: #e8efe4;
+  border-color: #4fb39a;
+}
+
+.tiptap .sd-copy.sd-copied {
+  color: #6ba87f;
+  border-color: #6ba87f;
+}
+
+.tiptap .sd-copy .sd-icon {
+  pointer-events: none;
+}
+
+/* Searchable code-language combobox (portal, paper palette). */
+.code-lang-popover {
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  width: 260px;
+  max-height: 340px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.code-lang-search {
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.84rem;
+  outline: none;
+}
+
+.code-lang-search::placeholder {
+  color: var(--muted);
+}
+
+.code-lang-search:focus {
+  background: var(--surface-2);
+}
+
+.code-lang-list {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0.25rem;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.code-lang-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 6px;
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+
+.code-lang-option[data-active="true"] {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.code-lang-option[aria-selected="true"] {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.code-lang-option .sd-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--accent-strong);
+}
+
+.code-lang-empty {
+  padding: 0.55rem 0.65rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
 .tiptap a {
   color: #1f6b53;
   text-decoration: underline;

@@ -32,6 +32,7 @@ from myst_parser.parsers.docutils_ import create_myst_config
 from myst_parser.parsers.mdit import create_md_parser
 from myst_parser.warnings_ import MystWarnings, create_warning
 
+from .languages import LanguageError, source_language
 from .tiptap import ConversionError, Mark, Node, canon_doc, new_node, new_text
 
 
@@ -238,9 +239,29 @@ def _parse_doctree(text: str, source_format: str) -> DocutilsNode:
 
 
 def _code_language(block: DocutilsNode) -> str | None:
-    """docutils stores lang in classes (['code','python']); plain blocks none."""
-    classes = [c for c in block.get("classes", []) if c != "code"]
-    return classes[0] if classes else None
+    """docutils stores lang in classes (['code','python']); plain blocks none.
+
+    Fail loud (0046) on unknown language tokens and on extra classes added by
+    `:class:`/`.. class::`; approved source aliases normalize to the curated
+    canonical id, and `text` imports as Code (no language attribute).
+    """
+    classes = [str(c) for c in block.get("classes", [])]
+    if not classes:
+        return None
+    if classes[0] != "code":
+        raise ConversionError(
+            f"Unsupported code block classes {classes!r} (fail-loud)."
+        )
+    if len(classes) == 1:
+        return None
+    if len(classes) > 2:
+        raise ConversionError(
+            f"Unsupported extra code block classes {classes[1:]!r} (fail-loud)."
+        )
+    try:
+        return source_language(classes[1])
+    except LanguageError as exc:
+        raise ConversionError(str(exc)) from exc
 
 
 def _collect_runs(parent: DocutilsNode, marks: tuple[Mark, ...]) -> list[_RUN]:

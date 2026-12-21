@@ -1,6 +1,6 @@
 # Frontend support matrix and dependency policy
 
-Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
+Last updated: 2026-12-21 / Ref: code-block language selection (0046)
 
 ## Runtime and toolchain
 
@@ -25,6 +25,7 @@ Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
 | Item | Pin | Notes |
 |---|---|---|
 | TipTap | 3.32.1 | Headless editor; JSON canonical `tiptap@1` |
+| `@tiptap/extension-code-block` | 3.32.1 | Direct exact pin (already via StarterKit); custom code-block NodeView (0046) |
 | `@dnd-kit/core` | 6.3.1 | MIT; tree drag/drop coordination, overlay, drop sensors |
 | `@dnd-kit/sortable` | 10.0.0 | MIT; pinned with dnd-kit set (0044) |
 | `@dnd-kit/utilities` | 3.2.2 | MIT; pinned with dnd-kit set (0044) |
@@ -52,7 +53,8 @@ Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
 - `src/pages/` — login, dashboard, Athenaeum (grimoires + builds +
   publication settings), grimoire editor.
 - `src/editor/EditorSurface.tsx` — TipTap 3 starter-kit (heading levels
-  1–6) + image extension; toolbar covers marks, lists, quote, code, rule,
+  1–6, stock code block disabled) + image extension + custom code-block
+  and admonition nodes; toolbar covers marks, lists, quote, code, rule,
   link, image, undo/redo. Inline code uses `IconCode` and code blocks use
   `IconCodeblock`; the first controls are an icon-only `"Heading level"`
   Radix `DropdownMenu` listing H1–H6 (generic `IconHeading` trigger in
@@ -71,14 +73,22 @@ Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
   DOM NodeView; static typed/read-only titles; generic inline
   auto-focused/selected title input labelled `Admonition title`, empty
   validation `Enter a title for the admonition.`, and blur restore.
+- `src/editor/codeLanguages.ts` + `codeBlockExtension.tsx` — 41 canonical
+  code languages + Code, approved source aliases/labels, filter/
+  canonicalizer helpers, and the custom TipTap code-block NodeView with
+  published-style chrome, searchable manual combobox
+  (`Search languages…`), keyboard/focus behavior, copy success check,
+  read-only static badge, and alias-normalizing fence input rules; no live
+  editor syntax coloring (0046).
 - `public/fonts/` — byte-identical copies of the published theme's Inter
   normal/italic variable woff2 faces + `OFL-Inter.txt`. `src/styles.css`
   declares local `@font-face` rules, `.tiptap` typography mirroring the
   published `.sd-article` content surface (Inter 17px/1.65, weight-800 H1–H6
-  scale, blockquote/code/pre/link/rule tokens), and callout CSS mirroring
+  scale, blockquote/code/pre/link/rule tokens), callout CSS mirroring
   the published 11-kind palette/structure (3px left rule, tint, mask icon,
-  UI-font 600/0.9em title, uniform body ink, link/hover colors, spacing);
-  zero network.
+  UI-font 600/0.9em title, uniform body ink, link/hover colors, spacing),
+  and published code-block chrome (`.sd-cb` header, language, icon, copy)
+  plus picker popover styles; zero network.
 - `src/editor/TreePanel.tsx` — tree CRUD plus dnd-kit pointer/touch drag
   organization (visible grip handles when editing, overlay, three drop zones
   per row, root-end drop area, collapsed-target auto-expand), custom keyboard
@@ -103,9 +113,10 @@ Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
 `npm test`, `npm run build`, and `npm audit --audit-level=high` all run in
 CI. Vitest covers slug/date helpers, media URL mapping/cleanup, API auth
 refresh/error handling, tree rename guidance/move helpers/keyboard move
-mode/rollback, editor toolbar/heading/admonition behavior, published
-typography/callout CSS parity, and grimoire back/loading copy (9 files /
-69 tests).
+mode/rollback, editor toolbar/heading/admonition/code-block behavior,
+code language metadata/filtering/canonicalization, published
+typography/callout/code-chrome CSS parity, and grimoire back/loading copy
+(10 files / 83 tests).
 
 ## Browser support
 
@@ -122,7 +133,9 @@ typography/callout CSS parity, and grimoire back/loading copy (9 files /
 
 - `package-lock.json` is committed; every direct dependency is an exact pin.
   dnd-kit packages (0044) are MIT; no NOTICE change was required. Batch 3
-  (0045) added no dependency.
+  (0045) added no dependency. Batch 0046 adds only the direct exact pin
+  `@tiptap/extension-code-block@3.32.1`, already installed transitively via
+  StarterKit; no new package or license.
 - `npm audit --audit-level=high` is blocking in CI and the security workflow.
   A dev-only moderate `minimatch` advisory remains through ESLint 10.13.0;
   its fix requires ESLint 10.17.0, which is outside the approved pins.

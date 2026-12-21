@@ -3,14 +3,16 @@
 Minimal typed builders plus `canon_doc`, the canonicalizer that makes
 round-trips deterministic: sorted marks, no empty paragraphs, no falsy
 attrs (`start` 1, empty language), trailing newlines stripped from code
-blocks, and one canonical admonition shape (`{type: "admonition",
-attrs: {kind, title?}, content: [...]}`). Import and export both funnel
-through these helpers.
+blocks, a validated canonical code-block language (0046), and one canonical
+admonition shape (`{type: "admonition", attrs: {kind, title?},
+content: [...]}`). Import and export both funnel through these helpers.
 """
 
 from __future__ import annotations
 
 from typing import Any
+
+from .languages import LanguageError, canonical_language
 
 type Node = dict[str, Any]
 type Mark = dict[str, Any]
@@ -109,8 +111,16 @@ def _canon_node(node: Node, *, in_admonition: bool = False) -> Node | None:
         attrs = raw_attrs or {}
         if kind == "orderedList" and attrs.get("start", 1) == 1:
             attrs = {k: v for k, v in attrs.items() if k != "start"}
-        if kind == "codeBlock" and not attrs.get("language"):
-            attrs = {k: v for k, v in attrs.items() if k != "language"}
+        if kind == "codeBlock" and "language" in attrs:
+            raw_language = attrs["language"]
+            if raw_language is None or raw_language == "":
+                attrs = {k: v for k, v in attrs.items() if k != "language"}
+            else:
+                try:
+                    language = canonical_language(raw_language)
+                except LanguageError as exc:
+                    raise ConversionError(str(exc)) from exc
+                attrs = {**attrs, "language": language}
         if attrs:
             out["attrs"] = attrs
 
@@ -178,7 +188,8 @@ def canon_doc(doc: Node) -> Node:
 
     Raises `ConversionError` for invalid canonical JSON (for example an
     admonition with an unknown kind, a missing/invalid generic title, a
-    title on a typed kind, or a heading inside an admonition).
+    title on a typed kind, a heading inside an admonition, or a code-block
+    language outside the approved canonical allowlist).
     """
     canon = _canon_node(doc)
     if canon is None:

@@ -567,3 +567,270 @@ describe("EditorSurface admonitions", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
+
+const CODE_CONTENT = {
+  type: "doc",
+  content: [
+    {
+      type: "codeBlock",
+      attrs: { language: "python" },
+      content: [{ type: "text", text: "print('ok')" }],
+    },
+    {
+      type: "paragraph",
+      content: [{ type: "text", text: "After" }],
+    },
+  ],
+};
+
+describe("EditorSurface code blocks", () => {
+  it("mirrors the published chrome and offers a searchable language combobox", async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderEditor(vi.fn(), {
+      initialContent: CODE_CONTENT,
+    });
+
+    const trigger = await screen.findByRole("button", {
+      name: "Code block language: Python",
+    });
+    const block = document.querySelector<HTMLElement>(".sd-cb");
+    expect(block).not.toBeNull();
+    expect(block?.querySelector(".sd-cb-head")).toHaveAttribute(
+      "contenteditable",
+      "false",
+    );
+    expect(trigger).toHaveClass("sd-cb-lang");
+    expect(trigger.querySelector(".sd-icon")).not.toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Copy code" }),
+    ).toBeInTheDocument();
+
+    const pre = block?.querySelector("pre");
+    expect(pre?.parentElement).toBe(block);
+    const code = pre?.querySelector("code");
+    expect(code?.textContent).toBe("print('ok')");
+    expect(code?.querySelector("span")).toBeNull();
+
+    await user.click(trigger);
+    const input = await screen.findByRole("combobox", {
+      name: "Search languages",
+    });
+    expect(input).toHaveAttribute("placeholder", "Search languages…");
+    await waitFor(() => {
+      expect(document.activeElement).toBe(input);
+    });
+    expect(screen.getAllByRole("option")).toHaveLength(42);
+    const python = screen.getByRole("option", { name: "Python" });
+    expect(python).toHaveAttribute("aria-selected", "true");
+    expect(python.querySelector(".sd-icon")).not.toBeNull();
+    expect(screen.getByRole("option", { name: "Code" })).toHaveAttribute(
+      "aria-selected",
+      "false",
+    );
+
+    await user.type(input, "yml");
+    expect(
+      screen.getAllByRole("option").map((option) => option.textContent),
+    ).toEqual(["YAML"]);
+    await user.clear(input);
+    await user.type(input, "rust");
+    expect(
+      screen.getAllByRole("option").map((option) => option.textContent),
+    ).toEqual(["Rust"]);
+    await user.keyboard("{ArrowDown}{Enter}");
+
+    await waitFor(() => {
+      const json = onChange.mock.calls.at(-1)?.[0];
+      const blocks = collectNodes(json, "codeBlock");
+      expect(blocks[0]?.attrs).toEqual({ language: "rust" });
+      expect(blocks[0]?.content?.[0]?.text).toBe("print('ok')");
+    });
+    expect(
+      screen.queryByRole("combobox", { name: "Search languages" }),
+    ).not.toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", {
+        name: "Code block language: Rust",
+      }),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+    });
+
+    await user.click(
+      screen.getByRole("button", { name: "Code block language: Rust" }),
+    );
+    expect(await screen.findByRole("option", { name: "Rust" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await user.click(screen.getByRole("option", { name: "Code" }));
+    await waitFor(() => {
+      const json = onChange.mock.calls.at(-1)?.[0];
+      const blocks = collectNodes(json, "codeBlock");
+      expect(blocks[0]?.attrs).toBeUndefined();
+    });
+    expect(
+      await screen.findByRole("button", { name: "Code block language: Code" }),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+    });
+  });
+
+  it("supports keyboard navigation, shorthand filtering, and Escape focus restoration", async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderEditor(vi.fn(), {
+      initialContent: CODE_CONTENT,
+    });
+    const trigger = await screen.findByRole("button", {
+      name: "Code block language: Python",
+    });
+    await user.click(trigger);
+    const input = await screen.findByRole("combobox", {
+      name: "Search languages",
+    });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(input);
+    });
+
+    await user.keyboard("{ArrowDown}{Enter}");
+    await waitFor(() => {
+      const json = onChange.mock.calls.at(-1)?.[0];
+      expect(collectNodes(json, "codeBlock")[0]?.attrs).toEqual({
+        language: "javascript",
+      });
+    });
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Code block language: JavaScript",
+      }),
+    );
+    const secondInput = await screen.findByRole("combobox", {
+      name: "Search languages",
+    });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(secondInput);
+    });
+    await user.type(secondInput, "c++");
+    expect(
+      screen.getAllByRole("option").map((option) => option.textContent),
+    ).toEqual(["C++"]);
+    await user.keyboard("{Enter}");
+    await waitFor(() => {
+      const json = onChange.mock.calls.at(-1)?.[0];
+      expect(collectNodes(json, "codeBlock")[0]?.attrs).toEqual({
+        language: "cpp",
+      });
+    });
+
+    await user.click(
+      await screen.findByRole("button", { name: "Code block language: C++" }),
+    );
+    await screen.findByRole("combobox", { name: "Search languages" });
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("combobox", { name: "Search languages" }),
+      ).not.toBeInTheDocument();
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+    });
+  });
+
+  it("shows Code for language-less blocks and clears language via the Code option", async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderEditor(vi.fn(), {
+      initialContent: {
+        type: "doc",
+        content: [
+          {
+            type: "codeBlock",
+            content: [{ type: "text", text: "plain" }],
+          },
+        ],
+      },
+    });
+    const trigger = await screen.findByRole("button", {
+      name: "Code block language: Code",
+    });
+    await user.click(trigger);
+    expect(await screen.findByRole("option", { name: "Code" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await user.keyboard("{Enter}");
+    await waitFor(() => {
+      const json = onChange.mock.calls.at(-1)?.[0];
+      expect(collectNodes(json, "codeBlock")[0]?.attrs).toBeUndefined();
+    });
+    expect(
+      await screen.findByRole("button", { name: "Code block language: Code" }),
+    ).toBeInTheDocument();
+  });
+
+  it("copies code and flips the copy icon to the success check", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+    try {
+      renderEditor(vi.fn(), { initialContent: CODE_CONTENT });
+      const copy = await screen.findByRole("button", { name: "Copy code" });
+      await user.click(copy);
+      expect(writeText).toHaveBeenCalledWith("print('ok')");
+      await waitFor(() => {
+        expect(copy).toHaveClass("sd-copied");
+      });
+      expect(copy.querySelector(".sd-icon")).not.toBeNull();
+    } finally {
+      if (original) {
+        Object.defineProperty(navigator, "clipboard", original);
+      } else {
+        Reflect.deleteProperty(navigator, "clipboard");
+      }
+    }
+  });
+
+  it("toggles a paragraph into a Code block from the toolbar", async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderEditor();
+    const toolbarButton = await screen.findByRole("button", {
+      name: "Code block",
+    });
+    await user.click(toolbarButton);
+    await waitFor(() => {
+      const json = onChange.mock.calls.at(-1)?.[0];
+      const blocks = collectNodes(json, "codeBlock");
+      expect(blocks).toHaveLength(1);
+      expect(blocks[0]?.attrs).toBeUndefined();
+    });
+    expect(
+      await screen.findByRole("button", { name: "Code block language: Code" }),
+    ).toBeInTheDocument();
+    expect(collectText(onChange.mock.calls.at(-1)?.[0])).toContain(
+      "Review draft",
+    );
+  });
+
+  it("renders a static language badge and copy button in read-only mode", async () => {
+    renderEditor(vi.fn(), { canEdit: false, initialContent: CODE_CONTENT });
+    await waitFor(() => {
+      expect(document.querySelector(".sd-cb-lang")).not.toBeNull();
+    });
+    expect(screen.queryByRole("toolbar")).not.toBeInTheDocument();
+    const badge = document.querySelector(".sd-cb-lang");
+    expect(badge?.tagName).toBe("SPAN");
+    expect(badge?.textContent).toBe("Python");
+    expect(
+      screen.queryByRole("button", { name: /Code block language/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Copy code" }),
+    ).toBeInTheDocument();
+  });
+});

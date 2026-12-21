@@ -1,14 +1,14 @@
 # PROJECT-SUMMARY (brain map, not a copy)
 
-Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; editorial panel feedback batch 3 (0045); M5 paused
+Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; code-block language selection (0046); M5 paused
 
 - **What:** Scriptorium — self-hosted docs platform. Browser WYSIWYG (TipTap) → valid
   Sphinx source (RST default, MyST opt-in) → sandboxed background build → served HTML.
 - **Vision:** `docs/vision.md` records the owner's Microsoft Word-native
   authoring vision with Sphinx as the engine, the editor → canonical TipTap
   JSON → RST/MyST → Sphinx `-W` → published-site translation contract,
-  capabilities through 0045, and the approved next batches (code-block
-  language selection, text alignment) while M5 remains paused.
+  capabilities through 0046, and the approved next batch (text alignment)
+  while M5 remains paused.
 - **Stack (frozen, Rule 5; 0037/0040):** Python 3.14.10 bundled (PBS 20261026),
   FastAPI 0.162.0, SQLA 2.1.6, Alembic 1.20.1, asyncpg 0.32.0, Celery 5.6.3 +
   redis-py 6.4.0 + bundled Redis 8.10.2, PG 18.6 exclusive, Node 26.13.0 LTS,
@@ -31,8 +31,15 @@ Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; editorial panel feed
   `admonition` node; typed kinds omit title, generic requires plain-text
   title; headings rejected/empty dropped/nesting allowed; RST+MyST
   round-trip; import disables file insertion/raw, rejects `{eval-rst}`,
-  and fails on warning-level (`>=2`) messages. See
-  `docs/technology/conversion.md` + 0017/0045.
+  and fails on warning-level (`>=2`) messages. Code-block languages (0046):
+  curated 41-language allowlist + Code with approved labels and 15 source
+  aliases (`text`→Code); canonical JSON accepts exact ids only (absent/
+  null/empty omitted; invalid/non-string/alias/uppercase/default/none fail
+  loudly with `ConversionError`/`422`); RST/MyST import rejects unknown
+  tokens/extra classes; exporters re-validate; published Pygments
+  highlighting and theme labels stay in parity (legacy `myst` label kept);
+  no detection endpoint. See `docs/technology/conversion.md` + 0017/0045/
+  0046.
 - **M4 status (as of this sync):** M3 C1–C6 complete, green ×3
   (0021–0025 landed). **M4-C1 + C2 + C3 + C3.5 complete:** 0026
   per-Athenaeum numbered builds, `sourcegen.py` deterministic staging,
@@ -153,10 +160,19 @@ Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; editorial panel feed
   nested/list/quote/code/image/CJK, and import hardening (disabled file
   insertion/raw, `{eval-rst}` rejection, warning-level failure, scoped
   directives); backend targeted tests 99 passed, frontend gates 9 files /
-  69 tests. Pushed as `278b76d`; all three workflows green on `278b76d`
-  (lint-type-test `50714172535`, security `50714172613`, packaging
-  `50714172529`); `main` fast-forwarded to the final `dev` closeout
-  commit. M5 implementation remains paused under 0042.
+  69 tests. Implementation commit `278b76d`; all three workflows green on
+  `278b76d` (lint-type-test `50714172535`, security `50714172613`,
+  packaging `50714172529`); `main` fast-forwarded to the final `dev`
+  closeout commit. Code-block language selection (0046, 2026-12-21) is
+  implemented: curated 41-language allowlist + Code and 15 source aliases
+  (`text`→Code), strict canonical/import/export validation with fail-loud
+  `422`, searchable manual-only editor combobox (`Search languages…`,
+  42 options) in mirrored published `.sd-cb` chrome with copy button and
+  no live syntax coloring, published theme label parity, and direct exact
+  pin of the already-installed `@tiptap/extension-code-block@3.32.1`;
+  backend targeted tests 183 passed, frontend gates 10 files / 83 tests.
+  Implementation commit on `dev`; CI closeout recorded in the brain after
+  push. M5 implementation remains paused under 0042.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere

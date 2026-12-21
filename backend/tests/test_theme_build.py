@@ -493,6 +493,8 @@ def test_run_build_theme_artifact(
     assert 'href="index.html" class="sd-trail-parent"' in page  # 9.1 pathto
     assert 'class="k"' in page  # custom style spans (keyword role)
     assert 'class="nf"' in page  # function role
+    assert 'class="highlight-python' in page  # 0046 language class survives
+    assert '<div class="highlight">' in page  # published Pygments wrapper
     assert "<details" in page  # collapsible sidebar tree
 
     # 0029 reading layout: wide left article + hierarchical On-This-Page

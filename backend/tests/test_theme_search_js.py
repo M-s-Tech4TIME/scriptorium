@@ -16,12 +16,15 @@ runners ship Node 26; the frozen stack lists Node 26 LTS.
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
+
+from app.conversion.languages import LANGUAGE_LABELS
 
 NODE = shutil.which("node")
 
@@ -188,24 +191,42 @@ assert.ok(api.scoreSection(punct, {
   text: "The furnace, berserker, and mold.",
 }));
 
-// ---- code-block language labels (0034) --------------------------------
-same(api.languageFromClass("highlight-python notranslate"), "Python");
-same(api.languageFromClass("highlight-javascript notranslate"), "JavaScript");
-same(api.languageFromClass("highlight-bash"), "Bash");
+// ---- code-block language labels (0034, expanded 0046) -----------------
+/*__LANG_ASSERTIONS__*/
 same(api.languageFromClass("highlight-default notranslate"), "Code");
+same(api.languageFromClass("highlight-none"), "Code");
+same(api.languageFromClass("highlight-text"), "Code");
 same(api.languageFromClass("highlight"), "Code");
 same(api.languageFromClass(""), "Code");
+same(api.languageFromClass("highlight-unknown-lang"), "Unknown lang");
+same(api.languageFromClass("highlight-myst"), "MyST");
 
 console.log("theme-js-core: ok");
 """
+
+
+def _language_assertions() -> str:
+    lines = [
+        f'same(api.languageFromClass("highlight-{language}"), {json.dumps(label)});'
+        for language, label in LANGUAGE_LABELS.items()
+    ]
+    lines.extend(
+        [
+            'same(api.languageFromClass("highlight-python notranslate"), "Python");',
+            'same(api.languageFromClass("highlight-javascript notranslate"), "JavaScript");',
+            'same(api.languageFromClass("highlight-bash"), "Bash");',
+        ]
+    )
+    return "\n".join(lines)
 
 
 def test_theme_js_core_semantics() -> None:
     assert NODE is not None  # narrowed for mypy; skipif already guards
     env = dict(os.environ)
     env["SD_THEME_JS"] = str(JS_PATH)
+    harness = HARNESS.replace("/*__LANG_ASSERTIONS__*/", _language_assertions())
     result = subprocess.run(
-        [NODE, "-e", HARNESS],
+        [NODE, "-e", harness],
         capture_output=True,
         text=True,
         env=env,

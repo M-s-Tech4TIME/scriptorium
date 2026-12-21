@@ -1,6 +1,6 @@
 # Project history — Scriptorium from bootstrap to 2026-12-21
 
-Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); M5 paused
+Last updated: 2026-12-21 / Ref: code-block language selection (0046); M5 paused
 
 This is the long-form, project-wide record. It complements, and never
 replaces, the numbered decisions, changelogs, and the brain. When this
@@ -52,11 +52,18 @@ Paragraph → Admonition; all 11 published callout kinds use one canonical
 CJK coverage, editor insert/convert/remove plus generic title validation
 and static read-only titles, and published-theme CSS parity; source
 import disables file insertion/raw directives, rejects `{eval-rst}`, and
-fails on warning-level messages. No M5 implementation has started.
+fails on warning-level messages. Code-block language selection (0046) is
+also implemented: a curated 41-language allowlist + Code with approved
+friendly labels and 15 source aliases (`text`→Code), strict canonical/
+import/export validation with fail-loud `422`, a searchable manual-only
+language combobox in published-style `.sd-cb` editor chrome with copy
+button and no live syntax coloring, published-theme label parity, and
+the already-installed `@tiptap/extension-code-block@3.32.1` promoted to a
+direct exact pin. No M5 implementation has started.
 
 ## 2. Source-of-truth hierarchy
 
-1. `docs/decisions/0001-*.md` … `0045-*.md` — binding owner rulings.
+1. `docs/decisions/0001-*.md` … `0046-*.md` — binding owner rulings.
 2. `docs/brain/DECISIONS-INDEX.md` — one-line index and status.
 3. `docs/changelog/*.md` — what each tranche changed.
 4. `docs/brain/CURRENT-STATE.md` + `HANDOFF.md` — live resume state.
@@ -89,12 +96,13 @@ fails on warning-level messages. No M5 implementation has started.
 | 2026-12-19 | Editorial panel feedback batch 1 | 0043 | `e8773eb` | Distinct code/code-block icons, icon-only H1–H6 heading menu, heading levels 1–6, frontend-vendored Inter + published `.tiptap` typography parity; M5 remains paused |
 | 2026-12-19 | Editorial panel feedback batch 2 | 0044 | `b95c8fb` | Standalone Paragraph button beside icon-only H1–H6 menu, dnd-kit drag/drop + keyboard tree organization, icon-only athenaeum back link, editorial vocabulary; dnd-kit pins; M5 remains paused |
 | 2026-12-20 | Editorial panel feedback batch 3 | 0045 | `278b76d` | Heading→Paragraph→Admonition toolbar; 11-kind callout editing + RST/MyST round-trip + theme CSS parity; import hardening (disabled file insertion/raw, warning-level failure); no new dependency/migration; M5 remains paused |
+| 2026-12-21 | Code-block language selection | 0046 | 0046 commit on `dev` | Curated 41-language allowlist + Code; source alias/case normalization + `text`→Code; strict canonical/import/export validation/422; searchable manual combobox in mirrored published code chrome with copy, no editor syntax coloring; theme label parity; direct pin of existing `@tiptap/extension-code-block@3.32.1`; no migration; M5 remains paused |
 
 Every tranche above was committed with docs/brain updates and, from
 Rule 7 onward, verified green in all three CI workflows before the next
 tranche stacked on it.
 
-## 4. Decision ledger (0001–0045)
+## 4. Decision ledger (0001–0046)
 
 | ID | Binding content |
 |---|---|
@@ -143,6 +151,7 @@ tranche stacked on it.
 | 0043 | Editorial panel feedback batch 1: inline code vs code block use distinct but related Tabler icons; repetitive H1–H3 toolbar buttons/native select removed, heading style is icon-only Radix dropdown (Paragraph/Pilcrow + H1–H6) and levels extend to H1–H6; Inter vendored in frontend, `.tiptap` typography mirrors published `.sd-article` content tokens (fonts/weights/sizes/spacing/blockquote/code/pre/link/rule); M5 remains paused under 0042 |
 | 0044 | Editorial panel feedback batch 2: standalone `Paragraph` button beside icon-only `Heading level` H1–H6 menu; dnd-kit drag/drop + explicit keyboard move mode for chapters/folios (subtree protection, three drop zones, root-end, auto-expand, optimistic PATCH with rollback); icon-only `Back to athenaeum` link; Athenaeum/Grimoire/chapter/folio editorial vocabulary and approved copy; dnd-kit pins `6.3.1`/`10.0.0`/`3.2.2`; M5 remains paused under 0042 |
 | 0045 | Editorial panel feedback batch 3: toolbar order Heading level → Paragraph → Admonition; one canonical `admonition` node for 11 published kinds (typed title omitted, generic plain-text title required, headings rejected, empty dropped, nesting allowed); editor insert/convert/remove + generic title validation/read-only titles; published-theme callout CSS parity; RST/MyST round-trip incl. nested/list/quote/code/image/CJK; import disables file insertion/raw, rejects `{eval-rst}`, fails warning-level messages, scopes directives; version-change/collapsible admonitions excluded; no new dependency/migration; M5 remains paused under 0042 |
+| 0046 | Code-block language selection: curated 41-language allowlist + Code with approved labels; source aliases (`py`, `js`, `yml`, …) and `text`→Code normalize on import, `default`/`none` rejected, legacy theme `myst` label kept; canonical `codeBlock.attrs.language` exact allowlist only (absent/null/empty omitted, invalid → `ConversionError`/422); RST/MyST import rejects unknown tokens/extra classes and exporters validate canonical ids; searchable manual-only editor combobox (`Search languages…`, 42 options, Code clears, keyboard/focus/read-only) in published-style `.sd-cb` chrome with copy button and no live editor syntax coloring; theme label parity for all 41; direct exact pin of already-installed `@tiptap/extension-code-block@3.32.1`; no migration; M5 remains paused under 0042 |
 
 ## 5. Capability ledger
 
@@ -169,6 +178,14 @@ tranche stacked on it.
   insertion/raw directives, rejects `{eval-rst}`, and treats warning-level
   messages as failures; version-change and collapsible admonitions are
   excluded and fail loudly.
+- Code-block languages (0046): one canonical `codeBlock` language choice
+  from a curated 41-language allowlist + Code; approved source aliases and
+  case normalize on RST/MyST import (`text`→Code); unknown tokens/extra
+  classes and noncanonical canonical values fail loudly with
+  `ConversionError`/`422`; exporters re-validate; published output keeps
+  Pygments highlighting and theme labels match the editor for all 41
+  languages; the editor mirrors published code-block chrome and offers a
+  searchable manual-only combobox with no live syntax coloring.
 - Generic tree: chapters/folios, nesting, reorder, cycle guards.
 - Tree organization (0044): drag/drop and explicit keyboard move mode for
   chapters/folios at every nesting level, optimistic single-PATCH moves
@@ -492,7 +509,14 @@ plus the lockfiles.
   implementation remains paused pending owner editorial-panel review.
   Next approved batches: decision 0046 (code-block language selection)
   and decision 0047 (text alignment).
-- Before this tranche: `dev` `0c872bd`, `main` `0c872bd`.
+- After `0b63f47`, code-block language selection (0046) is implemented
+  on `dev`; no migration was added and the only dependency change is the
+  direct exact pin `@tiptap/extension-code-block@3.32.1` (already
+  installed transitively via StarterKit). The implementation commit is
+  the 0046 `feat` commit on `dev`; CI ×3 closeout and the final `main`
+  fast-forward are recorded in the brain after push. M5 implementation
+  remains paused pending owner editorial-panel review.
+- Before this tranche: `dev` `0b63f47`, `main` `0b63f47`.
 - Release promotion is ff-only; never rewrite `main`. Feature work lands
   on `dev` first and must be CI-green before promotion.
 

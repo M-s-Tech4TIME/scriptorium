@@ -1,6 +1,6 @@
 # DECISIONS-INDEX
 
-Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); M5 paused
+Last updated: 2026-12-21 / Ref: code-block language selection (0046); M5 paused
 
 | ID | One-line | Status | Date | Approver |
 |---|---|---|---|---|
@@ -49,8 +49,9 @@ Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); M5 paus
 | 0043 | Editorial panel feedback batch 1: inline code vs code block use different but related Tabler icons (`IconCode`/`IconCodeblock`); repetitive H1–H3 buttons/native select removed and heading style becomes icon-only Radix dropdown (Paragraph/Pilcrow + H1–H6); heading levels extended to H1–H6; Inter vendored locally in frontend and `.tiptap` typography mirrored to published `.sd-article` (fonts/weights/sizes/spacing/blockquote/code/pre/link/rule); M5 remains paused under 0042 | accepted | 2026-12-19 | owner |
 | 0044 | Editorial panel feedback batch 2: standalone Paragraph button (`Pilcrow`, `aria-pressed`) beside icon-only `Heading level` H1–H6 dropdown; drag-and-drop + explicit keyboard organization of chapters/folios at every nesting level (subtree protection, three drop zones, root-end area, auto-expand, optimistic single `PATCH` with `parent_id`+1-based `position`, rollback/error banner, cache invalidation); icon-only `Back to athenaeum` link; Athenaeum/Grimoire/chapter/folio editorial vocabulary + approved copy; exact dnd-kit pins `6.3.1`/`10.0.0`/`3.2.2` (MIT); M5 remains paused under 0042 | accepted | 2026-12-19 | owner |
 | 0045 | Editorial panel feedback batch 3: toolbar order Heading level H1–H6 → Paragraph → Admonition; one canonical `admonition` node `{kind,title?}` for 11 published kinds (typed omits title; generic needs trimmed single-line non-empty plain-text title; headings rejected; empty dropped; nesting allowed; invalid canonical → 422); version-change/collapsible admonitions excluded and fail loudly; editor icon-only Admonition dropdown (insert/convert/remove, active kind, generic title input/validation, read-only static titles) + published-theme CSS parity test; RST/MyST round-trip for all kinds incl. nested/list/quote/code/image/CJK; import hardened (disabled file insertion/raw, `{eval-rst}` rejection, warning-level `>=2` failure, scoped directives); no new dependency/migration; M5 remains paused under 0042 | accepted | 2026-12-20 | owner |
+| 0046 | Code-block language selection: curated 41-language allowlist + Code with approved labels; source aliases (`py`, `js`, `yml`, …) and `text`→Code normalize on import, `default`/`none` rejected, legacy theme `myst` label kept; canonical `codeBlock.attrs.language` exact allowlist only (absent/null/empty omitted, invalid → `ConversionError`/422); RST/MyST import rejects unknown tokens/extra classes and exporters validate canonical ids; searchable manual-only editor combobox (`Search languages…`, 42 options, Code clears, keyboard/focus/read-only) in published-style `.sd-cb` chrome with copy button and no live editor syntax coloring; theme label parity for all 41; direct exact pin of already-installed `@tiptap/extension-code-block@3.32.1`; no migration; M5 remains paused under 0042 | accepted | 2026-12-21 | owner |
 
-Full records: `docs/decisions/0001-*.md` … `0045-*.md`.
+Full records: `docs/decisions/0001-*.md` … `0046-*.md`.
 Pending: none.
 
-Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); M5 paused
+Last updated: 2026-12-21 / Ref: code-block language selection (0046); M5 paused

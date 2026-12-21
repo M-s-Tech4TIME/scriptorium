@@ -1,6 +1,6 @@
 # Threat model (initial, Q22 / §10)
 
-Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
+Last updated: 2026-12-21 / Ref: code-block language selection (0046)
 
 ## Primary risk: untrusted content → Sphinx code exec
 - Generated-only `conf.py`; extension allowlist (any addition = Rule 4 + record).
@@ -164,6 +164,13 @@ Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
   directives reject unsupported `:class:`/`:name:` options and
   inline-markup titles. Canonical `admonition` nodes are re-validated on
   save/restore and invalid shapes return `422`.
+- **Code-block language boundary (0046):** canonical `codeBlock.attrs.language`
+  accepts only the exact curated 41-language allowlist (absent/null/empty is
+  omitted); unknown, non-string, alias, uppercase, or `default`/`none`
+  values fail with `ConversionError`/`422`. Source import normalizes only
+  approved aliases/case and `text`→Code and rejects unknown tokens, extra
+  classes, or non-`code` leading classes; exporters re-validate canonical
+  values. There is no language-detection endpoint or heuristic guessing.
 - **Backup archive attacks (0039):** restore treats every archive as
   untrusted. It rejects absolute/traversal/backslash paths, symlinks,
   hardlinks, devices, duplicate or file/directory-colliding entries,

@@ -1,6 +1,6 @@
 # OPEN-QUESTIONS
 
-Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; editorial panel feedback batch 3 (0045); M5 paused
+Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; code-block language selection (0046); M5 paused
 
 | ID | Question | Blocks | Asked |
 |---|---|---|---|
@@ -8,7 +8,7 @@ Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; editorial panel feed
 | Q-002 | Login rate limiting: RESOLVED — owner approved Option B 2026-10-20 (in-app Redis fixed window, fail-closed; decision 0019). Implement before M4. | — | closed 2026-10-20 |
 | Q-M3-16a–e | Duplication sub-decisions: RESOLVED by owner 2026-10-21 — caller-supplied slug w/ optional auto-suffix; owner-only roster; head-as-v1 (no history clone); any owned target library; copy-of-copy allowed. Decision 0025. | — | closed 2026-10-21 |
 | Q-C3.5-A | **Curated default theme base — RESOLVED by owner ruling 2026-10-21 (decision 0027):** the theme is Scriptorium's own, built from the ground up (no builtin/third-party inheritance); the Sphinx engine is fully inherited/utilized incl. vendored engine JS. **Design baseline landed 2026-10-22 (decision 0028):** the external design consult answered D1–D17; the owner approved the full token/icon/palette/copy-script sheet — C3.5 code is fully specified (no design decisions outstanding). | — | closed 2026-10-21 (record complete 2026-10-22) |
-| Q-EDITOR-1 | **RESOLVED by owner 2026-12-21 (decision 0046, implementation next):** curated ~41-language allowlist + `Code` (no language), common source shorthands normalized to canonical aliases, `text`→Code/no language; editor uses a searchable combobox (`Search languages…`) filtering label/alias/shorthand with **manual selection only** (no Pygments guessing/suggested/auto-detected language, no endpoint); published code chrome mirrored in editor without live syntax coloring. Previously: code-block language suggestion set in the editor (theme shows labels; editor needed picker). | editor phase | 2026-10-23; resolved 2026-12-21 |
+| Q-EDITOR-1 | **RESOLVED and implemented by owner 2026-12-21 (decision 0046):** curated 41-language allowlist + `Code` (no language) with approved labels, common source shorthands normalized to canonical aliases (`text`→Code/no language); editor uses a searchable combobox (`Search languages…`) filtering label/alias/shorthand with **manual selection only** (no Pygments guessing/suggestion/auto-detection endpoint); published code chrome mirrored in editor without live syntax coloring; strict canonical/import/export validation with fail-loud `422`. Previously: code-block language suggestion set in the editor (theme shows labels; editor needed picker). | — | closed 2026-12-21 (0046 implemented) |
 | Q-SERVE-A | **RESOLVED by owner (A2, decision 0035):** owner-selected published builds with `latest`/`stable` pointers over immutable numbered builds; unpublish clears pointers only. | — | closed 2026-10-24 |
 | Q-SERVE-B | **RESOLVED by owner (B3, decision 0035):** per-Athenaeum public toggle, private by default; owner/member reads allowed, outsiders uniform `404`. | — | closed 2026-10-24 |
 | Q-SERVE-C | **RESOLVED by owner (C1, decision 0035):** FastAPI serves artifacts directly; no nginx alias required for v1. | — | closed 2026-10-24 |
@@ -138,15 +138,16 @@ decision 0045 (Heading level → Paragraph → Admonition toolbar order;
 11-kind callout editing, canonical `admonition` schema, RST/MyST
 round-trip, published-theme CSS parity, and source-import hardening with
 no new dependency/migration). Owner ruled the next two batches on
-2026-12-21 in Plan mode and implementation is next: decision 0046
-(code-block language selection: curated allowlist + Code, alias
-normalization, searchable combobox with manual selection only, published
-code chrome + copy in the editor without live syntax coloring, direct
-pin of the existing TipTap code-block extension, backend validation and
-round-trip/theme parity) and decision 0047 (paragraph/heading text
-alignment incl. nested blocks, four icon-only toolbar buttons, native
-`rst-class` RST/MyST round-trip, fail-loud unsupported paragraph/heading
-classes, scoped theme CSS). `docs/vision.md` records the owner's living
+2026-12-21 in Plan mode: decision 0046 (code-block language selection:
+curated 41-language allowlist + Code, alias normalization, searchable
+combobox with manual selection only, published code chrome + copy in the
+editor without live syntax coloring, direct exact pin of the existing
+TipTap code-block extension, strict backend validation and
+round-trip/theme label parity) is **implemented**; decision 0047
+(paragraph/heading text alignment incl. nested blocks, four icon-only
+toolbar buttons, native `rst-class` RST/MyST round-trip, fail-loud
+unsupported paragraph/heading classes, scoped theme CSS) is next.
+`docs/vision.md` records the owner's living
 Microsoft Word-native authoring vision with Sphinx as the engine. No new
 question is open; M5 implementation remains paused under 0042 until the
 owner resumes it.

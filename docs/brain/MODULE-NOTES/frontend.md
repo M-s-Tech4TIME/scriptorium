@@ -1,6 +1,6 @@
 # MODULE-NOTES — frontend (V1 app)
 
-Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
+Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); code-block language selection (0046)
 
 - Purpose: React 19.3.1 + TypeScript 7.0.2 + TipTap 3.32.1 WYSIWYG,
   tree/TOC management, publishing controls, and media upload UX.
@@ -12,7 +12,8 @@ Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
     `ApiError`, authenticated media blob fetch;
   - `frontend/src/pages/` — login, dashboard, Athenaeum, grimoire editor;
   - `frontend/src/editor/EditorSurface.tsx` — TipTap starter-kit (heading
-    levels 1–6) + image; toolbar order is icon-only `Heading level`
+    levels 1–6; stock code block disabled) + custom code-block and
+    admonition nodes + image; toolbar order is icon-only `Heading level`
     H1–H6 dropdown → standalone `Paragraph` (Pilcrow) button →
     icon-only `Admonition` dropdown; distinct `IconCode`/`IconCodeblock`
     glyphs;
@@ -20,11 +21,16 @@ Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
     11-kind callout metadata/fixed titles/canonical serializer and custom
     TipTap node + DOM NodeView (generic inline title input/validation,
     static typed/read-only titles);
+  - `frontend/src/editor/codeLanguages.ts` + `codeBlockExtension.tsx` —
+    41-language metadata/aliases/filter/canonicalizer and custom code-block
+    NodeView (published `.sd-cb` chrome, searchable manual combobox, copy
+    success check, static read-only badge, input rules);
   - `frontend/src/editor/TreePanel.tsx` + `treeMove.ts` — tree CRUD,
     dnd-kit drag organization, keyboard move mode, optimistic moves, copy;
   - `frontend/src/styles.css` — local Inter faces + `.tiptap` published
-    typography parity + 11-kind callout palette/structure parity;
-    back/drag/drop/overlay/keyboard/focus/admonition-menu styles;
+    typography parity + 11-kind callout palette/structure parity +
+    code-block chrome/picker styles; back/drag/drop/overlay/keyboard/focus/
+    admonition-menu styles;
     `frontend/public/fonts/` — byte-identical theme Inter woff2 + OFL copies;
   - `frontend/src/pages/GrimoirePage.tsx` — editor page, icon-only
     `.back-link`, copy; `HistoryPanel.tsx`, `media.ts`.
@@ -42,9 +48,10 @@ Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
   and `npm audit --audit-level=high`; CI runs all six.
 - Lint caveat: typescript-eslint 8.72.1 excludes TS 7, so ESLint covers
   JS/config only; `tsc --noEmit` is the type gate.
-- Tests (69, 9 files): `src/lib/format.test.ts`, `src/editor/media.test.ts`,
+- Tests (83, 10 files): `src/lib/format.test.ts`, `src/editor/media.test.ts`,
   `src/api/client.test.ts`, `src/editor/TreePanel.test.tsx`,
   `src/editor/treeMove.test.ts`, `src/editor/admonitions.test.ts`,
+  `src/editor/codeLanguages.test.ts`,
   `src/editor/EditorSurface.test.tsx`,
   `src/editor/typography.test.ts`, `src/pages/GrimoirePage.test.tsx`.
 - Editor toolbar/typography (0043–0045): inline code = `IconCode`, code
@@ -70,6 +77,21 @@ Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
   preserving body; remove unwraps body (nested/sole callout safe);
   outside inserts at cursor. Keep editor CSS aligned with the current
   published `scriptorium.css` (danger = current wine/plum/skull rule).
+- Code-block languages (0046): `codeLanguages.ts` owns the 41 canonical
+  ids/labels, source aliases, filter/labels, `normalizeSourceLanguage`
+  (aliases → canonical, `text` → null, unknown preserved), and
+  `canonicalizeCodeBlocks` (omits null/empty language without rewriting
+  unknown values). `codeBlockExtension.tsx` extends the direct exact
+  `@tiptap/extension-code-block@3.32.1` pin: NodeView `.sd-cb` with
+  non-editable `.sd-cb-head`, Radix Popover searchable combobox
+  (`Search languages`, placeholder `Search languages…`, 42 options,
+  checked current, Code clears, `ArrowUp/Down/Home/End/Enter/Escape`),
+  input focus on open + editor focus restore on close, static read-only
+  badge, copy button success check, fence input rules. No live syntax
+  coloring (`typography.test.ts` asserts no `.sd-syn-` in editor CSS and
+  pins code-chrome parity). Keep labels/allowlist in sync with backend
+  `languages.py` and theme `LANG_NAMES` (legacy `myst` label stays in
+  theme only).
 - Tree organization (0044): `@dnd-kit/core@6.3.1`, `sortable@10.0.0`,
   `utilities@3.2.2` (MIT); any chapter/folio can contain children; dragged
   node + descendants are blocked; grip handles only when `canEdit`;

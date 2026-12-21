@@ -1,6 +1,50 @@
 # CURRENT-STATE
 
-Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; editorial panel feedback batch 3 (0045); M5 paused for editorial-panel review
+Last updated: 2026-12-21 / Ref: code-block language selection (0046); M5 paused for editorial-panel review
+
+- **Code-block language selection (0046, 2026-12-21):** owner-approved
+  follow-up to the vision record, implemented while M5 remains paused
+  under 0042. Curated 41-language canonical allowlist + **Code** (no
+  language) with approved friendly labels; 15 approved source aliases
+  (`py`, `js`, `yml`, `sh`, `ps1`, `postgres`, `c++`, `cs`,
+  `restructuredtext`, `md`, `tex`, `docker`, `make`, `proto`) normalize
+  on import, canonical ids are case-insensitive, `text`→Code, and
+  `default`/`none` fail loudly. Canonical `codeBlock.attrs.language`
+  accepts exact canonical ids only (absent/null/empty omitted); unknown,
+  non-string, alias, uppercase, or `default`/`none` values raise
+  `ConversionError` → HTTP `422`; exporters re-validate; RST/MyST import
+  accepts only `[]`/`['code']`/`['code', token]` and fails on unknown
+  tokens/extra classes. New `conversion/languages.py` centralizes the
+  allowlist/aliases/errors. Editor `codeLanguages.ts` +
+  `codeBlockExtension.tsx` extend the direct exact
+  `@tiptap/extension-code-block@3.32.1` pin with a custom NodeView
+  mirroring published `.sd-cb` chrome (code icon, language badge/button,
+  copy button, non-editable header), searchable Radix combobox
+  (`Search languages`, placeholder `Search languages…`, 42 options,
+  checked current, Code clears, keyboard navigation/focus restore),
+  copy success check, static read-only badge, and alias-normalizing fence
+  input rules preserving unknown tokens; no live syntax coloring. Theme
+  `scriptorium.js` `LANG_NAMES` maps all 41 canonical ids to approved
+  labels and keeps legacy `myst`; published Pygments highlighting and
+  outer `highlight-<lang>` + inner `highlight` wrapper contract remain.
+  `typography.test.ts` pins code-chrome CSS parity and asserts no
+  `.sd-syn-` token styling in the editor. No database migration and no
+  new package (only direct exact pin of the already-installed TipTap
+  extension). Tests: backend targeted **183 passed** (roundtrip +
+  theme label/build), ruff check/format + mypy strict clean; full local
+  pytest 331 passed/64 skipped with only the two pre-existing TLS
+  redirect config failures; DB-gated API 422 regressions skip locally
+  and run in CI. Frontend gates: format/lint/typecheck, **10 files / 83
+  tests**, production build, high audit pass (same 2 moderate minimatch
+  advisories); docs validator passes; browser verified chrome/combobox/
+  keyboard/focus/filtering/Code clear/copy/read-only/no syntax spans and
+  RST/MyST save round-trips with a mocked API calling the real
+  converters. Decision 0046, changelog, technology/architecture/threat/
+  structure/onboarding/roadmap/history/docs index and brain updated.
+  Legacy stored canonical documents with non-approved languages now fail
+  loudly on save/export/build; the picker is the repair path.
+  Implementation commit on `dev`; CI ×3 closeout and `main` ff-only
+  fast-forward recorded after push.
 
 - **Vision documentation (2026-12-21, docs-only):** added `docs/vision.md`
   recording the owner's native Microsoft Word-like authoring vision with

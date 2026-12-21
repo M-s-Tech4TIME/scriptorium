@@ -33,6 +33,7 @@
 | Zod | 4.6.7 | 4.6.7 | v4 stable | npm |
 | TypeScript | 7.0.2 (owner override 0006) | 7.0.2 (2026-08-20) | current Go rewrite | npm/GitHub |
 | TipTap | 3.32.1 | 3.32.1 | v3 stable | npm/tiptap.dev |
+| `@tiptap/extension-code-block` | 3.32.1 | 3.32.1 | v3 stable; direct exact pin for custom code-block NodeView (0046), already transitive via StarterKit | npm |
 | Vite | 8.4.4 | 8.4.4 | current | npm |
 | Vitest | 5.0.5 | 5.0.5 | current | npm |
 | ESLint | 10.13.0 | 10.13.0 | current | npm |

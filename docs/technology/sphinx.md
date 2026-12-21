@@ -1,6 +1,6 @@
 # Technology — Sphinx 9.2.0 + docutils 0.22.4 + MyST-Parser 5.1.0
 
-Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
+Last updated: 2026-12-21 / Ref: code-block language selection (0046)
 
 - Versions (locked): Sphinx 9.2.0, docutils 0.22.4 (0.23 gated —
   MyST 5.x upper-bounds docutils; manual probe before bump, decision 0003),
@@ -151,6 +151,18 @@ Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045)
   `:collapsible:` admonitions are intentionally excluded and fail import;
   source import also disables file insertion/raw directives and treats
   docutils warning-level messages (`level >= 2`) as failures.
+- **Code-block languages (0046):** canonical code-block languages come
+  from the curated 41-language allowlist (+ Code) validated through the
+  conversion layer; source aliases normalize on import and all canonical
+  ids are pinned-Pygments lexers. The published `scriptorium.js`
+  `LANG_NAMES` map covers all 41 canonical ids with the same approved
+  labels as the editor plus the legacy `myst` label; missing/`default`/
+  `none`/`text`/unknown fallbacks from 0034 are unchanged. Published HTML
+  keeps Pygments highlighting and the outer `highlight-<lang>` + inner
+  `highlight` wrapper contract (pinned by `test_theme_build.py`); the
+  editor mirrors the published `.sd-cb` chrome but adds no live syntax
+  coloring. `test_theme_search_js.py` generates label assertions for all
+  41 ids from the backend allowlist.
 - **Runner (M4-C3, 0026 P3):** `app/sphinx/runner.py` materializes the
   plan into `/var/lib/scriptorium/builds/{build_id}/` (FHS default;
   `SC_BUILD_ROOT` dev override) and runs `python -m sphinx -W -b html .

@@ -54,6 +54,8 @@ import {
   isAdmonitionKind,
   type AdmonitionKind,
 } from "./admonitions";
+import { ScriptoriumCodeBlock } from "./codeBlockExtension";
+import { canonicalizeCodeBlocks } from "./codeLanguages";
 
 const EMPTY_DOC = {
   type: "doc",
@@ -236,6 +238,7 @@ export function EditorSurface({
       editable: canEdit,
       extensions: [
         StarterKit.configure({
+          codeBlock: false,
           heading: { levels: [1, 2, 3, 4, 5, 6] },
           link: {
             openOnClick: false,
@@ -243,6 +246,7 @@ export function EditorSurface({
             defaultProtocol: "https",
           },
         }),
+        ScriptoriumCodeBlock,
         Admonition,
         Image.configure({
           inline: false,
@@ -267,7 +271,11 @@ export function EditorSurface({
             event.key.toLowerCase() === "s"
           ) {
             event.preventDefault();
-            saveRef.current(canonicalizeAdmonitions(instance.getJSON()));
+            saveRef.current(
+              canonicalizeCodeBlocks(
+                canonicalizeAdmonitions(instance.getJSON()),
+              ),
+            );
             return true;
           }
           return false;
@@ -275,7 +283,9 @@ export function EditorSurface({
       },
       onUpdate: ({ editor: current }) => {
         dirtyRef.current(true);
-        changeRef.current?.(canonicalizeAdmonitions(current.getJSON()));
+        changeRef.current?.(
+          canonicalizeCodeBlocks(canonicalizeAdmonitions(current.getJSON())),
+        );
       },
     });
     setEditor(instance);

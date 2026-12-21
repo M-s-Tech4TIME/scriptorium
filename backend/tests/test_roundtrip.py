@@ -13,10 +13,12 @@ Covers three directions per the probe-verified parser facts:
 from __future__ import annotations
 
 import pytest
+from pygments.lexers import get_lexer_by_name
 
 from app.conversion.export_myst import export_myst
 from app.conversion.export_rst import export_rst
 from app.conversion.import_doc import import_document
+from app.conversion.languages import LANGUAGE_LABELS, SOURCE_ALIASES
 from app.conversion.tiptap import ConversionError, Mark, Node, canon_doc, new_text
 
 BOTH = ("rst", "myst")
@@ -529,6 +531,28 @@ FAIL_LOUD_IMPORT: list[tuple[str, str, str]] = [
         "```{note}\n# Head\n\nhi\n```\n",
         "Headings are not allowed",
     ),
+    # Code-block languages fail loud outside the curated allowlist/aliases
+    # and reject extra classes (0046).
+    ("rst-code-unknown", ".. code:: foobar\n\n    x = 1\n", "Unknown code language"),
+    ("myst-code-unknown", "```foobar\nx = 1\n```\n", "Unknown code language"),
+    ("rst-code-default", ".. code:: default\n\n    x = 1\n", "Unknown code language"),
+    ("rst-code-none", ".. code:: none\n\n    x = 1\n", "Unknown code language"),
+    ("myst-code-myst", "```myst\nx = 1\n```\n", "Unknown code language"),
+    (
+        "rst-code-extra-class",
+        ".. code:: python\n   :class: foo\n\n    x = 1\n",
+        "extra code block classes",
+    ),
+    (
+        "myst-code-extra-class",
+        "```{code-block} python\n:class: foo\n\nx = 1\n```\n",
+        "extra code block classes",
+    ),
+    (
+        "rst-code-class-before",
+        ".. class:: foo\n\n::\n\n    x = 1\n",
+        "Unsupported code block classes",
+    ),
 ]
 
 
@@ -659,15 +683,135 @@ CANON_INVALID: list[tuple[str, Node, str]] = [
         ),
         "Headings are not allowed",
     ),
+    (
+        "code-unknown-language",
+        {
+            "type": "codeBlock",
+            "attrs": {"language": "foobar"},
+            "content": [t("x = 1")],
+        },
+        "Unsupported code language",
+    ),
+    (
+        "code-alias-language",
+        {
+            "type": "codeBlock",
+            "attrs": {"language": "py"},
+            "content": [t("x = 1")],
+        },
+        "Unsupported code language",
+    ),
+    (
+        "code-uppercase-language",
+        {
+            "type": "codeBlock",
+            "attrs": {"language": "Python"},
+            "content": [t("x = 1")],
+        },
+        "Unsupported code language",
+    ),
+    (
+        "code-default-language",
+        {
+            "type": "codeBlock",
+            "attrs": {"language": "default"},
+            "content": [t("x = 1")],
+        },
+        "Unsupported code language",
+    ),
+    (
+        "code-nonstring-language",
+        {
+            "type": "codeBlock",
+            "attrs": {"language": 3},
+            "content": [t("x = 1")],
+        },
+        "must be a string",
+    ),
 ]
 
 
 @pytest.mark.parametrize("name,node,fragment", CANON_INVALID)
-def test_canon_doc_rejects_invalid_admonitions(
+def test_canon_doc_rejects_invalid_canonical_nodes(
     name: str, node: Node, fragment: str
 ) -> None:
     with pytest.raises(ConversionError, match=fragment):
         canon_doc(doc(node))
+
+
+@pytest.mark.parametrize("attrs", [None, {}, {"language": None}, {"language": ""}])
+def test_canon_doc_omits_empty_code_language(attrs: dict[str, object] | None) -> None:
+    node: Node = {"type": "codeBlock", "content": [t("x = 1")]}
+    if attrs is not None:
+        node["attrs"] = attrs
+    assert canon_doc(doc(node))["content"][0] == {
+        "type": "codeBlock",
+        "content": [t("x = 1")],
+    }
+
+
+def test_canonical_language_ids_are_pygments_lexers() -> None:
+    """Published output keeps Pygments highlighting (0046)."""
+    for language in LANGUAGE_LABELS:
+        assert get_lexer_by_name(language).name
+    for alias in SOURCE_ALIASES:
+        assert get_lexer_by_name(alias).name
+
+
+@pytest.mark.parametrize("language", list(LANGUAGE_LABELS))
+def test_code_language_canonical_roundtrip(language: str) -> None:
+    json_doc = canon_doc(
+        doc(
+            {
+                "type": "codeBlock",
+                "attrs": {"language": language},
+                "content": [new_text("x = 1")],
+            }
+        )
+    )
+    assert json_doc["content"][0]["attrs"] == {"language": language}
+    for fmt in BOTH:
+        writer = export_rst if fmt == "rst" else export_myst
+        source = writer(json_doc)
+        back = import_document(source, fmt)
+        assert back == json_doc, f"{language}/{fmt}: JSON round trip diverged"
+        assert writer(back) == source, f"{language}/{fmt}: source not idempotent"
+
+
+@pytest.mark.parametrize(
+    "alias,canonical",
+    [*SOURCE_ALIASES.items(), ("text", None), ("PY", "python"), ("Text", None)],
+)
+def test_code_language_source_alias_normalizes(
+    alias: str, canonical: str | None
+) -> None:
+    for fmt in BOTH:
+        if fmt == "rst":
+            source = f".. code:: {alias}\n\n    x = 1\n"
+        else:
+            source = f"```{alias}\nx = 1\n```\n"
+        got = import_document(source, fmt)
+        block = got["content"][0]
+        assert block["type"] == "codeBlock"
+        if canonical is None:
+            assert "attrs" not in block
+        else:
+            assert block["attrs"] == {"language": canonical}
+
+
+@pytest.mark.parametrize("fmt", BOTH)
+@pytest.mark.parametrize("language", ["py", "foobar", 3])
+def test_export_rejects_noncanonical_code_language(fmt: str, language: object) -> None:
+    raw = doc(
+        {
+            "type": "codeBlock",
+            "attrs": {"language": language},
+            "content": [new_text("x = 1")],
+        }
+    )
+    writer = export_rst if fmt == "rst" else export_myst
+    with pytest.raises(ConversionError, match="language"):
+        writer(raw)
 
 
 def test_canon_doc_trims_generic_title_and_drops_empty_admonitions() -> None:

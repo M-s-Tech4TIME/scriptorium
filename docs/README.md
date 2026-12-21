@@ -47,10 +47,17 @@ RST and MyST and are editable in the editor (insert/convert/remove,
 generic title validation, static read-only titles) with published-theme
 CSS parity; source import now disables file insertion/raw directives,
 rejects `{eval-rst}`, and fails on warning-level messages.
+Code-block language selection (decision 0046) is implemented: a curated
+41-language allowlist + Code with approved friendly labels and source
+aliases, strict canonical/import/export validation (unknown/extra source
+classes and invalid canonical values fail loudly with `422`), a searchable
+manual-only language combobox in published-style editor chrome with no
+live syntax coloring, theme label parity, and the already-installed
+`@tiptap/extension-code-block@3.32.1` promoted to a direct exact pin.
 `vision.md` records the owner's living Microsoft Word-native authoring
 vision with Sphinx as the engine, its translation contract, current
-capabilities, and approved next batches (code-block language selection
-and text alignment). No M5 code, workflow, package metadata, or M5
-dependency pin has changed. Distribution and the dedicated SEO phase
-remain later; SEO still requires its own plan and owner rulings.
+capabilities through 0046, and the approved next batch (text alignment).
+No M5 code, workflow, package metadata, or M5 dependency pin has changed.
+Next: decision 0047 text alignment. Distribution and the dedicated SEO
+phase remain later; SEO still requires its own plan and owner rulings.
 Approved: Q1–Q23, Rules 1–8. See `brain/DECISIONS-INDEX.md`.

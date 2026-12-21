@@ -364,6 +364,11 @@ def test_document_admonitions_canonical_validation_and_restore_errors() -> None:
                             }
                         ],
                     },
+                    {
+                        "type": "codeBlock",
+                        "attrs": {"language": "python"},
+                        "content": [{"type": "text", "text": "print('ok')"}],
+                    },
                 ],
             }
             saved = await client.put(
@@ -375,6 +380,7 @@ def test_document_admonitions_canonical_validation_and_restore_errors() -> None:
             assert saved.json()["tiptap_json"] == valid_doc
             assert ".. note::" in saved.json()["source_text"]
             assert ".. admonition:: Custom title" in saved.json()["source_text"]
+            assert ".. code:: python" in saved.json()["source_text"]
 
             invalid_docs = [
                 {
@@ -468,6 +474,26 @@ def test_document_admonitions_canonical_validation_and_restore_errors() -> None:
                         }
                     ],
                 },
+                {
+                    "type": "doc",
+                    "content": [
+                        {
+                            "type": "codeBlock",
+                            "attrs": {"language": "foobar"},
+                            "content": [{"type": "text", "text": "x"}],
+                        }
+                    ],
+                },
+                {
+                    "type": "doc",
+                    "content": [
+                        {
+                            "type": "codeBlock",
+                            "attrs": {"language": "py"},
+                            "content": [{"type": "text", "text": "x"}],
+                        }
+                    ],
+                },
             ]
             for invalid in invalid_docs:
                 bad = await client.put(
@@ -510,6 +536,7 @@ def test_document_admonitions_canonical_validation_and_restore_errors() -> None:
                 ".. include:: /etc/passwd\n",
                 ".. raw:: html\n\n   <b>x</b>\n",
                 ".. note::\n   :collapsible:\n\n   hi\n",
+                ".. code:: foobar\n\n   x = 1\n",
             ):
                 bad_import = await client.put(
                     base,

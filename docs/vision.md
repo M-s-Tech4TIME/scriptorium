@@ -1,6 +1,6 @@
 # Vision — Microsoft Word-native authoring on Sphinx
 
-Last updated: 2026-12-21 / Ref: owner vision note 2026-12-21
+Last updated: 2026-12-21 / Ref: code-block language selection (0046)
 
 ## Owner's vision statement
 
@@ -57,7 +57,7 @@ That contract has practical consequences:
   rebuilding must not depend on incidental browser state or silent
   heuristics.
 
-## Current capability map (through decision 0045)
+## Current capability map (through decision 0046)
 
 - Athenaeum, Grimoire, chapter, and folio management with an ordered
   hierarchy and explicit page tree.
@@ -68,6 +68,13 @@ That contract has practical consequences:
   `important`, `attention`, `caution`, `warning`, `danger`, `error`,
   generic titled admonition) with editor controls, read-only rendering,
   import/export, and published-theme CSS parity.
+- Code-block authoring with published-style chrome in the editor (code
+  icon, language button/badge, copy button) and a curated 41-language
+  allowlist + Code selected manually through a searchable combobox
+  (0046). Canonical language values and approved source aliases are
+  validated and round-trip through RST/MyST; published output keeps
+  Pygments highlighting and theme label parity, while the editor does not
+  color code live.
 - Scriptorium's own Sphinx theme with first-party code-block chrome,
   language labels, copy buttons, search, navigation, and responsive
   reading layout.
@@ -77,19 +84,13 @@ That contract has practical consequences:
   explicit rejection of unsupported constructs, and warning-level
   source errors treated as failures.
 
-## Next capabilities (owner-approved scope)
+## Next capability (owner-approved scope)
 
-These are the next concrete steps toward the Word-native experience; each
-is implemented as its own recorded, CI-verified batch while M5 remains
-paused under decision 0042:
+The next concrete step toward the Word-native experience, implemented as
+its own recorded, CI-verified batch while M5 remains paused under
+decision 0042:
 
-1. **Code-block language selection.** The editor mirrors the published
-   code-block chrome and exposes the approved curated language list
-   through a searchable combobox with manual selection only. Canonical
-   language values are validated, common source aliases normalize to the
-   curated canonical aliases, and editor/theme labels stay in parity.
-   No automatic guessing mutates the document.
-2. **Text alignment.** Left, center, right, and justify alignment for
+1. **Text alignment.** Left, center, right, and justify alignment for
    paragraphs and headings, including nested blocks, controlled by
    accessible toolbar buttons. Alignment uses Sphinx-native class
    directives (`rst-class` in RST and MyST), round-trips deterministically,

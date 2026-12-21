@@ -13,6 +13,7 @@ import re
 import string
 import textwrap
 
+from .languages import LanguageError, export_language
 from .tiptap import ADMONITION_KINDS, ConversionError, Node
 
 # CommonMark ASCII punctuation may be backslash-escaped.
@@ -243,7 +244,10 @@ def _code_block(node: Node, indent: str) -> str:
     for child in node.get("content") or []:
         if child.get("type") == "text":
             text += str(child.get("text", ""))
-    lang = str((node.get("attrs") or {}).get("language") or "")
+    try:
+        lang = export_language((node.get("attrs") or {}).get("language")) or ""
+    except LanguageError as exc:
+        raise ConversionError(str(exc)) from exc
     runs = re.findall(r"```+", text)
     fence = "`" * (max((len(r) for r in runs), default=0) + 3)
     body = textwrap.indent(text.rstrip("\n"), indent)

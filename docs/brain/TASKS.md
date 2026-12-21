@@ -1,8 +1,33 @@
 # TASKS
 
-Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; editorial panel feedback batch 3 (0045); M5 paused
+Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; code-block language selection (0046); M5 paused
 
 ## In progress (max 1–2)
+- [x] Code-block language selection (0046, 2026-12-21): curated 41-language
+      allowlist + Code with approved labels; 15 source aliases, canonical
+      case-insensitive source accept, `text`→Code, `default`/`none`
+      rejected, legacy theme `myst` kept; strict canonical/import/export
+      validation with fail-loud `422`; central `conversion/languages.py`;
+      searchable manual-only editor combobox (`Search languages…`,
+      42 options, Code clears, keyboard/focus/read-only) in mirrored
+      published `.sd-cb` chrome with copy button and no live syntax
+      coloring; theme 41-label parity; direct exact pin of existing
+      `@tiptap/extension-code-block@3.32.1`; no migration/new package.
+      Local gates: backend targeted **183 passed**, ruff/format/mypy
+      clean, full local pytest only two pre-existing TLS redirect
+      failures; frontend **10 files / 83 tests** plus format/lint/
+      typecheck/build/high audit pass; docs validator passes; browser
+      verified chrome/combobox/keyboard/focus/filtering/Code clear/copy/
+      read-only/no syntax spans/RST+MyST save with mocked API + real
+      converters. Implementation commit on `dev`; CI ×3 closeout and
+      `main` ff-only fast-forward recorded in brain after push. M5 remains
+      paused under 0042.
+- [ ] Decision 0047 — text alignment (owner-ruled 2026-12-21, next):
+      paragraphs/headings incl. nested; 4 icon-only buttons
+      (`Left align`, `Center align`, `Right align`, `Justify`);
+      `textAlign` canonical/omitted-left; RST/MyST `rst-class` round-trip;
+      `sd-align-left` normalize; unknown/conflicting paragraph/heading
+      classes fail loudly 422; scoped theme CSS/parity tests.
 - [x] Vision documentation (2026-12-21, docs-only): `docs/vision.md`
       recording Microsoft Word-native authoring with Sphinx as the engine,
       translation contract, capabilities through 0045, approved next
@@ -13,13 +38,6 @@ Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; editorial panel feed
       `50847045948`, security `50847045519`, packaging `50847045495`);
       brain closeout committed and `main` fast-forwarded (ff-only) to the
       final `dev` closeout commit. M5 remains paused under 0042.
-- [ ] Decision 0046 — code-block language selection (owner-ruled
-      2026-12-21, next): curated allowlist + Code, alias normalization,
-      `text`→Code, searchable combobox `Search languages…`, manual only,
-      published chrome + copy, no editor syntax coloring, direct exact pin
-      of existing `@tiptap/extension-code-block@3.32.1`, backend
-      validation/422 + RST/MyST round-trip + editor/theme label/CSS
-      parity tests.
 - [ ] Decision 0047 — text alignment (owner-ruled 2026-12-21, after
       0046): paragraphs/headings incl. nested; 4 icon-only buttons
       (`Left align`, `Center align`, `Right align`, `Justify`);
