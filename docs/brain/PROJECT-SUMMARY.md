@@ -1,9 +1,14 @@
 # PROJECT-SUMMARY (brain map, not a copy)
 
-Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); M5 paused
+Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; editorial panel feedback batch 3 (0045); M5 paused
 
 - **What:** Scriptorium — self-hosted docs platform. Browser WYSIWYG (TipTap) → valid
   Sphinx source (RST default, MyST opt-in) → sandboxed background build → served HTML.
+- **Vision:** `docs/vision.md` records the owner's Microsoft Word-native
+  authoring vision with Sphinx as the engine, the editor → canonical TipTap
+  JSON → RST/MyST → Sphinx `-W` → published-site translation contract,
+  capabilities through 0045, and the approved next batches (code-block
+  language selection, text alignment) while M5 remains paused.
 - **Stack (frozen, Rule 5; 0037/0040):** Python 3.14.10 bundled (PBS 20261026),
   FastAPI 0.162.0, SQLA 2.1.6, Alembic 1.20.1, asyncpg 0.32.0, Celery 5.6.3 +
   redis-py 6.4.0 + bundled Redis 8.10.2, PG 18.6 exclusive, Node 26.13.0 LTS,

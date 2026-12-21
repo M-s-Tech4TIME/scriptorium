@@ -276,6 +276,11 @@ Authors work in a Microsoft Word-like WYSIWYG editor in the browser. The editor'
 
 Scriptorium is designed first as a self-hosted, on-premises product that engineers and system administrators install on their own servers (see Section 8), with a possible SaaS offering as a later direction.
 
+> Living vision note (added 2026-12-21): `docs/vision.md` expands this
+> owner brief into the long-term Word-native-on-Sphinx vision, its
+> translation contract, and current/approved capabilities. This section
+> remains the historical owner brief.
+
 ## 2. Problem Being Solved
 
 With Read the Docs and plain Sphinx, authors must:

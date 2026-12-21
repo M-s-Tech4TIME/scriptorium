@@ -1,6 +1,19 @@
 # CURRENT-STATE
 
-Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); M5 paused for editorial-panel review
+Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; editorial panel feedback batch 3 (0045); M5 paused for editorial-panel review
+
+- **Vision documentation (2026-12-21, docs-only):** added `docs/vision.md`
+  recording the owner's native Microsoft Word-like authoring vision with
+  Sphinx as the engine: core promise, mandatory editor → canonical TipTap
+  JSON → RST/MyST → Sphinx `-W` → published HTML/CSS/JS translation
+  contract, current capability map through 0045, owner-approved next
+  batches (code-block language selection, text alignment), aspirational
+  future directions, non-goals, and Rule 2/6/8 guardrails. Linked from
+  `docs/README.md`, `docs/roadmap/phases.md`,
+  `docs/brain/PROJECT-SUMMARY.md`, and `project-details.md` §1 (owner
+  brief preserved). Brain, history, session log, changelog updated. No
+  code/dependency/schema/migration/M5 change; docs validator passes.
+  Implementation commit pending CI verification.
 
 - **Editorial panel feedback batch 3 (0045, 2026-12-20):** owner feedback
   implemented during editorial-panel review. Toolbar order is icon-only

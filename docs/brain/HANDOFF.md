@@ -1,8 +1,8 @@
 # HANDOFF
 
-Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); M5 paused
+Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; editorial panel feedback batch 3 (0045); M5 paused
 
-## Paused state (2026-12-21): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045) implemented
+## Paused state (2026-12-21): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045) implemented; vision documented; next batches code language + alignment approved
 
 Owner selected M5 packaging/hardening as the next tranche and approved
 all **Q-M5-A…M** rulings as recommended on 2026-12-18. The binding record
@@ -84,6 +84,50 @@ clean-install matrix, admin guide, tests/docs); extend
 `backend/tests/test_packaging.py` and keep existing assertions; update
 docs/brain/changelog same commit; local gates; push `dev`; verify CI ×3
 green; closeout brain; ff-only `main` (0013).
+
+## Current tranche (2026-12-21): vision documentation (docs-only)
+
+Owner asked to record the long-term product vision in project
+documentation: a native Microsoft Word-like authoring experience with
+Sphinx as the engine. M5 remains paused under 0042.
+
+- **New `docs/vision.md`:** owner statement, product promise, mandatory
+  `editor action → canonical TipTap JSON → validated RST/MyST → Sphinx -W
+  → published HTML/CSS/JS` translation contract, current capability map
+  through 0045, owner-approved next batches (code-block language
+  selection, text alignment), aspirational future Word-native directions,
+  non-goals (no raw HTML shortcuts/silent drops/unapproved dependencies),
+  and guardrails (Rules 2/4/6/8).
+- **Links/pointers:** `docs/README.md` map + status, `docs/roadmap/phases.md`,
+  `docs/brain/PROJECT-SUMMARY.md`, and `project-details.md` §1 (pointer
+  only; historical owner brief unchanged).
+- **Docs-only:** brain updates (current state, this handoff, tasks,
+  session log), `docs/history/PROJECT-HISTORY.md`, and
+  `docs/changelog/2026-12-21-vision.md`. No code/dependency/schema/
+  migration/workflow/M5 change.
+- **Next approved batches (owner ruled in Plan mode 2026-12-21):**
+  1. **0046 — code-block language selection:** curated ~41-language
+     allowlist + **Code** (no language), common source shorthands
+     normalized to canonical aliases, `text` → Code/no language; published
+     code-block chrome (icon header, language badge, copy button) mirrored
+     in editor; **searchable combobox** with placeholder
+     `Search languages…` filtering label/alias/shorthand; **manual
+     selection only** (no Pygments guessing/suggestion/auto-detection
+     endpoint); no live syntax coloring in editor; promote already-installed
+     `@tiptap/extension-code-block@3.32.1` to a direct exact pin; central
+     backend validation/422 + RST/MyST round-trip + editor/theme label/CSS
+     parity tests. Decision record `0046`.
+  2. **0047 — text alignment:** `textAlign` on `paragraph` and `heading`
+     only (`left|center|right|justify`, left omitted canonical) including
+     nested blocks; four icon-only toolbar buttons labelled/titled
+     `Left align`, `Center align`, `Right align`, `Justify` with
+     `aria-pressed`; RST `.. rst-class:: sd-align-*` and MyST
+     `` ```{rst-class} `` (never `{class}`) round-trip; `sd-align-left`
+     normalizes to default; unknown/conflicting classes on paragraphs/
+     headings (incl. heading section/document/subtitle containers) fail
+     loudly with `ConversionError`/422 while other node types keep existing
+     import behavior; theme CSS scoped so section heading classes never
+     align body content. Decision record `0047`.
 
 ## Current tranche (2026-12-20): editorial-panel feedback batch 3 (0045)
 

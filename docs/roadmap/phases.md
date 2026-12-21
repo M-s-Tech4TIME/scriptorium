@@ -48,4 +48,5 @@ Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); M5 paus
   install/upgrade/uninstall ×4 distros + lint/SBOM/provenance/signature
   verification.
 - **Phase A:** versions/git-tags + picker (no v1 rewrite). **Phase B:** Yjs collab over JSON canonical.
+- **Vision:** `docs/vision.md` records the living Microsoft Word-native authoring vision with Sphinx as the engine, its translation contract, current capabilities through 0045, and the owner-approved next batches (code-block language selection and text alignment) while M5 remains paused.
 - Open design Q (Phase A UX over time) stays owner-decided; v1 stays Git-ready.

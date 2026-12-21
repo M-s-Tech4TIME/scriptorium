@@ -16,8 +16,9 @@
 - `operations/` — deploy, config, environments, runbooks, admin install guide.
 - `changelog/` — per-push entries.
 - `roadmap/` — phases, milestones, gates.
+- `vision.md` — living vision: Microsoft Word-native authoring with Sphinx as the engine.
 
-## Status (2026-12-19)
+## Status (2026-12-21)
 M0–M4 implementation, serving (0035), URL durability (0036), backup/restore
 (0039), server move/first-run + built-in TLS (0040), and page-level path
 aliases (0041) are implemented. Decision 0041 adds automatic transactional
@@ -45,8 +46,11 @@ Admonition dropdown; all 11 published callout kinds round-trip through
 RST and MyST and are editable in the editor (insert/convert/remove,
 generic title validation, static read-only titles) with published-theme
 CSS parity; source import now disables file insertion/raw directives,
-rejects `{eval-rst}`, and fails on warning-level messages. No M5 code,
-workflow, package metadata, or M5 dependency pin has changed.
-Distribution and the dedicated SEO phase remain later; SEO still
-requires its own plan and owner rulings. Approved: Q1–Q23, Rules 1–8. See
-`brain/DECISIONS-INDEX.md`.
+rejects `{eval-rst}`, and fails on warning-level messages.
+`vision.md` records the owner's living Microsoft Word-native authoring
+vision with Sphinx as the engine, its translation contract, current
+capabilities, and approved next batches (code-block language selection
+and text alignment). No M5 code, workflow, package metadata, or M5
+dependency pin has changed. Distribution and the dedicated SEO phase
+remain later; SEO still requires its own plan and owner rulings.
+Approved: Q1–Q23, Rules 1–8. See `brain/DECISIONS-INDEX.md`.

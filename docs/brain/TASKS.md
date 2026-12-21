@@ -1,8 +1,28 @@
 # TASKS
 
-Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); M5 paused
+Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; editorial panel feedback batch 3 (0045); M5 paused
 
 ## In progress (max 1–2)
+- [x] Vision documentation (2026-12-21, docs-only): `docs/vision.md`
+      recording Microsoft Word-native authoring with Sphinx as the engine,
+      translation contract, capabilities through 0045, approved next
+      batches (code language, alignment), future directions, guardrails;
+      linked from docs index/roadmap/project-details §1/brain; changelog
+      + session log. Docs validator passes; commit/CI pending closeout.
+      M5 remains paused under 0042.
+- [ ] Decision 0046 — code-block language selection (owner-ruled
+      2026-12-21, next): curated allowlist + Code, alias normalization,
+      `text`→Code, searchable combobox `Search languages…`, manual only,
+      published chrome + copy, no editor syntax coloring, direct exact pin
+      of existing `@tiptap/extension-code-block@3.32.1`, backend
+      validation/422 + RST/MyST round-trip + editor/theme label/CSS
+      parity tests.
+- [ ] Decision 0047 — text alignment (owner-ruled 2026-12-21, after
+      0046): paragraphs/headings incl. nested; 4 icon-only buttons
+      (`Left align`, `Center align`, `Right align`, `Justify`);
+      `textAlign` canonical/omitted-left; RST/MyST `rst-class` round-trip;
+      `sd-align-left` normalize; unknown/conflicting paragraph/heading
+      classes fail loudly 422; scoped theme CSS/parity tests.
 - [x] Editorial panel feedback batch 3 (0045, 2026-12-20): toolbar order
       Heading level → Paragraph → Admonition; 11 published callout kinds
       with one canonical `admonition` node, editor insert/convert/remove,

@@ -481,7 +481,15 @@ plus the lockfiles.
   `main` is fast-forwarded (ff-only) to the final `dev` closeout commit, so
   both branches are byte-identical (0013). M5 implementation remains paused
   pending owner editorial-panel review.
-- Before this tranche: `dev` `e4cfb7f`, `main` `e4cfb7f`.
+- After `0c872bd`, the owner requested the long-term product vision be
+  recorded: native Microsoft Word-like authoring with Sphinx as the
+  engine. `docs/vision.md` is added (docs-only) on `dev` and linked from
+  the docs index, roadmap, brain, and `project-details.md` §1; CI
+  verification/closeout pending. M5 implementation remains paused
+  pending owner editorial-panel review. Next approved batches: decision
+  0046 (code-block language selection) and decision 0047 (text
+  alignment).
+- Before this tranche: `dev` `0c872bd`, `main` `0c872bd`.
 - Release promotion is ff-only; never rewrite `main`. Feature work lands
   on `dev` first and must be CI-green before promotion.
 
