@@ -674,7 +674,7 @@ def test_document_text_alignment_validation() -> None:
             }
             heading = {
                 "type": "heading",
-                "attrs": {"level": 2, "textAlign": "right"},
+                "attrs": {"level": 1, "textAlign": "right"},
                 "content": [{"type": "text", "text": "Right heading"}],
             }
             nested = {
