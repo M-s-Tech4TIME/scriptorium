@@ -466,6 +466,9 @@ describe("EditorSurface text alignment", () => {
     expect(document.querySelector(".tiptap li p")).toHaveClass(
       "sd-align-center",
     );
+    await waitFor(() => {
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+    });
 
     await user.keyboard("{Control>}s{/Control}");
     await waitFor(() => {
