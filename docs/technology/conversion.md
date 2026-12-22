@@ -53,7 +53,7 @@ directives are disabled (`file_insertion_enabled=False`,
 `ConversionError`. Admonition directive registrations are scoped to one
 parse and docutils' global registry is restored afterward.
 
-Shape notes (probe-verified, docutils 0.22.4 / myst-parser 5.1.0)
+Shape notes (probe-verified, docutils 0.23.2 / myst-parser 5.2.1)
 
 - code language lives in `literal_block` classes (`['code', 'python']`);
   plain `::` blocks have no class. Import treats `[]`/`['code']` as Code,
@@ -108,7 +108,7 @@ lookalikes, parenthesized enumerators).
   is raw (no escape processing inside literals), delimiters widened past
   embedded backticks.
 - strike/underline via `.. role::` prelude emitted on first use.
-- fail-loud (docutils 0.22.4 does not nest inline markup
+- fail-loud (docutils 0.23.2 does not nest inline markup
 
   - more than one mark on a run (bold+italic, code+anything, …),
   - link plus any text mark (references nest nowhere, content is plain),

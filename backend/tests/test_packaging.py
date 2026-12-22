@@ -21,8 +21,8 @@ def _lines(path: Path) -> list[str]:
 def test_build_lock_is_isolated_and_pinned() -> None:
     lock = (PACKAGING / "build-requirements.lock").read_text(encoding="utf-8")
     assert "sphinx==9.2.0" in lock
-    assert "docutils==0.22.4" in lock
-    assert "myst-parser==5.1.0" in lock
+    assert "docutils==0.23.2" in lock
+    assert "myst-parser==5.2.1" in lock
     for forbidden in ("fastapi", "sqlalchemy", "celery", "asyncpg", "alembic"):
         assert f"\n{forbidden}==" not in f"\n{lock}"
 
@@ -242,7 +242,7 @@ def test_tls_units_config_and_docs_are_packaged() -> None:
 
 def test_docutils_probe_is_manual_and_forced() -> None:
     probe = (ROOT / "scripts" / "probe-docutils-023.sh").read_text(encoding="utf-8")
-    assert "docutils==0.23" in probe
+    assert "docutils==0.23.2" in probe
     assert "--no-deps" in probe
     assert "test_roundtrip.py" in probe
     assert "test_sourcegen.py" in probe

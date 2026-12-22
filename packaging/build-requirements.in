@@ -5,5 +5,5 @@
 #   uv pip compile packaging/build-requirements.in --constraint backend/requirements.lock \
 #     --python-version 3.14 --no-annotate -o packaging/build-requirements.lock
 sphinx==9.2.0
-docutils==0.22.4
-myst-parser==5.1.0
+docutils==0.23.2
+myst-parser==5.2.1

@@ -1,6 +1,31 @@
 # CURRENT-STATE
 
-Last updated: 2026-12-21 / Ref: code-block language selection (0046); M5 paused for editorial-panel review
+Last updated: 2026-12-22 / Ref: security dependency update (0048); M5 paused for editorial-panel review
+
+- **Security dependency update (0048, 2026-12-22):** owner-approved full
+  security update prerequisite to 0047. Frontend dev/test lock only:
+  `parse5` 8.0.1 → 8.1.1 (fixes high GHSA-wp8c-jm64-5g84 via
+  `jsdom@30.1.3`) with required transitive `entities` 8.1.0 → 9.0.0;
+  no `package.json` change. Backend engine set across
+  `backend/pyproject.toml`, `packaging/build-requirements.in`, and all
+  three app/prod/build locks regenerated with `uv 0.14.0`:
+  `docutils` 0.22.4 → 0.23.2 (CVE-2026-144963 / CVE-2026-144966),
+  `myst-parser` 5.1.0 → 5.2.1 (lifts `<0.23` cap),
+  `markdown-it-py` 4.2.0 → 4.4.0, `mdit-py-plugins` 0.6.1 → 0.8.0;
+  Sphinx stays 9.2.0. `build-venv.sh` proof and
+  `test_packaging.py` assertions updated; manual probe script/workflow
+  now targets `docutils==0.23.2`. No suppressions; both blocking audit
+  gates unchanged: `pip-audit --strict` clean on all three locks,
+  `npm audit --audit-level=high` passes (two existing dev-only moderate
+  `minimatch` advisories remain). Manual `docutils==0.23.2` probe passed
+  (`-W error`); local backend full pytest 365 passed/65 skipped with only
+  the two pre-existing TLS redirect config failures; ruff format/check +
+  mypy strict (97 files) clean; frontend `npm ci`, format/lint/typecheck,
+  Vitest, build, high audit pass; docs validator passes. Decision 0048,
+  changelog, technology/operations/history/docs index and brain updated.
+  Implementation commit on `dev`; CI ×3 closeout and `main` ff-only
+  promotion recorded in the brain closeout commit. No migration; no new
+  direct package; M5 remains paused under 0042.
 
 - **Code-block language selection (0046, 2026-12-21):** owner-approved
   follow-up to the vision record, implemented while M5 remains paused

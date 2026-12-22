@@ -18,8 +18,8 @@ dependencies = [
   "argon2-cffi==25.1.0",
   "PyJWT==2.15.1",
   "sphinx==9.2.0",
-  "docutils==0.22.4",
-  "myst-parser==5.1.0",
+  "docutils==0.23.2",
+  "myst-parser==5.2.1",
 ]
 
 [project.optional-dependencies]

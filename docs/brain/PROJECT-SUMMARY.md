@@ -1,6 +1,6 @@
 # PROJECT-SUMMARY (brain map, not a copy)
 
-Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; code-block language selection (0046); M5 paused
+Last updated: 2026-12-22 / Ref: security dependency update (0048); code-block language selection (0046); M5 paused
 
 - **What:** Scriptorium — self-hosted docs platform. Browser WYSIWYG (TipTap) → valid
   Sphinx source (RST default, MyST opt-in) → sandboxed background build → served HTML.
@@ -13,7 +13,8 @@ Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; code-block language 
   FastAPI 0.162.0, SQLA 2.1.6, Alembic 1.20.1, asyncpg 0.32.0, Celery 5.6.3 +
   redis-py 6.4.0 + bundled Redis 8.10.2, PG 18.6 exclusive, Node 26.13.0 LTS,
   React 19.3.1, TS 7.0.2, TipTap 3.32.1, Vite 8.4.4, Vitest 5.0.5,
-  Sphinx 9.2.0, docutils 0.22.4 (0.23 gated), MyST 5.1.0, nfpm 2.x
+  Sphinx 9.2.0, docutils 0.23.2, MyST 5.2.1 (markdown-it-py 4.4.0 /
+  mdit-py-plugins 0.8.0; 0048 security update), nfpm 2.x
   (M5-approved 2.49.2 not yet applied), `cryptography` 50.0.2,
   `uvicorn-worker` 0.4.0.
 - **Arch in brief:** monorepo `frontend/ backend/ packaging/`; six systemd
@@ -25,7 +26,7 @@ Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; code-block language 
   on 80 (0040).
 - **Conventions:** Conventional Commits, trunk `main` + `feat/*`, 5 CI gates, Rule 6 zero-skip.
 - **Depth:** `docs/architecture/`, `docs/decisions/`, `docs/technology/compatibility-matrix.md`.
-- **M2 (conversion) key facts:** docutils 0.22.4 inline markup never nests —
+- **M2 (conversion) key facts:** docutils 0.23.2 inline markup never nests —
   RST export = one mark per run + fail-loud matrix; MyST carries the editor
   set via HTML paths. Admonitions (0045): 11 published kinds share one
   `admonition` node; typed kinds omit title, generic requires plain-text
@@ -174,7 +175,14 @@ Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; code-block language 
   Pushed as `192ae17`; all three workflows green on `192ae17`
   (lint-type-test `50856701860`, security `50856701843`, packaging
   `50856701848`); `main` fast-forwarded to the final `dev` closeout
-  commit. M5 implementation remains paused under 0042.
+  commit. Security dependency update (0048, 2026-12-22) is implemented
+  before 0047: parse5 lock-only 8.0.1→8.1.1 (entities 9.0.0) and engine
+  set docutils 0.23.2 / myst-parser 5.2.1 / markdown-it-py 4.4.0 /
+  mdit-py-plugins 0.8.0 across app/prod/build locks, with build-venv/
+  probe/test updates; audits clean with no suppressions; manual probe
+  green. Implementation commit on `dev`; CI ×3 closeout and `main`
+  ff-only promotion recorded in the brain closeout commit. M5
+  implementation remains paused under 0042.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere

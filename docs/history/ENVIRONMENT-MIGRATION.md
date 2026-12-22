@@ -322,8 +322,9 @@ do not force-push or rewrite it.
 - **Frontend ESLint:** `typescript-eslint` does not support TS 7.0.2;
   ESLint is JS/config-only and `tsc --noEmit` is the type gate. Do not
   downgrade TypeScript to make ESLint happy.
-- **docutils:** stay at 0.22.4 until MyST lifts its `<0.23` cap and the
-  owner approves a bump; the manual probe is the gate.
+- **docutils:** pinned at 0.23.2 with MyST-Parser 5.2.1 since 0048
+  (owner-approved security update; the manual probe remains the gate for
+  future bumps).
 - **Archives/TLS keys are secrets:** never commit, never paste into
   brain/logs, and delete temporary copies after verification.
 - **`main`/`dev` identity:** promotion is ff-only; both branches must

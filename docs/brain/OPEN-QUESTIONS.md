@@ -1,6 +1,6 @@
 # OPEN-QUESTIONS
 
-Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; code-block language selection (0046); M5 paused
+Last updated: 2026-12-22 / Ref: security dependency update (0048); M5 paused
 
 | ID | Question | Blocks | Asked |
 |---|---|---|---|
@@ -151,6 +151,14 @@ unsupported paragraph/heading classes, scoped theme CSS) is next.
 Microsoft Word-native authoring vision with Sphinx as the engine. No new
 question is open; M5 implementation remains paused under 0042 until the
 owner resumes it.
+
+**Security dependency update (2026-12-22): RESOLVED by owner as the full
+security update option (decision 0048).** Owner approved parse5 lock-only
+8.0.1→8.1.1 and the compatible engine update docutils 0.22.4→0.23.2,
+myst-parser 5.1.0→5.2.1, markdown-it-py 4.2.0→4.4.0, mdit-py-plugins
+0.6.1→0.8.0 across app/prod/build locks, full local gates and docutils
+probe, with audit gates remaining blocking and no suppressions. No open
+question; 0047 text alignment follows.
 
 **Backup/restore (Q-BK-A…E, asked 2026-10-31): RESOLVED by owner
 2026-11-01 (A1/B3/C1/D1/E1, decision 0039) and implemented.** Editorial

@@ -1,6 +1,6 @@
 name: docutils-0.23-probe
-# Manual gate for decision 0003/0017. Not a push gate: MyST 5.1.0 still
-# caps docutils below 0.23, so a red probe means the pin stays 0.22.4.
+# Manual compatibility probe from decision 0003/0017, updated by 0048:
+# docutils 0.23.2 + MyST-Parser 5.2.1 are now the pinned engine set.
 on:
   workflow_dispatch:
 jobs:

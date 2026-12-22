@@ -1,12 +1,12 @@
-# Compatibility matrix (frozen set, verified 2026-12-18)
+# Compatibility matrix (frozen set, updated 2026-12-22 / 0048)
 
 | Component | Pinned | Latest stable seen | Support | Verified source |
 |---|---|---|---|---|
 | Python | 3.14.10 (bundled) | 3.14.10 / 3.15 deferred | to Oct 2030 | python.org / python-build-standalone |
 | Python runtime | PBS 20261026 | 20261026 | pinned asset + SHA-256 | astral-sh/python-build-standalone |
 | Sphinx | 9.2.0 | 9.2.0 | 9.x current | sphinx-doc.org/PyPI |
-| docutils | 0.22.4 (0.23 gated) | 0.23 (2026-05-27) | current; probe green 2026-10-30, MyST metadata still caps | PyPI |
-| MyST-Parser | 5.1.0 | 5.1.0 (2026-05-13) | current, needs Sphinx ≥8<10 | PyPI/changelog |
+| docutils | 0.23.2 | 0.23.2 | current; 0048 security bump; manual probe green 2026-12-22 | PyPI |
+| MyST-Parser | 5.2.1 | 5.2.1 (2026-12-17) | current, needs Sphinx ≥8<10 and docutils ≥0.20,<0.24; pulls markdown-it-py 4.4.0 / mdit-py-plugins 0.8.0 | PyPI/changelog |
 | FastAPI | 0.162.0 | 0.162.0 (2026-10) | rolling — pin+lock | PyPI/GitHub |
 | Starlette | 1.10.0 | 1.10.0 | current | PyPI |
 | Pydantic | 2.14.1 | 2.14.1 | current | PyPI |
@@ -72,11 +72,16 @@
 - Known exception: `typescript-eslint` peer range excludes TS 7.0.2, so
   ESLint covers JavaScript/config only; `tsc --noEmit` gates TypeScript.
   Review when typescript-eslint supports `typescript >=7`.
-- docutils 0.22.4 remains a time-boxed exception until MyST lifts its
-  `<0.23` cap; the manual probe is the bump gate and is reviewed every 90 days.
+- Engine set pinned by 0048: Sphinx 9.2.0, docutils 0.23.2,
+  MyST-Parser 5.2.1, markdown-it-py 4.4.0, mdit-py-plugins 0.8.0; the
+  manual `docutils-0.23-probe` workflow / `scripts/probe-docutils-023.sh`
+  remains the compatibility gate for future docutils pins (green
+  2026-12-22, `-W error`).
 - Known dev-only moderate advisory: `minimatch <=11.0.7` via ESLint 10.13.0's
   `^10.2.5` dependency. The fix requires ESLint 10.17.0 (not approved);
   `npm audit --audit-level=high` passes and production has no minimatch path.
+- Frontend dev/test lock `parse5` is 8.1.1 (0048, fixes high
+  GHSA-wp8c-jm64-5g84 via `jsdom`); transitive `entities` is 9.0.0.
 - Distro check (approved M5 baseline 0042, implementation pending):
   Ubuntu 24.04 LTS, Debian 13, Rocky Linux 9 (RHEL 9 proxy), and Fedora
   45 need only glibc/libgcc + PostgreSQL client; Python 3.14.10 and Redis
@@ -84,11 +89,6 @@
   EL9, Fedora 45). Dropped from the gate: EOL openSUSE Leap 15.6 and
   Fedora 41/43, plus Debian 12 (replaced by Debian 13). amd64 only;
   GitHub Releases only (static signed APT/YUM repo deferred).
-- Trio risk: MyST 5.x upper-bounds docutils — 0.23 gated (0003). The
-  manual `docutils-0.23-probe` workflow / `scripts/probe-docutils-023.sh`
-  is the bump gate; its 2026-10-30 run passed 59 tests with Sphinx 9.2.0,
-  but the pin stays 0.22.4 until MyST lifts the metadata cap and the owner
-  approves a bump.
 
 ## Approved M5 packaging/hardening pins (decision 0042, 2026-12-18 — not yet implemented)
 

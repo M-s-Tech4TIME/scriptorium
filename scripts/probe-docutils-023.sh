@@ -1,12 +1,12 @@
 #!/bin/bash
-# 0017 docutils-0.23 probe mechanics.
+# 0017/0048 docutils compatibility probe mechanics.
 #
-# docutils 0.22.4 is the frozen pin; 0.23 is gated (0003). MyST-Parser
-# 5.1.0 still declares an upper bound below 0.23, so the probe forces
-# the candidate into an isolated venv with --no-deps and runs the
-# converter + real Sphinx-build suites. Run this manually (or via the
-# workflow_dispatch job) before proposing a version bump. It is NOT a
-# push gate: a red probe means "stay on 0.22.4", not "break dev CI".
+# Decision 0048 pins docutils 0.23.2 with MyST-Parser 5.2.1 (whose metadata
+# now allows docutils >=0.20,<0.24) after the 2026-12 security advisories.
+# This manual probe re-installs the exact pinned docutils with --no-deps in
+# an isolated venv and runs the converter + real Sphinx-build suites so the
+# engine trio compatibility remains independently checkable for future pins.
+# It is NOT a push gate.
 set -euo pipefail
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -16,7 +16,7 @@ trap 'rm -rf "$WORK"' EXIT
 
 "$PYTHON" -m venv "$WORK/venv"
 "$WORK/venv/bin/python" -m pip install --no-cache-dir -r "$ROOT/backend/requirements.lock"
-"$WORK/venv/bin/python" -m pip install --no-cache-dir --no-deps --upgrade "docutils==0.23"
+"$WORK/venv/bin/python" -m pip install --no-cache-dir --no-deps --upgrade "docutils==0.23.2"
 
 "$WORK/venv/bin/python" - <<'PY'
 import docutils
@@ -27,8 +27,8 @@ print(
     f"probe versions: sphinx={sphinx.__version__} "
     f"docutils={docutils.__version__} myst-parser={myst_parser.__version__}"
 )
-if docutils.__version__ != "0.23":
-    raise SystemExit(f"docutils probe did not install 0.23: {docutils.__version__}")
+if docutils.__version__ != "0.23.2":
+    raise SystemExit(f"docutils probe did not install 0.23.2: {docutils.__version__}")
 PY
 
 cd "$ROOT"

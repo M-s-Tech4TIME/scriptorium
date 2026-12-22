@@ -28,4 +28,5 @@
 - Verification: local bundled runtime reports `Python 3.14.10`; app and build
   venvs import their pinned stacks; backend suite `114 passed, 40 skipped`
   (2026-10-30). `pip-audit -r backend/requirements.lock` reports no known
-  vulnerabilities.
+  vulnerabilities (re-verified 2026-12-22 for all three backend/build
+  locks after decision 0048).

@@ -1,10 +1,11 @@
-# Technology — Sphinx 9.2.0 + docutils 0.22.4 + MyST-Parser 5.1.0
+# Technology — Sphinx 9.2.0 + docutils 0.23.2 + MyST-Parser 5.2.1
 
-Last updated: 2026-12-21 / Ref: code-block language selection (0046)
+Last updated: 2026-12-22 / Ref: security dependency update (0048)
 
-- Versions (locked): Sphinx 9.2.0, docutils 0.22.4 (0.23 gated —
-  MyST 5.x upper-bounds docutils; manual probe before bump, decision 0003),
-  MyST-Parser 5.1.0 (2026-05-13, needs Sphinx ≥8<10, markdown-it-py ~4.2).
+- Versions (locked): Sphinx 9.2.0, docutils 0.23.2 (0048 security bump;
+  manual probe gate retained, decision 0003/0017/0048), MyST-Parser 5.2.1
+  (2026-12-17, needs Sphinx ≥8<10 and docutils ≥0.20,<0.24,
+  markdown-it-py 4.4.0, mdit-py-plugins 0.8.0).
 - Why: documentation engine core; RST default + MyST opt-in per project (§5).
 - Used: isolated build venv only (never app deps, Rule 5.4); `backend/app/sphinx/`;
   generated-only `conf.py`, allowlisted extensions (threat model).
@@ -198,15 +199,16 @@ Last updated: 2026-12-21 / Ref: code-block language selection (0046)
   manifest for the strict CSP and refuses artifacts without it. Custom
   CSS is build-bound: editing it requires a rebuild, and already-published
   numbered artifacts never change.
-- **0017 docutils-0.23 probe:** `scripts/probe-docutils-023.sh` creates
-  an isolated venv from the app lock, force-installs `docutils==0.23`
-  with `--no-deps`, and runs the round-trip/sourcegen/real-Sphinx-build
-  suites under `-W error`. It is exposed as the manual
-  `docutils-0.23-probe` workflow, not a push gate: a red probe means the
-  pin stays 0.22.4. Probe run 2026-10-30: 59 passed with Sphinx 9.2.0 /
-  docutils 0.23; the pin remains 0.22.4 because MyST's metadata cap is
-  still the gate.
-- Verified: 2026-10-30 (sphinx-doc.org/PyPI; lock resolved 2026-10-30);
+- **0017/0048 docutils-0.23 probe:** `scripts/probe-docutils-023.sh`
+  creates an isolated venv from the app lock, force-installs the pinned
+  `docutils==0.23.2` with `--no-deps`, and runs the round-trip/sourcegen/
+  real-Sphinx-build suites under `-W error`. It is exposed as the manual
+  `docutils-0.23-probe` workflow, not a push gate. The 0048 bump to
+  docutils 0.23.2 / MyST-Parser 5.2.1 was owner-approved on 2026-12-22
+  after the advisories CVE-2026-144963 / CVE-2026-144966; probe run
+  2026-12-22 green with Sphinx 9.2.0.
+- Verified: 2026-12-22 (engine set update 0048; lock resolved and
+  audit-clean); 2026-10-30 theme baseline;
   theme design baseline verified against Sphinx 9.2.0 in-repo probe
   (2026-10-22); C3.5 verified offline-but-real (2026-10-22): full
   sandboxed `-W` build in the test suite — exact `_static` inventory

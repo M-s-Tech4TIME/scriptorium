@@ -1,8 +1,17 @@
 # TASKS
 
-Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; code-block language selection (0046); M5 paused
+Last updated: 2026-12-22 / Ref: security dependency update (0048); M5 paused
 
 ## In progress (max 1–2)
+- [x] Security dependency update (0048, 2026-12-22): owner-approved full
+      parse5 lock bump (8.0.1→8.1.1, entities 9.0.0) and engine set
+      update (docutils 0.23.2, myst-parser 5.2.1, markdown-it-py 4.4.0,
+      mdit-py-plugins 0.8.0 across app/prod/build locks); build-venv
+      proof/tests/probe updated to 0.23.2; audits clean with no
+      suppressions; manual probe and local gates pass. Decision 0048,
+      changelog, docs/brain updated. Implementation commit on `dev`; CI
+      ×3 closeout and `main` ff-only record in brain closeout commit. No
+      migration/new direct package; M5 remains paused under 0042.
 - [x] Code-block language selection (0046, 2026-12-21): curated 41-language
       allowlist + Code with approved labels; 15 source aliases, canonical
       case-insensitive source accept, `text`→Code, `default`/`none`

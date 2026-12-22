@@ -1,8 +1,8 @@
 # HANDOFF
 
-Last updated: 2026-12-21 / Ref: vision recorded 2026-12-21; code-block language selection (0046); M5 paused
+Last updated: 2026-12-22 / Ref: security dependency update (0048); text alignment (0047) next; M5 paused
 
-## Paused state (2026-12-21): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045) and code-block language selection (0046) implemented; vision documented; next batch text alignment (0047) approved
+## Paused state (2026-12-22): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045), code-block language selection (0046), and security dependency update (0048) implemented; next batch text alignment (0047) code complete docs pending
 
 Owner selected M5 packaging/hardening as the next tranche and approved
 all **Q-M5-A…M** rulings as recommended on 2026-12-18. The binding record
@@ -84,6 +84,41 @@ clean-install matrix, admin guide, tests/docs); extend
 `backend/tests/test_packaging.py` and keep existing assertions; update
 docs/brain/changelog same commit; local gates; push `dev`; verify CI ×3
 green; closeout brain; ff-only `main` (0013).
+
+## Current tranche (2026-12-22): security dependency update (0048)
+
+Owner-approved full security update prerequisite to decision 0047,
+implemented while M5 remains paused under 0042. No migration and no new
+direct package.
+
+- **Frontend:** lockfile-only non-force `npm audit fix` updates `parse5`
+  8.0.1 → 8.1.1 (high GHSA-wp8c-jm64-5g84 via `jsdom@30.1.3`) and its
+  required transitive `entities` 8.1.0 → 9.0.0; `package.json` unchanged.
+  `npm audit --audit-level=high` passes; two existing dev-only moderate
+  `minimatch` advisories remain.
+- **Backend/build engine set:** `docutils` 0.22.4 → 0.23.2 (fixes
+  CVE-2026-144963 and CVE-2026-144966), `myst-parser` 5.1.0 → 5.2.1
+  (metadata now allows `docutils>=0.20,<0.24`), `markdown-it-py`
+  4.2.0 → 4.4.0, `mdit-py-plugins` 0.6.1 → 0.8.0; Sphinx stays 9.2.0.
+  Updated `backend/pyproject.toml`, `packaging/build-requirements.in`,
+  regenerated all three locks with `uv 0.14.0` (header commands), updated
+  `build-venv.sh` proof, `test_packaging.py`, probe script and manual
+  workflow to `docutils==0.23.2`. No suppressions.
+- **Verification:** `pip-audit --strict` clean on dev/prod/build locks;
+  `npm audit --audit-level=high` passes; manual `docutils==0.23.2` probe
+  passes under `-W error`; full local backend pytest 365 passed/65 skipped
+  with only the two pre-existing TLS redirect config failures; ruff
+  format/check + mypy strict (97 files) clean; frontend gates pass; docs
+  validator passes.
+- **Records:** decision `0048`, changelog
+  `2026-12-22-security-dependency-update.md`, session log, compatibility
+  matrix, technology/sphinx + conversion + python, operations/install,
+  environment-migration, project history, docs index and brain updated.
+- **CI and closeout:** implementation commit on `dev`; CI ×3 verification
+  and `main` ff-only fast-forward recorded in the brain closeout commit
+  after push. M5 remains paused under 0042.
+- **Next:** finish decision 0047 text alignment docs/commit/push/CI/main
+  (code + tests complete locally).
 
 ## Current tranche (2026-12-21): code-block language selection (0046)
 

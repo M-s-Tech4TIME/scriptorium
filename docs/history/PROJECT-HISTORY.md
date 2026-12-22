@@ -389,7 +389,8 @@ tranche stacked on it.
 - SQLAlchemy 2.1.6, Alembic 1.20.1, asyncpg 0.32.0, PostgreSQL 18.6
   exclusive.
 - Celery 5.6.3, redis-py 6.4.0, bundled Redis 8.10.2.
-- Sphinx 9.2.0, docutils 0.22.4 (0.23 gated), MyST-Parser 5.1.0.
+- Sphinx 9.2.0, docutils 0.23.2, MyST-Parser 5.2.1
+  (markdown-it-py 4.4.0, mdit-py-plugins 0.8.0; 0048 security update).
 - Node 26.13.0 LTS / npm 11.20.0, React 19.3.1, TypeScript 7.0.2,
   TipTap 3.32.1, Vite 8.4.4, Vitest 5.0.5, ESLint 10.13.0,
   Prettier 3.9.10, Playwright 1.64.1, Testing Library 16.3.3,
@@ -423,8 +424,10 @@ plus the lockfiles.
   TypeScript 7.0.2, so ESLint covers JavaScript/config only and
   `tsc --noEmit` is the TypeScript type gate. Owner-approved; review
   when typescript-eslint supports TS 7.
-- `docutils 0.22.4` remains a time-boxed exception until MyST lifts its
-  `<0.23` cap; the manual probe is the bump gate.
+- Engine set pinned by 0048: docutils 0.23.2 / MyST-Parser 5.2.1; the
+  manual docutils probe remains the compatibility gate for future pins.
+  `pip-audit --strict` and `npm audit --audit-level=high` block; the
+  parse5 dev/test lock is 8.1.1 and no audit suppressions exist.
 - Rule 6 means `pytest -W error`, ruff/mypy clean, no skipped
   warnings, and no unapproved suppressions.
 - Rule 8 means every fix/new behavior has a regression test and no
@@ -518,7 +521,15 @@ plus the lockfiles.
   and `main` is fast-forwarded (ff-only) to the final `dev` closeout
   commit, so both branches are byte-identical (0013). M5 implementation
   remains paused pending owner editorial-panel review.
-- Before this tranche: `dev` `0b63f47`, `main` `0b63f47`.
+- After `d45c8d4`, security dependency update (0048) is implemented on
+  `dev` (owner-approved 2026-12-22): parse5 lock-only 8.0.1→8.1.1 plus
+  entities 9.0.0, and the engine set docutils 0.22.4→0.23.2,
+  myst-parser 5.1.0→5.2.1, markdown-it-py 4.2.0→4.4.0,
+  mdit-py-plugins 0.6.1→0.8.0 across app/prod/build locks; no
+  migration and no new direct package. All three workflows and `main`
+  ff-only promotion are recorded in the brain closeout commit. M5
+  implementation remains paused pending owner editorial-panel review.
+- Before this tranche: `dev` `d45c8d4`, `main` `d45c8d4`.
 - Release promotion is ff-only; never rewrite `main`. Feature work lands
   on `dev` first and must be CI-green before promotion.
 

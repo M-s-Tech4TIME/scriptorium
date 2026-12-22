@@ -1,13 +1,13 @@
 # Operations — install/upgrade (target, Q5/Q6)
 
-Last updated: 2026-12-18 / Ref: decision 0040; M5 approved 0042, implementation paused
+Last updated: 2026-12-22 / Ref: decision 0040; security dependency update 0048; M5 approved 0042, implementation paused
 
 - **Package build:** run `packaging/scripts/fetch-python.sh`,
   `build-app-venv.sh`, `build-venv.sh` and `build-redis.sh` before
   `nfpm package`. They create the bundled Python 3.14.10 runtime, the app
   venv from `backend/requirements.prod.lock` (runtime-only), the isolated
   build venv from `packaging/build-requirements.lock` (Sphinx 9.2.0 /
-  docutils 0.22.4 / MyST 5.1.0 only), and Redis 8.10.2. nfpm installs them
+  docutils 0.23.2 / MyST 5.2.1 only), and Redis 8.10.2. nfpm installs them
   at `/opt/scriptorium/runtime/python-3.14`,
   `/opt/scriptorium/backend/.venv`, `/opt/scriptorium/build-venv` and
   `/opt/scriptorium/redis`. Production sets

@@ -37,8 +37,8 @@ import sphinx
 
 expected = {
     "sphinx": "9.2.0",
-    "docutils": "0.22.4",
-    "myst-parser": "5.1.0",
+    "docutils": "0.23.2",
+    "myst-parser": "5.2.1",
 }
 actual = {
     "sphinx": sphinx.__version__,
