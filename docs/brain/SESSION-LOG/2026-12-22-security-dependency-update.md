@@ -44,6 +44,11 @@ recorded security commit before 0047).
 - Frontend `npm ci`, format:check, lint, typecheck, Vitest, build, and
   high audit pass.
 - `bash scripts/validate-docs.sh` passes.
+- Implementation commit `ee29627` pushed to `dev`; all three workflows
+  green on `ee29627` (lint-type-test `51090304709`, security
+  `51090304612`, packaging `51090304473`); brain closeout committed and
+  `main` fast-forwarded (ff-only) to the final closeout commit; M5
+  remains paused.
 
 ## Next
 

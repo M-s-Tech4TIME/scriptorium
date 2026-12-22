@@ -59,8 +59,10 @@ unchanged.
   ruff format/check and mypy strict (97 source files) pass. Frontend
   `npm ci`, format:check, lint, typecheck, Vitest, production build, and
   high audit pass.
-- Implementation commit on `dev`; CI ×3 closeout and `main` ff-only
-  promotion recorded in the brain closeout commit.
+- Implementation commit `ee29627` pushed to `dev`; all three workflows
+  green on `ee29627` (lint-type-test `51090304709`, security
+  `51090304612`, packaging `51090304473`); brain closeout committed and
+  `main` fast-forwarded (ff-only) to the final closeout commit.
 
 ## Known limits
 

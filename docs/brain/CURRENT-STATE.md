@@ -23,8 +23,10 @@ Last updated: 2026-12-22 / Ref: security dependency update (0048); M5 paused for
   mypy strict (97 files) clean; frontend `npm ci`, format/lint/typecheck,
   Vitest, build, high audit pass; docs validator passes. Decision 0048,
   changelog, technology/operations/history/docs index and brain updated.
-  Implementation commit on `dev`; CI ×3 closeout and `main` ff-only
-  promotion recorded in the brain closeout commit. No migration; no new
+  Implementation commit `ee29627`; all three workflows green on `ee29627`
+  (lint-type-test `51090304709`, security `51090304612`, packaging
+  `51090304473`); brain closeout committed and `main` fast-forwarded
+  (ff-only) to the final `dev` closeout commit. No migration; no new
   direct package; M5 remains paused under 0042.
 
 - **Code-block language selection (0046, 2026-12-21):** owner-approved

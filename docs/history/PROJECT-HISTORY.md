@@ -1,6 +1,6 @@
-# Project history — Scriptorium from bootstrap to 2026-12-21
+# Project history — Scriptorium from bootstrap to 2026-12-22
 
-Last updated: 2026-12-21 / Ref: code-block language selection (0046); M5 paused
+Last updated: 2026-12-22 / Ref: security dependency update (0048); M5 paused
 
 This is the long-form, project-wide record. It complements, and never
 replaces, the numbered decisions, changelogs, and the brain. When this
@@ -59,11 +59,16 @@ import/export validation with fail-loud `422`, a searchable manual-only
 language combobox in published-style `.sd-cb` editor chrome with copy
 button and no live syntax coloring, published-theme label parity, and
 the already-installed `@tiptap/extension-code-block@3.32.1` promoted to a
-direct exact pin. No M5 implementation has started.
+direct exact pin. Prerequisite security dependency update (0048) is also
+implemented: docutils/MyST engine set updated to docutils 0.23.2,
+myst-parser 5.2.1, markdown-it-py 4.4.0, mdit-py-plugins 0.8.0 across
+app/prod/build locks, frontend dev/test lock parse5 8.0.1→8.1.1 with
+entities 9.0.0, build-venv/probe/tests updated, audit gates blocking
+with no suppressions. No M5 implementation has started.
 
 ## 2. Source-of-truth hierarchy
 
-1. `docs/decisions/0001-*.md` … `0046-*.md` — binding owner rulings.
+1. `docs/decisions/0001-*.md` … `0048-*.md` — binding owner rulings.
 2. `docs/brain/DECISIONS-INDEX.md` — one-line index and status.
 3. `docs/changelog/*.md` — what each tranche changed.
 4. `docs/brain/CURRENT-STATE.md` + `HANDOFF.md` — live resume state.
@@ -97,12 +102,13 @@ direct exact pin. No M5 implementation has started.
 | 2026-12-19 | Editorial panel feedback batch 2 | 0044 | `b95c8fb` | Standalone Paragraph button beside icon-only H1–H6 menu, dnd-kit drag/drop + keyboard tree organization, icon-only athenaeum back link, editorial vocabulary; dnd-kit pins; M5 remains paused |
 | 2026-12-20 | Editorial panel feedback batch 3 | 0045 | `278b76d` | Heading→Paragraph→Admonition toolbar; 11-kind callout editing + RST/MyST round-trip + theme CSS parity; import hardening (disabled file insertion/raw, warning-level failure); no new dependency/migration; M5 remains paused |
 | 2026-12-21 | Code-block language selection | 0046 | `192ae17` | Curated 41-language allowlist + Code; source alias/case normalization + `text`→Code; strict canonical/import/export validation/422; searchable manual combobox in mirrored published code chrome with copy, no editor syntax coloring; theme label parity; direct pin of existing `@tiptap/extension-code-block@3.32.1`; no migration; M5 remains paused |
+| 2026-12-22 | Security dependency update | 0048 | `ee29627` | Owner-approved full update: parse5 8.0.1→8.1.1 + entities 9.0.0 lock-only; docutils 0.22.4→0.23.2, myst-parser 5.1.0→5.2.1, markdown-it-py 4.2.0→4.4.0, mdit-py-plugins 0.6.1→0.8.0 across app/prod/build locks; build-venv/probe/test updated; audits blocking with no suppressions; no migration; M5 remains paused |
 
 Every tranche above was committed with docs/brain updates and, from
 Rule 7 onward, verified green in all three CI workflows before the next
 tranche stacked on it.
 
-## 4. Decision ledger (0001–0046)
+## 4. Decision ledger (0001–0048)
 
 | ID | Binding content |
 |---|---|
@@ -152,6 +158,7 @@ tranche stacked on it.
 | 0044 | Editorial panel feedback batch 2: standalone `Paragraph` button beside icon-only `Heading level` H1–H6 menu; dnd-kit drag/drop + explicit keyboard move mode for chapters/folios (subtree protection, three drop zones, root-end, auto-expand, optimistic PATCH with rollback); icon-only `Back to athenaeum` link; Athenaeum/Grimoire/chapter/folio editorial vocabulary and approved copy; dnd-kit pins `6.3.1`/`10.0.0`/`3.2.2`; M5 remains paused under 0042 |
 | 0045 | Editorial panel feedback batch 3: toolbar order Heading level → Paragraph → Admonition; one canonical `admonition` node for 11 published kinds (typed title omitted, generic plain-text title required, headings rejected, empty dropped, nesting allowed); editor insert/convert/remove + generic title validation/read-only titles; published-theme callout CSS parity; RST/MyST round-trip incl. nested/list/quote/code/image/CJK; import disables file insertion/raw, rejects `{eval-rst}`, fails warning-level messages, scopes directives; version-change/collapsible admonitions excluded; no new dependency/migration; M5 remains paused under 0042 |
 | 0046 | Code-block language selection: curated 41-language allowlist + Code with approved labels; source aliases (`py`, `js`, `yml`, …) and `text`→Code normalize on import, `default`/`none` rejected, legacy theme `myst` label kept; canonical `codeBlock.attrs.language` exact allowlist only (absent/null/empty omitted, invalid → `ConversionError`/422); RST/MyST import rejects unknown tokens/extra classes and exporters validate canonical ids; searchable manual-only editor combobox (`Search languages…`, 42 options, Code clears, keyboard/focus/read-only) in published-style `.sd-cb` chrome with copy button and no live editor syntax coloring; theme label parity for all 41; direct exact pin of already-installed `@tiptap/extension-code-block@3.32.1`; no migration; M5 remains paused under 0042 |
+| 0048 | Security dependency update (owner-approved full option): parse5 8.0.1→8.1.1 + entities 9.0.0 lock-only in frontend dev/test; docutils 0.22.4→0.23.2 (CVE-2026-144963/144966), myst-parser 5.1.0→5.2.1, markdown-it-py 4.2.0→4.4.0, mdit-py-plugins 0.6.1→0.8.0 across app/prod/build locks; Sphinx 9.2.0 unchanged; build-venv/probe/test updated; audit gates stay blocking with no suppressions; no migration; M5 remains paused under 0042 |
 
 ## 5. Capability ledger
 
@@ -521,14 +528,17 @@ plus the lockfiles.
   and `main` is fast-forwarded (ff-only) to the final `dev` closeout
   commit, so both branches are byte-identical (0013). M5 implementation
   remains paused pending owner editorial-panel review.
-- After `d45c8d4`, security dependency update (0048) is implemented on
-  `dev` (owner-approved 2026-12-22): parse5 lock-only 8.0.1→8.1.1 plus
-  entities 9.0.0, and the engine set docutils 0.22.4→0.23.2,
-  myst-parser 5.1.0→5.2.1, markdown-it-py 4.2.0→4.4.0,
-  mdit-py-plugins 0.6.1→0.8.0 across app/prod/build locks; no
-  migration and no new direct package. All three workflows and `main`
-  ff-only promotion are recorded in the brain closeout commit. M5
-  implementation remains paused pending owner editorial-panel review.
+- After `d45c8d4`, security dependency update (0048) is implemented in
+  `ee29627` on `dev` (owner-approved 2026-12-22): parse5 lock-only
+  8.0.1→8.1.1 plus entities 9.0.0, and the engine set docutils
+  0.22.4→0.23.2, myst-parser 5.1.0→5.2.1, markdown-it-py 4.2.0→4.4.0,
+  mdit-py-plugins 0.6.1→0.8.0 across app/prod/build locks; no migration
+  and no new direct package. All three workflows are green on `ee29627`
+  (lint-type-test `51090304709`, security `51090304612`, packaging
+  `51090304473`); brain closeout is committed and `main` is
+  fast-forwarded (ff-only) to the final `dev` closeout commit, so both
+  branches are byte-identical (0013). M5 implementation remains paused
+  pending owner editorial-panel review.
 - Before this tranche: `dev` `d45c8d4`, `main` `d45c8d4`.
 - Release promotion is ff-only; never rewrite `main`. Feature work lands
   on `dev` first and must be CI-green before promotion.

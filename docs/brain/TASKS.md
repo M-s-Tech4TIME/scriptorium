@@ -9,9 +9,12 @@ Last updated: 2026-12-22 / Ref: security dependency update (0048); M5 paused
       mdit-py-plugins 0.8.0 across app/prod/build locks); build-venv
       proof/tests/probe updated to 0.23.2; audits clean with no
       suppressions; manual probe and local gates pass. Decision 0048,
-      changelog, docs/brain updated. Implementation commit on `dev`; CI
-      ×3 closeout and `main` ff-only record in brain closeout commit. No
-      migration/new direct package; M5 remains paused under 0042.
+      changelog, docs/brain updated. Implementation commit `ee29627`; all
+      three workflows green on `ee29627` (lint-type-test `51090304709`,
+      security `51090304612`, packaging `51090304473`); brain closeout
+      committed and `main` fast-forwarded (ff-only) to the final `dev`
+      closeout commit. No migration/new direct package; M5 remains paused
+      under 0042.
 - [x] Code-block language selection (0046, 2026-12-21): curated 41-language
       allowlist + Code with approved labels; 15 source aliases, canonical
       case-insensitive source accept, `text`→Code, `default`/`none`

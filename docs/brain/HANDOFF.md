@@ -114,9 +114,11 @@ direct package.
   `2026-12-22-security-dependency-update.md`, session log, compatibility
   matrix, technology/sphinx + conversion + python, operations/install,
   environment-migration, project history, docs index and brain updated.
-- **CI and closeout:** implementation commit on `dev`; CI ×3 verification
-  and `main` ff-only fast-forward recorded in the brain closeout commit
-  after push. M5 remains paused under 0042.
+- **CI and closeout:** implementation commit `ee29627` pushed to `dev`;
+  all three workflows green on `ee29627` (lint-type-test `51090304709`,
+  security `51090304612`, packaging `51090304473`); brain closeout
+  committed and `main` fast-forwarded (ff-only) to the final `dev`
+  closeout commit. M5 remains paused under 0042.
 - **Next:** finish decision 0047 text alignment docs/commit/push/CI/main
   (code + tests complete locally).
 

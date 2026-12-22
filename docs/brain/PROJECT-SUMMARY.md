@@ -180,8 +180,10 @@ Last updated: 2026-12-22 / Ref: security dependency update (0048); code-block la
   set docutils 0.23.2 / myst-parser 5.2.1 / markdown-it-py 4.4.0 /
   mdit-py-plugins 0.8.0 across app/prod/build locks, with build-venv/
   probe/test updates; audits clean with no suppressions; manual probe
-  green. Implementation commit on `dev`; CI ×3 closeout and `main`
-  ff-only promotion recorded in the brain closeout commit. M5
+  green. Implementation commit `ee29627`; all three workflows green on
+  `ee29627` (lint-type-test `51090304709`, security `51090304612`,
+  packaging `51090304473`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. M5
   implementation remains paused under 0042.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;

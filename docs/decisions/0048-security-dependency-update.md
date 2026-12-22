@@ -1,7 +1,6 @@
 # 0048 — Security dependency update (docutils/MyST engine set + parse5)
 
-- **Status:** accepted and implemented (docs and locks in the implementation
-  commit on `dev`; CI closeout recorded in the brain closeout commit)
+- **Status:** accepted and implemented (implementation commit `ee29627`)
 - **Decided:** 2026-12-22 (owner approved the full security update option)
 - **Amends:** 0003 / 0017 (docutils 0.23 gate and manual probe), 0037
   (frozen stack's docutils 0.22.4 exception and MyST 5.1.0 pin), 0046
@@ -85,6 +84,10 @@ and docutils probe, in a separate recorded security commit before 0047).
 - Sphinx stays 9.2.0; Pygments stays 2.21.0; no conversion API or output
   contract changes. The decision 0003/0017 manual probe remains the
   compatibility gate for future docutils pins, now at 0.23.2.
+- Implementation commit `ee29627` pushed to `dev`; all three workflows
+  green on `ee29627` (lint-type-test `51090304709`, security
+  `51090304612`, packaging `51090304473`); brain closeout committed on
+  `dev` and `main` fast-forwarded (ff-only) to the final closeout commit.
 
 ## Known limits
 
