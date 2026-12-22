@@ -36,8 +36,17 @@ update; M5 remains paused under 0042. No migration and no new dependency.
   styles verified scoped alignment.
 - `bash scripts/validate-docs.sh` passes.
 
+- Implementation `b47a107` pushed to `dev`; initial `lint-type-test` run
+  failed only on two test-only issues: the frontend list-item Ctrl+S test
+  did not await TipTap's animation-frame focus restoration (`39c866e`
+  fixes the test), then the DB-gated API alignment fixture used a leading
+  H2 rejected by the RST heading-skip rule (`abf8ef5` uses a valid H1).
+  All three workflows green on `abf8ef5` (lint-type-test `51095719004`,
+  security `51095719122`, packaging `51095719273`); brain closeout
+  committed and `main` fast-forwarded (ff-only) to the final closeout
+  commit; M5 remains paused.
+
 ## Next
 
-- Commit implementation on `dev`, push, verify all three workflows green;
-  close out brain and promote `main` ff-only.
-- M5 remains paused under 0042 pending owner resumption.
+- No further editorial batch is currently approved; M5 remains paused
+  under 0042 pending explicit owner resumption.

@@ -1,8 +1,9 @@
 # 0047 — Text alignment (paragraphs and headings)
 
-- **Status:** accepted and implemented (implementation commit on `dev`;
-  CI closeout and `main` ff-only promotion recorded in the brain closeout
-  commit)
+- **Status:** accepted and implemented (implementation commit `b47a107`
+  plus test-only CI fixes `39c866e` and `abf8ef5` on `dev`; all three
+  workflows green on `abf8ef5`; brain closeout and `main` ff-only
+  promotion recorded in the brain closeout commit)
 - **Decided:** 2026-12-21 (owner ruled in Plan mode)
 - **Scope:** left/center/right/justify alignment for paragraphs and headings
   (including nested blocks) via a local TipTap extension, four icon-only
@@ -163,9 +164,15 @@ a behavior change to documents without document-level titles/subtitles.
 - `bash scripts/validate-docs.sh` passes. No database migration and no new
   dependency; document defaults (no `language`/`textAlign`) unchanged and
   0034 theme fallback preserved.
-- Implementation commit on `dev`; CI closeout and `main` ff-only
-  promotion recorded in the brain closeout commit. M5 remains paused under
-  0042.
+- Implementation `b47a107`, with test-only CI fixes `39c866e` (frontend
+  list-item Ctrl+S test awaits TipTap's animation-frame focus restore
+  before sending the shortcut) and `abf8ef5` (DB-gated API fixture uses a
+  valid top-level H1 instead of a leading H2 rejected by the RST
+  fail-loud heading-skip rule), all on `dev`. All three workflows green
+  on `abf8ef5` (lint-type-test `51095719004`, security `51095719122`,
+  packaging `51095719273`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. M5 remains
+  paused under 0042.
 
 ## Known limits / next
 

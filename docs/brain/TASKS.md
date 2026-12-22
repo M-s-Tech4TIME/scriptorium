@@ -25,8 +25,11 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); M5 paused
       focus/nested blocks/Ctrl+S/RST+MyST previews/imports/invalid-class
       422/reload; published artifact computed styles verified scoped
       alignment; docs validator passes. No migration/new package; M5
-      remains paused under 0042. Implementation commit on `dev`; CI
-      closeout and `main` ff-only record in brain closeout commit.
+      remains paused under 0042. Implementation `b47a107` plus test-only CI
+      fixes `39c866e` and `abf8ef5`; all three workflows green on
+      `abf8ef5` (lint-type-test `51095719004`, security `51095719122`,
+      packaging `51095719273`); brain closeout committed and `main`
+      fast-forwarded (ff-only) to the final `dev` closeout commit.
 - [x] Security dependency update (0048, 2026-12-22): owner-approved full
       parse5 lock bump (8.0.1→8.1.1, entities 9.0.0) and engine set
       update (docutils 0.23.2, myst-parser 5.2.1, markdown-it-py 4.4.0,
@@ -174,8 +177,8 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); M5 paused
 
 ## Todo (next phases)
 - [ ] No further editorial feedback batch is currently approved (batches
-      1–3 and 0046–0048 implemented); await owner direction. Keep M5
-      paused until the owner explicitly resumes it.
+      0043–0047 and security update 0048 implemented); await owner
+      direction. Keep M5 paused until the owner explicitly resumes it.
 - [ ] M5 implementation (approved 0042; paused pending editorial-panel
       review): signed package pipeline + hardening + admin guide per
       `docs/roadmap/m5-packaging-plan.md`.

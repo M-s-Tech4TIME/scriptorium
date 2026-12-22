@@ -107,7 +107,7 @@ and scoped published/editor CSS. No M5 implementation has started.
 | 2026-12-19 | Editorial panel feedback batch 2 | 0044 | `b95c8fb` | Standalone Paragraph button beside icon-only H1–H6 menu, dnd-kit drag/drop + keyboard tree organization, icon-only athenaeum back link, editorial vocabulary; dnd-kit pins; M5 remains paused |
 | 2026-12-20 | Editorial panel feedback batch 3 | 0045 | `278b76d` | Heading→Paragraph→Admonition toolbar; 11-kind callout editing + RST/MyST round-trip + theme CSS parity; import hardening (disabled file insertion/raw, warning-level failure); no new dependency/migration; M5 remains paused |
 | 2026-12-21 | Code-block language selection | 0046 | `192ae17` | Curated 41-language allowlist + Code; source alias/case normalization + `text`→Code; strict canonical/import/export validation/422; searchable manual combobox in mirrored published code chrome with copy, no editor syntax coloring; theme label parity; direct pin of existing `@tiptap/extension-code-block@3.32.1`; no migration; M5 remains paused |
-| 2026-12-22 | Text alignment | 0047 | 0047 commit on `dev` | Paragraph/heading alignment incl. nested blocks via four icon-only toolbar buttons (`Left align`, `Center align`, `Right align`, `Justify`) with `aria-pressed`; canonical `textAlign` `left|center|right|justify` with `left` omitted and fail-loud 422; RST/MyST `rst-class` round-trip; `sd-align-left` normalizes, conflicting/unknown paragraph/heading classes fail loudly; scoped published/editor CSS; local TipTap extension, no migration/new dependency; importer heading-level fix disclosed; M5 remains paused |
+| 2026-12-22 | Text alignment | 0047 | `b47a107`, `39c866e`, `abf8ef5` | Paragraph/heading alignment incl. nested blocks via four icon-only toolbar buttons (`Left align`, `Center align`, `Right align`, `Justify`) with `aria-pressed`; canonical `textAlign` `left|center|right|justify` with `left` omitted and fail-loud 422; RST/MyST `rst-class` round-trip; `sd-align-left` normalizes, conflicting/unknown paragraph/heading classes fail loudly; scoped published/editor CSS; local TipTap extension, no migration/new dependency; importer heading-level fix disclosed; M5 remains paused |
 | 2026-12-22 | Security dependency update | 0048 | `ee29627` | Owner-approved full update: parse5 8.0.1→8.1.1 + entities 9.0.0 lock-only; docutils 0.22.4→0.23.2, myst-parser 5.1.0→5.2.1, markdown-it-py 4.2.0→4.4.0, mdit-py-plugins 0.6.1→0.8.0 across app/prod/build locks; build-venv/probe/test updated; audits blocking with no suppressions; no migration; M5 remains paused |
 
 Every tranche above was committed with docs/brain updates and, from
@@ -553,7 +553,8 @@ plus the lockfiles.
   fast-forwarded (ff-only) to the final `dev` closeout commit, so both
   branches are byte-identical (0013). M5 implementation remains paused
   pending owner editorial-panel review.
-- After `b3073df`, text alignment (0047) is implemented on `dev`:
+- After `b3073df`, text alignment (0047) is implemented in `b47a107`
+  (plus test-only CI fixes `39c866e`, `abf8ef5`) on `dev`:
   paragraph/heading alignment including nested blocks through four
   icon-only toolbar buttons; canonical `textAlign` with `left` omitted
   and fail-loud `ConversionError`/`422`; RST `.. rst-class:: sd-align-*`
@@ -561,10 +562,16 @@ plus the lockfiles.
   to default; conflicting/unknown paragraph/heading classes fail loudly;
   scoped published/editor CSS so section heading classes align only the
   heading child; disclosed heading-level importer fix beneath document
-  title/subtitle. No migration and no new dependency. Implementation
-  commit on `dev`; CI closeout and `main` ff-only promotion recorded in
-  the brain closeout commit. M5 implementation remains paused pending
-  owner editorial-panel review.
+  title/subtitle. No migration and no new dependency. The initial
+  implementation commit's CI exposed only two test-only issues (a
+  frontend focus-restore wait before Ctrl+S and a DB-gated API fixture
+  leading H2 rejected by the RST heading-skip rule), fixed without
+  product changes. All three workflows are green on `abf8ef5`
+  (lint-type-test `51095719004`, security `51095719122`, packaging
+  `51095719273`); brain closeout is committed and `main` is
+  fast-forwarded (ff-only) to the final `dev` closeout commit, so both
+  branches are byte-identical (0013). M5 implementation remains paused
+  pending owner editorial-panel review.
 - Before this tranche: `dev` `b3073df`, `main` `b3073df`.
 - Release promotion is ff-only; never rewrite `main`. Feature work lands
   on `dev` first and must be CI-green before promotion.

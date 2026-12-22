@@ -137,9 +137,12 @@ Owner-approved editorial batch implemented while M5 remains paused under
   sphinx + tiptap + frontend, architecture/api, security/threat-model,
   structure/layout, onboarding/codebase-map, roadmap/phases, vision,
   history, docs index and brain updated.
-- **CI and closeout:** implementation commit on `dev`; CI ×3 verification
-  and `main` ff-only fast-forward recorded in the brain closeout commit
-  after push. M5 remains paused under 0042.
+- **CI and closeout:** implementation `b47a107` plus test-only CI fixes
+  `39c866e` and `abf8ef5` pushed to `dev`; all three workflows green on
+  `abf8ef5` (lint-type-test `51095719004`, security `51095719122`,
+  packaging `51095719273`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. M5
+  remains paused under 0042.
 - **Next:** no further editorial batch is currently approved; M5
   implementation remains paused under 0042 pending explicit owner
   resumption.
@@ -887,9 +890,10 @@ sphinx.md + changelogs + brain synced. The entire C3.5 stack (0029–
 approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
 
 ## Next steps (in order)
-1. **Editorial-panel review:** continue implementing the owner's
-   incremental feedback batches (batches 1–3 = 0043–0045; M5 remains
-   paused until the owner explicitly resumes it).
+1. **Editorial-panel review:** all owner-approved editorial batches
+   through 0047 plus security update 0048 are implemented and closed out;
+   no further batch is currently approved. M5 remains paused until the
+   owner explicitly resumes it.
 2. **M5 (when resumed):** signed package pipeline (lintian/rpmlint,
    SBOM/provenance, clean-install matrix) and fold the first-run/TLS
    runbooks into the admin guide per 0042 + `docs/roadmap/m5-packaging-plan.md`.
@@ -944,6 +948,18 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
   from there. Import disables file insertion/raw, rejects `{eval-rst}`,
   fails on docutils `level >= 2`, and scopes directive registry
   overrides. Version-change/collapsible admonitions are excluded.
+- **Text alignment (0047):** canonical `textAlign` only on
+  `paragraph`/`heading` (`left|center|right|justify`, `left` omitted);
+  exporters recursively validate the raw tree. RST/MyST use `rst-class`
+  alignment directives (`sd-align-*`) only — MyST fenced `{rst-class}`,
+  never `{class}`; left is never emitted; import normalizes
+  `sd-align-left` to default, fails loudly on conflicting/unknown
+  paragraph/heading classes, and maps section/document/subtitle heading
+  container classes to the heading child only. Published CSS uses
+  heading-child-only `section.sd-align-* > :is(h1..h6)`; editor CSS
+  mirrors `.tiptap .sd-align-*`. TipTap `focus()` restores focus on the
+  next animation frame, so tests must await editor focus before keyboard
+  shortcuts.
 - **Page aliases (0041):** alias paths are docnames with at least two
   slug segments (`[a-z0-9-]+`); only a leaf `index` becomes `index-p`
   while ancestor `index` stays raw, and the grimoire master is

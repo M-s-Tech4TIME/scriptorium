@@ -79,9 +79,15 @@ database migration, no new dependency, no M5 implementation.
   loudly `422`), save/reload persistence. Published themed artifact served
   locally: computed styles confirm paragraph/heading/blockquote/list
   alignment while section body remains `start`.
-- Implementation commit on `dev`; CI closeout and `main` ff-only
-  promotion recorded in the brain closeout commit. M5 remains
-  paused under 0042.
+- CI closeout: initial `b47a107` failed `lint-type-test` only on two
+  test-only issues — frontend list-item Ctrl+S test raced TipTap's
+  animation-frame focus restore (`39c866e` waits for editor focus), and
+  the DB-gated API fixture used a leading H2 rejected by the RST
+  fail-loud heading-skip rule (`abf8ef5` uses a valid H1). All three
+  workflows green on `abf8ef5` (lint-type-test `51095719004`, security
+  `51095719122`, packaging `51095719273`); brain closeout committed and
+  `main` fast-forwarded (ff-only) to the final `dev` closeout commit. M5
+  remains paused under 0042.
 
 ## Known limits / next
 

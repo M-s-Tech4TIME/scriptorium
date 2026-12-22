@@ -200,9 +200,13 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency updat
   normalizes, conflicting/unknown paragraph/heading classes fail loudly;
   scoped published/editor CSS; local TipTap extension, no migration/new
   dependency; disclosed importer heading-level fix. Backend targeted 216
-  passed/5 skipped, frontend 11 files/99 tests. Implementation commit on
-  `dev`; CI closeout and `main` ff-only promotion recorded in the brain
-  closeout commit. M5 implementation remains paused under 0042.
+  passed/5 skipped, frontend 11 files/99 tests. Implementation `b47a107`
+  plus test-only CI fixes `39c866e` (wait for TipTap focus restore) and
+  `abf8ef5` (valid H1 in API fixture); all three workflows green on
+  `abf8ef5` (lint-type-test `51095719004`, security `51095719122`,
+  packaging `51095719273`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. M5
+  implementation remains paused under 0042.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere
