@@ -4,13 +4,15 @@ Covers three directions per the probe-verified parser facts:
 
 1. Export/import round trip of the approved node set (Q-M2-1=A), asserting
    JSON equality AND source idempotency across both writers.
-2. Fail-loud cases — constructs docutils 0.22.4 cannot represent exactly
+2. Fail-loud cases — constructs docutils 0.23.2 cannot represent exactly
    (no inline nesting; edge-space-inline-markup rules) raise ConversionError.
 3. Source-side imports (RST/MyST) — including the docutils title/subtitle
    collapse, CJK heading width, and fail-loud unknown roles/tables/images.
 """
 
 from __future__ import annotations
+
+import re
 
 import pytest
 from pygments.lexers import get_lexer_by_name
@@ -60,6 +62,12 @@ def adm(kind: str, *content: Node, title: str | None = None) -> Node:
     return {"type": "admonition", "attrs": attrs, "content": list(content)}
 
 
+def aligned(node: Node, text_align: str) -> Node:
+    attrs = dict(node.get("attrs") or {})
+    attrs["textAlign"] = text_align
+    return {**node, "attrs": attrs}
+
+
 ADMONITION_KINDS = (
     "note",
     "seealso",
@@ -106,6 +114,83 @@ ROUNDTRIP_CORPUS: list[tuple[str, Node, tuple[str, ...]]] = [
             {"type": "heading", "attrs": {"level": 2}, "content": [t("H two")]},
             p(t("deeper body")),
             {"type": "heading", "attrs": {"level": 1}, "content": [t("H back")]},
+        ),
+        BOTH,
+    ),
+    (
+        "text-align-paragraphs-headings",
+        doc(
+            aligned(
+                {"type": "heading", "attrs": {"level": 1}, "content": [t("Top")]},
+                "center",
+            ),
+            p(t("default body")),
+            aligned(
+                {
+                    "type": "heading",
+                    "attrs": {"level": 2},
+                    "content": [t("Section")],
+                },
+                "right",
+            ),
+            aligned(p(t("center para")), "center"),
+            p(t("right body")),
+            aligned(
+                {
+                    "type": "heading",
+                    "attrs": {"level": 2},
+                    "content": [t("Back")],
+                },
+                "justify",
+            ),
+            p(t("trailing")),
+        ),
+        BOTH,
+    ),
+    (
+        "text-align-single-top-heading",
+        doc(
+            aligned(
+                {"type": "heading", "attrs": {"level": 1}, "content": [t("Only")]},
+                "right",
+            ),
+            p(t("body")),
+        ),
+        BOTH,
+    ),
+    (
+        "text-align-subtitle",
+        doc(
+            {"type": "heading", "attrs": {"level": 1}, "content": [t("Top")]},
+            aligned(
+                {"type": "heading", "attrs": {"level": 2}, "content": [t("Sub")]},
+                "center",
+            ),
+            p(t("body")),
+        ),
+        BOTH,
+    ),
+    (
+        "text-align-nested-blocks",
+        doc(
+            aligned(p(t("first line"), hb(), t("second line")), "center"),
+            {
+                "type": "bulletList",
+                "content": [
+                    {
+                        "type": "listItem",
+                        "content": [
+                            aligned(p(t("list center")), "center"),
+                            p(t("list default")),
+                        ],
+                    }
+                ],
+            },
+            adm("note", aligned(p(t("admonition right")), "right")),
+            {
+                "type": "blockquote",
+                "content": [aligned(p(t("quote justify")), "justify")],
+            },
         ),
         BOTH,
     ),
@@ -553,6 +638,72 @@ FAIL_LOUD_IMPORT: list[tuple[str, str, str]] = [
         ".. class:: foo\n\n::\n\n    x = 1\n",
         "Unsupported code block classes",
     ),
+    # Text alignment classes: unknown/conflicting classes on paragraphs and
+    # headings (including section/document/subtitle containers) fail loudly
+    # (0047).
+    ("rst-align-unknown-para", ".. rst-class:: foo\n\npara\n", "Unsupported classes"),
+    (
+        "myst-align-unknown-para",
+        "```{rst-class} foo\n```\n\npara\n",
+        "Unsupported classes",
+    ),
+    (
+        "rst-align-unknown-document-heading",
+        ".. rst-class:: foo\n\nTitle\n=====\n",
+        "Unsupported classes",
+    ),
+    (
+        "myst-align-unknown-document-heading",
+        "```{class} foo\n```\n\n# Title\n",
+        "Unsupported classes",
+    ),
+    (
+        "rst-align-unknown-subtitle",
+        "Top\n===\n\n.. rst-class:: foo\n\nSub\n---\n\nBody.\n",
+        "Unsupported classes",
+    ),
+    (
+        "myst-align-unknown-subtitle",
+        "# Top\n\n```{rst-class} foo\n```\n\n## Sub\n\nBody.\n",
+        "Unsupported classes",
+    ),
+    (
+        "rst-align-unknown-section-heading",
+        "Top\n===\n\nBody.\n\n.. rst-class:: foo\n\nSec\n---\n\nSub body.\n",
+        "Unsupported classes",
+    ),
+    (
+        "myst-align-unknown-section-heading",
+        "# Top\n\nBody.\n\n```{rst-class} foo\n```\n\n## Sec\n\nSub body.\n",
+        "Unsupported classes",
+    ),
+    (
+        "rst-align-conflict-para",
+        ".. rst-class:: sd-align-center sd-align-right\n\npara\n",
+        "Conflicting alignment classes",
+    ),
+    (
+        "myst-align-conflict-para",
+        "```{rst-class} sd-align-center sd-align-right\n```\n\npara\n",
+        "Conflicting alignment classes",
+    ),
+    (
+        "rst-align-conflict-heading",
+        (
+            "Top\n===\n\nBody.\n\n.. rst-class:: sd-align-center sd-align-right\n\n"
+            "Sec\n---\n\nSub body.\n"
+        ),
+        "Conflicting alignment classes",
+    ),
+    (
+        "myst-align-conflict-heading",
+        (
+            "# Top\n\nBody.\n\n"
+            "```{rst-class} sd-align-center sd-align-right\n```\n\n"
+            "## Sec\n\nSub body.\n"
+        ),
+        "Conflicting alignment classes",
+    ),
 ]
 
 
@@ -728,6 +879,44 @@ CANON_INVALID: list[tuple[str, Node, str]] = [
         },
         "must be a string",
     ),
+    (
+        "align-invalid-value",
+        aligned(p(t("x")), "middle"),
+        "Unsupported textAlign",
+    ),
+    (
+        "align-uppercase-value",
+        aligned(p(t("x")), "Center"),
+        "Unsupported textAlign",
+    ),
+    (
+        "align-empty-value",
+        aligned(p(t("x")), ""),
+        "Unsupported textAlign",
+    ),
+    (
+        "align-nonstring-value",
+        aligned(p(t("x")), 3),  # type: ignore[arg-type]
+        "textAlign must be a string",
+    ),
+    (
+        "align-wrong-node-codeblock",
+        {
+            "type": "codeBlock",
+            "attrs": {"language": "python", "textAlign": "center"},
+            "content": [t("x = 1")],
+        },
+        "only supported on paragraph and heading",
+    ),
+    (
+        "align-wrong-node-blockquote",
+        {
+            "type": "blockquote",
+            "attrs": {"textAlign": "center"},
+            "content": [p(t("x"))],
+        },
+        "only supported on paragraph and heading",
+    ),
 ]
 
 
@@ -748,6 +937,196 @@ def test_canon_doc_omits_empty_code_language(attrs: dict[str, object] | None) ->
         "type": "codeBlock",
         "content": [t("x = 1")],
     }
+
+
+@pytest.mark.parametrize(
+    "attrs", [None, {}, {"textAlign": None}, {"textAlign": "left"}]
+)
+def test_canon_doc_omits_default_text_align(attrs: dict[str, object] | None) -> None:
+    nodes: list[Node] = [
+        {"type": "paragraph", "content": [t("x")]},
+        {"type": "heading", "attrs": {"level": 2}, "content": [t("x")]},
+    ]
+    for node in nodes:
+        current: Node = dict(node)
+        if attrs is not None:
+            current["attrs"] = {**(current.get("attrs") or {}), **attrs}
+        expected = {k: v for k, v in current.items() if k != "attrs"}
+        if current["type"] == "heading":
+            expected["attrs"] = {"level": 2}
+        assert canon_doc(doc(current))["content"][0] == expected
+
+
+def test_canon_doc_rejects_text_align_on_doc_and_nested_nodes() -> None:
+    with pytest.raises(ConversionError, match="only supported on paragraph"):
+        canon_doc(
+            {"type": "doc", "attrs": {"textAlign": "center"}, "content": [p(t("x"))]}
+        )
+    nested = doc(
+        {
+            "type": "bulletList",
+            "content": [
+                {
+                    "type": "listItem",
+                    "attrs": {"textAlign": "center"},
+                    "content": [p(t("x"))],
+                }
+            ],
+        }
+    )
+    with pytest.raises(ConversionError, match="only supported on paragraph"):
+        canon_doc(nested)
+    # Wrong-node rejection applies even to null/left values.
+    with pytest.raises(ConversionError, match="only supported on paragraph"):
+        canon_doc(
+            doc(
+                {
+                    "type": "blockquote",
+                    "attrs": {"textAlign": "left"},
+                    "content": [p(t("x"))],
+                }
+            )
+        )
+
+
+@pytest.mark.parametrize("fmt", BOTH)
+def test_export_rejects_invalid_text_align(fmt: str) -> None:
+    writer = export_rst if fmt == "rst" else export_myst
+    for value in ("Center", "middle", "", 3):
+        raw = doc(aligned(p(t("x")), value))  # type: ignore[arg-type]
+        with pytest.raises(ConversionError, match="textAlign"):
+            writer(raw)
+    for raw in (
+        {"type": "doc", "attrs": {"textAlign": "center"}, "content": [p(t("x"))]},
+        doc(
+            {
+                "type": "blockquote",
+                "attrs": {"textAlign": "center"},
+                "content": [p(t("x"))],
+            }
+        ),
+        doc(
+            {
+                "type": "bulletList",
+                "content": [
+                    {
+                        "type": "listItem",
+                        "attrs": {"textAlign": "center"},
+                        "content": [p(t("x"))],
+                    }
+                ],
+            }
+        ),
+    ):
+        with pytest.raises(ConversionError, match="only supported on paragraph"):
+            writer(raw)
+
+
+def test_text_align_export_directive_forms_and_indentation() -> None:
+    aligned_doc = canon_doc(
+        doc(
+            aligned(p(t("center para")), "center"),
+            aligned(
+                {
+                    "type": "heading",
+                    "attrs": {"level": 1},
+                    "content": [t("Right title")],
+                },
+                "right",
+            ),
+            adm("note", aligned(p(t("admonition justify")), "justify")),
+        )
+    )
+    rst = export_rst(aligned_doc)
+    assert ".. rst-class:: sd-align-center\n\ncenter para" in rst
+    assert re.search(r"\.\. rst-class:: sd-align-right\n\n=+\nRight title\n=+", rst)
+    assert "   .. rst-class:: sd-align-justify\n\n   admonition justify" in rst
+
+    myst = export_myst(aligned_doc)
+    assert "```{rst-class} sd-align-center\n```\n\ncenter para" in myst
+    assert "```{rst-class} sd-align-right\n```\n\n# Right title" in myst
+    assert "```{rst-class} sd-align-justify\n```\n\nadmonition justify" in myst
+    assert "{class}" not in myst
+    assert "{rst-class}" in myst
+
+
+def test_import_heading_levels_under_document_title_and_subtitle() -> None:
+    for fmt, sources in (
+        (
+            "rst",
+            (
+                "Top\n===\n\nbody\n\nSec\n---\n\nsub\n\nDeep\n~~~~~\n\ndeep\n",
+                "Top\n===\n\nSub\n---\n\nbody\n\nSec\n~~~~~\n\nmore\n",
+            ),
+        ),
+        (
+            "myst",
+            (
+                "# Top\n\nbody\n\n## Sec\n\nsub\n\n### Deep\n\ndeep\n",
+                "# Top\n\n## Sub\n\nbody\n\n### Sec\n\nmore\n",
+            ),
+        ),
+    ):
+        for source in sources:
+            got = import_document(source, fmt)
+            levels = [
+                block["attrs"]["level"]
+                for block in got["content"]
+                if block["type"] == "heading"
+            ]
+            assert levels == [1, 2, 3], f"{fmt}: {levels}"
+
+
+def test_text_align_source_left_normalizes_and_unknown_unrelated_classes_kept() -> None:
+    # sd-align-left normalizes to default/no attribute in both formats and
+    # for both paragraphs and headings (including container classes).
+    rst_para = import_document(".. rst-class:: sd-align-left\n\npara\n", "rst")
+    assert rst_para["content"][0] == p(t("para"))
+    myst_para = import_document("```{rst-class} sd-align-left\n```\n\npara\n", "myst")
+    assert myst_para["content"][0] == p(t("para"))
+    rst_heading = import_document(
+        "Top\n===\n\n.. rst-class:: sd-align-left\n\nSec\n---\n\nbody\n", "rst"
+    )
+    assert rst_heading["content"][0]["attrs"] == {"level": 1}
+    assert rst_heading["content"][1]["attrs"] == {"level": 2}
+    myst_heading = import_document(
+        "# Top\n\n```{rst-class} sd-align-left\n```\n\n## Sec\n\nbody\n", "myst"
+    )
+    assert myst_heading["content"][0]["attrs"] == {"level": 1}
+    assert myst_heading["content"][1]["attrs"] == {"level": 2}
+
+    # Unrelated node types keep their existing import behavior: unknown
+    # classes on lists are ignored, not treated as paragraph/heading errors.
+    rst_list = import_document(".. class:: foo\n\n- item\n", "rst")
+    assert rst_list["content"][0]["type"] == "bulletList"
+    assert rst_list["content"][0]["content"][0]["content"][0] == p(t("item"))
+    myst_quote = import_document("```{class} foo\n```\n\n> quoted\n", "myst")
+    assert myst_quote["content"][0]["type"] == "blockquote"
+    assert myst_quote["content"][0]["content"][0] == p(t("quoted"))
+
+
+def test_text_align_section_class_maps_to_heading_only() -> None:
+    for fmt, source in (
+        (
+            "rst",
+            (
+                "Top\n===\n\nBody.\n\n"
+                ".. rst-class:: sd-align-center\n\nSec\n---\n\nSub body.\n"
+            ),
+        ),
+        (
+            "myst",
+            (
+                "# Top\n\nBody.\n\n"
+                "```{rst-class} sd-align-center\n```\n\n## Sec\n\nSub body.\n"
+            ),
+        ),
+    ):
+        got = import_document(source, fmt)
+        assert got["content"][0]["attrs"] == {"level": 1}
+        assert got["content"][1] == p(t("Body."))
+        assert got["content"][2]["attrs"] == {"level": 2, "textAlign": "center"}
+        assert got["content"][3] == p(t("Sub body."))
 
 
 def test_canonical_language_ids_are_pygments_lexers() -> None:
@@ -863,7 +1242,7 @@ def test_import_myst_adjacent_h2_is_subtitle() -> None:
 
 
 def test_import_rst_nested_markup_stays_literal() -> None:
-    # docutils 0.22.4 parses nothing inside strong — the JSON mirrors that.
+    # docutils 0.23.2 parses nothing inside strong — the JSON mirrors that.
     got = import_document("**a *b* c**\n", "rst")
     [para] = got["content"]
     assert para["type"] == "paragraph"

@@ -1,14 +1,14 @@
 # PROJECT-SUMMARY (brain map, not a copy)
 
-Last updated: 2026-12-22 / Ref: security dependency update (0048); code-block language selection (0046); M5 paused
+Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency update (0048); M5 paused
 
 - **What:** Scriptorium — self-hosted docs platform. Browser WYSIWYG (TipTap) → valid
   Sphinx source (RST default, MyST opt-in) → sandboxed background build → served HTML.
 - **Vision:** `docs/vision.md` records the owner's Microsoft Word-native
   authoring vision with Sphinx as the engine, the editor → canonical TipTap
   JSON → RST/MyST → Sphinx `-W` → published-site translation contract,
-  capabilities through 0046, and the approved next batch (text alignment)
-  while M5 remains paused.
+  capabilities through 0047, and all owner-approved editorial batches
+  implemented while M5 remains paused.
 - **Stack (frozen, Rule 5; 0037/0040):** Python 3.14.10 bundled (PBS 20261026),
   FastAPI 0.162.0, SQLA 2.1.6, Alembic 1.20.1, asyncpg 0.32.0, Celery 5.6.3 +
   redis-py 6.4.0 + bundled Redis 8.10.2, PG 18.6 exclusive, Node 26.13.0 LTS,
@@ -39,8 +39,17 @@ Last updated: 2026-12-22 / Ref: security dependency update (0048); code-block la
   loudly with `ConversionError`/`422`); RST/MyST import rejects unknown
   tokens/extra classes; exporters re-validate; published Pygments
   highlighting and theme labels stay in parity (legacy `myst` label kept);
-  no detection endpoint. See `docs/technology/conversion.md` + 0017/0045/
-  0046.
+  no detection endpoint. Text alignment (0047): `textAlign` on
+  paragraph/heading only (`left|center|right|justify`, `left` omitted);
+  invalid values/other node types fail loudly with `ConversionError`/422;
+  exporters recursively validate; RST `.. rst-class:: sd-align-*` and
+  MyST fenced `{rst-class}` round-trip; `sd-align-left` normalizes;
+  conflicting/unknown paragraph/heading classes fail loudly; heading
+  classes on section/document/subtitle containers attach heading-only;
+  published/editor CSS scopes section heading classes to heading child;
+  importer section-depth fix restores heading levels beneath document
+  title/subtitle. See `docs/technology/conversion.md` + 0017/0045/0046/
+  0047.
 - **M4 status (as of this sync):** M3 C1–C6 complete, green ×3
   (0021–0025 landed). **M4-C1 + C2 + C3 + C3.5 complete:** 0026
   per-Athenaeum numbered builds, `sourcegen.py` deterministic staging,
@@ -183,8 +192,17 @@ Last updated: 2026-12-22 / Ref: security dependency update (0048); code-block la
   green. Implementation commit `ee29627`; all three workflows green on
   `ee29627` (lint-type-test `51090304709`, security `51090304612`,
   packaging `51090304473`); brain closeout committed and `main`
-  fast-forwarded (ff-only) to the final `dev` closeout commit. M5
-  implementation remains paused under 0042.
+  fast-forwarded (ff-only) to the final `dev` closeout commit. Text
+  alignment (0047, 2026-12-22) is implemented: paragraph/heading alignment
+  including nested blocks through four icon-only toolbar buttons with
+  `aria-pressed`; canonical `textAlign` with `left` omitted and fail-loud
+  `ConversionError`/422; RST/MyST `rst-class` round-trips; `sd-align-left`
+  normalizes, conflicting/unknown paragraph/heading classes fail loudly;
+  scoped published/editor CSS; local TipTap extension, no migration/new
+  dependency; disclosed importer heading-level fix. Backend targeted 216
+  passed/5 skipped, frontend 11 files/99 tests. Implementation commit on
+  `dev`; CI closeout and `main` ff-only promotion recorded in the brain
+  closeout commit. M5 implementation remains paused under 0042.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere

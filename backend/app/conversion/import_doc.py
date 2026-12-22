@@ -33,7 +33,15 @@ from myst_parser.parsers.mdit import create_md_parser
 from myst_parser.warnings_ import MystWarnings, create_warning
 
 from .languages import LanguageError, source_language
-from .tiptap import ConversionError, Mark, Node, canon_doc, new_node, new_text
+from .tiptap import (
+    ConversionError,
+    Mark,
+    Node,
+    canon_doc,
+    new_node,
+    new_text,
+    text_align_from_classes,
+)
 
 
 class _SeeAlsoNode(nodes.Admonition, nodes.Element):  # type: ignore[misc]
@@ -264,6 +272,20 @@ def _code_language(block: DocutilsNode) -> str | None:
         raise ConversionError(str(exc)) from exc
 
 
+def _node_classes(*nodes: DocutilsNode | None) -> list[object]:
+    classes: list[object] = []
+    for node in nodes:
+        if node is None:
+            continue
+        classes.extend(node.get("classes") or [])
+    return classes
+
+
+def _alignment_attrs(classes: list[object], *, context: str) -> dict[str, Any]:
+    align = text_align_from_classes(classes, context=context)
+    return {"textAlign": align} if align else {}
+
+
 def _collect_runs(parent: DocutilsNode, marks: tuple[Mark, ...]) -> list[_RUN]:
     """Flatten an inline tree into (text, mark-names, href) runs.
 
@@ -421,20 +443,26 @@ class _Importer:
         if isinstance(child, nodes.title):
             # Single-section doctrees place the title directly under the
             # document (no section wrapper) — emit it as a level-1 heading.
+            attrs: dict[str, Any] = {"level": 1}
+            attrs.update(
+                _alignment_attrs(_node_classes(child.parent, child), context="heading")
+            )
             return [
                 new_node(
                     "heading",
-                    attrs={"level": 1},
+                    attrs=attrs,
                     content=self._inline(child),
                 )
             ]
         if isinstance(child, nodes.subtitle):
             # docutils docinfo convention: an h2 immediately following the
             # h1 title (with no intervening body) becomes the subtitle.
+            attrs = {"level": 2}
+            attrs.update(_alignment_attrs(_node_classes(child), context="heading"))
             return [
                 new_node(
                     "heading",
-                    attrs={"level": 2},
+                    attrs=attrs,
                     content=self._inline(child),
                 )
             ]
@@ -467,13 +495,28 @@ class _Importer:
         while isinstance(ancestor, nodes.section):
             depth += 1
             ancestor = ancestor.parent
+        # Docutils promotes a lone top-level heading to the document
+        # title (and an adjacent second-level heading to a subtitle)
+        # instead of wrapping it in a section. Sections beneath a
+        # document title/subtitle start one level deeper for each of
+        # those document-level headings (0047: heading alignment must
+        # round-trip with intact levels).
+        if isinstance(ancestor, nodes.document):
+            if any(isinstance(c, nodes.title) for c in ancestor.children):
+                depth += 1
+            if any(isinstance(c, nodes.subtitle) for c in ancestor.children):
+                depth += 1
         for child in section.children:
             if isinstance(child, nodes.title):
                 level = min(depth, 6)
+                attrs: dict[str, Any] = {"level": level}
+                attrs.update(
+                    _alignment_attrs(_node_classes(section, child), context="heading")
+                )
                 out.append(
                     new_node(
                         "heading",
-                        attrs={"level": level},
+                        attrs=attrs,
                         content=self._inline(child),
                     )
                 )
@@ -563,7 +606,8 @@ class _Importer:
         return new_node("image", attrs=attrs)
 
     def _paragraph(self, para: DocutilsNode) -> Node:
-        return new_node("paragraph", content=self._inline(para))
+        attrs = _alignment_attrs(_node_classes(para), context="paragraph")
+        return new_node("paragraph", attrs=attrs, content=self._inline(para))
 
     def _code_block(self, block: DocutilsNode) -> Node:
         lang = _code_language(block)
@@ -587,7 +631,8 @@ class _Importer:
             if idx:
                 content.append(new_node("hardBreak"))
             content.extend(self._inline(line))
-        return new_node("paragraph", content=content)
+        attrs = _alignment_attrs(_node_classes(block), context="paragraph")
+        return new_node("paragraph", attrs=attrs, content=content)
 
 
 def import_document(text: str, source_format: str) -> dict[str, Any]:

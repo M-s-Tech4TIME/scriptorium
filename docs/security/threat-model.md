@@ -1,6 +1,6 @@
 # Threat model (initial, Q22 / §10)
 
-Last updated: 2026-12-21 / Ref: code-block language selection (0046)
+Last updated: 2026-12-22 / Ref: text alignment (0047)
 
 ## Primary risk: untrusted content → Sphinx code exec
 - Generated-only `conf.py`; extension allowlist (any addition = Rule 4 + record).
@@ -171,6 +171,18 @@ Last updated: 2026-12-21 / Ref: code-block language selection (0046)
   approved aliases/case and `text`→Code and rejects unknown tokens, extra
   classes, or non-`code` leading classes; exporters re-validate canonical
   values. There is no language-detection endpoint or heuristic guessing.
+- **Text-alignment boundary (0047):** canonical `textAlign` is accepted
+  only on `paragraph` and `heading` with exact values
+  `left|center|right|justify`; absent, `null`, and `left` are omitted, and
+  any other value or `textAlign` on another node (including `doc`/
+  `listItem`) fails with `ConversionError`/`422`. Exporters recursively
+  validate the raw tree. Source import accepts only `sd-align-*` classes;
+  conflicting alignment classes or unknown classes on paragraphs, headings,
+  or heading containers fail loudly instead of being silently dropped,
+  while unrelated node types keep existing import behavior. Heading
+  container classes attach only to the heading node, and published CSS
+  scopes section-level rules to the heading child so body content is never
+  aligned.
 - **Backup archive attacks (0039):** restore treats every archive as
   untrusted. It rejects absolute/traversal/backslash paths, symlinks,
   hardlinks, devices, duplicate or file/directory-colliding entries,

@@ -1,6 +1,48 @@
 # CURRENT-STATE
 
-Last updated: 2026-12-22 / Ref: security dependency update (0048); M5 paused for editorial-panel review
+Last updated: 2026-12-22 / Ref: text alignment (0047); M5 paused for editorial-panel review
+
+- **Text alignment (0047, 2026-12-22):** owner-approved editorial batch
+  implemented while M5 remains paused under 0042. Paragraph/heading
+  alignment (including nested blocks) via four icon-only toolbar buttons
+  (`Left align`, `Center align`, `Right align`, `Justify`) in a dedicated
+  `Text alignment` group after Paragraph/Admonition, with `aria-pressed`
+  active state, keyboard/focus restore, and left clearing the attribute.
+  Local `TextAlignExtension` parses `.sd-align-*` classes and inline
+  `style.textAlign`, renders alignment classes, and adds set/unset
+  commands; no new dependency. Canonical `textAlign` is allowed only on
+  `paragraph`/`heading` with `left|center|right|justify`; `left`/null/
+  absent is omitted, and any other value or `textAlign` on another node
+  (including `doc`/`listItem`) raises `ConversionError` → HTTP `422`;
+  exporters recursively validate the raw tree, and the editor preserves
+  empty/unknown values for fail-loud server rejection. RST emits
+  `.. rst-class:: sd-align-center|sd-align-right|sd-align-justify` with
+  correct indentation; MyST emits fenced `` ```{rst-class} sd-align-* ``
+  (never `{class}`); import maps paragraph/heading classes including
+  section/document/subtitle heading containers to heading-only
+  `textAlign`, normalizes `sd-align-left` to default, and fails loudly
+  on conflicting or unknown classes on paragraphs/headings/containers
+  while unrelated node types keep existing import behavior. Disclosed
+  importer heading-level fix offsets section depth beneath a document
+  title/subtitle; regression test
+  `test_import_heading_levels_under_document_title_and_subtitle`.
+  Published `scriptorium.css` scopes `.sd-align-*` rules (paragraphs,
+  line-blocks, headings, and section heading-child-only selectors);
+  editor `styles.css` mirrors `.tiptap .sd-align-*` parity and
+  `typography.test.ts` pins both. Tests: backend targeted **216 passed,
+  5 skipped** (DB-gated API skips locally, runs in CI); full local pytest
+  365 passed/65 skipped with only the two pre-existing TLS redirect
+  config failures; ruff format/check + mypy strict (97 files) clean;
+  frontend format/lint/typecheck, **11 files / 99 tests**, build, high
+  audit pass; browser verified toolbar order/aria/active states/keyboard/
+  focus/nested blocks/Ctrl+S/RST+MyST previews/imports/invalid-class 422/
+  reload; published artifact computed styles verified scoped alignment.
+  Decision 0047, changelog, technology/architecture/threat/structure/
+  onboarding/roadmap/history/docs index and brain updated. No migration;
+  no new dependency; 0034 theme fallback and document defaults preserved.
+  Implementation commit on `dev`; CI closeout and `main` ff-only
+  promotion recorded in the brain closeout commit. M5 remains paused
+  under 0042.
 
 - **Security dependency update (0048, 2026-12-22):** owner-approved full
   security update prerequisite to 0047. Frontend dev/test lock only:
@@ -675,7 +717,7 @@ Last updated: 2026-12-22 / Ref: security dependency update (0048); M5 paused for
   `dev` carries M3 + M4 implementation + serving + URL durability +
   backup/restore + server move/TLS + page-level path aliases; `main` is
   fast-forwarded to the same commit at each closeout (0013).
-- **Known/limitations (documented, not bugs):** docutils 0.22.4 inline
+- **Known/limitations (documented, not bugs):** docutils 0.23.2 inline
   markup does not nest — 0017 fail-loud matrix in
   `docs/technology/conversion.md`; RST writer rejects mark-run edge spaces,
   mark combinations, and heading level skips; MyST keeps them via HTML

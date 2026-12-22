@@ -1,6 +1,6 @@
 # Project history — Scriptorium from bootstrap to 2026-12-22
 
-Last updated: 2026-12-22 / Ref: security dependency update (0048); M5 paused
+Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency update (0048); M5 paused
 
 This is the long-form, project-wide record. It complements, and never
 replaces, the numbered decisions, changelogs, and the brain. When this
@@ -64,7 +64,12 @@ implemented: docutils/MyST engine set updated to docutils 0.23.2,
 myst-parser 5.2.1, markdown-it-py 4.4.0, mdit-py-plugins 0.8.0 across
 app/prod/build locks, frontend dev/test lock parse5 8.0.1→8.1.1 with
 entities 9.0.0, build-venv/probe/tests updated, audit gates blocking
-with no suppressions. No M5 implementation has started.
+with no suppressions. Text alignment (0047) is also implemented:
+paragraph/heading alignment including nested blocks via four icon-only
+toolbar buttons, canonical `textAlign` with `left` omitted and fail-loud
+validation, RST `.. rst-class:: sd-align-*` / MyST fenced `{rst-class}`
+round-trips, fail-loud conflicting/unknown paragraph/heading classes,
+and scoped published/editor CSS. No M5 implementation has started.
 
 ## 2. Source-of-truth hierarchy
 
@@ -102,6 +107,7 @@ with no suppressions. No M5 implementation has started.
 | 2026-12-19 | Editorial panel feedback batch 2 | 0044 | `b95c8fb` | Standalone Paragraph button beside icon-only H1–H6 menu, dnd-kit drag/drop + keyboard tree organization, icon-only athenaeum back link, editorial vocabulary; dnd-kit pins; M5 remains paused |
 | 2026-12-20 | Editorial panel feedback batch 3 | 0045 | `278b76d` | Heading→Paragraph→Admonition toolbar; 11-kind callout editing + RST/MyST round-trip + theme CSS parity; import hardening (disabled file insertion/raw, warning-level failure); no new dependency/migration; M5 remains paused |
 | 2026-12-21 | Code-block language selection | 0046 | `192ae17` | Curated 41-language allowlist + Code; source alias/case normalization + `text`→Code; strict canonical/import/export validation/422; searchable manual combobox in mirrored published code chrome with copy, no editor syntax coloring; theme label parity; direct pin of existing `@tiptap/extension-code-block@3.32.1`; no migration; M5 remains paused |
+| 2026-12-22 | Text alignment | 0047 | 0047 commit on `dev` | Paragraph/heading alignment incl. nested blocks via four icon-only toolbar buttons (`Left align`, `Center align`, `Right align`, `Justify`) with `aria-pressed`; canonical `textAlign` `left|center|right|justify` with `left` omitted and fail-loud 422; RST/MyST `rst-class` round-trip; `sd-align-left` normalizes, conflicting/unknown paragraph/heading classes fail loudly; scoped published/editor CSS; local TipTap extension, no migration/new dependency; importer heading-level fix disclosed; M5 remains paused |
 | 2026-12-22 | Security dependency update | 0048 | `ee29627` | Owner-approved full update: parse5 8.0.1→8.1.1 + entities 9.0.0 lock-only; docutils 0.22.4→0.23.2, myst-parser 5.1.0→5.2.1, markdown-it-py 4.2.0→4.4.0, mdit-py-plugins 0.6.1→0.8.0 across app/prod/build locks; build-venv/probe/test updated; audits blocking with no suppressions; no migration; M5 remains paused |
 
 Every tranche above was committed with docs/brain updates and, from
@@ -158,6 +164,7 @@ tranche stacked on it.
 | 0044 | Editorial panel feedback batch 2: standalone `Paragraph` button beside icon-only `Heading level` H1–H6 menu; dnd-kit drag/drop + explicit keyboard move mode for chapters/folios (subtree protection, three drop zones, root-end, auto-expand, optimistic PATCH with rollback); icon-only `Back to athenaeum` link; Athenaeum/Grimoire/chapter/folio editorial vocabulary and approved copy; dnd-kit pins `6.3.1`/`10.0.0`/`3.2.2`; M5 remains paused under 0042 |
 | 0045 | Editorial panel feedback batch 3: toolbar order Heading level → Paragraph → Admonition; one canonical `admonition` node for 11 published kinds (typed title omitted, generic plain-text title required, headings rejected, empty dropped, nesting allowed); editor insert/convert/remove + generic title validation/read-only titles; published-theme callout CSS parity; RST/MyST round-trip incl. nested/list/quote/code/image/CJK; import disables file insertion/raw, rejects `{eval-rst}`, fails warning-level messages, scopes directives; version-change/collapsible admonitions excluded; no new dependency/migration; M5 remains paused under 0042 |
 | 0046 | Code-block language selection: curated 41-language allowlist + Code with approved labels; source aliases (`py`, `js`, `yml`, …) and `text`→Code normalize on import, `default`/`none` rejected, legacy theme `myst` label kept; canonical `codeBlock.attrs.language` exact allowlist only (absent/null/empty omitted, invalid → `ConversionError`/422); RST/MyST import rejects unknown tokens/extra classes and exporters validate canonical ids; searchable manual-only editor combobox (`Search languages…`, 42 options, Code clears, keyboard/focus/read-only) in published-style `.sd-cb` chrome with copy button and no live editor syntax coloring; theme label parity for all 41; direct exact pin of already-installed `@tiptap/extension-code-block@3.32.1`; no migration; M5 remains paused under 0042 |
+| 0047 | Text alignment (paragraphs/headings incl. nested blocks): four icon-only toolbar buttons `Left align`/`Center align`/`Right align`/`Justify` with `aria-pressed`; local TipTap extension (no new dependency); canonical `textAlign?: "left"|"center"|"right"|"justify"` on paragraph/heading only, `left`/null/absent omitted, invalid values or other node types fail loudly (`ConversionError`→422); RST `.. rst-class:: sd-align-*` and MyST fenced `{rst-class}` export/import; `sd-align-left` normalizes to default; conflicting/unknown paragraph/heading classes fail loudly while unrelated node types keep prior behavior; heading classes understood on section/document/subtitle containers attach to heading only; published `.sd-align-*` CSS scoped so section heading classes never align body, editor `.tiptap` parity; disclosed importer heading-level fix beneath document title/subtitle; no migration; M5 remains paused under 0042 |
 | 0048 | Security dependency update (owner-approved full option): parse5 8.0.1→8.1.1 + entities 9.0.0 lock-only in frontend dev/test; docutils 0.22.4→0.23.2 (CVE-2026-144963/144966), myst-parser 5.1.0→5.2.1, markdown-it-py 4.2.0→4.4.0, mdit-py-plugins 0.6.1→0.8.0 across app/prod/build locks; Sphinx 9.2.0 unchanged; build-venv/probe/test updated; audit gates stay blocking with no suppressions; no migration; M5 remains paused under 0042 |
 
 ## 5. Capability ledger
@@ -193,6 +200,13 @@ tranche stacked on it.
   Pygments highlighting and theme labels match the editor for all 41
   languages; the editor mirrors published code-block chrome and offers a
   searchable manual-only combobox with no live syntax coloring.
+- Text alignment (0047): paragraphs and headings (including nested blocks)
+  align left/center/right/justify through four icon-only toolbar buttons
+  with active state; canonical `textAlign` values are validated with
+  `left` omitted; RST/MyST export/import uses `rst-class` alignment
+  directives; unknown/conflicting classes on paragraphs/headings fail
+  loudly; section heading classes align only the heading child and never
+  the section body; local TipTap extension with no new dependency.
 - Generic tree: chapters/folios, nesting, reorder, cycle guards.
 - Tree organization (0044): drag/drop and explicit keyboard move mode for
   chapters/folios at every nesting level, optimistic single-PATCH moves
@@ -539,7 +553,19 @@ plus the lockfiles.
   fast-forwarded (ff-only) to the final `dev` closeout commit, so both
   branches are byte-identical (0013). M5 implementation remains paused
   pending owner editorial-panel review.
-- Before this tranche: `dev` `d45c8d4`, `main` `d45c8d4`.
+- After `b3073df`, text alignment (0047) is implemented on `dev`:
+  paragraph/heading alignment including nested blocks through four
+  icon-only toolbar buttons; canonical `textAlign` with `left` omitted
+  and fail-loud `ConversionError`/`422`; RST `.. rst-class:: sd-align-*`
+  and MyST fenced `{rst-class}` round-trips; `sd-align-left` normalizes
+  to default; conflicting/unknown paragraph/heading classes fail loudly;
+  scoped published/editor CSS so section heading classes align only the
+  heading child; disclosed heading-level importer fix beneath document
+  title/subtitle. No migration and no new dependency. Implementation
+  commit on `dev`; CI closeout and `main` ff-only promotion recorded in
+  the brain closeout commit. M5 implementation remains paused pending
+  owner editorial-panel review.
+- Before this tranche: `dev` `b3073df`, `main` `b3073df`.
 - Release promotion is ff-only; never rewrite `main`. Feature work lands
   on `dev` first and must be CI-green before promotion.
 

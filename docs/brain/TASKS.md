@@ -1,8 +1,32 @@
 # TASKS
 
-Last updated: 2026-12-22 / Ref: security dependency update (0048); M5 paused
+Last updated: 2026-12-22 / Ref: text alignment (0047); M5 paused
 
 ## In progress (max 1–2)
+- [x] Text alignment (0047, 2026-12-22): owner-approved editorial batch
+      (paragraphs/headings incl. nested; four icon-only toolbar buttons
+      `Left align`, `Center align`, `Right align`, `Justify` with
+      `aria-pressed`/keyboard/focus; local TipTap extension, no new
+      dependency); canonical `textAlign` `left|center|right|justify` on
+      paragraph/heading only with `left`/null/absent omitted and
+      fail-loud `ConversionError`/422 otherwise; exporters recursively
+      validate; RST `.. rst-class:: sd-align-*` and MyST fenced
+      `{rst-class}` round-trip; `sd-align-left` normalizes to default;
+      unknown/conflicting paragraph/heading classes fail loudly while
+      unrelated node types keep prior behavior; heading classes from
+      section/document/subtitle containers attach to heading only;
+      published/editor CSS scoped heading-child-only for section classes;
+      disclosed heading-level importer fix beneath document title/
+      subtitle. Local gates: backend targeted **216 passed, 5 skipped**,
+      ruff/format/mypy strict clean, full local pytest 365 passed/65
+      skipped with only the two pre-existing TLS redirect failures;
+      frontend format/lint/typecheck/test **11 files / 99 tests**, build,
+      high audit pass; browser verified toolbar/aria/active/keyboard/
+      focus/nested blocks/Ctrl+S/RST+MyST previews/imports/invalid-class
+      422/reload; published artifact computed styles verified scoped
+      alignment; docs validator passes. No migration/new package; M5
+      remains paused under 0042. Implementation commit on `dev`; CI
+      closeout and `main` ff-only record in brain closeout commit.
 - [x] Security dependency update (0048, 2026-12-22): owner-approved full
       parse5 lock bump (8.0.1→8.1.1, entities 9.0.0) and engine set
       update (docutils 0.23.2, myst-parser 5.2.1, markdown-it-py 4.4.0,
@@ -36,12 +60,6 @@ Last updated: 2026-12-22 / Ref: security dependency update (0048); M5 paused
       `50856701843`, packaging `50856701848`); brain closeout committed
       and `main` fast-forwarded (ff-only) to the final `dev` closeout
       commit. M5 remains paused under 0042.
-- [ ] Decision 0047 — text alignment (owner-ruled 2026-12-21, next):
-      paragraphs/headings incl. nested; 4 icon-only buttons
-      (`Left align`, `Center align`, `Right align`, `Justify`);
-      `textAlign` canonical/omitted-left; RST/MyST `rst-class` round-trip;
-      `sd-align-left` normalize; unknown/conflicting paragraph/heading
-      classes fail loudly 422; scoped theme CSS/parity tests.
 - [x] Vision documentation (2026-12-21, docs-only): `docs/vision.md`
       recording Microsoft Word-native authoring with Sphinx as the engine,
       translation contract, capabilities through 0045, approved next
@@ -52,12 +70,6 @@ Last updated: 2026-12-22 / Ref: security dependency update (0048); M5 paused
       `50847045948`, security `50847045519`, packaging `50847045495`);
       brain closeout committed and `main` fast-forwarded (ff-only) to the
       final `dev` closeout commit. M5 remains paused under 0042.
-- [ ] Decision 0047 — text alignment (owner-ruled 2026-12-21, after
-      0046): paragraphs/headings incl. nested; 4 icon-only buttons
-      (`Left align`, `Center align`, `Right align`, `Justify`);
-      `textAlign` canonical/omitted-left; RST/MyST `rst-class` round-trip;
-      `sd-align-left` normalize; unknown/conflicting paragraph/heading
-      classes fail loudly 422; scoped theme CSS/parity tests.
 - [x] Editorial panel feedback batch 3 (0045, 2026-12-20): toolbar order
       Heading level → Paragraph → Admonition; 11 published callout kinds
       with one canonical `admonition` node, editor insert/convert/remove,
@@ -121,8 +133,9 @@ Last updated: 2026-12-22 / Ref: security dependency update (0048); M5 paused
       `main` fast-forwarded to final `dev` closeout commit.
 - [ ] **M5 implementation — PAUSED** (not blocked by a question; owner
       paused to review the already-built editorial panel; feedback
-      batches 1–3 are complete in 0043–0045, await further batches/explicit
-      resume). Resume
+      batches 1–3 (0043–0045), code-block selection (0046), security
+      update (0048), and text alignment (0047) are complete; await explicit
+      owner resume). Resume
       from `docs/roadmap/m5-packaging-plan.md` + decision 0042 after
       owner-side GitHub `release` Environment, signing subkey, public
       key/fingerprint, and `v*` tag protection are confirmed. Then:
@@ -160,9 +173,9 @@ Last updated: 2026-12-22 / Ref: security dependency update (0048); M5 paused
   only the per-Athenaeum SEO controls are future.
 
 ## Todo (next phases)
-- [ ] Continue the owner's editorial-panel review feedback batches
-      (batches 1–3 complete in 0043–0045); implement each approved batch
-      and keep M5 paused until the owner explicitly resumes it.
+- [ ] No further editorial feedback batch is currently approved (batches
+      1–3 and 0046–0048 implemented); await owner direction. Keep M5
+      paused until the owner explicitly resumes it.
 - [ ] M5 implementation (approved 0042; paused pending editorial-panel
       review): signed package pipeline + hardening + admin guide per
       `docs/roadmap/m5-packaging-plan.md`.

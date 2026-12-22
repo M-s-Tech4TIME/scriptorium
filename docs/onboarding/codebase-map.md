@@ -1,13 +1,14 @@
 # Codebase map — "Where is X? Where do I change Y?"
 
-Last updated: 2026-12-21 / Ref: code-block language selection (0046)
+Last updated: 2026-12-22 / Ref: text alignment (0047)
 
 | Want | Edit |
 |---|---|
 | TipTap schema / nodes | `frontend/src/editor/EditorSurface.tsx`, `backend/app/conversion/tiptap.py` |
-| Editor toolbar / typography parity | `frontend/src/editor/EditorSurface.tsx`, `frontend/src/styles.css`, `frontend/public/fonts/` (0043–0045) |
+| Editor toolbar / typography parity | `frontend/src/editor/EditorSurface.tsx`, `frontend/src/styles.css`, `frontend/public/fonts/` (0043–0045, 0047) |
 | Admonitions/callouts | `frontend/src/editor/{admonitions,admonitionExtension}.ts`, `frontend/src/editor/EditorSurface.tsx`, `backend/app/conversion/{tiptap,import_doc,export_rst,export_myst}.py` (0045) |
 | Code-block languages/picker/chrome | `frontend/src/editor/{codeLanguages.ts,codeBlockExtension.tsx}`, `frontend/src/editor/EditorSurface.tsx`, `frontend/src/styles.css`; `backend/app/conversion/languages.py`; theme labels `backend/app/sphinx/theme/scriptorium/static/scriptorium.js` (0046) |
+| Text alignment/classes | `frontend/src/editor/{textAlign.ts,textAlignExtension.ts}`, `frontend/src/editor/EditorSurface.tsx`, `frontend/src/styles.css`; `backend/app/conversion/{tiptap,import_doc,export_rst,export_myst}.py`; published theme `backend/app/sphinx/theme/scriptorium/static/scriptorium.css` (0047) |
 | RST/MyST export + round-trip | `backend/app/conversion/` + `backend/tests/test_roundtrip*` (M2, high coverage) |
 | TOC/tree API + UI | `backend/app/routers/nodes.py`, `frontend/src/editor/TreePanel.tsx` + `treeMove.ts` (M3; DnD/keyboard organization 0044) |
 | `conf.py`/`toctree` generation | `backend/app/sphinx/sourcegen.py` (generated only, never hand-edit output) |

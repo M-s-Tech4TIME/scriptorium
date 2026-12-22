@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -68,20 +68,25 @@ function collectText(value: unknown): string {
 
 function renderEditor(
   onChange = vi.fn(),
-  options: { initialContent?: unknown; canEdit?: boolean } = {},
+  options: {
+    initialContent?: unknown;
+    canEdit?: boolean;
+    onSave?: (json: unknown) => void;
+  } = {},
 ) {
+  const onSave = options.onSave ?? vi.fn();
   render(
     <EditorSurface
       initialContent={options.initialContent ?? INITIAL_CONTENT}
       canEdit={options.canEdit ?? true}
       saving={false}
-      onSave={vi.fn()}
+      onSave={onSave}
       onChange={onChange}
       onDirtyChange={vi.fn()}
       onUploadImage={vi.fn()}
     />,
   );
-  return { onChange };
+  return { onChange, onSave };
 }
 
 describe("EditorSurface toolbar", () => {
@@ -207,6 +212,335 @@ describe("EditorSurface toolbar", () => {
     await waitFor(() => {
       expect(trigger).toHaveAttribute("title", "Heading 1");
       expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+    });
+  });
+});
+
+describe("EditorSurface text alignment", () => {
+  it("renders the dedicated icon-only alignment group after Paragraph/Admonition", async () => {
+    const user = userEvent.setup();
+    renderEditor();
+
+    const left = await screen.findByRole("button", { name: "Left align" });
+    const center = screen.getByRole("button", { name: "Center align" });
+    const right = screen.getByRole("button", { name: "Right align" });
+    const justify = screen.getByRole("button", { name: "Justify" });
+    const group = screen.getByRole("group", { name: "Text alignment" });
+
+    for (const [button, label, iconClass] of [
+      [left, "Left align", ".tabler-icon-align-left"],
+      [center, "Center align", ".tabler-icon-align-center"],
+      [right, "Right align", ".tabler-icon-align-right"],
+      [justify, "Justify", ".tabler-icon-align-justified"],
+    ] as const) {
+      expect(button).toHaveAttribute("title", label);
+      expect(button).toHaveTextContent("");
+      expect(button.querySelector(iconClass)).not.toBeNull();
+    }
+    expect(left).toHaveAttribute("aria-pressed", "true");
+    for (const button of [center, right, justify]) {
+      expect(button).toHaveAttribute("aria-pressed", "false");
+    }
+    expect(left.querySelector("svg")?.innerHTML).not.toBe(
+      center.querySelector("svg")?.innerHTML,
+    );
+
+    expect(
+      within(group)
+        .getAllByRole("button")
+        .map((button) => button.getAttribute("aria-label")),
+    ).toEqual(["Left align", "Center align", "Right align", "Justify"]);
+
+    const toolbar = screen.getByRole("toolbar", { name: "Formatting" });
+    const toolGroups = toolbar.querySelectorAll(".tool-group");
+    expect(
+      toolGroups[0]?.querySelector('[aria-label="Heading level"]'),
+    ).not.toBeNull();
+    expect(
+      toolGroups[0]?.querySelector('[aria-label="Paragraph"]'),
+    ).not.toBeNull();
+    expect(
+      toolGroups[0]?.querySelector('[aria-label="Admonition"]'),
+    ).not.toBeNull();
+    expect(toolGroups[1]).toBe(group);
+
+    await user.click(center);
+    await waitFor(() => {
+      expect(left).toHaveAttribute("aria-pressed", "false");
+      expect(center).toHaveAttribute("aria-pressed", "true");
+    });
+  });
+
+  it("applies center/right/justify, clears on left, and returns focus to the editor", async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderEditor();
+
+    const left = await screen.findByRole("button", { name: "Left align" });
+    const center = screen.getByRole("button", { name: "Center align" });
+    const right = screen.getByRole("button", { name: "Right align" });
+    const justify = screen.getByRole("button", { name: "Justify" });
+
+    for (const [button, value, className] of [
+      [center, "center", "sd-align-center"],
+      [right, "right", "sd-align-right"],
+      [justify, "justify", "sd-align-justify"],
+    ] as const) {
+      await user.click(button);
+      await waitFor(() => {
+        const json = onChange.mock.calls.at(-1)?.[0];
+        expect(collectNodes(json, "paragraph")[0]?.attrs).toEqual({
+          textAlign: value,
+        });
+      });
+      const paragraph = document.querySelector(".tiptap p");
+      expect(paragraph).toHaveClass(className);
+      expect(button).toHaveAttribute("aria-pressed", "true");
+      expect(left).toHaveAttribute("aria-pressed", "false");
+      await waitFor(() => {
+        expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+      });
+    }
+
+    await user.click(left);
+    await waitFor(() => {
+      const json = onChange.mock.calls.at(-1)?.[0];
+      expect(collectNodes(json, "paragraph")[0]?.attrs).toBeUndefined();
+    });
+    expect(document.querySelector(".tiptap p")?.className).toBe("");
+    expect(left).toHaveAttribute("aria-pressed", "true");
+    expect(justify).toHaveAttribute("aria-pressed", "false");
+    await waitFor(() => {
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+    });
+  });
+
+  it("aligns headings while preserving their level and clears back to default", async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderEditor(vi.fn(), {
+      initialContent: {
+        type: "doc",
+        content: [
+          {
+            type: "heading",
+            attrs: { level: 2 },
+            content: [{ type: "text", text: "Section" }],
+          },
+          {
+            type: "paragraph",
+            content: [{ type: "text", text: "Body" }],
+          },
+        ],
+      },
+    });
+
+    const right = await screen.findByRole("button", { name: "Right align" });
+    const left = screen.getByRole("button", { name: "Left align" });
+    await user.click(right);
+    await waitFor(() => {
+      const json = onChange.mock.calls.at(-1)?.[0];
+      expect(collectNodes(json, "heading")[0]?.attrs).toEqual({
+        level: 2,
+        textAlign: "right",
+      });
+      expect(collectNodes(json, "paragraph")[0]?.attrs).toBeUndefined();
+    });
+    expect(document.querySelector(".tiptap h2")).toHaveClass("sd-align-right");
+
+    await user.click(left);
+    await waitFor(() => {
+      const json = onChange.mock.calls.at(-1)?.[0];
+      expect(collectNodes(json, "heading")[0]?.attrs).toEqual({ level: 2 });
+    });
+    expect(document.querySelector(".tiptap h2")?.className).toBe("");
+  });
+
+  it("supports keyboard activation and restores editor focus", async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderEditor();
+
+    const center = await screen.findByRole("button", { name: "Center align" });
+    center.focus();
+    expect(document.activeElement).toBe(center);
+    await user.keyboard("{Enter}");
+
+    await waitFor(() => {
+      const json = onChange.mock.calls.at(-1)?.[0];
+      expect(collectNodes(json, "paragraph")[0]?.attrs).toEqual({
+        textAlign: "center",
+      });
+      expect(collectNodes(json, "paragraph")).toHaveLength(1);
+    });
+    expect(center).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() => {
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+    });
+
+    const right = screen.getByRole("button", { name: "Right align" });
+    right.focus();
+    await user.keyboard(" ");
+    await waitFor(() => {
+      const json = onChange.mock.calls.at(-1)?.[0];
+      expect(collectNodes(json, "paragraph")[0]?.attrs).toEqual({
+        textAlign: "right",
+      });
+      expect(collectNodes(json, "paragraph")).toHaveLength(1);
+    });
+    expect(right).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() => {
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+    });
+  });
+
+  it("aligns paragraphs nested in a blockquote without affecting other blocks", async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderEditor(vi.fn(), {
+      initialContent: {
+        type: "doc",
+        content: [
+          {
+            type: "blockquote",
+            content: [
+              {
+                type: "paragraph",
+                content: [{ type: "text", text: "Quoted" }],
+              },
+            ],
+          },
+          {
+            type: "paragraph",
+            content: [{ type: "text", text: "After" }],
+          },
+        ],
+      },
+    });
+
+    const justify = await screen.findByRole("button", { name: "Justify" });
+    await user.click(justify);
+
+    await waitFor(() => {
+      const json = onChange.mock.calls.at(-1)?.[0];
+      expect(collectNodes(json, "blockquote")[0]?.content?.[0]?.attrs).toEqual({
+        textAlign: "justify",
+      });
+      expect(collectNodes(json, "paragraph")[1]?.attrs).toBeUndefined();
+    });
+    expect(document.querySelector(".tiptap blockquote p")).toHaveClass(
+      "sd-align-justify",
+    );
+  });
+
+  it("aligns list item paragraphs and removes left from saved JSON", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    const { onChange } = renderEditor(vi.fn(), {
+      onSave,
+      initialContent: {
+        type: "doc",
+        content: [
+          {
+            type: "bulletList",
+            content: [
+              {
+                type: "listItem",
+                content: [
+                  {
+                    type: "paragraph",
+                    content: [{ type: "text", text: "Item" }],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    });
+
+    const center = await screen.findByRole("button", { name: "Center align" });
+    await user.click(center);
+    await waitFor(() => {
+      const json = onChange.mock.calls.at(-1)?.[0];
+      expect(collectNodes(json, "listItem")[0]?.content?.[0]?.attrs).toEqual({
+        textAlign: "center",
+      });
+    });
+    expect(document.querySelector(".tiptap li p")).toHaveClass(
+      "sd-align-center",
+    );
+
+    await user.keyboard("{Control>}s{/Control}");
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalled();
+    });
+    const saved = onSave.mock.calls.at(-1)?.[0];
+    expect(collectNodes(saved, "paragraph")[0]?.attrs).toEqual({
+      textAlign: "center",
+    });
+  });
+
+  it("omits default left alignment from Ctrl+S saves", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    renderEditor(vi.fn(), {
+      onSave,
+      initialContent: {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            attrs: { textAlign: "left" },
+            content: [{ type: "text", text: "Left" }],
+          },
+          {
+            type: "heading",
+            attrs: { level: 1, textAlign: "right" },
+            content: [{ type: "text", text: "Title" }],
+          },
+        ],
+      },
+    });
+
+    await screen.findByRole("button", { name: "Left align" });
+    const editorEl = document.querySelector<HTMLElement>(".tiptap");
+    editorEl?.focus();
+    await user.keyboard("{Control>}s{/Control}");
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalled();
+    });
+    const saved = onSave.mock.calls.at(-1)?.[0];
+    expect(collectNodes(saved, "paragraph")[0]?.attrs).toBeUndefined();
+    expect(collectNodes(saved, "heading")[0]?.attrs).toEqual({
+      level: 1,
+      textAlign: "right",
+    });
+  });
+
+  it("preserves unknown alignment values on save so the server rejects them loudly", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    renderEditor(vi.fn(), {
+      onSave,
+      initialContent: {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            attrs: { textAlign: "middle" },
+            content: [{ type: "text", text: "Unknown" }],
+          },
+        ],
+      },
+    });
+
+    await screen.findByRole("button", { name: "Left align" });
+    const editorEl = document.querySelector<HTMLElement>(".tiptap");
+    editorEl?.focus();
+    await user.keyboard("{Control>}s{/Control}");
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalled();
+    });
+    const saved = onSave.mock.calls.at(-1)?.[0];
+    expect(collectNodes(saved, "paragraph")[0]?.attrs).toEqual({
+      textAlign: "middle",
     });
   });
 });

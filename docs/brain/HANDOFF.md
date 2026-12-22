@@ -1,8 +1,8 @@
 # HANDOFF
 
-Last updated: 2026-12-22 / Ref: security dependency update (0048); text alignment (0047) next; M5 paused
+Last updated: 2026-12-22 / Ref: text alignment (0047); M5 paused
 
-## Paused state (2026-12-22): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045), code-block language selection (0046), and security dependency update (0048) implemented; next batch text alignment (0047) code complete docs pending
+## Paused state (2026-12-22): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045), code-block language selection (0046), security dependency update (0048), and text alignment (0047) implemented; no further editorial batch approved
 
 Owner selected M5 packaging/hardening as the next tranche and approved
 all **Q-M5-A…M** rulings as recommended on 2026-12-18. The binding record
@@ -85,6 +85,65 @@ clean-install matrix, admin guide, tests/docs); extend
 docs/brain/changelog same commit; local gates; push `dev`; verify CI ×3
 green; closeout brain; ff-only `main` (0013).
 
+## Current tranche (2026-12-22): text alignment (0047)
+
+Owner-approved editorial batch implemented while M5 remains paused under
+0042. No migration and no new dependency.
+
+- **Canonical schema:** `textAlign` allowed only on `paragraph`/`heading`,
+  values `left|center|right|justify`; `left`, `null`, absent omitted;
+  invalid values (empty/uppercase/unknown/non-string) and `textAlign` on
+  any other node (including `doc`/`listItem`) raise `ConversionError` →
+  HTTP `422`. Exporters recursively validate the raw tree before
+  rendering. Editor canonicalizer omits `null`/`undefined`/`left` but
+  preserves empty/unknown values so invalid legacy data fails loudly.
+- **Source round-trip:** RST emits `.. rst-class:: sd-align-center|
+  sd-align-right|sd-align-justify` at correct indentation; MyST emits a
+  fenced `` ```{rst-class} sd-align-* `` block (never `{class}`);
+  `sd-align-left` is never emitted. Import maps paragraph/heading classes
+  including section/document/subtitle heading containers to heading-only
+  alignment, normalizes `sd-align-left` to default, fails loudly on
+  conflicting/unknown paragraph/heading classes, and keeps unrelated node
+  types' existing behavior. Disclosed heading-level importer fix restores
+  child heading levels beneath a document title/subtitle
+  (`test_import_heading_levels_under_document_title_and_subtitle`).
+- **Editor:** local `TextAlignExtension` (parses `.sd-align-*` classes and
+  inline `style.textAlign`, renders classes, set/unset commands) with no
+  new package; four icon-only toolbar buttons (`Left align`, `Center
+  align`, `Right align`, `Justify`) in a dedicated `role="group"`
+  `aria-label="Text alignment"` after Paragraph/Admonition, labels/titles,
+  `aria-pressed`, keyboard/focus restore, left clearing, heading level
+  preserved, nested blockquote/list paragraphs.
+- **Theme CSS:** published `scriptorium.css` `.sd-align-*` rules for `p`,
+  `.line-block`, headings, and heading-child-only
+  `section.sd-align-* > :is(h1..h6)`; editor `.tiptap .sd-align-*` parity
+  pinned by `typography.test.ts`; section-level classes never align body
+  content.
+- **Verification:** backend targeted **216 passed, 5 skipped** (DB-gated
+  API skip locally/run in CI); full local pytest 365 passed/65 skipped
+  with only the two pre-existing TLS redirect config failures; ruff
+  format/check + mypy strict (97 files) clean. Frontend format:check,
+  lint, typecheck, **11 files / 99 tests**, production build, and
+  `npm audit --audit-level=high` pass. Browser verification with mocked
+  API + real converters covered toolbar order/labels/icon-only/aria,
+  active states, center/right/justify/left clearing, heading level,
+  Enter/Space keyboard + focus restore, document/blockquote/list
+  paragraphs, Ctrl+S save, RST/MyST previews and imports, invalid
+  `mystery-class` 422, save/reload persistence; published themed artifact
+  computed styles confirmed scoped alignment. `bash
+  scripts/validate-docs.sh` passes.
+- **Records:** decision `0047`, changelog
+  `2026-12-22-text-alignment.md`, session log, technology/conversion +
+  sphinx + tiptap + frontend, architecture/api, security/threat-model,
+  structure/layout, onboarding/codebase-map, roadmap/phases, vision,
+  history, docs index and brain updated.
+- **CI and closeout:** implementation commit on `dev`; CI ×3 verification
+  and `main` ff-only fast-forward recorded in the brain closeout commit
+  after push. M5 remains paused under 0042.
+- **Next:** no further editorial batch is currently approved; M5
+  implementation remains paused under 0042 pending explicit owner
+  resumption.
+
 ## Current tranche (2026-12-22): security dependency update (0048)
 
 Owner-approved full security update prerequisite to decision 0047,
@@ -119,8 +178,9 @@ direct package.
   security `51090304612`, packaging `51090304473`); brain closeout
   committed and `main` fast-forwarded (ff-only) to the final `dev`
   closeout commit. M5 remains paused under 0042.
-- **Next:** finish decision 0047 text alignment docs/commit/push/CI/main
-  (code + tests complete locally).
+- **Next:** decision 0047 text alignment completed in the current tranche
+  above; no further editorial batch is approved. M5 remains paused under
+  0042.
 
 ## Current tranche (2026-12-21): code-block language selection (0046)
 

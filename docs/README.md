@@ -54,6 +54,14 @@ classes and invalid canonical values fail loudly with `422`), a searchable
 manual-only language combobox in published-style editor chrome with no
 live syntax coloring, theme label parity, and the already-installed
 `@tiptap/extension-code-block@3.32.1` promoted to a direct exact pin.
+Text alignment (decision 0047) is implemented: left/center/right/justify
+for paragraphs and headings (including nested blocks) through four
+icon-only toolbar buttons with `aria-pressed` active state; canonical
+`textAlign` with `left` omitted and fail-loud `422` validation; RST
+`.. rst-class:: sd-align-*` and MyST fenced `{rst-class}` round-trips;
+unknown/conflicting paragraph/heading classes fail loudly; published and
+editor CSS scope section heading classes to the heading child only. No
+new dependency or migration.
 Prerequisite security dependency update (decision 0048) is implemented:
 the engine set is now docutils 0.23.2 / MyST-Parser 5.2.1 (with
 markdown-it-py 4.4.0 and mdit-py-plugins 0.8.0), fixing the docutils
@@ -63,8 +71,8 @@ advisories, and the frontend dev/test lock moves parse5 8.0.1 → 8.1.1
 workflow, package metadata, or M5 dependency pin has changed.
 `vision.md` records the owner's living Microsoft Word-native authoring
 vision with Sphinx as the engine, its translation contract, current
-capabilities through 0046, and the approved next batch (text alignment).
-No M5 code, workflow, package metadata, or M5 dependency pin has changed.
-Next: decision 0047 text alignment. Distribution and the dedicated SEO
-phase remain later; SEO still requires its own plan and owner rulings.
+capabilities through 0047, and all owner-approved editorial batches now
+implemented. Distribution and the dedicated SEO phase remain later; SEO
+still requires its own plan and owner rulings. No further editorial batch
+is currently approved; M5 implementation remains paused under 0042.
 Approved: Q1–Q23, Rules 1–8. See `brain/DECISIONS-INDEX.md`.

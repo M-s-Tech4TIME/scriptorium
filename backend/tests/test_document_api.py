@@ -650,6 +650,245 @@ def test_document_admonitions_canonical_validation_and_restore_errors() -> None:
 
 
 @needs_db
+def test_document_text_alignment_validation() -> None:
+    users = asyncio.run(_seed_users(1))
+    me = users[0]
+
+    async def run() -> None:
+        async with _client() as client:
+            aid = await _mk_lib(client, me, "textalign")
+            g = await _mk_grimoire(client, me, aid, "textalign-book", "Text align book")
+            gid = str(g["id"])
+            folio = await _mk_folio(client, me, gid, "textalign-folio")
+            base = f"/api/v1/grimoires/{gid}/nodes/{folio['id']}/document"
+
+            centered = {
+                "type": "paragraph",
+                "attrs": {"textAlign": "center"},
+                "content": [{"type": "text", "text": "Centered"}],
+            }
+            default_left = {
+                "type": "paragraph",
+                "attrs": {"textAlign": "left"},
+                "content": [{"type": "text", "text": "Default"}],
+            }
+            heading = {
+                "type": "heading",
+                "attrs": {"level": 2, "textAlign": "right"},
+                "content": [{"type": "text", "text": "Right heading"}],
+            }
+            nested = {
+                "type": "blockquote",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "attrs": {"textAlign": "justify"},
+                        "content": [{"type": "text", "text": "Quoted"}],
+                    }
+                ],
+            }
+            valid_doc = {
+                "type": "doc",
+                "content": [centered, default_left, heading, nested],
+            }
+            saved = await client.put(
+                base,
+                json={"tiptap_json": valid_doc, "expected_version": 0},
+                headers=_headers(me),
+            )
+            assert saved.status_code == 200
+            body = saved.json()
+            assert body["tiptap_json"] == {
+                "type": "doc",
+                "content": [
+                    centered,
+                    {
+                        "type": "paragraph",
+                        "content": [{"type": "text", "text": "Default"}],
+                    },
+                    heading,
+                    nested,
+                ],
+            }
+            assert ".. rst-class:: sd-align-center" in body["source_text"]
+            assert ".. rst-class:: sd-align-right" in body["source_text"]
+            assert ".. rst-class:: sd-align-justify" in body["source_text"]
+            assert "sd-align-left" not in body["source_text"]
+
+            invalid_docs = [
+                {
+                    "type": "doc",
+                    "content": [
+                        {
+                            "type": "paragraph",
+                            "attrs": {"textAlign": "bogus"},
+                            "content": [{"type": "text", "text": "x"}],
+                        }
+                    ],
+                },
+                {
+                    "type": "doc",
+                    "content": [
+                        {
+                            "type": "paragraph",
+                            "attrs": {"textAlign": "Center"},
+                            "content": [{"type": "text", "text": "x"}],
+                        }
+                    ],
+                },
+                {
+                    "type": "doc",
+                    "content": [
+                        {
+                            "type": "paragraph",
+                            "attrs": {"textAlign": ""},
+                            "content": [{"type": "text", "text": "x"}],
+                        }
+                    ],
+                },
+                {
+                    "type": "doc",
+                    "content": [
+                        {
+                            "type": "paragraph",
+                            "attrs": {"textAlign": 3},
+                            "content": [{"type": "text", "text": "x"}],
+                        }
+                    ],
+                },
+                {
+                    "type": "doc",
+                    "attrs": {"textAlign": "center"},
+                    "content": [
+                        {
+                            "type": "paragraph",
+                            "content": [{"type": "text", "text": "x"}],
+                        }
+                    ],
+                },
+                {
+                    "type": "doc",
+                    "content": [
+                        {
+                            "type": "codeBlock",
+                            "attrs": {
+                                "language": "python",
+                                "textAlign": "center",
+                            },
+                            "content": [{"type": "text", "text": "x"}],
+                        }
+                    ],
+                },
+                {
+                    "type": "doc",
+                    "content": [
+                        {
+                            "type": "blockquote",
+                            "attrs": {"textAlign": "center"},
+                            "content": [
+                                {
+                                    "type": "paragraph",
+                                    "content": [{"type": "text", "text": "x"}],
+                                }
+                            ],
+                        }
+                    ],
+                },
+            ]
+            for invalid in invalid_docs:
+                bad = await client.put(
+                    base,
+                    json={"tiptap_json": invalid, "expected_version": 1},
+                    headers=_headers(me),
+                )
+                assert bad.status_code == 422
+                assert bad.json()["detail"]
+
+            for bad_source in (
+                ".. rst-class:: foo\n\npara\n",
+                ".. rst-class:: sd-align-center sd-align-right\n\npara\n",
+                ("Top\n===\n\nBody.\n\n.. rst-class:: foo\n\nSec\n---\n\nSub body.\n"),
+            ):
+                bad_import = await client.put(
+                    base,
+                    json={"source_text": bad_source, "expected_version": 1},
+                    headers=_headers(me),
+                )
+                assert bad_import.status_code == 422
+
+            imported = await client.put(
+                base,
+                json={
+                    "source_text": (
+                        "Top\n===\n\nBody.\n\n"
+                        ".. rst-class:: sd-align-center\n\nSec\n---\n\n"
+                        ".. rst-class:: sd-align-left\n\ncenter para\n"
+                    ),
+                    "expected_version": 1,
+                },
+                headers=_headers(me),
+            )
+            assert imported.status_code == 200
+            content = imported.json()["tiptap_json"]["content"]
+            assert content[0] == {
+                "type": "heading",
+                "attrs": {"level": 1},
+                "content": [{"type": "text", "text": "Top"}],
+            }
+            assert content[1] == {
+                "type": "paragraph",
+                "content": [{"type": "text", "text": "Body."}],
+            }
+            assert content[2]["attrs"] == {"level": 2, "textAlign": "center"}
+            assert content[3] == {
+                "type": "paragraph",
+                "content": [{"type": "text", "text": "center para"}],
+            }
+
+            myst_g = await _mk_grimoire(
+                client,
+                me,
+                aid,
+                "textalign-myst",
+                "Text align myst",
+                source_format="myst",
+            )
+            myst_folio = await _mk_folio(
+                client, me, str(myst_g["id"]), "textalign-myst-folio"
+            )
+            myst_base = (
+                f"/api/v1/grimoires/{myst_g['id']}/nodes/{myst_folio['id']}/document"
+            )
+            myst_bad = await client.put(
+                myst_base,
+                json={
+                    "source_text": "```{rst-class} foo\n```\n\npara\n",
+                    "expected_version": 0,
+                },
+                headers=_headers(me),
+            )
+            assert myst_bad.status_code == 422
+            myst_ok = await client.put(
+                myst_base,
+                json={
+                    "source_text": (
+                        "```{rst-class} sd-align-center\n```\n\ncenter para\n"
+                    ),
+                    "expected_version": 0,
+                },
+                headers=_headers(me),
+            )
+            assert myst_ok.status_code == 200
+            assert myst_ok.json()["tiptap_json"]["content"][0] == {
+                "type": "paragraph",
+                "attrs": {"textAlign": "center"},
+                "content": [{"type": "text", "text": "center para"}],
+            }
+
+    _run(run())
+
+
+@needs_db
 def test_document_history_detail_and_restore() -> None:
     users = asyncio.run(_seed_users(2))
     me, outsider = users

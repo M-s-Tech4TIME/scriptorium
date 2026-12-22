@@ -1,6 +1,6 @@
 # Conversion layer (M2, decision 0017)
 
-Last updated: 2026-12-21 / Ref: code-block language selection (0046)
+Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency update (0048)
 
 TipTap JSON (`tiptap@1`) ↔ reStructuredText / MyST. Single canonical form for
 storage; the converters are the only place that knows both representations.
@@ -24,6 +24,9 @@ backend/app/conversion/
 - code-block text loses its trailing newline,
 - code-block `language` is validated against the curated canonical
   allowlist and omitted when absent, `null`, or empty (0046),
+- paragraph/heading `textAlign` is validated (`left|center|right|justify`),
+  `left`/`null`/absent is omitted, and any other value or `textAlign` on
+  another node type raises `ConversionError` (0047),
 - `hardBreak` is a node (never a `"\n"` text node),
 - one `admonition` node shape (`{type:"admonition", attrs:{kind,title?},
   content:[…]}`) with typed kinds omitting `title` and the generic kind
@@ -74,7 +77,16 @@ Shape notes (probe-verified, docutils 0.23.2 / myst-parser 5.2.1)
   order. Single-section docs collapse title/subtitle directly under the
   document; a hand-written `# A` followed immediately by `## B` maps to the
   same title/subtitle convention. The importer restores both (level 1 and
-  level 2). Skipped levels are not representable (see export).
+  level 2), and sections beneath a document-level title/subtitle are
+  offset so child heading levels stay intact (0047 fix). Skipped levels are
+  not representable (see export).
+- Paragraph/heading alignment classes (`sd-align-*`, 0047) map to canonical
+  `textAlign`; `sd-align-left` normalizes to default, section/document/
+  subtitle heading-container classes attach to the heading only, conflicting
+  alignment classes and unknown classes on paragraphs/headings/containers
+  fail loudly, and unrelated node types retain their existing class
+  behavior. Paragraph classes on line-block paragraphs map to `textAlign`
+  on the resulting paragraph node.
 - Images import as TipTap `image` nodes with `src`/`alt`/`title`. The
   document API accepts only local media URLs owned by the same grimoire
   (`/_static/media/{uuid}.{ext}`); remote/data/inline images are rejected.
@@ -126,6 +138,15 @@ lookalikes, parenthesized enumerators).
 - heading level skips fail loud like RST (docutils builds the same
   hierarchy from the token stream).
 
+### Alignment (0047)
+
+- RST emits `.. rst-class:: sd-align-center|sd-align-right|sd-align-justify`
+  before the aligned paragraph/heading at the correct indentation; MyST
+  emits a fenced `` ```{rst-class} sd-align-* `` block (never `{class}`).
+  `sd-align-left` is never emitted (left is canonical default). Exporters
+  recursively pre-validate every `textAlign` in the raw tree (including
+  `doc`/`listItem`) and fail loudly on invalid values/node types.
+
 ### Code blocks
 
 - RST emits `.. code:: <canonical-id>` or plain `::` for Code; MyST emits a
@@ -165,5 +186,8 @@ For every corpus case in `tests/test_roundtrip.py`, in both directions
 
 The corpus includes all 11 admonition kinds plus nested callouts,
 lists, quotes, code, images, punctuation/CJK titles, all 41 canonical
-code languages and source aliases in both directions, and the RST/MyST
-security, code-language, and unsupported-construct failures.
+code languages and source aliases in both directions, paragraph/heading
+alignment classes (including section/document heading containers,
+left normalization, conflicting/unknown class failures, and heading-level
+restoration beneath document titles/subtitles), and the RST/MyST security,
+code-language, alignment, and unsupported-construct failures.

@@ -3,13 +3,15 @@
 Minimal typed builders plus `canon_doc`, the canonicalizer that makes
 round-trips deterministic: sorted marks, no empty paragraphs, no falsy
 attrs (`start` 1, empty language), trailing newlines stripped from code
-blocks, a validated canonical code-block language (0046), and one canonical
-admonition shape (`{type: "admonition", attrs: {kind, title?},
-content: [...]}`). Import and export both funnel through these helpers.
+blocks, a validated canonical code-block language (0046), paragraph/
+heading `textAlign` (`left` omitted; 0047), and one canonical admonition
+shape (`{type: "admonition", attrs: {kind, title?}, content: [...]}`).
+Import and export both funnel through these helpers.
 """
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import Any
 
 from .languages import LanguageError, canonical_language
@@ -42,6 +44,97 @@ ADMONITION_KINDS = frozenset(
 
 # Canonical mark order (alphabetical by type; link keeps its attrs).
 _MARK_ORDER = ("bold", "code", "italic", "link", "strike", "underline")
+
+# Text alignment (0047): paragraphs and headings accept left|center|right|
+# justify, with `left` (the default) omitted from canonical JSON. Source
+# class directives use the sd-align-* class names.
+TEXT_ALIGN_VALUES = frozenset({"left", "center", "right", "justify"})
+TEXT_ALIGN_CLASSES = {
+    "center": "sd-align-center",
+    "right": "sd-align-right",
+    "justify": "sd-align-justify",
+}
+ALIGNMENT_CLASSES = {
+    "sd-align-left": "left",
+    "sd-align-center": "center",
+    "sd-align-right": "right",
+    "sd-align-justify": "justify",
+}
+
+
+def canonical_text_align(value: object) -> str | None:
+    """Validate a canonical `textAlign` value, returning None for default.
+
+    Absent/`null` and `left` normalize to None (the attribute is omitted);
+    center/right/justify are returned verbatim. Any other value — including
+    non-strings, uppercase, or unknown strings — fails loudly.
+    """
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ConversionError("textAlign must be a string.")
+    if value not in TEXT_ALIGN_VALUES:
+        raise ConversionError(f"Unsupported textAlign {value!r}.")
+    if value == "left":
+        return None
+    return value
+
+
+def text_align_from_classes(classes: Iterable[object], *, context: str) -> str | None:
+    """Map source alignment classes to canonical textAlign (None = default).
+
+    Unknown classes and conflicting alignment classes fail loudly; the
+    `sd-align-left` class normalizes to the default/no-attribute form.
+    """
+    items = [str(cls) for cls in classes]
+    unknown = [cls for cls in items if cls not in ALIGNMENT_CLASSES]
+    if unknown:
+        raise ConversionError(
+            f"Unsupported classes {unknown!r} on {context} (fail-loud)."
+        )
+    selected = {ALIGNMENT_CLASSES[cls] for cls in items}
+    if len(selected) > 1:
+        raise ConversionError(f"Conflicting alignment classes {items!r} on {context}.")
+    if not selected:
+        return None
+    value = next(iter(selected))
+    return None if value == "left" else value
+
+
+def text_align_export_class(node: Node) -> str | None:
+    """Validate a node's canonical textAlign and return its source class."""
+    attrs = node.get("attrs") or {}
+    if not isinstance(attrs, dict):
+        raise ConversionError("Node attrs must be a JSON object.")
+    if "textAlign" not in attrs:
+        return None
+    align = canonical_text_align(attrs["textAlign"])
+    return TEXT_ALIGN_CLASSES.get(align) if align else None
+
+
+def validate_text_align_tree(node: object) -> None:
+    """Validate every `textAlign` attribute in a raw TipTap tree for export.
+
+    Only paragraph and heading nodes may carry `textAlign`; any present
+    value must be a recognized alignment string (0047). This runs at the
+    exporter boundary so invalid raw JSON fails loudly even before blocks
+    are rendered, including nodes such as `doc`/`listItem` that are not
+    passed directly to a block writer.
+    """
+    if not isinstance(node, dict):
+        return
+    attrs = node.get("attrs")
+    if isinstance(attrs, dict) and "textAlign" in attrs:
+        kind = node.get("type")
+        if kind not in ("paragraph", "heading"):
+            raise ConversionError(
+                "textAlign is only supported on paragraph and heading nodes."
+            )
+        canonical_text_align(attrs["textAlign"])
+    content = node.get("content")
+    if isinstance(content, list):
+        for child in content:
+            validate_text_align_tree(child)
 
 
 def new_node(
@@ -121,6 +214,16 @@ def _canon_node(node: Node, *, in_admonition: bool = False) -> Node | None:
                 except LanguageError as exc:
                     raise ConversionError(str(exc)) from exc
                 attrs = {**attrs, "language": language}
+        if kind in ("paragraph", "heading") and "textAlign" in attrs:
+            align = canonical_text_align(attrs["textAlign"])
+            if align is None:
+                attrs = {k: v for k, v in attrs.items() if k != "textAlign"}
+            else:
+                attrs = {**attrs, "textAlign": align}
+        elif kind not in ("paragraph", "heading") and "textAlign" in attrs:
+            raise ConversionError(
+                "textAlign is only supported on paragraph and heading nodes."
+            )
         if attrs:
             out["attrs"] = attrs
 
@@ -188,8 +291,9 @@ def canon_doc(doc: Node) -> Node:
 
     Raises `ConversionError` for invalid canonical JSON (for example an
     admonition with an unknown kind, a missing/invalid generic title, a
-    title on a typed kind, a heading inside an admonition, or a code-block
-    language outside the approved canonical allowlist).
+    title on a typed kind, a heading inside an admonition, a code-block
+    language outside the approved canonical allowlist, or an invalid
+    `textAlign` value/node type).
     """
     canon = _canon_node(doc)
     if canon is None:

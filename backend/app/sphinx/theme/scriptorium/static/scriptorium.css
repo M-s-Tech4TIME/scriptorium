@@ -496,6 +496,27 @@ details[open] > summary > .sd-chevron { transform: rotate(90deg); }
 .sd-article h6 { font-size: var(--sd-h6); } /* 0031 7.iv: no grey runt */
 
 .sd-article p { margin: 0 0 var(--sd-s4); }
+
+/* 0047 text alignment: explicit targets only. A section-level class is
+   emitted for heading alignment by Sphinx, so it aligns the heading child
+   and never leaks alignment into the section body. */
+.sd-article p.sd-align-left,
+.sd-article .line-block.sd-align-left,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-align-left,
+.sd-article section.sd-align-left > :is(h1, h2, h3, h4, h5, h6) { text-align: left; }
+.sd-article p.sd-align-center,
+.sd-article .line-block.sd-align-center,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-align-center,
+.sd-article section.sd-align-center > :is(h1, h2, h3, h4, h5, h6) { text-align: center; }
+.sd-article p.sd-align-right,
+.sd-article .line-block.sd-align-right,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-align-right,
+.sd-article section.sd-align-right > :is(h1, h2, h3, h4, h5, h6) { text-align: right; }
+.sd-article p.sd-align-justify,
+.sd-article .line-block.sd-align-justify,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-align-justify,
+.sd-article section.sd-align-justify > :is(h1, h2, h3, h4, h5, h6) { text-align: justify; }
+
 .sd-article :is(ul, ol) { margin: 0 0 var(--sd-s4); padding-left: var(--sd-s6); }
 .sd-article li { margin: 0 0 var(--sd-s1); }
 .sd-article li > p { margin-bottom: var(--sd-s1); }

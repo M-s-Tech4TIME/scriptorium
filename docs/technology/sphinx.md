@@ -1,6 +1,6 @@
 # Technology — Sphinx 9.2.0 + docutils 0.23.2 + MyST-Parser 5.2.1
 
-Last updated: 2026-12-22 / Ref: security dependency update (0048)
+Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency update (0048)
 
 - Versions (locked): Sphinx 9.2.0, docutils 0.23.2 (0048 security bump;
   manual probe gate retained, decision 0003/0017/0048), MyST-Parser 5.2.1
@@ -164,6 +164,14 @@ Last updated: 2026-12-22 / Ref: security dependency update (0048)
   editor mirrors the published `.sd-cb` chrome but adds no live syntax
   coloring. `test_theme_search_js.py` generates label assertions for all
   41 ids from the backend allowlist.
+- **Text alignment (0047):** paragraphs/headings export `.. rst-class::`
+  (RST) / fenced `{rst-class}` (MyST) directives; Sphinx renders paragraph
+  classes directly and heading classes on the enclosing `section`.
+  `scriptorium.css` scopes `.sd-align-*` to `p`, `.line-block`, headings,
+  and `section.sd-align-* > :is(h1, h2, h3, h4, h5, h6)` so a section-level
+  heading class aligns only the heading child and never the section body.
+  `test_theme_build.py` builds both RST and MyST aligned pages and asserts
+  the published classes, scoped CSS, and unaffected section body.
 - **Runner (M4-C3, 0026 P3):** `app/sphinx/runner.py` materializes the
   plan into `/var/lib/scriptorium/builds/{build_id}/` (FHS default;
   `SC_BUILD_ROOT` dev override) and runs `python -m sphinx -W -b html .

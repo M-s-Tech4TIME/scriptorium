@@ -6,6 +6,10 @@ import StarterKit from "@tiptap/starter-kit";
 import {
   IconAlertOctagon,
   IconAlertTriangle,
+  IconAlignCenter,
+  IconAlignJustified,
+  IconAlignLeft,
+  IconAlignRight,
   IconArrowBackUp,
   IconArrowForwardUp,
   IconBlockquote,
@@ -56,6 +60,8 @@ import {
 } from "./admonitions";
 import { ScriptoriumCodeBlock } from "./codeBlockExtension";
 import { canonicalizeCodeBlocks } from "./codeLanguages";
+import { canonicalizeTextAlign, type TextAlign } from "./textAlign";
+import { TextAlignExtension } from "./textAlignExtension";
 
 const EMPTY_DOC = {
   type: "doc",
@@ -86,6 +92,17 @@ const ADMONITION_ICONS: Record<AdmonitionKind, typeof IconMessageCircle> = {
 };
 
 type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+
+function activeTextAlignOf(editor: Editor): TextAlign | null {
+  const parent = editor.state.selection.$from.parent;
+  if (parent.type.name !== "paragraph" && parent.type.name !== "heading") {
+    return null;
+  }
+  const value = parent.attrs.textAlign;
+  return value === "center" || value === "right" || value === "justify"
+    ? value
+    : "left";
+}
 
 function activeAdmonitionOf(editor: Editor) {
   const { selection } = editor.state;
@@ -248,6 +265,7 @@ export function EditorSurface({
         }),
         ScriptoriumCodeBlock,
         Admonition,
+        TextAlignExtension,
         Image.configure({
           inline: false,
           allowBase64: false,
@@ -272,8 +290,10 @@ export function EditorSurface({
           ) {
             event.preventDefault();
             saveRef.current(
-              canonicalizeCodeBlocks(
-                canonicalizeAdmonitions(instance.getJSON()),
+              canonicalizeTextAlign(
+                canonicalizeCodeBlocks(
+                  canonicalizeAdmonitions(instance.getJSON()),
+                ),
               ),
             );
             return true;
@@ -284,7 +304,9 @@ export function EditorSurface({
       onUpdate: ({ editor: current }) => {
         dirtyRef.current(true);
         changeRef.current?.(
-          canonicalizeCodeBlocks(canonicalizeAdmonitions(current.getJSON())),
+          canonicalizeTextAlign(
+            canonicalizeCodeBlocks(canonicalizeAdmonitions(current.getJSON())),
+          ),
         );
       },
     });
@@ -351,6 +373,16 @@ export function EditorSurface({
   const CurrentAdmonitionIcon = activeAdmonition
     ? ADMONITION_ICONS[activeAdmonition.kind]
     : IconMessageCircle;
+  const activeTextAlign = editor ? activeTextAlignOf(editor) : null;
+
+  const applyTextAlign = (alignment: TextAlign) => {
+    if (!editor) return;
+    if (alignment === "left") {
+      editor.chain().focus().unsetTextAlign().run();
+    } else {
+      editor.chain().focus().setTextAlign(alignment).run();
+    }
+  };
 
   const applyHeading = (value: string) => {
     if (!editor) return;
@@ -567,6 +599,36 @@ export function EditorSurface({
                 </DropdownMenu.Content>
               </DropdownMenu.Portal>
             </DropdownMenu.Root>
+          </div>
+          <div className="tool-group" role="group" aria-label="Text alignment">
+            <ToolButton
+              label="Left align"
+              active={activeTextAlign === "left"}
+              onClick={() => applyTextAlign("left")}
+            >
+              <IconAlignLeft size={17} />
+            </ToolButton>
+            <ToolButton
+              label="Center align"
+              active={activeTextAlign === "center"}
+              onClick={() => applyTextAlign("center")}
+            >
+              <IconAlignCenter size={17} />
+            </ToolButton>
+            <ToolButton
+              label="Right align"
+              active={activeTextAlign === "right"}
+              onClick={() => applyTextAlign("right")}
+            >
+              <IconAlignRight size={17} />
+            </ToolButton>
+            <ToolButton
+              label="Justify"
+              active={activeTextAlign === "justify"}
+              onClick={() => applyTextAlign("justify")}
+            >
+              <IconAlignJustified size={17} />
+            </ToolButton>
           </div>
           <div className="tool-group">
             <ToolButton

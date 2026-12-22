@@ -502,4 +502,51 @@ describe("editor typography parity with the published theme", () => {
     // No live syntax coloring in the editor: Pygments token rules stay out.
     expect(css).not.toContain(".sd-syn-");
   });
+
+  it("pins published alignment classes and scoped section-heading rules to editor parity", () => {
+    for (const value of ["left", "center", "right", "justify"]) {
+      const themeSelector = [
+        `.sd-article p.sd-align-${value}`,
+        `.sd-article .line-block.sd-align-${value}`,
+        `.sd-article :is(h1, h2, h3, h4, h5, h6).sd-align-${value}`,
+        `.sd-article section.sd-align-${value} > :is(h1, h2, h3, h4, h5, h6)`,
+      ].join(", ");
+      const themeRule = themeRules.find((rule) =>
+        rule.selector.includes(`.sd-article p.sd-align-${value}`),
+      );
+      expect(themeRule?.selector, `${value} published selector`).toBe(
+        themeSelector,
+      );
+      expect(declarations(themeRule?.body ?? "").get("text-align")).toBe(value);
+      expect(
+        declaration(
+          rules,
+          `.tiptap .sd-align-${value}`,
+          "text-align",
+          "editor",
+        ),
+      ).toBe(value);
+    }
+
+    const themeAlignmentRules = themeRules.filter((rule) =>
+      rule.selector.includes("sd-align-"),
+    );
+    const editorAlignmentRules = rules.filter((rule) =>
+      rule.selector.includes("sd-align-"),
+    );
+    expect(themeAlignmentRules).toHaveLength(4);
+    expect(editorAlignmentRules).toHaveLength(4);
+    for (const rule of editorAlignmentRules) {
+      expect(rule.selector).toMatch(
+        /^\.tiptap \.sd-align-(left|center|right|justify)$/,
+      );
+      expect(rule.selector).not.toMatch(/\bp\b|\bsection\b|\bh[1-6]\b/);
+    }
+    // The exact published selectors asserted above only target paragraphs,
+    // line-blocks, headings, and the direct heading child of an aligned
+    // section — never section body content.
+    for (const rule of themeAlignmentRules) {
+      expect(rule.selector).not.toMatch(/section\.sd-align-\w+\s+p\b/);
+    }
+  });
 });

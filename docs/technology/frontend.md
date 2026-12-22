@@ -1,6 +1,6 @@
 # Frontend support matrix and dependency policy
 
-Last updated: 2026-12-21 / Ref: code-block language selection (0046)
+Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency update (0048)
 
 ## Runtime and toolchain
 
@@ -65,7 +65,10 @@ Last updated: 2026-12-21 / Ref: code-block language selection (0046)
   `Important`, `Attention`, `Caution`, `Warning`, `Danger`, `Error`,
   `Custom admonition`), reflects the active kind, converts in place
   preserving the body, inserts at the cursor outside a callout, and offers
-  `Remove admonition` to unwrap the body. `Ctrl/Cmd+S` saves.
+  `Remove admonition` to unwrap the body. `Ctrl/Cmd+S` saves. A dedicated
+  `Text alignment` group follows with four icon-only buttons (`Left
+  align`, `Center align`, `Right align`, `Justify`) and `aria-pressed`
+  active state for paragraph/heading selections (0047).
 - `src/editor/admonitions.ts` — kind metadata/order, fixed Sphinx titles,
   generic default `Admonition`, canonical JSON serializer (typed titles
   stripped; generic blank titles defaulted).
@@ -80,6 +83,12 @@ Last updated: 2026-12-21 / Ref: code-block language selection (0046)
   (`Search languages…`), keyboard/focus behavior, copy success check,
   read-only static badge, and alias-normalizing fence input rules; no live
   editor syntax coloring (0046).
+- `src/editor/textAlign.ts` + `textAlignExtension.ts` — canonical
+  alignment values/type guard/class helper and recursive canonicalizer
+  (omits null/default left, preserves unknown values for fail-loud server
+  rejection); local TipTap extension parsing `.sd-align-*` classes/inline
+  styles, rendering classes, and providing set/unset commands on
+  paragraphs/headings only (0047, no new dependency).
 - `public/fonts/` — byte-identical copies of the published theme's Inter
   normal/italic variable woff2 faces + `OFL-Inter.txt`. `src/styles.css`
   declares local `@font-face` rules, `.tiptap` typography mirroring the
@@ -88,7 +97,8 @@ Last updated: 2026-12-21 / Ref: code-block language selection (0046)
   the published 11-kind palette/structure (3px left rule, tint, mask icon,
   UI-font 600/0.9em title, uniform body ink, link/hover colors, spacing),
   and published code-block chrome (`.sd-cb` header, language, icon, copy)
-  plus picker popover styles; zero network.
+  plus picker popover styles and `.tiptap .sd-align-*` alignment parity;
+  zero network.
 - `src/editor/TreePanel.tsx` — tree CRUD plus dnd-kit pointer/touch drag
   organization (visible grip handles when editing, overlay, three drop zones
   per row, root-end drop area, collapsed-target auto-expand), custom keyboard
@@ -114,9 +124,10 @@ Last updated: 2026-12-21 / Ref: code-block language selection (0046)
 CI. Vitest covers slug/date helpers, media URL mapping/cleanup, API auth
 refresh/error handling, tree rename guidance/move helpers/keyboard move
 mode/rollback, editor toolbar/heading/admonition/code-block behavior,
-code language metadata/filtering/canonicalization, published
-typography/callout/code-chrome CSS parity, and grimoire back/loading copy
-(10 files / 83 tests).
+code language metadata/filtering/canonicalization, alignment helpers/
+toolbar/save canonicalization, published
+typography/callout/code-chrome/alignment CSS parity, and grimoire
+back/loading copy (11 files / 99 tests).
 
 ## Browser support
 
@@ -135,7 +146,10 @@ typography/callout/code-chrome CSS parity, and grimoire back/loading copy
   dnd-kit packages (0044) are MIT; no NOTICE change was required. Batch 3
   (0045) added no dependency. Batch 0046 adds only the direct exact pin
   `@tiptap/extension-code-block@3.32.1`, already installed transitively via
-  StarterKit; no new package or license.
+  StarterKit; no new package or license. Batch 0047 adds only local editor
+  code (no new package). Decision 0048 is a lockfile-only dev/test update
+  (`parse5` 8.0.1 → 8.1.1, `entities` 9.0.0) and a backend engine-set
+  update; `package.json` is unchanged.
 - `npm audit --audit-level=high` is blocking in CI and the security workflow.
   A dev-only moderate `minimatch` advisory remains through ESLint 10.13.0;
   its fix requires ESLint 10.17.0, which is outside the approved pins.

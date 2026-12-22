@@ -1,7 +1,7 @@
 """TipTap JSON → MyST/CommonMark writer (decision 0017, Q-M2-3).
 
 Plain CommonMark with fenced code blocks; strike/underline are not parsed by
-myst-parser 5.1.0 as ``~~``/custom markup, so they are emitted as inline raw
+myst-parser as ``~~``/custom markup, so they are emitted as inline raw
 HTML (``<s>…</s>`` / ``<u>…</u>``) which survives MyST import as raw html
 nodes the importer maps back to marks (0017). Unlike RST, code may coexist
 with strike/underline on one run (code span + tags are siblings).
@@ -14,7 +14,13 @@ import string
 import textwrap
 
 from .languages import LanguageError, export_language
-from .tiptap import ADMONITION_KINDS, ConversionError, Node
+from .tiptap import (
+    ADMONITION_KINDS,
+    ConversionError,
+    Node,
+    text_align_export_class,
+    validate_text_align_tree,
+)
 
 # CommonMark ASCII punctuation may be backslash-escaped.
 _ESC = str.maketrans({c: "\\" + c for c in "\\`*_~[]<#"})
@@ -139,6 +145,13 @@ def _blocks_str(blocks: list[Node], indent: str) -> str:
     return "\n\n".join(parts)
 
 
+def _align_directive(node: Node, indent: str) -> str | None:
+    align_class = text_align_export_class(node)
+    if align_class is None:
+        return None
+    return f"{indent}```{{rst-class}} {align_class}\n{indent}```"
+
+
 def _block_str(node: Node, indent: str) -> str:
     kind = node.get("type")
     content = node.get("content") or []
@@ -148,9 +161,13 @@ def _block_str(node: Node, indent: str) -> str:
             body = "\\\n".join(lines)
         else:
             body = lines[0] if lines else ""
-        return "\n".join(indent + line for line in body.split("\n"))
+        rendered = "\n".join(indent + line for line in body.split("\n"))
+        directive = _align_directive(node, indent)
+        return f"{directive}\n\n{rendered}" if directive else rendered
     if kind == "heading":
-        return _heading(node, indent)
+        body = _heading(node, indent)
+        directive = _align_directive(node, indent)
+        return f"{directive}\n\n{body}" if directive else body
     if kind == "codeBlock":
         return _code_block(node, indent)
     if kind == "bulletList":
@@ -301,6 +318,7 @@ def export_myst(doc: Node, *, base_level: int = 0) -> str:
     """
     if doc.get("type") != "doc":
         raise ConversionError("Expected a doc node at the root.")
+    validate_text_align_tree(doc)
     last: list[int] = [base_level]
     _scan_heading_skips(doc.get("content") or [], last)
     return _blocks_str(doc.get("content") or [], "") + "\n"

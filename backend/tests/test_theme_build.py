@@ -650,6 +650,114 @@ def test_run_build_renders_all_admonition_kinds(
     assert ".admonition.danger" in theme_css
 
 
+def _alignment_doc() -> dict[str, Any]:
+    return {
+        "type": "doc",
+        "content": [
+            {
+                "type": "paragraph",
+                "attrs": {"textAlign": "center"},
+                "content": [{"type": "text", "text": "center para"}],
+            },
+            {
+                "type": "paragraph",
+                "attrs": {"textAlign": "justify"},
+                "content": [{"type": "text", "text": "justify para"}],
+            },
+            {
+                "type": "paragraph",
+                "attrs": {"textAlign": "center"},
+                "content": [
+                    {"type": "text", "text": "line one"},
+                    {"type": "hardBreak"},
+                    {"type": "text", "text": "line two"},
+                ],
+            },
+            {
+                "type": "heading",
+                "attrs": {"level": 2, "textAlign": "right"},
+                "content": [{"type": "text", "text": "Right heading"}],
+            },
+            {
+                "type": "paragraph",
+                "content": [{"type": "text", "text": "section body"}],
+            },
+            {
+                "type": "paragraph",
+                "attrs": {"textAlign": "center"},
+                "content": [{"type": "text", "text": "nested aligned para"}],
+            },
+        ],
+    }
+
+
+def test_run_build_renders_text_alignment_and_scoped_theme_css(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Aligned paragraphs/headings publish classes; section CSS stays heading-only."""
+    monkeypatch.setenv("SC_ARTIFACT_ROOT", str(tmp_path / "artifacts"))
+    monkeypatch.setenv("SC_BUILD_ROOT", str(tmp_path / "builds"))
+    books = [
+        StagedBook(
+            slug=f"{fmt}-align",
+            title=f"{fmt} align",
+            source_format=fmt,
+            nodes=(
+                SnapshotNode(
+                    id="one",
+                    kind="folio",
+                    slug="one",
+                    title="One",
+                    tiptap=_alignment_doc(),
+                ),
+            ),
+            category_label=None,
+        )
+        for fmt in ("rst", "myst")
+    ]
+    plan = plan_site("Athos", books, site_id="athos")
+    outcome = run_build(plan, uuid.uuid4(), uuid.uuid4(), 1, site_id="athos")
+    assert outcome.ok, (
+        Path(outcome.log_path).read_text() if outcome.log_path else outcome
+    )
+    artifact = Path(str(outcome.artifact_path)) / "html"
+    for fmt in ("rst", "myst"):
+        page = (artifact / f"{fmt}-align" / "one.html").read_text()
+        assert '<p class="sd-align-center">center para</p>' in page
+        assert '<p class="sd-align-justify">justify para</p>' in page
+        if fmt == "rst":
+            assert re.search(
+                r'class="[^"]*\bsd-align-center\b[^"]*\bline-block\b[^"]*"', page
+            )
+        else:
+            assert re.search(
+                r'<p class="sd-align-center">line one<br />\s*line two</p>', page
+            )
+        assert re.search(
+            r'<section class="sd-align-right"[^>]*>\s*<h2[^>]*>Right heading',
+            page,
+        ), f"{fmt}: aligned heading section missing"
+        assert re.search(
+            r'<section class="sd-align-right"[^>]*>.*?<p>section body</p>',
+            page,
+            re.DOTALL,
+        ), f"{fmt}: section body missing inside aligned section"
+        assert "<p>section body</p>" in page
+        assert '<p class="sd-align-center">nested aligned para</p>' in page
+
+    theme_css = (artifact / "_static" / "scriptorium.css").read_text()
+    for cls in ("left", "center", "right", "justify"):
+        assert f".sd-article p.sd-align-{cls}" in theme_css
+        assert f".sd-article .line-block.sd-align-{cls}" in theme_css
+        assert (
+            f".sd-article section.sd-align-{cls} > :is(h1, h2, h3, h4, h5, h6)"
+            in theme_css
+        )
+        assert f".sd-article section.sd-align-{cls} p" not in theme_css
+    assert "text-align: center;" in theme_css
+    assert "text-align: justify;" in theme_css
+
+
 def test_run_build_custom_css_is_external_and_namespaced(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

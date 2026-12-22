@@ -1,6 +1,6 @@
 # Vision — Microsoft Word-native authoring on Sphinx
 
-Last updated: 2026-12-21 / Ref: code-block language selection (0046)
+Last updated: 2026-12-22 / Ref: text alignment (0047)
 
 ## Owner's vision statement
 
@@ -57,7 +57,7 @@ That contract has practical consequences:
   rebuilding must not depend on incidental browser state or silent
   heuristics.
 
-## Current capability map (through decision 0046)
+## Current capability map (through decision 0047)
 
 - Athenaeum, Grimoire, chapter, and folio management with an ordered
   hierarchy and explicit page tree.
@@ -75,6 +75,13 @@ That contract has practical consequences:
   validated and round-trip through RST/MyST; published output keeps
   Pygments highlighting and theme label parity, while the editor does not
   color code live.
+- Paragraph and heading text alignment (including nested blocks) through
+  four icon-only toolbar buttons with `aria-pressed` active state (0047).
+  Canonical `textAlign` accepts only `left|center|right|justify` on
+  paragraphs/headings (`left` omitted); RST `.. rst-class:: sd-align-*`
+  and MyST fenced `{rst-class}` round-trip natively; conflicting or
+  unknown paragraph/heading classes fail loudly, and published/editor CSS
+  scopes section heading classes to the heading child only.
 - Scriptorium's own Sphinx theme with first-party code-block chrome,
   language labels, copy buttons, search, navigation, and responsive
   reading layout.
@@ -84,18 +91,12 @@ That contract has practical consequences:
   explicit rejection of unsupported constructs, and warning-level
   source errors treated as failures.
 
-## Next capability (owner-approved scope)
+## Editorial scope status
 
-The next concrete step toward the Word-native experience, implemented as
-its own recorded, CI-verified batch while M5 remains paused under
-decision 0042:
-
-1. **Text alignment.** Left, center, right, and justify alignment for
-   paragraphs and headings, including nested blocks, controlled by
-   accessible toolbar buttons. Alignment uses Sphinx-native class
-   directives (`rst-class` in RST and MyST), round-trips deterministically,
-   and is scoped in the theme so a heading class never leaks alignment
-   into body content.
+All owner-approved editorial batches through decision 0047 are
+implemented. No further editorial batch is currently approved, and M5
+implementation remains paused under decision 0042 pending owner review.
+The future directions below are aspirational, not commitments.
 
 ## Future Word-native capabilities (aspirational, not yet approved)
 

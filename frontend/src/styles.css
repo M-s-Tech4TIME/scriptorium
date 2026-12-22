@@ -1287,6 +1287,23 @@ pre {
   margin: 0 0 16px;
 }
 
+/* Text alignment (0047) mirrors the published .sd-align-* theme rules. */
+.tiptap .sd-align-left {
+  text-align: left;
+}
+
+.tiptap .sd-align-center {
+  text-align: center;
+}
+
+.tiptap .sd-align-right {
+  text-align: right;
+}
+
+.tiptap .sd-align-justify {
+  text-align: justify;
+}
+
 .tiptap h1,
 .tiptap h2,
 .tiptap h3,

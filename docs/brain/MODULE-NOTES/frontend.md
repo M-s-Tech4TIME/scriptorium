@@ -1,6 +1,6 @@
 # MODULE-NOTES — frontend (V1 app)
 
-Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); code-block language selection (0046)
+Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency update (0048)
 
 - Purpose: React 19.3.1 + TypeScript 7.0.2 + TipTap 3.32.1 WYSIWYG,
   tree/TOC management, publishing controls, and media upload UX.
@@ -25,12 +25,18 @@ Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); code-bl
     41-language metadata/aliases/filter/canonicalizer and custom code-block
     NodeView (published `.sd-cb` chrome, searchable manual combobox, copy
     success check, static read-only badge, input rules);
+  - `frontend/src/editor/textAlign.ts` + `textAlignExtension.ts` —
+    alignment values/type guard/class helper, recursive canonicalizer
+    (omits null/undefined/`left`, preserves empty/unknown for fail-loud
+    server rejection), and local TipTap extension parsing `.sd-align-*`
+    classes/inline `style.textAlign`, rendering classes, set/unset
+    commands on paragraph/heading only;
   - `frontend/src/editor/TreePanel.tsx` + `treeMove.ts` — tree CRUD,
     dnd-kit drag organization, keyboard move mode, optimistic moves, copy;
   - `frontend/src/styles.css` — local Inter faces + `.tiptap` published
     typography parity + 11-kind callout palette/structure parity +
-    code-block chrome/picker styles; back/drag/drop/overlay/keyboard/focus/
-    admonition-menu styles;
+    code-block chrome/picker styles + `.tiptap .sd-align-*` alignment
+    parity; back/drag/drop/overlay/keyboard/focus/admonition-menu styles;
     `frontend/public/fonts/` — byte-identical theme Inter woff2 + OFL copies;
   - `frontend/src/pages/GrimoirePage.tsx` — editor page, icon-only
     `.back-link`, copy; `HistoryPanel.tsx`, `media.ts`.
@@ -48,10 +54,10 @@ Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); code-bl
   and `npm audit --audit-level=high`; CI runs all six.
 - Lint caveat: typescript-eslint 8.72.1 excludes TS 7, so ESLint covers
   JS/config only; `tsc --noEmit` is the type gate.
-- Tests (83, 10 files): `src/lib/format.test.ts`, `src/editor/media.test.ts`,
+- Tests (99, 11 files): `src/lib/format.test.ts`, `src/editor/media.test.ts`,
   `src/api/client.test.ts`, `src/editor/TreePanel.test.tsx`,
   `src/editor/treeMove.test.ts`, `src/editor/admonitions.test.ts`,
-  `src/editor/codeLanguages.test.ts`,
+  `src/editor/codeLanguages.test.ts`, `src/editor/textAlign.test.ts`,
   `src/editor/EditorSurface.test.tsx`,
   `src/editor/typography.test.ts`, `src/pages/GrimoirePage.test.tsx`.
 - Editor toolbar/typography (0043–0045): inline code = `IconCode`, code
@@ -92,6 +98,17 @@ Last updated: 2026-12-21 / Ref: editorial panel feedback batch 3 (0045); code-bl
   pins code-chrome parity). Keep labels/allowlist in sync with backend
   `languages.py` and theme `LANG_NAMES` (legacy `myst` label stays in
   theme only).
+- Text alignment (0047): a dedicated `Text alignment` group follows
+  Paragraph/Admonition with four icon-only buttons (`Left align`, `Center
+  align`, `Right align`, `Justify`; Tabler align icons, `aria-pressed`
+  active state, labels/titles, keyboard/focus restore, left clears).
+  `TextAlignExtension` parses `.sd-align-*` classes and inline
+  `style.textAlign` and renders classes; canonicalizer runs after
+  code-block/admonition canonicalizers on update and save, omits
+  `left`/null/undefined, and preserves empty/unknown values for server
+  rejection. Alignment preserves heading levels and works in nested
+  blockquote/list paragraphs; `.tiptap .sd-align-*` matches published CSS
+  including heading-child-only section rules. No new dependency.
 - Tree organization (0044): `@dnd-kit/core@6.3.1`, `sortable@10.0.0`,
   `utilities@3.2.2` (MIT); any chapter/folio can contain children; dragged
   node + descendants are blocked; grip handles only when `canEdit`;

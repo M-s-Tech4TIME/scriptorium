@@ -18,7 +18,13 @@ import textwrap
 from docutils.utils import column_width
 
 from .languages import LanguageError, export_language
-from .tiptap import ADMONITION_KINDS, ConversionError, Node
+from .tiptap import (
+    ADMONITION_KINDS,
+    ConversionError,
+    Node,
+    text_align_export_class,
+    validate_text_align_tree,
+)
 
 _LEVEL_CHARS = {1: "=", 2: "-", 3: "~", 4: "^", 5: '"', 6: "+"}
 
@@ -84,7 +90,8 @@ def _render_run(text: str, marks: list[Node], roles: set[str]) -> str:
         ),
         None,
     )
-    # Probe-verified docutils 0.22.4 constraints (decision 0017, fail-loud):
+    # Probe-verified docutils constraints (decision 0017; pin updated to
+    # 0.23.2 by 0048, fail-loud):
     # strong/emphasis content is parsed for NOTHING (roles, literals, nested
     # markup all stay literal), same-char delimiters cannot nest, and
     # references may not nest inside anything. One mark — or a bare link —
@@ -201,13 +208,24 @@ def _blocks_str(blocks: list[Node], indent: str, roles: set[str]) -> str:
     return "\n\n".join(parts)
 
 
+def _align_directive(node: Node, indent: str) -> str | None:
+    align_class = text_align_export_class(node)
+    if align_class is None:
+        return None
+    return f"{indent}.. rst-class:: {align_class}"
+
+
 def _block_str(node: Node, indent: str, roles: set[str]) -> str:
     kind = node.get("type")
     content = node.get("content") or []
     if kind == "paragraph":
-        return "\n".join(_paragraph_lines(content, indent, roles))
+        body = "\n".join(_paragraph_lines(content, indent, roles))
+        directive = _align_directive(node, indent)
+        return f"{directive}\n\n{body}" if directive else body
     if kind == "heading":
-        return "\n".join(_heading(node, indent, roles))
+        body = "\n".join(_heading(node, indent, roles))
+        directive = _align_directive(node, indent)
+        return f"{directive}\n\n{body}" if directive else body
     if kind == "codeBlock":
         return _code_block(node, indent)
     if kind == "bulletList":
@@ -360,6 +378,7 @@ def export_rst(doc: Node, *, base_level: int = 0) -> str:
     """
     if doc.get("type") != "doc":
         raise ConversionError("Expected a doc node at the root.")
+    validate_text_align_tree(doc)
     roles: set[str] = set()
     last: list[int] = [base_level]
     _scan_heading_skips(doc.get("content") or [], last)
