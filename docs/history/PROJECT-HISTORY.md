@@ -121,7 +121,7 @@ dependency. No M5 implementation has started.
 | 2026-12-21 | Code-block language selection | 0046 | `192ae17` | Curated 41-language allowlist + Code; source alias/case normalization + `text`→Code; strict canonical/import/export validation/422; searchable manual combobox in mirrored published code chrome with copy, no editor syntax coloring; theme label parity; direct pin of existing `@tiptap/extension-code-block@3.32.1`; no migration; M5 remains paused |
 | 2026-12-22 | Text alignment | 0047 | `b47a107`, `39c866e`, `abf8ef5` | Paragraph/heading alignment incl. nested blocks via four icon-only toolbar buttons (`Left align`, `Center align`, `Right align`, `Justify`) with `aria-pressed`; canonical `textAlign` `left|center|right|justify` with `left` omitted and fail-loud 422; RST/MyST `rst-class` round-trip; `sd-align-left` normalizes, conflicting/unknown paragraph/heading classes fail loudly; scoped published/editor CSS; local TipTap extension, no migration/new dependency; importer heading-level fix disclosed; M5 remains paused |
 | 2026-12-22 | Security dependency update | 0048 | `ee29627` | Owner-approved full update: parse5 8.0.1→8.1.1 + entities 9.0.0 lock-only; docutils 0.22.4→0.23.2, myst-parser 5.1.0→5.2.1, markdown-it-py 4.2.0→4.4.0, mdit-py-plugins 0.6.1→0.8.0 across app/prod/build locks; build-venv/probe/test updated; audits blocking with no suppressions; no migration; M5 remains paused |
-| 2026-12-24 | Live code-block highlighting | 0049 | implementation commit recorded in closeout | Owner-approved server-side pinned Pygments 2.21.0 + `ScriptoriumStyle` behind authenticated no-DB `POST /api/v1/highlight` returning inert JSON `{text, class}` segments (canonical 41 languages, 100k cap, 422 rejects, no detection) and frontend ProseMirror decorations with 120 ms debounce/stale-response ignore/plain-text fallback/meta-only transactions; direct exact Pygments backend pin; 56 published token selectors mirrored under `.tiptap .sd-cb`; published artifacts stay static with no API dependency; supersedes only 0046's no-live-coloring clause; no migration/new frontend package; M5 remains paused |
+| 2026-12-24 | Live code-block highlighting | 0049 | `4baa28f` | Owner-approved server-side pinned Pygments 2.21.0 + `ScriptoriumStyle` behind authenticated no-DB `POST /api/v1/highlight` returning inert JSON `{text, class}` segments (canonical 41 languages, 100k cap, 422 rejects, no detection) and frontend ProseMirror decorations with 120 ms debounce/stale-response ignore/plain-text fallback/meta-only transactions; direct exact Pygments backend pin; 56 published token selectors mirrored under `.tiptap .sd-cb`; published artifacts stay static with no API dependency; supersedes only 0046's no-live-coloring clause; no migration/new frontend package; M5 remains paused |
 
 Every tranche above was committed with docs/brain updates and, from
 Rule 7 onward, verified green in all three CI workflows before the next
@@ -600,11 +600,14 @@ plus the lockfiles.
   fast-forwarded (ff-only) to the final `dev` closeout commit, so both
   branches are byte-identical (0013). M5 implementation remains paused
   pending owner editorial-panel review.
-- After `6406596`, live code-block highlighting (0049) is implemented on
-  `dev`; no migration and no new frontend package, with Pygments 2.21.0
-  promoted to a direct exact backend pin (already pinned in all locks).
-  Pushed/CI closeout and ff-only `main` promotion are recorded in the
-  brain closeout commit. M5 implementation remains paused pending owner
+- After `6406596`, live code-block highlighting (0049) is implemented in
+  `4baa28f` on `dev`; no migration and no new frontend package, with
+  Pygments 2.21.0 promoted to a direct exact backend pin (already pinned
+  in all locks). All three workflows are green on `4baa28f`
+  (lint-type-test `51403269016`, security `51403269135`, packaging
+  `51403269042`); brain closeout committed and `main` fast-forwarded
+  (ff-only) to the final `dev` closeout commit, so both branches are
+  byte-identical (0013). M5 implementation remains paused pending owner
   editorial-panel review.
 - Before this tranche: `dev` `6406596`, `main` `6406596`.
 - Release promotion is ff-only; never rewrite `main`. Feature work lands

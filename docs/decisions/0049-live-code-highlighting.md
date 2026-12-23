@@ -1,7 +1,8 @@
 # 0049 — Live code-block syntax highlighting
 
-- **Status:** accepted and implemented (local gates green; push/CI closeout
-  recorded in the brain closeout commit)
+- **Status:** accepted and implemented (implementation commit `4baa28f` on
+  `dev`; all three workflows green on `4baa28f`; brain closeout and `main`
+  ff-only promotion recorded in the brain closeout commit)
 - **Decided:** 2026-12-23 (owner ruled server-side Pygments + frontend
   ProseMirror decorations and approved the defaults below)
 - **Supersedes:** decision 0046 §4 only for its **no live syntax coloring**
@@ -180,6 +181,11 @@ while keeping published artifacts static and untouched.
   computed colors match the published preview served from the real Sphinx
   build; only the pre-existing `/favicon.ico` `404` console noise observed.
 - `bash scripts/validate-docs.sh` passes.
+- Implementation `4baa28f` on `dev`; all three workflows green on `4baa28f`
+  (lint-type-test `51403269016`, security `51403269135`, packaging
+  `51403269042`); brain closeout committed and `main` fast-forwarded
+  (ff-only) to the final `dev` closeout commit. M5 remains paused under
+  0042.
 
 ## Disclosures and limits
 

@@ -144,9 +144,14 @@ no frontend package change, no M5 implementation.
   onboarding/codebase-map, roadmap/phases, vision, history, docs index and
   brain (glossary, module notes, decision index, project summary, current
   state, handoff, tasks, open questions) updated.
+- **CI and closeout:** implementation `4baa28f` pushed to `dev`; all
+  three workflows green on `4baa28f` (lint-type-test `51403269016`,
+  security `51403269135`, packaging `51403269042`); brain closeout
+  committed and `main` fast-forwarded (ff-only) to the final `dev`
+  closeout commit. M5 remains paused under 0042.
 - **Next:** no further editorial batch is currently approved; M5
   implementation remains paused under 0042 pending explicit owner
-  resumption. CI closeout/promotion recorded after push.
+  resumption.
 
 ## Current tranche (2026-12-22): text alignment (0047)
 
@@ -954,7 +959,7 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
 
 ## Next steps (in order)
 1. **Editorial-panel review:** all owner-approved editorial batches
-   through 0047 plus security update 0048 are implemented and closed out;
+   through 0049 plus security update 0048 are implemented and closed out;
    no further batch is currently approved. M5 remains paused until the
    owner explicitly resumes it.
 2. **M5 (when resumed):** signed package pipeline (lintian/rpmlint,
@@ -1011,6 +1016,20 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
   from there. Import disables file insertion/raw, rejects `{eval-rst}`,
   fails on docutils `level >= 2`, and scopes directive registry
   overrides. Version-change/collapsible admonitions are excluded.
+- **Live code-block highlighting (0049):** authenticated no-DB `POST
+  /api/v1/highlight` tokenizes with direct exact pinned Pygments 2.21.0 +
+  `ScriptoriumStyle` and returns inert JSON `{text, class}` segments only
+  (canonical 41-language allowlist, 100,000-character cap, `422` rejects,
+  no HTML/detection). The editor plugin (`codeHighlight.ts`) debounces
+  120 ms, ignores stale/out-of-order responses, validates response
+  language/text/CSS class tokens, falls back to plain text on
+  failure/mismatch/oversize, makes no request for Code/empty/oversize, and
+  dispatches meta-only decoration transactions so canonical plain-text
+  TipTap JSON, selection/copy/undo-redo/dirty/save stay unaffected; timers
+  and sessions are cancelled on block change/removal/destroy. All 56
+  published Pygments token selectors mirror under `.tiptap .sd-cb` with
+  palette/declaration parity tests. Published artifacts stay fully static;
+  Pygments 2.21.0 is a direct exact backend dependency (already in locks).
 - **Text alignment (0047):** canonical `textAlign` only on
   `paragraph`/`heading` (`left|center|right|justify`, `left` omitted);
   exporters recursively validate the raw tree. RST/MyST use `rst-class`

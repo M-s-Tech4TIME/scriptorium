@@ -47,7 +47,11 @@ Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused f
   preview (only pre-existing favicon 404). Decision 0049, changelog
   `docs/changelog/2026-12-24-live-code-highlighting.md`, session log,
   technology/compatibility/architecture/threat/structure/onboarding/
-  roadmap/vision/conversion/history/docs index and brain updated. No
+  roadmap/vision/conversion/history/docs index and brain updated.
+  Implementation `4baa28f` on `dev`; all three workflows green on
+  `4baa28f` (lint-type-test `51403269016`, security `51403269135`,
+  packaging `51403269042`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. No
   migration; no frontend package change; M5 remains paused under 0042.
 - **Text alignment (0047, 2026-12-22):** owner-approved editorial batch
   implemented while M5 remains paused under 0042. Paragraph/heading
@@ -742,23 +746,24 @@ Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused f
   ratelimit tests (PG18 version test excluded locally); ruff/format/mypy/
   compileall clean. Headless Chrome followed an alias `308` to the
   canonical page and loaded its assets.
-- **Last pushed:** text alignment (0047) implementation commits `b47a107`,
-  `39c866e`, `abf8ef5` on `dev`; all three workflows green on `abf8ef5`
-  (lint-type-test `51095719004`, security `51095719122`, packaging
-  `51095719273`); brain closeout committed and `main` fast-forwarded
-  (ff-only) to the final `dev` closeout commit. It sits on the 0048
-  security dependency update (`ee29627` + closeout `b3073df`), the 0046
-  code-block language selection tranche (`192ae17` + closeout `d45c8d4`),
-  vision docs (`5e01385` + closeout `0b63f47`), 0045 (`278b76d` +
-  closeout `0c872bd`), 0044 (`b95c8fb` + closeout `e4cfb7f`), 0043
-  (`e8773eb` + closeout `e3b216b`), the 0042 M5 decisions record
-  (`557d889` + closeout `c8ff104`), the 0041 page-level path aliases
-  tranche (`4e1bf16` + ruff-format fix `0a4685f` + closeout `e79bf98`),
-  the security-baseline lock fix (`d3ebd8a`), the 0040 server-move/TLS
-  tranche (`f7f6d06` + test-isolation fix `09850d6` + closeout
-  `4332973`), the 0039 backup/restore tranche (`31ac99d` + media-build
-  fix `55276ff` + brain closeout `5051236`), which sits on the 0038
-  editor/content tranche (`476dfff` + closeout `d635f5a`), the 0037
+- **Last pushed:** live code-block highlighting (0049) implementation
+  `4baa28f` on `dev`; all three workflows green on `4baa28f`
+  (lint-type-test `51403269016`, security `51403269135`, packaging
+  `51403269042`); brain closeout committed and `main` fast-forwarded
+  (ff-only) to the final `dev` closeout commit. It sits on text alignment
+  (0047) implementation commits `b47a107`, `39c866e`, `abf8ef5` +
+  closeout `6406596`, the 0048 security dependency update (`ee29627` +
+  closeout `b3073df`), the 0046 code-block language selection tranche
+  (`192ae17` + closeout `d45c8d4`), vision docs (`5e01385` + closeout
+  `0b63f47`), 0045 (`278b76d` + closeout `0c872bd`), 0044 (`b95c8fb` +
+  closeout `e4cfb7f`), 0043 (`e8773eb` + closeout `e3b216b`), the 0042 M5
+  decisions record (`557d889` + closeout `c8ff104`), the 0041 page-level
+  path aliases tranche (`4e1bf16` + ruff-format fix `0a4685f` + closeout
+  `e79bf98`), the security-baseline lock fix (`d3ebd8a`), the 0040
+  server-move/TLS tranche (`f7f6d06` + test-isolation fix `09850d6` +
+  closeout `4332973`), the 0039 backup/restore tranche (`31ac99d` +
+  media-build fix `55276ff` + brain closeout `5051236`), which sits on the
+  0038 editor/content tranche (`476dfff` + closeout `d635f5a`), the 0037
   stack upgrade (`9d645e3` + closeout `a2f3926`), URL durability
   (`be5af83` + closeout `5822de3`), serving (`6169696` + closeout
   `9dbd8a0`), and M4-C4 (`1add6c8`). Older approved baseline: `b15446f`
@@ -773,8 +778,9 @@ Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused f
 - **Remote:** `git@github.com:M-s-Tech4TIME/scriptorium.git` (public).
   `dev` carries M3 + M4 implementation + serving + URL durability +
   backup/restore + server move/TLS + page-level path aliases + editorial
-  batches 0043–0047 + security update 0048; `main` is fast-forwarded to
-  the same commit at each closeout (0013).
+  batches 0043–0047 + live code-block highlighting 0049 + security update
+  0048; `main` is fast-forwarded to the same commit at each closeout
+  (0013).
 - **Known/limitations (documented, not bugs):** docutils 0.23.2 inline
   markup does not nest — 0017 fail-loud matrix in
   `docs/technology/conversion.md`; RST writer rejects mark-run edge spaces,
@@ -796,7 +802,12 @@ Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused f
   headings, not lists/tables/images/arbitrary nodes; section-level source
   alignment classes attach to the heading child only, and unknown/
   conflicting paragraph/heading classes fail loudly while other node
-  types keep prior import behavior. SEO canonical/sitemap/robots/
+  types keep prior import behavior. Live code-block highlighting (0049)
+  applies only to code blocks with a canonical language and ≤100,000
+  characters while the editor API is reachable; Code/no-language, empty,
+  oversize, failed/mismatched responses remain plain text, and published
+  artifacts stay fully static with build-time Pygments and no API
+  dependency. SEO canonical/sitemap/robots/
   structured/social policy is a dedicated later phase with per-Athenaeum
   editorial controls; distribution is not implemented. Backup/restore
   (0039): Editorial preserves every ever-published successful build and

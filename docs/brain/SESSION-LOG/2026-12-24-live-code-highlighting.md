@@ -40,9 +40,13 @@ clause. Published artifacts remain static. M5 remains paused under 0042.
   preview; only pre-existing `/favicon.ico` 404 noise.
 - `bash scripts/validate-docs.sh` passes.
 
+- Implementation `4baa28f` pushed to `dev`; all three workflows green on
+  `4baa28f` (lint-type-test `51403269016`, security `51403269135`,
+  packaging `51403269042`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit; both
+  branches byte-identical (0013); M5 remains paused under 0042.
+
 ## Next
 
-- Push implementation to `dev`, verify all three CI workflows green, update
-  closeout records/brain, fast-forward `main` (ff-only). No further editorial
-  batch approved; M5 remains paused under 0042 pending explicit owner
-  resumption.
+- No further editorial batch is currently approved; M5 remains paused
+  under 0042 pending explicit owner resumption.

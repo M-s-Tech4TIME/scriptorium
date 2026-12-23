@@ -223,8 +223,12 @@ Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
   no API dependency. Backend targeted 70 passed (`-W error`), full local
   427 passed/65 skipped with only the two pre-existing TLS failures;
   frontend gates 12 files/111 tests; staging browser verified live
-  highlighting colors match the published Sphinx preview. No migration
-  and no new frontend package; M5 implementation remains paused under 0042.
+  highlighting colors match the published Sphinx preview. Implementation
+  `4baa28f`; all three workflows green on `4baa28f` (lint-type-test
+  `51403269016`, security `51403269135`, packaging `51403269042`); brain
+  closeout committed and `main` fast-forwarded (ff-only) to the final `dev`
+  closeout commit. No migration and no new frontend package; M5
+  implementation remains paused under 0042.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere

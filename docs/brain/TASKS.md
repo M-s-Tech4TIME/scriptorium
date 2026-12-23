@@ -27,7 +27,10 @@ Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
       Sphinx preview. Decision 0049, changelog, technology/architecture/
       threat/structure/onboarding/roadmap/vision/history/docs index and
       brain updated. No migration/new frontend package; M5 remains paused
-      under 0042. Push/CI closeout recorded after commit.
+      under 0042. Implementation `4baa28f`; all three workflows green on
+      `4baa28f` (lint-type-test `51403269016`, security `51403269135`,
+      packaging `51403269042`); brain closeout committed and `main`
+      fast-forwarded (ff-only) to the final `dev` closeout commit.
 - [x] Text alignment (0047, 2026-12-22): owner-approved editorial batch
       (paragraphs/headings incl. nested; four icon-only toolbar buttons
       `Left align`, `Center align`, `Right align`, `Justify` with

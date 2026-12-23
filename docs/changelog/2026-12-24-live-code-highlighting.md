@@ -112,3 +112,8 @@ frontend package, no M5 implementation.
   by published parity/all-language tests.
 - Local environment lacks live PostgreSQL/Redis/Docker, so live-DB tests skip
   locally and are verified in CI.
+- Implementation `4baa28f` pushed to `dev`; all three workflows green on
+  `4baa28f` (lint-type-test `51403269016`, security `51403269135`,
+  packaging `51403269042`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. M5 remains
+  paused under 0042.
