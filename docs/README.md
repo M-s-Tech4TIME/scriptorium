@@ -18,7 +18,7 @@
 - `roadmap/` — phases, milestones, gates.
 - `vision.md` — living vision: Microsoft Word-native authoring with Sphinx as the engine.
 
-## Status (2026-12-22)
+## Status (2026-12-24)
 M0–M4 implementation, serving (0035), URL durability (0036), backup/restore
 (0039), server move/first-run + built-in TLS (0040), and page-level path
 aliases (0041) are implemented. Decision 0041 adds automatic transactional
@@ -51,9 +51,10 @@ Code-block language selection (decision 0046) is implemented: a curated
 41-language allowlist + Code with approved friendly labels and source
 aliases, strict canonical/import/export validation (unknown/extra source
 classes and invalid canonical values fail loudly with `422`), a searchable
-manual-only language combobox in published-style editor chrome with no
-live syntax coloring, theme label parity, and the already-installed
-`@tiptap/extension-code-block@3.32.1` promoted to a direct exact pin.
+manual-only language combobox in published-style editor chrome (the
+no-live-coloring clause was superseded by 0049), theme label parity, and
+the already-installed `@tiptap/extension-code-block@3.32.1` promoted to a
+direct exact pin.
 Text alignment (decision 0047) is implemented: left/center/right/justify
 for paragraphs and headings (including nested blocks) through four
 icon-only toolbar buttons with `aria-pressed` active state; canonical
@@ -69,9 +70,20 @@ advisories, and the frontend dev/test lock moves parse5 8.0.1 → 8.1.1
 (entities 9.0.0); `pip-audit --strict` and
 `npm audit --audit-level=high` pass with no suppressions. No M5 code,
 workflow, package metadata, or M5 dependency pin has changed.
+Live code-block syntax highlighting (decision 0049) is implemented:
+authenticated no-DB `POST /api/v1/highlight` returns inert JSON
+`{text, class}` token segments from pinned Pygments 2.21.0 +
+`ScriptoriumStyle` (promoted to a direct exact backend pin; exact canonical
+41-language allowlist, 100,000-character cap, `422` rejects, no detection),
+and the editor ProseMirror decoration plugin highlights on load/typing/
+language changes/read-only with approved 120 ms debounce, stale-response
+ignore, plain-text fallback, and meta-only transactions that preserve
+canonical plain-text JSON/selection/undo/dirty/save; all 56 published
+Pygments token selectors are mirrored under `.tiptap .sd-cb`. Published
+artifacts remain static with build-time Pygments and no API dependency.
 `vision.md` records the owner's living Microsoft Word-native authoring
 vision with Sphinx as the engine, its translation contract, current
-capabilities through 0047, and all owner-approved editorial batches now
+capabilities through 0049, and all owner-approved editorial batches now
 implemented. Distribution and the dedicated SEO phase remain later; SEO
 still requires its own plan and owner rulings. No further editorial batch
 is currently approved; M5 implementation remains paused under 0042.

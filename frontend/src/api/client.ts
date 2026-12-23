@@ -8,6 +8,7 @@ import type {
   Build,
   DocumentBody,
   Grimoire,
+  HighlightResponse,
   HistoryResponse,
   HistoryVersion,
   LoginResponse,
@@ -294,6 +295,13 @@ export const api = {
   deleteNode(grimoireId: string, nodeId: string): Promise<void> {
     return request<void>(`/grimoires/${grimoireId}/nodes/${nodeId}`, {
       method: "DELETE",
+    });
+  },
+
+  highlightCode(language: string, code: string): Promise<HighlightResponse> {
+    return request<HighlightResponse>("/highlight", {
+      method: "POST",
+      body: { language, code },
     });
   },
 

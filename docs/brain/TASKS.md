@@ -1,8 +1,33 @@
 # TASKS
 
-Last updated: 2026-12-22 / Ref: text alignment (0047); M5 paused
+Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
 
 ## In progress (max 1–2)
+- [x] Live code-block highlighting (0049, 2026-12-24; owner ruled
+      2026-12-23): server-side Pygments + frontend ProseMirror decorations,
+      superseding only 0046's no-live-editor-coloring clause; direct exact
+      `Pygments==2.21.0` backend pin (already in locks; no other package
+      change); authenticated no-DB `POST /api/v1/highlight` returning inert
+      JSON `{text, class}` token segments (exact canonical 41-language
+      allowlist, lexer flags preserve source, `ScriptoriumStyle` classes,
+      100k cap, 422 rejects, no detection); frontend plugin with 120 ms
+      debounce, stale/out-of-order ignore, plain-text fallback,
+      language/text/class validation, no request for Code/empty/oversize,
+      load/typing/language-change/read-only highlighting, meta-only
+      decoration transactions preserving canonical JSON/selection/copy/
+      undo-redo/dirty/save, cleanup on destroy; 56 published Pygments
+      token selectors mirrored under `.tiptap .sd-cb` with exact
+      palette/declaration parity test; published artifacts remain static
+      with no API dependency. Local gates: backend targeted **70 passed**
+      with `-W error`, ruff/format/mypy strict clean, full local pytest
+      427 passed/65 skipped with only the two pre-existing TLS redirect
+      failures; frontend **12 files / 111 tests**, format/lint/typecheck/
+      build/high audit pass; docs validator passes; staging browser
+      verified live highlighted spans/colors match the real published
+      Sphinx preview. Decision 0049, changelog, technology/architecture/
+      threat/structure/onboarding/roadmap/vision/history/docs index and
+      brain updated. No migration/new frontend package; M5 remains paused
+      under 0042. Push/CI closeout recorded after commit.
 - [x] Text alignment (0047, 2026-12-22): owner-approved editorial batch
       (paragraphs/headings incl. nested; four icon-only toolbar buttons
       `Left align`, `Center align`, `Right align`, `Justify` with
@@ -137,8 +162,8 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); M5 paused
 - [ ] **M5 implementation — PAUSED** (not blocked by a question; owner
       paused to review the already-built editorial panel; feedback
       batches 1–3 (0043–0045), code-block selection (0046), security
-      update (0048), and text alignment (0047) are complete; await explicit
-      owner resume). Resume
+      update (0048), text alignment (0047), and live code-block
+      highlighting (0049) are complete; await explicit owner resume). Resume
       from `docs/roadmap/m5-packaging-plan.md` + decision 0042 after
       owner-side GitHub `release` Environment, signing subkey, public
       key/fingerprint, and `v*` tag protection are confirmed. Then:
@@ -177,8 +202,9 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); M5 paused
 
 ## Todo (next phases)
 - [ ] No further editorial feedback batch is currently approved (batches
-      0043–0047 and security update 0048 implemented); await owner
-      direction. Keep M5 paused until the owner explicitly resumes it.
+      0043–0047, security update 0048, and live code-block highlighting
+      0049 implemented); await owner direction. Keep M5 paused until the
+      owner explicitly resumes it.
 - [ ] M5 implementation (approved 0042; paused pending editorial-panel
       review): signed package pipeline + hardening + admin guide per
       `docs/roadmap/m5-packaging-plan.md`.

@@ -1,6 +1,6 @@
 # Technology — Sphinx 9.2.0 + docutils 0.23.2 + MyST-Parser 5.2.1
 
-Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency update (0048)
+Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
 
 - Versions (locked): Sphinx 9.2.0, docutils 0.23.2 (0048 security bump;
   manual probe gate retained, decision 0003/0017/0048), MyST-Parser 5.2.1
@@ -161,9 +161,16 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency updat
   `none`/`text`/unknown fallbacks from 0034 are unchanged. Published HTML
   keeps Pygments highlighting and the outer `highlight-<lang>` + inner
   `highlight` wrapper contract (pinned by `test_theme_build.py`); the
-  editor mirrors the published `.sd-cb` chrome but adds no live syntax
-  coloring. `test_theme_search_js.py` generates label assertions for all
-  41 ids from the backend allowlist.
+  editor mirrors the published `.sd-cb` chrome and (since decision 0049)
+  highlights code live via authenticated no-DB `POST /api/v1/highlight`
+  returning inert JSON `{text, class}` segments from the same direct exact
+  pinned Pygments 2.21.0 + `ScriptoriumStyle` mapping (100,000-character
+  cap, exact canonical 41-language allowlist, 422 rejects). Published
+  artifacts remain fully static with build-time Pygments and no API
+  dependency; `test_theme_build.py` asserts per-character class parity
+  between published spans and `highlight_segments` after normalizing
+  unspanned published newlines. `test_theme_search_js.py` generates label
+  assertions for all 41 ids from the backend allowlist.
 - **Text alignment (0047):** paragraphs/headings export `.. rst-class::`
   (RST) / fenced `{rst-class}` (MyST) directives; Sphinx renders paragraph
   classes directly and heading classes on the enclosing `section`.
@@ -215,8 +222,11 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency updat
   docutils 0.23.2 / MyST-Parser 5.2.1 was owner-approved on 2026-12-22
   after the advisories CVE-2026-144963 / CVE-2026-144966; probe run
   2026-12-22 green with Sphinx 9.2.0.
-- Verified: 2026-12-22 (engine set update 0048; lock resolved and
-  audit-clean); 2026-10-30 theme baseline;
+- Verified: 2026-12-24 (live highlighting 0049: published build parity
+  test and backend targeted 70 passed with `-W error`, full local 427
+  passed/65 skipped with only pre-existing TLS config failures); 2026-12-22
+  (engine set update 0048; lock resolved and audit-clean); 2026-10-30 theme
+  baseline;
   theme design baseline verified against Sphinx 9.2.0 in-repo probe
   (2026-10-22); C3.5 verified offline-but-real (2026-10-22): full
   sandboxed `-W` build in the test suite — exact `_static` inventory

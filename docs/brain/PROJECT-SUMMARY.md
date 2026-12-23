@@ -1,20 +1,21 @@
 # PROJECT-SUMMARY (brain map, not a copy)
 
-Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency update (0048); M5 paused
+Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
 
 - **What:** Scriptorium — self-hosted docs platform. Browser WYSIWYG (TipTap) → valid
   Sphinx source (RST default, MyST opt-in) → sandboxed background build → served HTML.
 - **Vision:** `docs/vision.md` records the owner's Microsoft Word-native
   authoring vision with Sphinx as the engine, the editor → canonical TipTap
   JSON → RST/MyST → Sphinx `-W` → published-site translation contract,
-  capabilities through 0047, and all owner-approved editorial batches
+  capabilities through 0049, and all owner-approved editorial batches
   implemented while M5 remains paused.
 - **Stack (frozen, Rule 5; 0037/0040):** Python 3.14.10 bundled (PBS 20261026),
   FastAPI 0.162.0, SQLA 2.1.6, Alembic 1.20.1, asyncpg 0.32.0, Celery 5.6.3 +
   redis-py 6.4.0 + bundled Redis 8.10.2, PG 18.6 exclusive, Node 26.13.0 LTS,
   React 19.3.1, TS 7.0.2, TipTap 3.32.1, Vite 8.4.4, Vitest 5.0.5,
-  Sphinx 9.2.0, docutils 0.23.2, MyST 5.2.1 (markdown-it-py 4.4.0 /
-  mdit-py-plugins 0.8.0; 0048 security update), nfpm 2.x
+  Sphinx 9.2.0, Pygments 2.21.0 (direct exact pin; 0049), docutils 0.23.2,
+  MyST 5.2.1 (markdown-it-py 4.4.0 / mdit-py-plugins 0.8.0; 0048 security
+  update), nfpm 2.x
   (M5-approved 2.49.2 not yet applied), `cryptography` 50.0.2,
   `uvicorn-worker` 0.4.0.
 - **Arch in brief:** monorepo `frontend/ backend/ packaging/`; six systemd
@@ -39,7 +40,10 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency updat
   loudly with `ConversionError`/`422`); RST/MyST import rejects unknown
   tokens/extra classes; exporters re-validate; published Pygments
   highlighting and theme labels stay in parity (legacy `myst` label kept);
-  no detection endpoint. Text alignment (0047): `textAlign` on
+  no detection endpoint. Live highlighting (0049) uses the same pinned
+  Pygments 2.21.0/`ScriptoriumStyle` token classes through an authenticated
+  JSON endpoint and frontend decorations; published artifacts stay static.
+  Text alignment (0047): `textAlign` on
   paragraph/heading only (`left|center|right|justify`, `left` omitted);
   invalid values/other node types fail loudly with `ConversionError`/422;
   exporters recursively validate; RST `.. rst-class:: sd-align-*` and
@@ -177,9 +181,10 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency updat
   implemented: curated 41-language allowlist + Code and 15 source aliases
   (`text`→Code), strict canonical/import/export validation with fail-loud
   `422`, searchable manual-only editor combobox (`Search languages…`,
-  42 options) in mirrored published `.sd-cb` chrome with copy button and
-  no live syntax coloring, published theme label parity, and direct exact
-  pin of the already-installed `@tiptap/extension-code-block@3.32.1`;
+  42 options) in mirrored published `.sd-cb` chrome with copy button
+  (no-live-coloring clause later superseded by 0049), published theme
+  label parity, and direct exact pin of the already-installed
+  `@tiptap/extension-code-block@3.32.1`;
   backend targeted tests 183 passed, frontend gates 10 files / 83 tests.
   Pushed as `192ae17`; all three workflows green on `192ae17`
   (lint-type-test `50856701860`, security `50856701843`, packaging
@@ -205,8 +210,21 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency updat
   `abf8ef5` (valid H1 in API fixture); all three workflows green on
   `abf8ef5` (lint-type-test `51095719004`, security `51095719122`,
   packaging `51095719273`); brain closeout committed and `main`
-  fast-forwarded (ff-only) to the final `dev` closeout commit. M5
-  implementation remains paused under 0042.
+  fast-forwarded (ff-only) to the final `dev` closeout commit. Live
+  code-block highlighting (0049, 2026-12-24) is implemented, superseding
+  only 0046's no-live-coloring clause: authenticated `POST
+  /api/v1/highlight` uses direct exact Pygments 2.21.0 + `ScriptoriumStyle`
+  to return inert JSON `{text, class}` token segments (canonical 41-language
+  allowlist, 100k cap, 422 rejects, no DB/detection) and the editor
+  ProseMirror decoration plugin debounces 120 ms, ignores stale responses,
+  falls back to plain text, keeps canonical JSON/selection/undo/dirty/save
+  untouched via meta-only transactions, and mirrors all 56 published token
+  classes under `.tiptap .sd-cb`; published artifacts remain static with
+  no API dependency. Backend targeted 70 passed (`-W error`), full local
+  427 passed/65 skipped with only the two pre-existing TLS failures;
+  frontend gates 12 files/111 tests; staging browser verified live
+  highlighting colors match the published Sphinx preview. No migration
+  and no new frontend package; M5 implementation remains paused under 0042.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere

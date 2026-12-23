@@ -1,7 +1,54 @@
 # CURRENT-STATE
 
-Last updated: 2026-12-22 / Ref: text alignment (0047); M5 paused for editorial-panel review
+Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused for editorial-panel review
 
+- **Live code-block highlighting (0049, 2026-12-24):** owner-approved
+  editorial follow-up implemented while M5 remains paused under 0042. The
+  approved server-side Pygments + frontend ProseMirror decoration design
+  supersedes only decision 0046's no-live-editor-coloring clause; all other
+  0046 behavior (41-language allowlist + Code, manual picker, aliases,
+  chrome/copy, labels) and 0047 alignment remain preserved. Backend:
+  `Pygments==2.21.0` promoted to a direct exact pin in
+  `backend/pyproject.toml` (already pinned in all locks; no other package
+  change); `app/highlighting.py` tokenizes with canonical 41-language
+  validation, lexer flags `stripnl=False`/`stripall=False`/
+  `ensurenl=False`, `HtmlFormatter(nowrap=True, style=ScriptoriumStyle)`
+  CSS classes, exact source round-trip verification, and the approved
+  100,000-character cap; `POST /api/v1/highlight` (bearer-authenticated,
+  no DB) returns inert JSON token segments `{text, class}` only, rejecting
+  noncanonical/unknown languages and oversize code with `422` and missing
+  auth with `401`. Frontend: `api.highlightCode`; `codeHighlight.ts`
+  plugin registered by `ScriptoriumCodeBlock` with 120 ms debounce,
+  stale/out-of-order response ignoring, response language/text/CSS-class
+  validation, plain-text fallback on failure/mismatch/oversize, no
+  request for Code/empty/oversize, per-block id preservation across
+  unrelated edits, meta-only decoration transactions (`docChanged`
+  absent; selection/copy/undo/redo/dirty/save and canonical plain-text
+  JSON untouched), load/typing/language-change/read-only highlighting,
+  and timer/session cleanup on destroy. `styles.css` mirrors all 56
+  published Pygments token selectors under `.tiptap .sd-cb` (including
+  `.hll`, `.n-Deleted`, `.n-Inserted` and multi-class token members);
+  `typography.test.ts` pins exact palette/declaration parity and drops the
+  old no-span assertion. Published artifacts remain fully static with
+  build-time Pygments highlighting and no API dependency. Tests:
+  `test_highlighting.py` (all 41 language exact round-trips, Python/
+  multi-class YAML tokens, canonical/unknown rejects, exact cap/oversize,
+  pin/lock assertions, 401/200/422 API) + `test_theme_build.py` published
+  HTML vs endpoint per-character class parity (newlines normalized);
+  frontend `codeHighlight.test.tsx` (load/read-only/language change/Code/
+  oversize/debounce/stale/fallback/meta-only JSON+selection/multi-class/
+  undo-redo/destroy). Verification: backend targeted 70 passed with
+  `-W error`, ruff/format/mypy strict clean, full local pytest 427
+  passed/65 skipped with only the two pre-existing TLS redirect config
+  failures; frontend
+  format/lint/typecheck, **12 files / 111 tests**, build, high audit pass;
+  docs validator passes; staging browser verified live highlighted
+  code-block spans whose computed colors match the real published Sphinx
+  preview (only pre-existing favicon 404). Decision 0049, changelog
+  `docs/changelog/2026-12-24-live-code-highlighting.md`, session log,
+  technology/compatibility/architecture/threat/structure/onboarding/
+  roadmap/vision/conversion/history/docs index and brain updated. No
+  migration; no frontend package change; M5 remains paused under 0042.
 - **Text alignment (0047, 2026-12-22):** owner-approved editorial batch
   implemented while M5 remains paused under 0042. Paragraph/heading
   alignment (including nested blocks) via four icon-only toolbar buttons
@@ -95,12 +142,14 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); M5 paused for editorial-p
   (`Search languages`, placeholder `Search languages…`, 42 options,
   checked current, Code clears, keyboard navigation/focus restore),
   copy success check, static read-only badge, and alias-normalizing fence
-  input rules preserving unknown tokens; no live syntax coloring. Theme
+  input rules preserving unknown tokens; no live syntax coloring (that
+  clause superseded by 0049 live highlighting). Theme
   `scriptorium.js` `LANG_NAMES` maps all 41 canonical ids to approved
   labels and keeps legacy `myst`; published Pygments highlighting and
   outer `highlight-<lang>` + inner `highlight` wrapper contract remain.
-  `typography.test.ts` pins code-chrome CSS parity and asserts no
-  `.sd-syn-` token styling in the editor. No database migration and no
+  `typography.test.ts` pinned code-chrome CSS parity and asserted no
+  `.sd-syn-` token styling in the editor (replaced by the 0049 token
+  palette parity test). No database migration and no
   new package (only direct exact pin of the already-installed TipTap
   extension). Tests: backend targeted **183 passed** (roundtrip +
   theme label/build), ruff check/format + mypy strict clean; full local

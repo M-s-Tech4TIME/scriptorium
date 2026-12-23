@@ -1,6 +1,6 @@
 # GLOSSARY
 
-Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency update (0048)
+Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
 
 - **Athenaeum:** one user's complete documentation project — the top-level publication layer (`athenaeums`, 0020). Editorial UI vocabulary uses “Athenaeum” (0044); internal `library` CSS/API/type identifiers and `"Librarian"` wording remain valid historical names.
 - **Grimoire-category (Section):** a folder/section inside an Athenaeum grouping Grimoires (`grimoire_categories`, per-Athenaeum, 0020 Q-M3-9=A). **Single membership**: a Grimoire belongs to exactly one Section or Uncategorized; "same book on two shelves" is served by duplication (0022/0023 record), not shared membership.
@@ -11,6 +11,7 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency updat
 - **Document:** editor content for a folio; canonical `tiptap_json` (`tiptap@1`), derived `source_text` (Q-M3-3=A).
 - **Admonition (callout):** Sphinx callout block represented by one canonical TipTap `admonition` node `{kind, title?}` for the 11 published kinds (`note`, `seealso`, `tip`, `hint`, `important`, `attention`, `caution`, `warning`, `danger`, `error`, generic `admonition`). Typed kinds omit `title` and render fixed Sphinx labels; generic requires a plain-text title; version-change directives and `:collapsible:` are excluded (0045).
 - **Code-block language:** one of the curated 41 canonical code-block language ids (with approved friendly labels), or **Code** (no `language` attribute). Canonical `codeBlock.attrs.language` accepts exact ids only; approved source shorthands/case normalize on RST/MyST import and `text` maps to Code; unknown tokens/extra classes and noncanonical canonical values fail loudly (0046).
+- **Live code-block highlighting:** editor-only ProseMirror inline decorations built from inert JSON token segments returned by authenticated `POST /api/v1/highlight` (pinned Pygments 2.21.0 + `ScriptoriumStyle`, canonical 41-language allowlist, 100,000-character cap, 120 ms debounce/fallback rules; 0049). Canonical TipTap JSON stays plain code text, published artifacts stay static with build-time Pygments, and token classes/colors mirror all 56 published `pygments.css` selectors under `.tiptap .sd-cb`; 0049 supersedes only 0046's no-live-editor-coloring clause.
 - **Text alignment:** paragraph/heading alignment `left`, `center`, `right`, or `justify` stored as canonical `textAlign` (default `left` omitted) on `paragraph`/`heading` only (0047). RST/MyST use `rst-class` alignment classes (`sd-align-center|right|justify`); `sd-align-left` normalizes to default; invalid values/node types and unknown/conflicting alignment classes on paragraphs/headings fail loudly with `422`; published/editor CSS scopes section heading classes to the heading child only.
 - **Source format:** per-Grimoire `rst` (default) or `myst`; export target, not canonical.
 - **Build:** queued Sphinx job (`builds` row) producing a versioned, immutable HTML artifact + `manifest.json` from generated sources.

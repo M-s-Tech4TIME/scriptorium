@@ -24,7 +24,9 @@
     paths; the installed package never runs pip and never reaches the network.
     The runtime and both venvs ship without pip or bytecode, and the app venv
     uses the runtime-only `requirements.prod.lock` so dev tools stay out of
-    the package.
+    the package. Pygments 2.21.0 is a direct exact app dependency since
+    decision 0049 (already present via Sphinx) for live editor highlighting;
+    the build venv's published Pygments behavior is unchanged.
 - Verification: local bundled runtime reports `Python 3.14.10`; app and build
   venvs import their pinned stacks; backend suite `114 passed, 40 skipped`
   (2026-10-30). `pip-audit -r backend/requirements.lock` reports no known

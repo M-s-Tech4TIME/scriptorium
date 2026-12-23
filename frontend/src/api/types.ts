@@ -165,3 +165,13 @@ export interface LoginResponse {
   access_token: string;
   token_type: string;
 }
+
+export interface HighlightToken {
+  text: string;
+  class?: string | null;
+}
+
+export interface HighlightResponse {
+  language: string;
+  tokens: HighlightToken[];
+}

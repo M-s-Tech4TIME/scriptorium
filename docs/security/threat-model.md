@@ -1,6 +1,6 @@
 # Threat model (initial, Q22 / §10)
 
-Last updated: 2026-12-22 / Ref: text alignment (0047)
+Last updated: 2026-12-24 / Ref: live code-block highlighting (0049)
 
 ## Primary risk: untrusted content → Sphinx code exec
 - Generated-only `conf.py`; extension allowlist (any addition = Rule 4 + record).
@@ -183,6 +183,20 @@ Last updated: 2026-12-22 / Ref: text alignment (0047)
   container classes attach only to the heading node, and published CSS
   scopes section-level rules to the heading child so body content is never
   aligned.
+- **Live-highlighting boundary (0049):** `POST /api/v1/highlight` requires
+  bearer auth, touches no database, and accepts only exact canonical ids
+  from the 0046 41-language allowlist (aliases, uppercase, `text`, unknown,
+  non-string, and Code → `422`) plus `code` ≤ 100,000 characters (oversize
+  → `422`). It returns inert JSON `{text, class}` token segments only, never
+  raw HTML; lexer flags preserve source and the response is verified
+  round-trip before returning. The frontend independently validates response
+  language, exact token text concatenation against the current block code,
+  and safe CSS class tokens (`^[A-Za-z0-9_-]+(?: [A-Za-z0-9_-]+)*$`, which
+  permits Pygments multi-class strings), applies them only as ProseMirror
+  metadata decorations (never document mutations/raw HTML), falls back to
+  plain text on failure/mismatch/oversize, and ignores stale responses. Code
+  content is not logged; published artifacts stay static and have no API
+  dependency.
 - **Backup archive attacks (0039):** restore treats every archive as
   untrusted. It rejects absolute/traversal/backslash paths, symlinks,
   hardlinks, devices, duplicate or file/directory-colliding entries,

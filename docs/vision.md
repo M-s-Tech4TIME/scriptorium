@@ -1,6 +1,6 @@
 # Vision — Microsoft Word-native authoring on Sphinx
 
-Last updated: 2026-12-22 / Ref: text alignment (0047)
+Last updated: 2026-12-24 / Ref: live code-block highlighting (0049)
 
 ## Owner's vision statement
 
@@ -57,7 +57,7 @@ That contract has practical consequences:
   rebuilding must not depend on incidental browser state or silent
   heuristics.
 
-## Current capability map (through decision 0047)
+## Current capability map (through decision 0049)
 
 - Athenaeum, Grimoire, chapter, and folio management with an ordered
   hierarchy and explicit page tree.
@@ -73,8 +73,11 @@ That contract has practical consequences:
   allowlist + Code selected manually through a searchable combobox
   (0046). Canonical language values and approved source aliases are
   validated and round-trip through RST/MyST; published output keeps
-  Pygments highlighting and theme label parity, while the editor does not
-  color code live.
+  Pygments highlighting and theme label parity. Live editor highlighting
+  (0049) shows the same pinned Pygments 2.21.0/`ScriptoriumStyle` token
+  classes/colors through an authenticated JSON endpoint and ProseMirror
+  decorations while canonical JSON stays plain text and published
+  artifacts remain fully static with no API dependency.
 - Paragraph and heading text alignment (including nested blocks) through
   four icon-only toolbar buttons with `aria-pressed` active state (0047).
   Canonical `textAlign` accepts only `left|center|right|justify` on
@@ -93,7 +96,7 @@ That contract has practical consequences:
 
 ## Editorial scope status
 
-All owner-approved editorial batches through decision 0047 are
+All owner-approved editorial batches through decision 0049 are
 implemented. No further editorial batch is currently approved, and M5
 implementation remains paused under decision 0042 pending owner review.
 The future directions below are aspirational, not commitments.

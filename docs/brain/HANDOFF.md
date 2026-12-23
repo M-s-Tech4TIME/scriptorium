@@ -1,8 +1,8 @@
 # HANDOFF
 
-Last updated: 2026-12-22 / Ref: text alignment (0047); M5 paused
+Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
 
-## Paused state (2026-12-22): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045), code-block language selection (0046), security dependency update (0048), and text alignment (0047) implemented; no further editorial batch approved
+## Paused state (2026-12-24): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045), code-block language selection (0046), security dependency update (0048), text alignment (0047), and live code-block highlighting (0049) implemented; no further editorial batch approved
 
 Owner selected M5 packaging/hardening as the next tranche and approved
 all **Q-M5-A…M** rulings as recommended on 2026-12-18. The binding record
@@ -84,6 +84,69 @@ clean-install matrix, admin guide, tests/docs); extend
 `backend/tests/test_packaging.py` and keep existing assertions; update
 docs/brain/changelog same commit; local gates; push `dev`; verify CI ×3
 green; closeout brain; ff-only `main` (0013).
+
+## Current tranche (2026-12-24): live code-block highlighting (0049)
+
+Owner-approved editorial follow-up (ruled 2026-12-23) implemented while M5
+remains paused under 0042. Server-side Pygments + frontend ProseMirror
+decorations supersede only decision 0046's no-live-editor-coloring clause;
+all other 0046 behavior and 0047 alignment remain preserved. No migration,
+no frontend package change, no M5 implementation.
+
+- **Dependency:** `Pygments==2.21.0` promoted to a direct exact dependency
+  in `backend/pyproject.toml` (already pinned in all backend/build locks;
+  no other package/version/lock resolution change).
+- **Backend:** `app/highlighting.py` (`MAX_HIGHLIGHT_CODE_CHARS = 100_000`,
+  `HighlightError`, `highlight_segments`) validates exact canonical 0046
+  language ids, tokenizes with `stripnl=False`, `stripall=False`,
+  `ensurenl=False`, maps classes via `HtmlFormatter(nowrap=True,
+  style=ScriptoriumStyle)._get_css_classes`, verifies concatenated token
+  text equals source, and returns `{text, class}` segments (empty class
+  omitted/null). `POST /api/v1/highlight` in `routers/highlight.py` is
+  bearer-authenticated via `get_current_user_id`, no DB, returns `{language,
+  tokens}`; noncanonical/unknown language and oversize code → `422`;
+  malformed body → `422`; missing auth → `401`. Registered in `main.py`.
+- **Frontend:** `api.highlightCode(language, code)`; `editor/codeHighlight.ts`
+  plugin registered in `ScriptoriumCodeBlock.addProseMirrorPlugins()`.
+  120 ms debounce, 100k code-point cap (Unicode code points), per-block
+  sessions/id preservation across unrelated doc changes, stale/out-of-order
+  response ignoring, response language + exact text round-trip + safe CSS
+  class validation (`^[A-Za-z0-9_-]+(?: [A-Za-z0-9_-]+)*$`, supports
+  multi-class Pygments strings), plain-text fallback on failure/mismatch/
+  oversize, no request for Code/empty/oversize, meta-only decoration
+  transactions (`docChanged` absent; selection/copy/undo/redo/dirty/save and
+  canonical plain-text JSON unaffected), load/typing/language-change/
+  read-only behavior, cleanup on destroy. `styles.css` mirrors all 56
+  published Pygments token selectors under `.tiptap .sd-cb` (including
+  `.hll`, `.n-Deleted`, `.n-Inserted`); `typography.test.ts` pins exact
+  palette/declaration parity and code background, replacing the old no-span
+  assertion.
+- **Published/static:** Sphinx build-time Pygments highlighting and
+  `pygments.css` unchanged; `test_theme_build.py` asserts published HTML
+  per-character token classes match `highlight_segments` after newline
+  normalization (published newlines are unspanned; backend emits lexer
+  tokens directly). Published artifacts have no API dependency.
+- **Tests/gates:** backend targeted `pytest tests/test_highlighting.py
+  tests/test_theme_build.py -q -W error`: **70 passed**; ruff check/format
+  and mypy strict clean; full local pytest **427 passed, 65 skipped, 2
+  failed** (only pre-existing TLS redirect config failures from local
+  `/etc/scriptorium/config.env` `SC_TLS_REDIRECT_HOST=catalystforge`).
+  Frontend format:check, lint, typecheck, Vitest **12 files / 111 tests**,
+  production build, high audit pass. Staging browser verified seeded code
+  blocks issue `/api/v1/highlight` requests and render token spans whose
+  computed colors match the real published Sphinx preview; only
+  pre-existing `/favicon.ico` 404 noise. `bash scripts/validate-docs.sh`
+  passes.
+- **Records:** decision `0049`, changelog
+  `2026-12-24-live-code-highlighting.md`, session log, technology/frontend
+  + tiptap + sphinx + conversion + compatibility-matrix + python,
+  architecture/api, security/threat-model, structure/layout,
+  onboarding/codebase-map, roadmap/phases, vision, history, docs index and
+  brain (glossary, module notes, decision index, project summary, current
+  state, handoff, tasks, open questions) updated.
+- **Next:** no further editorial batch is currently approved; M5
+  implementation remains paused under 0042 pending explicit owner
+  resumption. CI closeout/promotion recorded after push.
 
 ## Current tranche (2026-12-22): text alignment (0047)
 

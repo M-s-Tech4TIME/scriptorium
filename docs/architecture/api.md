@@ -1,6 +1,6 @@
-# API surface — auth, athenaeums, categories, grimoires, documents, media, serving, backups
+# API surface — auth, athenaeums, categories, grimoires, documents, highlighting, media, serving, backups
 
-Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency update (0048)
+Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
 
 ## Conventions
 
@@ -105,6 +105,12 @@ chars, serialized `tiptap_json` ≤ 2,000,000 chars → `422`. Cross-grimoire
 node addressing → uniform `404` (IDOR). Image nodes must reference an
 uploaded asset owned by the same grimoire (`/_static/media/{uuid}.{ext}`);
 external/inline sources and foreign assets → `422`.
+
+## Live code-block highlighting (`routers/highlight.py`, 0049)
+
+| Route | Access | Notes |
+|---|---|---|
+| POST `/highlight` | bearer | Live-editor-only tokenization; body `{language, code}` → `{language, tokens:[{text, class}]}` inert JSON segments. `language` must be an exact canonical id from the 0046 41-language allowlist (aliases/uppercase/`text`/unknown/Code → `422`); `code` ≤ 100,000 characters (else `422`); malformed body → `422`; missing/invalid auth → `401`. Uses direct exact pinned Pygments 2.21.0 + `ScriptoriumStyle` with lexer flags preserving edge whitespace and verifies concatenated token text equals source. No database access, no audit row, no language detection, no raw HTML. `class` is null/omitted for unclassed tokens; Pygments multi-class strings are preserved. Published artifacts are static and never call this route. |
 
 ## Media (`routers/media.py`, V1 images/GIF)
 

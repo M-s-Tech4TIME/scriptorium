@@ -1,6 +1,6 @@
 # Frontend support matrix and dependency policy
 
-Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency update (0048)
+Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
 
 ## Runtime and toolchain
 
@@ -81,8 +81,17 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency updat
   canonicalizer helpers, and the custom TipTap code-block NodeView with
   published-style chrome, searchable manual combobox
   (`Search languages…`), keyboard/focus behavior, copy success check,
-  read-only static badge, and alias-normalizing fence input rules; no live
-  editor syntax coloring (0046).
+  read-only static badge, and alias-normalizing fence input rules (0046).
+- `src/editor/codeHighlight.ts` — live code-block highlighting ProseMirror
+  plugin consuming authenticated `api.highlightCode` JSON segments
+  (`{text, class}`) from `POST /api/v1/highlight` and applying meta-only
+  inline decorations: 120 ms debounce, 100,000-character cap, stale/
+  out-of-order response ignore, plain-text fallback on failure/mismatch,
+  response language/exact-text/safe-class validation, no request for
+  Code/empty/oversize, load/typing/language-change/read-only behavior and
+  cleanup on destroy; canonical JSON/selection/copy/undo-redo/dirty/save
+  unaffected; published artifacts stay static with build-time Pygments and
+  no API dependency (0049).
 - `src/editor/textAlign.ts` + `textAlignExtension.ts` — canonical
   alignment values/type guard/class helper and recursive canonicalizer
   (omits null/default left, preserves unknown values for fail-loud server
@@ -96,9 +105,12 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency updat
   scale, blockquote/code/pre/link/rule tokens), callout CSS mirroring
   the published 11-kind palette/structure (3px left rule, tint, mask icon,
   UI-font 600/0.9em title, uniform body ink, link/hover colors, spacing),
-  and published code-block chrome (`.sd-cb` header, language, icon, copy)
-  plus picker popover styles and `.tiptap .sd-align-*` alignment parity;
-  zero network.
+  published code-block chrome (`.sd-cb` header, language, icon, copy)
+  plus picker popover styles, all 56 published Pygments token selectors
+  mirrored under `.tiptap .sd-cb` (0049), and `.tiptap .sd-align-*`
+  alignment parity; zero runtime network except the authenticated
+  highlighting API used by the editor (published artifacts remain static
+  and zero-network).
 - `src/editor/TreePanel.tsx` — tree CRUD plus dnd-kit pointer/touch drag
   organization (visible grip handles when editing, overlay, three drop zones
   per row, root-end drop area, collapsed-target auto-expand), custom keyboard
@@ -124,10 +136,12 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency updat
 CI. Vitest covers slug/date helpers, media URL mapping/cleanup, API auth
 refresh/error handling, tree rename guidance/move helpers/keyboard move
 mode/rollback, editor toolbar/heading/admonition/code-block behavior,
-code language metadata/filtering/canonicalization, alignment helpers/
-toolbar/save canonicalization, published
-typography/callout/code-chrome/alignment CSS parity, and grimoire
-back/loading copy (11 files / 99 tests).
+live code-block highlighting load/typing/language/read-only/debounce/
+stale/fallback/meta-only/undo/destroy behavior, code language
+metadata/filtering/canonicalization, alignment helpers/toolbar/save
+canonicalization, published typography/callout/code-chrome/alignment/CSS
+parity including all 56 Pygments token classes, and grimoire
+back/loading copy (12 files / 111 tests).
 
 ## Browser support
 
@@ -149,7 +163,9 @@ back/loading copy (11 files / 99 tests).
   StarterKit; no new package or license. Batch 0047 adds only local editor
   code (no new package). Decision 0048 is a lockfile-only dev/test update
   (`parse5` 8.0.1 → 8.1.1, `entities` 9.0.0) and a backend engine-set
-  update; `package.json` is unchanged.
+  update; `package.json` is unchanged. Decision 0049 adds no frontend
+  package (`@tiptap/pm` modules come from existing TipTap deps); only the
+  backend promotes already-installed Pygments 2.21.0 to a direct exact pin.
 - `npm audit --audit-level=high` is blocking in CI and the security workflow.
   A dev-only moderate `minimatch` advisory remains through ESLint 10.13.0;
   its fix requires ESLint 10.17.0, which is outside the approved pins.

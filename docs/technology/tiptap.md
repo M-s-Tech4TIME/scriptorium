@@ -1,6 +1,6 @@
 # Technology — TipTap 3.32.1 (+ Vite, ESLint, Vitest)
 
-Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency update (0048)
+Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
 
 - Versions (locked): `@tiptap/core` + `starter-kit` + `extension-image` +
   `extension-code-block` **3.32.1**; Vite
@@ -9,7 +9,10 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency updat
   dependency; decision 0046 promoted the already-installed
   `@tiptap/extension-code-block@3.32.1` to a direct exact pin; decision
   0047 adds the local `TextAlignExtension` with no new package; decision
-  0048 updated only the dev/test lock (`parse5` 8.1.1 / `entities` 9.0.0).
+  0048 updated only the dev/test lock (`parse5` 8.1.1 / `entities` 9.0.0);
+  decision 0049 adds the local highlighting plugin using existing
+  `@tiptap/pm` modules with no new frontend package (Pygments 2.21.0 is
+  promoted to a direct exact pin on the backend only).
 - Why: v3 stable headless editor; custom nodes map to Sphinx directives (M2);
   JSON canonical `tiptap@1` is Yjs-compatible for Phase B (decision 0010).
 - Used: `frontend/src/editor/`; extensions allowlisted per directive (Rule 4).
@@ -40,7 +43,14 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency updat
   including `Code`, manual selection only, keyboard navigation and focus
   restoration), shows a static badge and copy button in read-only mode, and
   normalizes fence input-rule aliases while preserving unknown tokens for
-  fail-loud save. There is no live syntax coloring in the editor.
+  fail-loud save. Live highlighting (0049) layers on `codeHighlight.ts`,
+  registered via `addProseMirrorPlugins()`: it calls authenticated
+  `POST /api/v1/highlight` for inert JSON `{text, class}` segments and
+  applies ProseMirror inline decorations (120 ms debounce, 100k cap,
+  stale-response ignore, plain fallback, response language/text/class
+  validation, no request for Code/empty/oversize, meta-only transactions
+  preserving canonical plain-text JSON/selection/undo/dirty/save, cleanup
+  on destroy). Published artifacts remain static with build-time Pygments.
 - **Text alignment (0047):** the local `TextAlignExtension` adds a
   `textAlign` global attribute on `paragraph`/`heading` only, parsing
   `.sd-align-*` classes and inline `style.textAlign`, rendering
@@ -61,11 +71,12 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency updat
   block's header, not the main toolbar.
 - **Theme parity:** `.tiptap` callout CSS mirrors the current published
   `scriptorium.css` for all 11 kinds and structure, code-block chrome CSS
-  mirrors `.sd-cb`/head/language/icon/copy rules with no editor `.sd-syn-`
-  token styling, and `.tiptap .sd-align-*` mirrors the published alignment
-  declarations; `typography.test.ts` parses both stylesheets and pins the
-  palette, mask icons, spacing, title, link, code-chrome, and alignment
-  rules (including heading-child-only section selectors).
+  mirrors `.sd-cb`/head/language/icon/copy rules, all 56 published Pygments
+  token selectors mirror into `.tiptap .sd-cb` (0049), and
+  `.tiptap .sd-align-*` mirrors the published alignment declarations;
+  `typography.test.ts` parses both stylesheets and pins the palette, mask
+  icons, spacing, title, link, code-chrome, token-class/background, and
+  alignment rules (including heading-child-only section selectors).
 - Verified: 2026-12-18 (npm/tiptap.dev; lock resolved 2026-12-18); 2026-12-20
   batch 3: ESLint, Prettier check, `tsc --noEmit`, Vitest **9 files / 69
   tests**, production build, and `npm audit --audit-level=high` pass;
@@ -74,4 +85,7 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency updat
   (same two moderate `minimatch` advisories; direct exact pin only);
   2026-12-22 batch 0047: format:check, lint, typecheck, Vitest **11 files /
   99 tests**, production build, and `npm audit --audit-level=high` pass
-  (local alignment extension, no new package).
+  (local alignment extension, no new package); 2026-12-24 batch 0049:
+  format:check, lint, typecheck, Vitest **12 files / 111 tests**, production
+  build, and `npm audit --audit-level=high` pass (local highlighting plugin,
+  no new frontend package).

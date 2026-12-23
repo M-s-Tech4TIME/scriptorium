@@ -28,6 +28,7 @@ from urllib.parse import unquote, urlsplit
 import pytest
 import sphinx
 
+from app.highlighting import highlight_segments
 from app.sphinx.runner import RunnerConfigError, _materialize, run_build
 from app.sphinx.sourcegen import SitePlan, SnapshotNode, StagedBook, plan_site
 
@@ -89,6 +90,40 @@ class _PagerPlacement(HTMLParser):
             self.stack.pop()
         if self.main_depth is not None and len(self.stack) == self.main_depth:
             self.main_depth = None
+
+
+class _PublishedTokenChars(HTMLParser):
+    """Collect per-character CSS classes from published highlight HTML."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self._stack: list[tuple[str, ...]] = []
+        self.chars: list[tuple[str, tuple[str, ...]]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "span":
+            classes = tuple(sorted((dict(attrs).get("class") or "").split()))
+            self._stack.append(classes)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "span" and self._stack:
+            self._stack.pop()
+
+    def handle_data(self, data: str) -> None:
+        classes = self._stack[-1] if self._stack else ()
+        for ch in data:
+            self.chars.append((ch, () if ch == "\n" else classes))
+
+
+def _highlight_chars(
+    tokens: list[dict[str, str | None]],
+) -> list[tuple[str, tuple[str, ...]]]:
+    chars: list[tuple[str, tuple[str, ...]]] = []
+    for token in tokens:
+        classes = tuple(sorted((token["class"] or "").split()))
+        for ch in token["text"] or "":
+            chars.append((ch, () if ch == "\n" else classes))
+    return chars
 
 
 def _broken_internal_links(artifact: Path) -> list[str]:
@@ -495,6 +530,18 @@ def test_run_build_theme_artifact(
     assert 'class="nf"' in page  # function role
     assert 'class="highlight-python' in page  # 0046 language class survives
     assert '<div class="highlight">' in page  # published Pygments wrapper
+    # 0049: live endpoint token classes match the published Sphinx spans
+    # character-for-character (newlines are unspanned in published HTML).
+    published_match = re.search(
+        r'<div class="highlight">.*?<pre>(.*?)</pre>', page, re.DOTALL
+    )
+    assert published_match is not None
+    published_tokens = _PublishedTokenChars()
+    published_tokens.feed(published_match.group(1))
+    published_code = "def flame(x):\n    return x + 1\n"
+    assert _highlight_chars(highlight_segments("python", published_code)) == (
+        published_tokens.chars
+    )
     assert "<details" in page  # collapsible sidebar tree
 
     # 0029 reading layout: wide left article + hierarchical On-This-Page

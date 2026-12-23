@@ -1,6 +1,6 @@
 # MODULE-NOTES — backend (planned, M1)
 
-Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency update (0048)
+Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
 - Purpose: FastAPI API + SQLA models + convert/sphinx adapters + Celery worker.
 - Key files: `backend/app/{routers,schemas,models,convert,sphinx,serving,worker,backup,tls}/`, `backend/alembic/`, `backend/app/config.py`, `backend/app/cli.py`, `backend/app/page_aliases.py`.
 - Interfaces: REST `/api/v1/*` (RBAC per request); browser `/a/{public_slug}/...` serving; `convert.export(tiptap,format)`; `sphinx.build(snapshot)`; backup export/restore routes; CLI `setup`/`migrate`/`user`/`backup export`/`restore`/`verify`/`tls`.
@@ -74,9 +74,22 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency updat
   at proper indentation (MyST fenced block, never `{class}`) and never
   emit left. Published `scriptorium.css` scopes `.sd-align-*` rules
   including heading-child-only section selectors.
+- Live code-block highlighting (0049): direct exact `Pygments==2.21.0`
+  dependency in `pyproject.toml` (already pinned in all locks).
+  `app/highlighting.py` owns `MAX_HIGHLIGHT_CODE_CHARS=100_000`,
+  `HighlightError`, and `highlight_segments`: exact canonical 0046 language
+  validation, lexer flags `stripnl=False`/`stripall=False`/`ensurenl=False`,
+  `HtmlFormatter(nowrap=True, style=ScriptoriumStyle)._get_css_classes`
+  class mapping, exact source round-trip check, and inert `{text, class}`
+  segments. `routers/highlight.py` exposes bearer-authenticated no-DB
+  `POST /api/v1/highlight` returning `{language, tokens}`; noncanonical/
+  unknown languages and oversize code return `422`, missing auth `401`.
+  Published Sphinx build output is unchanged/static; `test_theme_build.py`
+  asserts per-character class parity with `highlight_segments` after
+  normalizing unspanned published newlines. No migration.
 - Tests: `backend/tests/` (IDOR, round-trip incl. admonitions/security/
   all 41 code languages/aliases/alignment edge cases and heading-level
-  fix, theme label/build/alignment assertions, build-jailed, serving
-  aliases/tombstones, page-alias path/mutation/serving/backup/CLI,
-  media upload/ownership, history restore, backup archive hardening,
-  live-DB backup round-trips).
+  fix, live-highlighting segments/API/parity, theme label/build/alignment
+  assertions, build-jailed, serving aliases/tombstones, page-alias
+  path/mutation/serving/backup/CLI, media upload/ownership, history
+  restore, backup archive hardening, live-DB backup round-trips).

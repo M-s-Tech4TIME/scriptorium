@@ -1,6 +1,6 @@
 # MODULE-NOTES — frontend (V1 app)
 
-Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency update (0048)
+Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
 
 - Purpose: React 19.3.1 + TypeScript 7.0.2 + TipTap 3.32.1 WYSIWYG,
   tree/TOC management, publishing controls, and media upload UX.
@@ -25,6 +25,10 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency updat
     41-language metadata/aliases/filter/canonicalizer and custom code-block
     NodeView (published `.sd-cb` chrome, searchable manual combobox, copy
     success check, static read-only badge, input rules);
+  - `frontend/src/editor/codeHighlight.ts` — live code-block highlighting
+    ProseMirror plugin (server-side Pygments JSON segments → inline
+    decorations, 120 ms debounce, stale-response ignore, plain fallback,
+    response validation, meta-only transactions, cleanup);
   - `frontend/src/editor/textAlign.ts` + `textAlignExtension.ts` —
     alignment values/type guard/class helper, recursive canonicalizer
     (omits null/undefined/`left`, preserves empty/unknown for fail-loud
@@ -35,7 +39,8 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency updat
     dnd-kit drag organization, keyboard move mode, optimistic moves, copy;
   - `frontend/src/styles.css` — local Inter faces + `.tiptap` published
     typography parity + 11-kind callout palette/structure parity +
-    code-block chrome/picker styles + `.tiptap .sd-align-*` alignment
+    code-block chrome/picker styles + all 56 published Pygments token
+    selectors under `.tiptap .sd-cb` + `.tiptap .sd-align-*` alignment
     parity; back/drag/drop/overlay/keyboard/focus/admonition-menu styles;
     `frontend/public/fonts/` — byte-identical theme Inter woff2 + OFL copies;
   - `frontend/src/pages/GrimoirePage.tsx` — editor page, icon-only
@@ -54,13 +59,14 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency updat
   and `npm audit --audit-level=high`; CI runs all six.
 - Lint caveat: typescript-eslint 8.72.1 excludes TS 7, so ESLint covers
   JS/config only; `tsc --noEmit` is the type gate.
-- Tests (99, 11 files): `src/lib/format.test.ts`, `src/editor/media.test.ts`,
+- Tests (111, 12 files): `src/lib/format.test.ts`, `src/editor/media.test.ts`,
   `src/api/client.test.ts`, `src/editor/TreePanel.test.tsx`,
   `src/editor/treeMove.test.ts`, `src/editor/admonitions.test.ts`,
-  `src/editor/codeLanguages.test.ts`, `src/editor/textAlign.test.ts`,
+  `src/editor/codeLanguages.test.ts`, `src/editor/codeHighlight.test.tsx`,
+  `src/editor/textAlign.test.ts`,
   `src/editor/EditorSurface.test.tsx`,
   `src/editor/typography.test.ts`, `src/pages/GrimoirePage.test.tsx`.
-- Editor toolbar/typography (0043–0045): inline code = `IconCode`, code
+- Editor toolbar/typography (0043–0045, 0047, 0049): inline code = `IconCode`, code
   block = `IconCodeblock`; toolbar order is icon-only Radix `DropdownMenu`
   (`aria-label="Heading level"`; Heading 1–6 only; generic `IconHeading`
   in paragraphs; active `Hn` trigger; focus restored on close), standalone
@@ -93,11 +99,23 @@ Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency updat
   (`Search languages`, placeholder `Search languages…`, 42 options,
   checked current, Code clears, `ArrowUp/Down/Home/End/Enter/Escape`),
   input focus on open + editor focus restore on close, static read-only
-  badge, copy button success check, fence input rules. No live syntax
-  coloring (`typography.test.ts` asserts no `.sd-syn-` in editor CSS and
-  pins code-chrome parity). Keep labels/allowlist in sync with backend
-  `languages.py` and theme `LANG_NAMES` (legacy `myst` label stays in
-  theme only).
+  badge, copy button success check, fence input rules. Keep labels/allowlist
+  in sync with backend `languages.py` and theme `LANG_NAMES` (legacy `myst`
+  label stays in theme only).
+- Live code-block highlighting (0049): `api.highlightCode` calls
+  authenticated `POST /api/v1/highlight` returning inert `{text, class}`
+  segments; `codeHighlight.ts` plugin is registered on the code-block
+  extension and dispatches meta-only inline decorations (canonical JSON,
+  selection, copy, undo/redo, dirty tracking and saving stay unaffected).
+  Approved defaults: 120 ms debounce, 100,000-character cap, stale/
+  out-of-order response ignore, plain-text fallback on failure/mismatch,
+  no request for Code/empty/oversize; load/typing/language-change/read-only
+  highlighting; validates response language, exact token text round-trip,
+  and class tokens before applying; cleans up timers/sessions on destroy.
+  `styles.css` mirrors all 56 published Pygments token selectors under
+  `.tiptap .sd-cb` and `typography.test.ts` pins palette/declaration parity
+  (replaces the 0046 no-live-coloring assertion). Published artifacts stay
+  static; no new frontend package.
 - Text alignment (0047): a dedicated `Text alignment` group follows
   Paragraph/Admonition with four icon-only buttons (`Left align`, `Center
   align`, `Right align`, `Justify`; Tabler align icons, `aria-pressed`

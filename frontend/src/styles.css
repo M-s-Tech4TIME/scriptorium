@@ -1397,8 +1397,188 @@ pre {
   font-size: inherit;
 }
 
-/* Code-block chrome mirroring scriptorium.css (0046) — no live syntax
-   coloring in the editor; the published theme remains Pygments-highlighted. */
+/* Live code-block syntax highlighting (0049): Pygments token classes from
+   ScriptoriumStyle, mirrored from generated pygments.css under the editor
+   code-block wrapper. */
+.tiptap .sd-cb .hll {
+  background-color: #16251e;
+}
+.tiptap .sd-cb .c {
+  color: #7e9486;
+  font-style: italic;
+} /* Comment */
+.tiptap .sd-cb .err {
+  color: #b5524a;
+} /* Error */
+.tiptap .sd-cb .k {
+  color: #4fb39a;
+} /* Keyword */
+.tiptap .sd-cb .ch {
+  color: #7e9486;
+  font-style: italic;
+} /* Comment.Hashbang */
+.tiptap .sd-cb .cm {
+  color: #7e9486;
+  font-style: italic;
+} /* Comment.Multiline */
+.tiptap .sd-cb .cp {
+  color: #d9b26b;
+  font-style: italic;
+} /* Comment.Preproc */
+.tiptap .sd-cb .cpf {
+  color: #d9b26b;
+  font-style: italic;
+} /* Comment.PreprocFile */
+.tiptap .sd-cb .c1 {
+  color: #7e9486;
+  font-style: italic;
+} /* Comment.Single */
+.tiptap .sd-cb .cs {
+  color: #7e9486;
+  font-style: italic;
+} /* Comment.Special */
+.tiptap .sd-cb .gd {
+  color: #b5524a;
+} /* Generic.Deleted */
+.tiptap .sd-cb .ge {
+  color: #e8efe4;
+  font-style: italic;
+} /* Generic.Emph */
+.tiptap .sd-cb .gr {
+  color: #b5524a;
+} /* Generic.Error */
+.tiptap .sd-cb .gh {
+  color: #4fb39a;
+} /* Generic.Heading */
+.tiptap .sd-cb .gi {
+  color: #6ba87f;
+} /* Generic.Inserted */
+.tiptap .sd-cb .gs {
+  color: #e8efe4;
+  font-weight: bold;
+} /* Generic.Strong */
+.tiptap .sd-cb .gu {
+  color: #7fb3e0;
+} /* Generic.Subheading */
+.tiptap .sd-cb .kc {
+  color: #4fb39a;
+} /* Keyword.Constant */
+.tiptap .sd-cb .kd {
+  color: #4fb39a;
+} /* Keyword.Declaration */
+.tiptap .sd-cb .kn {
+  color: #4fb39a;
+} /* Keyword.Namespace */
+.tiptap .sd-cb .kp {
+  color: #4fb39a;
+} /* Keyword.Pseudo */
+.tiptap .sd-cb .kr {
+  color: #4fb39a;
+} /* Keyword.Reserved */
+.tiptap .sd-cb .kt {
+  color: #4fb39a;
+} /* Keyword.Type */
+.tiptap .sd-cb .m {
+  color: #d9b26b;
+} /* Literal.Number */
+.tiptap .sd-cb .s {
+  color: #d9b26b;
+} /* Literal.String */
+.tiptap .sd-cb .na {
+  color: #7fb3e0;
+} /* Name.Attribute */
+.tiptap .sd-cb .nb {
+  color: #7fb3e0;
+} /* Name.Builtin */
+.tiptap .sd-cb .nc {
+  color: #7fb3e0;
+} /* Name.Class */
+.tiptap .sd-cb .nd {
+  color: #7fb3e0;
+} /* Name.Decorator */
+.tiptap .sd-cb .n-Deleted {
+  color: #b5524a;
+} /* Name.Deleted */
+.tiptap .sd-cb .ne {
+  color: #7fb3e0;
+} /* Name.Exception */
+.tiptap .sd-cb .nf {
+  color: #7fb3e0;
+} /* Name.Function */
+.tiptap .sd-cb .n-Inserted {
+  color: #6ba87f;
+} /* Name.Inserted */
+.tiptap .sd-cb .nn {
+  color: #7fb3e0;
+} /* Name.Namespace */
+.tiptap .sd-cb .nt {
+  color: #4fb39a;
+} /* Name.Tag */
+.tiptap .sd-cb .mb {
+  color: #d9b26b;
+} /* Literal.Number.Bin */
+.tiptap .sd-cb .mf {
+  color: #d9b26b;
+} /* Literal.Number.Float */
+.tiptap .sd-cb .mh {
+  color: #d9b26b;
+} /* Literal.Number.Hex */
+.tiptap .sd-cb .mi {
+  color: #d9b26b;
+} /* Literal.Number.Integer */
+.tiptap .sd-cb .mo {
+  color: #d9b26b;
+} /* Literal.Number.Oct */
+.tiptap .sd-cb .sa {
+  color: #d9b26b;
+} /* Literal.String.Affix */
+.tiptap .sd-cb .sb {
+  color: #d9b26b;
+} /* Literal.String.Backtick */
+.tiptap .sd-cb .sc {
+  color: #d9b26b;
+} /* Literal.String.Char */
+.tiptap .sd-cb .dl {
+  color: #d9b26b;
+} /* Literal.String.Delimiter */
+.tiptap .sd-cb .sd {
+  color: #d9b26b;
+} /* Literal.String.Doc */
+.tiptap .sd-cb .s2 {
+  color: #d9b26b;
+} /* Literal.String.Double */
+.tiptap .sd-cb .se {
+  color: #d9b26b;
+} /* Literal.String.Escape */
+.tiptap .sd-cb .sh {
+  color: #d9b26b;
+} /* Literal.String.Heredoc */
+.tiptap .sd-cb .si {
+  color: #d9b26b;
+} /* Literal.String.Interpol */
+.tiptap .sd-cb .sx {
+  color: #d9b26b;
+} /* Literal.String.Other */
+.tiptap .sd-cb .sr {
+  color: #d9b26b;
+} /* Literal.String.Regex */
+.tiptap .sd-cb .s1 {
+  color: #d9b26b;
+} /* Literal.String.Single */
+.tiptap .sd-cb .ss {
+  color: #d9b26b;
+} /* Literal.String.Symbol */
+.tiptap .sd-cb .bp {
+  color: #7fb3e0;
+} /* Name.Builtin.Pseudo */
+.tiptap .sd-cb .fm {
+  color: #7fb3e0;
+} /* Name.Function.Magic */
+.tiptap .sd-cb .il {
+  color: #d9b26b;
+} /* Literal.Number.Integer.Long */
+
+/* Code-block chrome mirroring scriptorium.css (0046). */
 .tiptap .sd-icon {
   width: 16px;
   height: 16px;

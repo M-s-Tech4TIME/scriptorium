@@ -499,8 +499,151 @@ describe("editor typography parity with the published theme", () => {
     parity(".tiptap .sd-copy .sd-icon", ".sd-copy .sd-icon", [
       "pointer-events",
     ]);
-    // No live syntax coloring in the editor: Pygments token rules stay out.
-    expect(css).not.toContain(".sd-syn-");
+  });
+
+  it("mirrors every published Pygments token class from ScriptoriumStyle", () => {
+    const palette = (name: string) => {
+      const value = themeVariables.get(name);
+      if (value === undefined)
+        throw new Error(`missing theme variable ${name}`);
+      return normalizedColor(value);
+    };
+    const roles = {
+      kw: palette("--sd-syn-kw"),
+      str: palette("--sd-syn-str"),
+      com: palette("--sd-syn-com"),
+      fn: palette("--sd-syn-fn"),
+      err: palette("--sd-err"),
+      ok: palette("--sd-ok"),
+      ink: palette("--sd-ink"),
+      surface: palette("--sd-surface"),
+      codeBg: palette("--sd-code-bg"),
+    } as const;
+    type Role = keyof typeof roles;
+    interface ExpectedTokenStyle {
+      color?: Role;
+      fontStyle?: string;
+      fontWeight?: string;
+      backgroundColor?: Role;
+    }
+    const groups: Array<{
+      classes: readonly string[];
+      style: ExpectedTokenStyle;
+    }> = [
+      {
+        classes: ["c", "ch", "cm", "c1", "cs"],
+        style: { color: "com", fontStyle: "italic" },
+      },
+      {
+        classes: ["cp", "cpf"],
+        style: { color: "str", fontStyle: "italic" },
+      },
+      {
+        classes: ["err", "gd", "gr", "n-Deleted"],
+        style: { color: "err" },
+      },
+      {
+        classes: ["k", "kc", "kd", "kn", "kp", "kr", "kt", "gh", "nt"],
+        style: { color: "kw" },
+      },
+      { classes: ["ge"], style: { color: "ink", fontStyle: "italic" } },
+      { classes: ["gs"], style: { color: "ink", fontWeight: "bold" } },
+      { classes: ["gi", "n-Inserted"], style: { color: "ok" } },
+      { classes: ["gu"], style: { color: "fn" } },
+      {
+        classes: [
+          "m",
+          "s",
+          "mb",
+          "mf",
+          "mh",
+          "mi",
+          "mo",
+          "sa",
+          "sb",
+          "sc",
+          "dl",
+          "sd",
+          "s2",
+          "se",
+          "sh",
+          "si",
+          "sx",
+          "sr",
+          "s1",
+          "ss",
+          "il",
+        ],
+        style: { color: "str" },
+      },
+      {
+        classes: ["na", "nb", "nc", "nd", "ne", "nf", "nn", "bp", "fm"],
+        style: { color: "fn" },
+      },
+    ];
+    const expected = new Map<string, ExpectedTokenStyle>([
+      ["hll", { backgroundColor: "surface" }],
+    ]);
+    for (const group of groups) {
+      for (const tokenClass of group.classes) {
+        expect(expected.has(tokenClass), `duplicate ${tokenClass}`).toBe(false);
+        expected.set(tokenClass, group.style);
+      }
+    }
+    expect(expected.size).toBe(56);
+
+    const tokenRules = rules.filter((rule) =>
+      /^\.tiptap \.sd-cb \.[A-Za-z0-9_-]+$/.test(rule.selector),
+    );
+    expect(tokenRules).toHaveLength(expected.size);
+    for (const rule of tokenRules) {
+      const tokenClass = rule.selector.slice(".tiptap .sd-cb .".length);
+      expect(
+        expected.has(tokenClass),
+        `unexpected token class ${tokenClass}`,
+      ).toBe(true);
+      const style = expected.get(tokenClass);
+      if (!style) continue;
+      const actual = declarations(rule.body);
+      const expectedDeclarations = new Map<string, string>();
+      if (style.color) expectedDeclarations.set("color", roles[style.color]);
+      if (style.fontStyle) {
+        expectedDeclarations.set("font-style", style.fontStyle);
+      }
+      if (style.fontWeight) {
+        expectedDeclarations.set("font-weight", style.fontWeight);
+      }
+      if (style.backgroundColor) {
+        expect(actual.get("background-color")).toBe(
+          roles[style.backgroundColor],
+        );
+        expectedDeclarations.set(
+          "background-color",
+          roles[style.backgroundColor],
+        );
+      }
+      expect([...actual.keys()].sort(), tokenClass).toEqual(
+        [...expectedDeclarations.keys()].sort(),
+      );
+      for (const [property, value] of expectedDeclarations) {
+        const actualValue =
+          property === "color" || property === "background-color"
+            ? normalizedColor(actual.get(property) ?? "")
+            : actual.get(property);
+        expect(actualValue, `${tokenClass} { ${property} }`).toBe(value);
+      }
+    }
+    for (const tokenClass of expected.keys()) {
+      expect(
+        rules.some((rule) => rule.selector === `.tiptap .sd-cb .${tokenClass}`),
+        `missing token class .${tokenClass}`,
+      ).toBe(true);
+    }
+    expect(
+      normalizedColor(
+        declaration(rules, ".tiptap .sd-cb", "background", "editor"),
+      ),
+    ).toBe(roles.codeBg);
   });
 
   it("pins published alignment classes and scoped section-heading rules to editor parity", () => {

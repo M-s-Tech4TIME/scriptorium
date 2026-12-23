@@ -12,6 +12,7 @@ import {
 import { createRoot } from "react-dom/client";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
+import { createCodeHighlightPlugin } from "./codeHighlight";
 import {
   CODE_LANGUAGE_OPTIONS,
   codeLanguageLabel,
@@ -416,6 +417,9 @@ const createCodeBlockNodeView: NodeViewRenderer = ({
 export const ScriptoriumCodeBlock = CodeBlock.extend({
   addNodeView() {
     return createCodeBlockNodeView;
+  },
+  addProseMirrorPlugins() {
+    return [createCodeHighlightPlugin()];
   },
   addInputRules() {
     return [

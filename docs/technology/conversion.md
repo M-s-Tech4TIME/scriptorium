@@ -1,6 +1,6 @@
 # Conversion layer (M2, decision 0017)
 
-Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency update (0048)
+Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
 
 TipTap JSON (`tiptap@1`) ↔ reStructuredText / MyST. Single canonical form for
 storage; the converters are the only place that knows both representations.
@@ -153,7 +153,11 @@ lookalikes, parenthesized enumerators).
   fenced block with the canonical info string. Exporters validate the
   canonical allowlist and fail loudly on aliases, `default`/`none`, or
   non-string values (0046). Every canonical id is a pinned-Pygments lexer,
-  so published highlighting remains intact.
+  so published highlighting remains intact. Live editor highlighting (0049)
+  reuses those canonical ids and the pinned Pygments 2.21.0 +
+  `ScriptoriumStyle` class mapping through `app/highlighting.py` /
+  `POST /api/v1/highlight` (JSON segments only, 100k cap); canonical TipTap
+  JSON and RST/MyST source remain plain code text with no token spans.
 
 ### Images
 

@@ -1,6 +1,6 @@
-# Project history — Scriptorium from bootstrap to 2026-12-22
+# Project history — Scriptorium from bootstrap to 2026-12-24
 
-Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency update (0048); M5 paused
+Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
 
 This is the long-form, project-wide record. It complements, and never
 replaces, the numbered decisions, changelogs, and the brain. When this
@@ -57,9 +57,10 @@ also implemented: a curated 41-language allowlist + Code with approved
 friendly labels and 15 source aliases (`text`→Code), strict canonical/
 import/export validation with fail-loud `422`, a searchable manual-only
 language combobox in published-style `.sd-cb` editor chrome with copy
-button and no live syntax coloring, published-theme label parity, and
-the already-installed `@tiptap/extension-code-block@3.32.1` promoted to a
-direct exact pin. Prerequisite security dependency update (0048) is also
+button (no-live-coloring clause later superseded by 0049), published-theme
+label parity, and the already-installed
+`@tiptap/extension-code-block@3.32.1` promoted to a direct exact pin.
+Prerequisite security dependency update (0048) is also
 implemented: docutils/MyST engine set updated to docutils 0.23.2,
 myst-parser 5.2.1, markdown-it-py 4.4.0, mdit-py-plugins 0.8.0 across
 app/prod/build locks, frontend dev/test lock parse5 8.0.1→8.1.1 with
@@ -69,11 +70,22 @@ paragraph/heading alignment including nested blocks via four icon-only
 toolbar buttons, canonical `textAlign` with `left` omitted and fail-loud
 validation, RST `.. rst-class:: sd-align-*` / MyST fenced `{rst-class}`
 round-trips, fail-loud conflicting/unknown paragraph/heading classes,
-and scoped published/editor CSS. No M5 implementation has started.
+and scoped published/editor CSS. Live code-block highlighting (0049) is
+also implemented: server-side pinned Pygments 2.21.0 + `ScriptoriumStyle`
+behind authenticated no-DB `POST /api/v1/highlight` returning inert JSON
+`{text, class}` token segments (exact canonical 41-language allowlist,
+100,000-character cap, `422` rejects, no detection/HTML), with the frontend
+ProseMirror decoration plugin (120 ms debounce, stale-response ignore,
+plain-text fallback, response language/text/class validation, load/typing/
+language-change/read-only highlighting, meta-only transactions preserving
+canonical plain-text JSON/selection/copy/undo-redo/dirty/save) and all 56
+published Pygments token selectors mirrored under `.tiptap .sd-cb`;
+published artifacts remain static with build-time Pygments and no API
+dependency. No M5 implementation has started.
 
 ## 2. Source-of-truth hierarchy
 
-1. `docs/decisions/0001-*.md` … `0048-*.md` — binding owner rulings.
+1. `docs/decisions/0001-*.md` … `0049-*.md` — binding owner rulings.
 2. `docs/brain/DECISIONS-INDEX.md` — one-line index and status.
 3. `docs/changelog/*.md` — what each tranche changed.
 4. `docs/brain/CURRENT-STATE.md` + `HANDOFF.md` — live resume state.
@@ -109,12 +121,13 @@ and scoped published/editor CSS. No M5 implementation has started.
 | 2026-12-21 | Code-block language selection | 0046 | `192ae17` | Curated 41-language allowlist + Code; source alias/case normalization + `text`→Code; strict canonical/import/export validation/422; searchable manual combobox in mirrored published code chrome with copy, no editor syntax coloring; theme label parity; direct pin of existing `@tiptap/extension-code-block@3.32.1`; no migration; M5 remains paused |
 | 2026-12-22 | Text alignment | 0047 | `b47a107`, `39c866e`, `abf8ef5` | Paragraph/heading alignment incl. nested blocks via four icon-only toolbar buttons (`Left align`, `Center align`, `Right align`, `Justify`) with `aria-pressed`; canonical `textAlign` `left|center|right|justify` with `left` omitted and fail-loud 422; RST/MyST `rst-class` round-trip; `sd-align-left` normalizes, conflicting/unknown paragraph/heading classes fail loudly; scoped published/editor CSS; local TipTap extension, no migration/new dependency; importer heading-level fix disclosed; M5 remains paused |
 | 2026-12-22 | Security dependency update | 0048 | `ee29627` | Owner-approved full update: parse5 8.0.1→8.1.1 + entities 9.0.0 lock-only; docutils 0.22.4→0.23.2, myst-parser 5.1.0→5.2.1, markdown-it-py 4.2.0→4.4.0, mdit-py-plugins 0.6.1→0.8.0 across app/prod/build locks; build-venv/probe/test updated; audits blocking with no suppressions; no migration; M5 remains paused |
+| 2026-12-24 | Live code-block highlighting | 0049 | implementation commit recorded in closeout | Owner-approved server-side pinned Pygments 2.21.0 + `ScriptoriumStyle` behind authenticated no-DB `POST /api/v1/highlight` returning inert JSON `{text, class}` segments (canonical 41 languages, 100k cap, 422 rejects, no detection) and frontend ProseMirror decorations with 120 ms debounce/stale-response ignore/plain-text fallback/meta-only transactions; direct exact Pygments backend pin; 56 published token selectors mirrored under `.tiptap .sd-cb`; published artifacts stay static with no API dependency; supersedes only 0046's no-live-coloring clause; no migration/new frontend package; M5 remains paused |
 
 Every tranche above was committed with docs/brain updates and, from
 Rule 7 onward, verified green in all three CI workflows before the next
 tranche stacked on it.
 
-## 4. Decision ledger (0001–0048)
+## 4. Decision ledger (0001–0049)
 
 | ID | Binding content |
 |---|---|
@@ -166,6 +179,7 @@ tranche stacked on it.
 | 0046 | Code-block language selection: curated 41-language allowlist + Code with approved labels; source aliases (`py`, `js`, `yml`, …) and `text`→Code normalize on import, `default`/`none` rejected, legacy theme `myst` label kept; canonical `codeBlock.attrs.language` exact allowlist only (absent/null/empty omitted, invalid → `ConversionError`/422); RST/MyST import rejects unknown tokens/extra classes and exporters validate canonical ids; searchable manual-only editor combobox (`Search languages…`, 42 options, Code clears, keyboard/focus/read-only) in published-style `.sd-cb` chrome with copy button and no live editor syntax coloring; theme label parity for all 41; direct exact pin of already-installed `@tiptap/extension-code-block@3.32.1`; no migration; M5 remains paused under 0042 |
 | 0047 | Text alignment (paragraphs/headings incl. nested blocks): four icon-only toolbar buttons `Left align`/`Center align`/`Right align`/`Justify` with `aria-pressed`; local TipTap extension (no new dependency); canonical `textAlign?: "left"|"center"|"right"|"justify"` on paragraph/heading only, `left`/null/absent omitted, invalid values or other node types fail loudly (`ConversionError`→422); RST `.. rst-class:: sd-align-*` and MyST fenced `{rst-class}` export/import; `sd-align-left` normalizes to default; conflicting/unknown paragraph/heading classes fail loudly while unrelated node types keep prior behavior; heading classes understood on section/document/subtitle containers attach to heading only; published `.sd-align-*` CSS scoped so section heading classes never align body, editor `.tiptap` parity; disclosed importer heading-level fix beneath document title/subtitle; no migration; M5 remains paused under 0042 |
 | 0048 | Security dependency update (owner-approved full option): parse5 8.0.1→8.1.1 + entities 9.0.0 lock-only in frontend dev/test; docutils 0.22.4→0.23.2 (CVE-2026-144963/144966), myst-parser 5.1.0→5.2.1, markdown-it-py 4.2.0→4.4.0, mdit-py-plugins 0.6.1→0.8.0 across app/prod/build locks; Sphinx 9.2.0 unchanged; build-venv/probe/test updated; audit gates stay blocking with no suppressions; no migration; M5 remains paused under 0042 |
+| 0049 | Live code-block syntax highlighting: server-side pinned Pygments 2.21.0 + `ScriptoriumStyle` behind authenticated no-DB `POST /api/v1/highlight` returning inert JSON `{text, class}` segments (exact canonical 41-language allowlist, 100,000-character cap, 422 rejects, no HTML/detection); Pygments promoted to direct exact backend pin; frontend ProseMirror decorations (120 ms debounce, stale/out-of-order ignore, plain-text fallback, response language/text/class validation, no request for Code/empty/oversize, load/typing/language-change/read-only highlighting, meta-only transactions preserving canonical plain-text JSON/selection/copy/undo-redo/dirty/save, cleanup on destroy); all 56 published Pygments token selectors mirrored under `.tiptap .sd-cb`; published artifacts stay static with build-time Pygments and no API dependency; supersedes only 0046's no-live-editor-coloring clause; no migration/new frontend package; M5 remains paused under 0042 |
 
 ## 5. Capability ledger
 
@@ -199,7 +213,19 @@ tranche stacked on it.
   `ConversionError`/`422`; exporters re-validate; published output keeps
   Pygments highlighting and theme labels match the editor for all 41
   languages; the editor mirrors published code-block chrome and offers a
-  searchable manual-only combobox with no live syntax coloring.
+  searchable manual-only combobox (no-live-coloring clause superseded by
+  0049).
+- Live code-block highlighting (0049): authenticated no-DB `POST
+  /api/v1/highlight` tokenizes canonical code with direct exact pinned
+  Pygments 2.21.0 + `ScriptoriumStyle` and returns inert JSON `{text,
+  class}` segments (100,000-character cap, 422 rejects, no detection/HTML);
+  the editor ProseMirror decoration plugin debounces 120 ms, ignores stale
+  responses, falls back to plain text, validates response language/text/
+  classes, highlights on load/typing/language changes/read-only, and keeps
+  canonical plain-text JSON/selection/copy/undo-redo/dirty/save intact via
+  meta-only transactions; all 56 published Pygments token selectors are
+  mirrored under `.tiptap .sd-cb`; published artifacts stay fully static
+  with build-time Pygments and no API dependency.
 - Text alignment (0047): paragraphs and headings (including nested blocks)
   align left/center/right/justify through four icon-only toolbar buttons
   with active state; canonical `textAlign` values are validated with
@@ -410,7 +436,8 @@ tranche stacked on it.
 - SQLAlchemy 2.1.6, Alembic 1.20.1, asyncpg 0.32.0, PostgreSQL 18.6
   exclusive.
 - Celery 5.6.3, redis-py 6.4.0, bundled Redis 8.10.2.
-- Sphinx 9.2.0, docutils 0.23.2, MyST-Parser 5.2.1
+- Sphinx 9.2.0, Pygments 2.21.0 (direct exact backend pin; 0049),
+  docutils 0.23.2, MyST-Parser 5.2.1
   (markdown-it-py 4.4.0, mdit-py-plugins 0.8.0; 0048 security update).
 - Node 26.13.0 LTS / npm 11.20.0, React 19.3.1, TypeScript 7.0.2,
   TipTap 3.32.1, Vite 8.4.4, Vitest 5.0.5, ESLint 10.13.0,
@@ -445,10 +472,11 @@ plus the lockfiles.
   TypeScript 7.0.2, so ESLint covers JavaScript/config only and
   `tsc --noEmit` is the TypeScript type gate. Owner-approved; review
   when typescript-eslint supports TS 7.
-- Engine set pinned by 0048: docutils 0.23.2 / MyST-Parser 5.2.1; the
-  manual docutils probe remains the compatibility gate for future pins.
-  `pip-audit --strict` and `npm audit --audit-level=high` block; the
-  parse5 dev/test lock is 8.1.1 and no audit suppressions exist.
+- Engine set pinned by 0048: docutils 0.23.2 / MyST-Parser 5.2.1; direct
+  exact Pygments 2.21.0 pin added by 0049 with published/live token parity
+  tests; the manual docutils probe remains the compatibility gate for
+  future pins. `pip-audit --strict` and `npm audit --audit-level=high`
+  block; the parse5 dev/test lock is 8.1.1 and no audit suppressions exist.
 - Rule 6 means `pytest -W error`, ruff/mypy clean, no skipped
   warnings, and no unapproved suppressions.
 - Rule 8 means every fix/new behavior has a regression test and no
@@ -572,7 +600,13 @@ plus the lockfiles.
   fast-forwarded (ff-only) to the final `dev` closeout commit, so both
   branches are byte-identical (0013). M5 implementation remains paused
   pending owner editorial-panel review.
-- Before this tranche: `dev` `b3073df`, `main` `b3073df`.
+- After `6406596`, live code-block highlighting (0049) is implemented on
+  `dev`; no migration and no new frontend package, with Pygments 2.21.0
+  promoted to a direct exact backend pin (already pinned in all locks).
+  Pushed/CI closeout and ff-only `main` promotion are recorded in the
+  brain closeout commit. M5 implementation remains paused pending owner
+  editorial-panel review.
+- Before this tranche: `dev` `6406596`, `main` `6406596`.
 - Release promotion is ff-only; never rewrite `main`. Feature work lands
   on `dev` first and must be CI-green before promotion.
 

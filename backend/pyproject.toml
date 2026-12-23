@@ -20,6 +20,7 @@ dependencies = [
   "sphinx==9.2.0",
   "docutils==0.23.2",
   "myst-parser==5.2.1",
+  "Pygments==2.21.0",
 ]
 
 [project.optional-dependencies]

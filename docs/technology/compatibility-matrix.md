@@ -1,4 +1,4 @@
-# Compatibility matrix (frozen set, updated 2026-12-22 / 0048)
+# Compatibility matrix (frozen set, updated 2026-12-24 / 0049)
 
 | Component | Pinned | Latest stable seen | Support | Verified source |
 |---|---|---|---|---|
@@ -7,6 +7,7 @@
 | Sphinx | 9.2.0 | 9.2.0 | 9.x current | sphinx-doc.org/PyPI |
 | docutils | 0.23.2 | 0.23.2 | current; 0048 security bump; manual probe green 2026-12-22 | PyPI |
 | MyST-Parser | 5.2.1 | 5.2.1 (2026-12-17) | current, needs Sphinx ≥8<10 and docutils ≥0.20,<0.24; pulls markdown-it-py 4.4.0 / mdit-py-plugins 0.8.0 | PyPI/changelog |
+| Pygments | 2.21.0 | 2.21.0 | current; direct exact backend pin (0049), already transitive via Sphinx; published/live token-class parity | PyPI |
 | FastAPI | 0.162.0 | 0.162.0 (2026-10) | rolling — pin+lock | PyPI/GitHub |
 | Starlette | 1.10.0 | 1.10.0 | current | PyPI |
 | Pydantic | 2.14.1 | 2.14.1 | current | PyPI |
@@ -76,7 +77,9 @@
   MyST-Parser 5.2.1, markdown-it-py 4.4.0, mdit-py-plugins 0.8.0; the
   manual `docutils-0.23-probe` workflow / `scripts/probe-docutils-023.sh`
   remains the compatibility gate for future docutils pins (green
-  2026-12-22, `-W error`).
+  2026-12-22, `-W error`). Pygments 2.21.0 is a direct exact backend
+  dependency since 0049 (no lock resolution change; published parity and
+  all-language lexer tests guard upgrades).
 - Known dev-only moderate advisory: `minimatch <=11.0.7` via ESLint 10.13.0's
   `^10.2.5` dependency. The fix requires ESLint 10.17.0 (not approved);
   `npm audit --audit-level=high` passes and production has no minimatch path.

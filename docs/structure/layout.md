@@ -1,6 +1,6 @@
 # Layout + naming (monorepo under scriptorium/, decision 0012)
 
-Last updated: 2026-12-22 / Ref: text alignment (0047); security dependency update (0048)
+Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
 
 Repo root contains only `scriptorium/` (+ `.git`). All work happens under `scriptorium/`.
 
@@ -27,10 +27,13 @@ refresh_tokens/public_names/media_assets/backup_jobs/page_aliases — current mo
 data-model.md). API prefix `/api/v1/*`. Any rename = Rule 4 decision.
 Editor callouts live in `frontend/src/editor/admonitions.ts` +
 `admonitionExtension.ts`; code-block language metadata/NodeView live in
-`frontend/src/editor/{codeLanguages.ts,codeBlockExtension.tsx}`; text
-alignment helpers/extension live in
+`frontend/src/editor/{codeLanguages.ts,codeBlockExtension.tsx}`; live
+code-block highlighting plugin lives in
+`frontend/src/editor/codeHighlight.ts` with backend
+`app/highlighting.py` + `app/routers/highlight.py` (0049); text alignment
+helpers/extension live in
 `frontend/src/editor/{textAlign.ts,textAlignExtension.ts}`; conversion/
 validation lives in
 `backend/app/conversion/{languages,tiptap,import_doc,export_rst,export_myst}.py`;
 alignment CSS lives in `frontend/src/styles.css` and the published theme's
-`static/scriptorium.css` (0045–0047).
+`static/scriptorium.css` (0045–0047; editor token parity per 0049).

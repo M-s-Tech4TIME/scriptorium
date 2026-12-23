@@ -946,7 +946,6 @@ describe("EditorSurface code blocks", () => {
     expect(pre?.parentElement).toBe(block);
     const code = pre?.querySelector("code");
     expect(code?.textContent).toBe("print('ok')");
-    expect(code?.querySelector("span")).toBeNull();
 
     await user.click(trigger);
     const input = await screen.findByRole("combobox", {
