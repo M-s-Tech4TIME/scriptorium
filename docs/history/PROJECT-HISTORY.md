@@ -134,7 +134,7 @@ change. No M5 implementation has started.
 | 2026-12-22 | Text alignment | 0047 | `b47a107`, `39c866e`, `abf8ef5` | Paragraph/heading alignment incl. nested blocks via four icon-only toolbar buttons (`Left align`, `Center align`, `Right align`, `Justify`) with `aria-pressed`; canonical `textAlign` `left|center|right|justify` with `left` omitted and fail-loud 422; RST/MyST `rst-class` round-trip; `sd-align-left` normalizes, conflicting/unknown paragraph/heading classes fail loudly; scoped published/editor CSS; local TipTap extension, no migration/new dependency; importer heading-level fix disclosed; M5 remains paused |
 | 2026-12-22 | Security dependency update | 0048 | `ee29627` | Owner-approved full update: parse5 8.0.1→8.1.1 + entities 9.0.0 lock-only; docutils 0.22.4→0.23.2, myst-parser 5.1.0→5.2.1, markdown-it-py 4.2.0→4.4.0, mdit-py-plugins 0.6.1→0.8.0 across app/prod/build locks; build-venv/probe/test updated; audits blocking with no suppressions; no migration; M5 remains paused |
 | 2026-12-24 | Live code-block highlighting | 0049 | `4baa28f` | Owner-approved server-side pinned Pygments 2.21.0 + `ScriptoriumStyle` behind authenticated no-DB `POST /api/v1/highlight` returning inert JSON `{text, class}` segments (canonical 41 languages, 100k cap, 422 rejects, no detection) and frontend ProseMirror decorations with 120 ms debounce/stale-response ignore/plain-text fallback/meta-only transactions; direct exact Pygments backend pin; 56 published token selectors mirrored under `.tiptap .sd-cb`; published artifacts stay static with no API dependency; supersedes only 0046's no-live-coloring clause; no migration/new frontend package; M5 remains paused |
-| 2026-12-24 | Paragraph formatting | 0050 | implementation commit recorded in closeout | Owner-approved CSS-native relative paragraph/heading indentation, spacing, and line-height attrs on bounded grids/ranges with fail-loud `ConversionError`/`422`; 155 static `rst-class` utility classes; deterministic combined RST/MyST directives; scoped published/editor CSS parity with additive explicit-spacing padding workaround; Word-like toolbar/menu/dialog controls (quick indent, line/paragraph spacing menu, Indentation/Spacing dialog with mixed/edit-only/reset/validation/focus/read-only); aspirational page-layout/print/PDF vision only; no migration/new dependency/Sphinx extension/CSP change; M5 remains paused |
+| 2026-12-24 | Paragraph formatting | 0050 | `25f86b5` | Owner-approved CSS-native relative paragraph/heading indentation, spacing, and line-height attrs on bounded grids/ranges with fail-loud `ConversionError`/`422`; 155 static `rst-class` utility classes; deterministic combined RST/MyST directives; scoped published/editor CSS parity with additive explicit-spacing padding workaround; Word-like toolbar/menu/dialog controls (quick indent, line/paragraph spacing menu, Indentation/Spacing dialog with mixed/edit-only/reset/validation/focus/read-only); aspirational page-layout/print/PDF vision only; no migration/new dependency/Sphinx extension/CSP change; M5 remains paused |
 
 Every tranche above was committed with docs/brain updates and, from
 Rule 7 onward, verified green in all three CI workflows before the next
@@ -635,16 +635,17 @@ plus the lockfiles.
   byte-identical (0013). M5 implementation remains paused pending owner
   editorial-panel review.
 - After `d69e32c`, paragraph formatting (0050) is implemented in
-  implementation commit recorded in closeout on `dev`: CSS-native relative
-  indentation/spacing/line-height attrs on paragraphs/headings, 155 static
-  `rst-class` utilities, combined RST/MyST directives, scoped published/
-  editor CSS parity with additive explicit spacing, and Word-like
-  toolbar/menu/dialog controls. No migration, new dependency, Sphinx
-  extension, inline style, or CSP change; aspirational page-layout/print/
-  PDF direction is vision-only. CI references and brain closeout are
-  recorded after push; `main` is fast-forwarded (ff-only) to the final
-  `dev` closeout commit. M5 implementation remains paused pending owner
-  editorial-panel review.
+  `25f86b5` on `dev`: CSS-native relative indentation/spacing/line-height
+  attrs on paragraphs/headings, 155 static `rst-class` utilities, combined
+  RST/MyST directives, scoped published/editor CSS parity with additive
+  explicit spacing, and Word-like toolbar/menu/dialog controls. No
+  migration, new dependency, Sphinx extension, inline style, or CSP
+  change; aspirational page-layout/print/PDF direction is vision-only.
+  All three workflows are green on `25f86b5` (lint-type-test
+  `51640730535`, security `51640730622`, packaging `51640730521`); brain
+  closeout committed and `main` fast-forwarded (ff-only) to the final
+  `dev` closeout commit, so both branches are byte-identical (0013). M5
+  implementation remains paused pending owner editorial-panel review.
 - Before this tranche: `dev` `d69e32c`, `main` `d69e32c`.
 - Release promotion is ff-only; never rewrite `main`. Feature work lands
   on `dev` first and must be CI-green before promotion.

@@ -255,7 +255,10 @@ Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
   headers-footers/page-breaks/print/PDF direction (not implemented;
   deferred same-style checkbox/Exactly-At-least/pagination too). No
   migration/new dependency/Sphinx extension/inline style/CSP change;
-  implementation commit recorded in closeout; M5 paused under 0042.
+  implementation `25f86b5`; all three workflows green on `25f86b5`
+  (lint-type-test `51640730535`, security `51640730622`, packaging
+  `51640730521`); brain closeout committed and `main` fast-forwarded
+  (ff-only) to the final `dev` closeout commit. M5 paused under 0042.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere

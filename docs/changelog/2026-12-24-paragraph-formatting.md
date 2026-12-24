@@ -97,3 +97,8 @@ change; M5 remains paused under 0042.
   `1.5` applied the combined class, generated RST contained the combined
   `.. rst-class::` directive, and the published theme CSS rules parsed
   and loaded (451 CSSOM rules; only pre-existing `/favicon.ico` 404 noise).
+- Implementation `25f86b5` pushed to `dev`; all three workflows green on
+  `25f86b5` (lint-type-test `51640730535`, security `51640730622`,
+  packaging `51640730521`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. M5 remains
+  paused under 0042.

@@ -33,3 +33,7 @@ PDF direction without implementing it.
   (only pre-existing `/favicon.ico` 404 noise).
 - No migration, new dependency, Sphinx extension, or CSP change; M5
   remains paused under 0042.
+- Implementation `25f86b5` pushed to `dev`; all three workflows green on
+  `25f86b5` (lint-type-test `51640730535`, security `51640730622`,
+  packaging `51640730521`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit.

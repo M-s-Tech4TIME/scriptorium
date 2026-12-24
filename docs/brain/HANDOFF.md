@@ -160,10 +160,11 @@ extension, inline style, or CSP change.
   onboarding/codebase-map, structure/layout, security/threat-model,
   history, and brain (current state, handoff, tasks, open questions,
   module notes, decision index, project summary, glossary) updated.
-- **CI and closeout:** implementation commit recorded after push; all
-  three workflows to be verified green on the implementation commit, then
-  brain closeout committed and `main` fast-forwarded (ff-only) to the
-  final `dev` closeout commit. M5 remains paused under 0042.
+- **CI and closeout:** implementation `25f86b5` pushed to `dev`; all
+  three workflows green on `25f86b5` (lint-type-test `51640730535`,
+  security `51640730622`, packaging `51640730521`); brain closeout
+  committed and `main` fast-forwarded (ff-only) to the final `dev`
+  closeout commit. M5 remains paused under 0042.
 - **Next:** no further editorial batch is currently approved; M5
   implementation remains paused under 0042 pending explicit owner
   resumption.

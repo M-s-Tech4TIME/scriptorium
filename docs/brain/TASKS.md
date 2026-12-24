@@ -42,8 +42,10 @@ Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
       architecture/technology/threat/structure/
       onboarding/roadmap/history/docs index and brain updated. No
       migration/new dependency/Sphinx extension/inline style/CSP change.
-      Implementation commit recorded after push with CI ×3 green; brain
-      closeout and ff-only `main` promotion in closeout. M5 remains paused
+      Implementation `25f86b5`; all three workflows green on `25f86b5`
+      (lint-type-test `51640730535`, security `51640730622`, packaging
+      `51640730521`); brain closeout committed and `main` fast-forwarded
+      (ff-only) to the final `dev` closeout commit. M5 remains paused
       under 0042.
 - [x] Live code-block highlighting (0049, 2026-12-24; owner ruled
       2026-12-23): server-side Pygments + frontend ProseMirror decorations,

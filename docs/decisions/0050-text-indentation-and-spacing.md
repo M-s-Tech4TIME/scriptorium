@@ -1,7 +1,8 @@
 # 0050 — Text indentation, paragraph spacing, and line spacing
 
-- **Status:** accepted and implemented (local gates green; push/CI closeout
-  recorded in the brain closeout commit)
+- **Status:** accepted and implemented (implementation commit `25f86b5` on
+  `dev`; all three workflows green on `25f86b5`; brain closeout and `main`
+  ff-only promotion recorded in the brain closeout commit)
 - **Decided:** 2026-12-24 (owner approved in Build mode with the defaults
   below)
 - **Scope:** native paragraph/heading indentation (`indentStart`,
@@ -244,6 +245,11 @@ under the owner's decision authority.
 - No database migration, no new backend/frontend dependency, no Sphinx
   extension, and no CSP change. Existing defaults/alignment/typography
   rules remain unchanged when the new attributes are absent.
+- Implementation `25f86b5` on `dev`; all three workflows green on `25f86b5`
+  (lint-type-test `51640730535`, security `51640730622`, packaging
+  `51640730521`); brain closeout committed and `main` fast-forwarded
+  (ff-only) to the final `dev` closeout commit. M5 remains paused under
+  0042.
 
 ## Disclosures and limits
 
