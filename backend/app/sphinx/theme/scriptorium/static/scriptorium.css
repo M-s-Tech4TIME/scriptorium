@@ -517,6 +517,980 @@ details[open] > summary > .sd-chevron { transform: rotate(90deg); }
 .sd-article :is(h1, h2, h3, h4, h5, h6).sd-align-justify,
 .sd-article section.sd-align-justify > :is(h1, h2, h3, h4, h5, h6) { text-align: justify; }
 
+/* 0050 paragraph formatting: bounded static sd-* utilities on
+   paragraphs/headings (and line-blocks for RST hard-break paragraphs).
+   Indentation uses logical inline margins; text-indent targets the first
+   line only (line-blocks get it on their first .line child, not each
+   line). Explicit spaceBefore/After zero that side's theme margin and
+   add padding instead so adjacent explicit values add rather than
+   collapse; explicit 0 clears that side. Line-height is a literal
+   unitless multiplier. Section-level classes affect the heading child
+   only. */
+.sd-article p.sd-indent-start-0p25,
+.sd-article .line-block.sd-indent-start-0p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-0p25,
+.sd-article section.sd-indent-start-0p25 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 0.25rem;
+}
+.sd-article p.sd-indent-start-0p5,
+.sd-article .line-block.sd-indent-start-0p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-0p5,
+.sd-article section.sd-indent-start-0p5 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 0.5rem;
+}
+.sd-article p.sd-indent-start-0p75,
+.sd-article .line-block.sd-indent-start-0p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-0p75,
+.sd-article section.sd-indent-start-0p75 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 0.75rem;
+}
+.sd-article p.sd-indent-start-1,
+.sd-article .line-block.sd-indent-start-1,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-1,
+.sd-article section.sd-indent-start-1 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 1rem;
+}
+.sd-article p.sd-indent-start-1p25,
+.sd-article .line-block.sd-indent-start-1p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-1p25,
+.sd-article section.sd-indent-start-1p25 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 1.25rem;
+}
+.sd-article p.sd-indent-start-1p5,
+.sd-article .line-block.sd-indent-start-1p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-1p5,
+.sd-article section.sd-indent-start-1p5 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 1.5rem;
+}
+.sd-article p.sd-indent-start-1p75,
+.sd-article .line-block.sd-indent-start-1p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-1p75,
+.sd-article section.sd-indent-start-1p75 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 1.75rem;
+}
+.sd-article p.sd-indent-start-2,
+.sd-article .line-block.sd-indent-start-2,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-2,
+.sd-article section.sd-indent-start-2 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 2rem;
+}
+.sd-article p.sd-indent-start-2p25,
+.sd-article .line-block.sd-indent-start-2p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-2p25,
+.sd-article section.sd-indent-start-2p25 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 2.25rem;
+}
+.sd-article p.sd-indent-start-2p5,
+.sd-article .line-block.sd-indent-start-2p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-2p5,
+.sd-article section.sd-indent-start-2p5 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 2.5rem;
+}
+.sd-article p.sd-indent-start-2p75,
+.sd-article .line-block.sd-indent-start-2p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-2p75,
+.sd-article section.sd-indent-start-2p75 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 2.75rem;
+}
+.sd-article p.sd-indent-start-3,
+.sd-article .line-block.sd-indent-start-3,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-3,
+.sd-article section.sd-indent-start-3 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 3rem;
+}
+.sd-article p.sd-indent-start-3p25,
+.sd-article .line-block.sd-indent-start-3p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-3p25,
+.sd-article section.sd-indent-start-3p25 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 3.25rem;
+}
+.sd-article p.sd-indent-start-3p5,
+.sd-article .line-block.sd-indent-start-3p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-3p5,
+.sd-article section.sd-indent-start-3p5 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 3.5rem;
+}
+.sd-article p.sd-indent-start-3p75,
+.sd-article .line-block.sd-indent-start-3p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-3p75,
+.sd-article section.sd-indent-start-3p75 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 3.75rem;
+}
+.sd-article p.sd-indent-start-4,
+.sd-article .line-block.sd-indent-start-4,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-4,
+.sd-article section.sd-indent-start-4 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 4rem;
+}
+.sd-article p.sd-indent-start-4p25,
+.sd-article .line-block.sd-indent-start-4p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-4p25,
+.sd-article section.sd-indent-start-4p25 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 4.25rem;
+}
+.sd-article p.sd-indent-start-4p5,
+.sd-article .line-block.sd-indent-start-4p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-4p5,
+.sd-article section.sd-indent-start-4p5 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 4.5rem;
+}
+.sd-article p.sd-indent-start-4p75,
+.sd-article .line-block.sd-indent-start-4p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-4p75,
+.sd-article section.sd-indent-start-4p75 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 4.75rem;
+}
+.sd-article p.sd-indent-start-5,
+.sd-article .line-block.sd-indent-start-5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-5,
+.sd-article section.sd-indent-start-5 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 5rem;
+}
+.sd-article p.sd-indent-start-5p25,
+.sd-article .line-block.sd-indent-start-5p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-5p25,
+.sd-article section.sd-indent-start-5p25 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 5.25rem;
+}
+.sd-article p.sd-indent-start-5p5,
+.sd-article .line-block.sd-indent-start-5p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-5p5,
+.sd-article section.sd-indent-start-5p5 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 5.5rem;
+}
+.sd-article p.sd-indent-start-5p75,
+.sd-article .line-block.sd-indent-start-5p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-5p75,
+.sd-article section.sd-indent-start-5p75 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 5.75rem;
+}
+.sd-article p.sd-indent-start-6,
+.sd-article .line-block.sd-indent-start-6,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-start-6,
+.sd-article section.sd-indent-start-6 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-start: 6rem;
+}
+.sd-article p.sd-indent-end-0p25,
+.sd-article .line-block.sd-indent-end-0p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-0p25,
+.sd-article section.sd-indent-end-0p25 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 0.25rem;
+}
+.sd-article p.sd-indent-end-0p5,
+.sd-article .line-block.sd-indent-end-0p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-0p5,
+.sd-article section.sd-indent-end-0p5 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 0.5rem;
+}
+.sd-article p.sd-indent-end-0p75,
+.sd-article .line-block.sd-indent-end-0p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-0p75,
+.sd-article section.sd-indent-end-0p75 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 0.75rem;
+}
+.sd-article p.sd-indent-end-1,
+.sd-article .line-block.sd-indent-end-1,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-1,
+.sd-article section.sd-indent-end-1 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 1rem;
+}
+.sd-article p.sd-indent-end-1p25,
+.sd-article .line-block.sd-indent-end-1p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-1p25,
+.sd-article section.sd-indent-end-1p25 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 1.25rem;
+}
+.sd-article p.sd-indent-end-1p5,
+.sd-article .line-block.sd-indent-end-1p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-1p5,
+.sd-article section.sd-indent-end-1p5 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 1.5rem;
+}
+.sd-article p.sd-indent-end-1p75,
+.sd-article .line-block.sd-indent-end-1p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-1p75,
+.sd-article section.sd-indent-end-1p75 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 1.75rem;
+}
+.sd-article p.sd-indent-end-2,
+.sd-article .line-block.sd-indent-end-2,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-2,
+.sd-article section.sd-indent-end-2 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 2rem;
+}
+.sd-article p.sd-indent-end-2p25,
+.sd-article .line-block.sd-indent-end-2p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-2p25,
+.sd-article section.sd-indent-end-2p25 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 2.25rem;
+}
+.sd-article p.sd-indent-end-2p5,
+.sd-article .line-block.sd-indent-end-2p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-2p5,
+.sd-article section.sd-indent-end-2p5 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 2.5rem;
+}
+.sd-article p.sd-indent-end-2p75,
+.sd-article .line-block.sd-indent-end-2p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-2p75,
+.sd-article section.sd-indent-end-2p75 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 2.75rem;
+}
+.sd-article p.sd-indent-end-3,
+.sd-article .line-block.sd-indent-end-3,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-3,
+.sd-article section.sd-indent-end-3 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 3rem;
+}
+.sd-article p.sd-indent-end-3p25,
+.sd-article .line-block.sd-indent-end-3p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-3p25,
+.sd-article section.sd-indent-end-3p25 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 3.25rem;
+}
+.sd-article p.sd-indent-end-3p5,
+.sd-article .line-block.sd-indent-end-3p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-3p5,
+.sd-article section.sd-indent-end-3p5 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 3.5rem;
+}
+.sd-article p.sd-indent-end-3p75,
+.sd-article .line-block.sd-indent-end-3p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-3p75,
+.sd-article section.sd-indent-end-3p75 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 3.75rem;
+}
+.sd-article p.sd-indent-end-4,
+.sd-article .line-block.sd-indent-end-4,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-4,
+.sd-article section.sd-indent-end-4 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 4rem;
+}
+.sd-article p.sd-indent-end-4p25,
+.sd-article .line-block.sd-indent-end-4p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-4p25,
+.sd-article section.sd-indent-end-4p25 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 4.25rem;
+}
+.sd-article p.sd-indent-end-4p5,
+.sd-article .line-block.sd-indent-end-4p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-4p5,
+.sd-article section.sd-indent-end-4p5 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 4.5rem;
+}
+.sd-article p.sd-indent-end-4p75,
+.sd-article .line-block.sd-indent-end-4p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-4p75,
+.sd-article section.sd-indent-end-4p75 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 4.75rem;
+}
+.sd-article p.sd-indent-end-5,
+.sd-article .line-block.sd-indent-end-5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-5,
+.sd-article section.sd-indent-end-5 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 5rem;
+}
+.sd-article p.sd-indent-end-5p25,
+.sd-article .line-block.sd-indent-end-5p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-5p25,
+.sd-article section.sd-indent-end-5p25 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 5.25rem;
+}
+.sd-article p.sd-indent-end-5p5,
+.sd-article .line-block.sd-indent-end-5p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-5p5,
+.sd-article section.sd-indent-end-5p5 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 5.5rem;
+}
+.sd-article p.sd-indent-end-5p75,
+.sd-article .line-block.sd-indent-end-5p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-5p75,
+.sd-article section.sd-indent-end-5p75 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 5.75rem;
+}
+.sd-article p.sd-indent-end-6,
+.sd-article .line-block.sd-indent-end-6,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-indent-end-6,
+.sd-article section.sd-indent-end-6 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-inline-end: 6rem;
+}
+.sd-article p.sd-text-indent-0p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-0p25,
+.sd-article section.sd-text-indent-0p25 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-0p25 > .line:first-child {
+  text-indent: 0.25rem;
+}
+.sd-article p.sd-text-indent-h0p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-h0p25,
+.sd-article section.sd-text-indent-h0p25 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-h0p25 > .line:first-child {
+  text-indent: -0.25rem;
+}
+.sd-article p.sd-text-indent-0p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-0p5,
+.sd-article section.sd-text-indent-0p5 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-0p5 > .line:first-child {
+  text-indent: 0.5rem;
+}
+.sd-article p.sd-text-indent-h0p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-h0p5,
+.sd-article section.sd-text-indent-h0p5 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-h0p5 > .line:first-child {
+  text-indent: -0.5rem;
+}
+.sd-article p.sd-text-indent-0p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-0p75,
+.sd-article section.sd-text-indent-0p75 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-0p75 > .line:first-child {
+  text-indent: 0.75rem;
+}
+.sd-article p.sd-text-indent-h0p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-h0p75,
+.sd-article section.sd-text-indent-h0p75 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-h0p75 > .line:first-child {
+  text-indent: -0.75rem;
+}
+.sd-article p.sd-text-indent-1,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-1,
+.sd-article section.sd-text-indent-1 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-1 > .line:first-child {
+  text-indent: 1rem;
+}
+.sd-article p.sd-text-indent-h1,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-h1,
+.sd-article section.sd-text-indent-h1 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-h1 > .line:first-child {
+  text-indent: -1rem;
+}
+.sd-article p.sd-text-indent-1p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-1p25,
+.sd-article section.sd-text-indent-1p25 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-1p25 > .line:first-child {
+  text-indent: 1.25rem;
+}
+.sd-article p.sd-text-indent-h1p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-h1p25,
+.sd-article section.sd-text-indent-h1p25 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-h1p25 > .line:first-child {
+  text-indent: -1.25rem;
+}
+.sd-article p.sd-text-indent-1p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-1p5,
+.sd-article section.sd-text-indent-1p5 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-1p5 > .line:first-child {
+  text-indent: 1.5rem;
+}
+.sd-article p.sd-text-indent-h1p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-h1p5,
+.sd-article section.sd-text-indent-h1p5 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-h1p5 > .line:first-child {
+  text-indent: -1.5rem;
+}
+.sd-article p.sd-text-indent-1p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-1p75,
+.sd-article section.sd-text-indent-1p75 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-1p75 > .line:first-child {
+  text-indent: 1.75rem;
+}
+.sd-article p.sd-text-indent-h1p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-h1p75,
+.sd-article section.sd-text-indent-h1p75 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-h1p75 > .line:first-child {
+  text-indent: -1.75rem;
+}
+.sd-article p.sd-text-indent-2,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-2,
+.sd-article section.sd-text-indent-2 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-2 > .line:first-child {
+  text-indent: 2rem;
+}
+.sd-article p.sd-text-indent-h2,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-h2,
+.sd-article section.sd-text-indent-h2 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-h2 > .line:first-child {
+  text-indent: -2rem;
+}
+.sd-article p.sd-text-indent-2p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-2p25,
+.sd-article section.sd-text-indent-2p25 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-2p25 > .line:first-child {
+  text-indent: 2.25rem;
+}
+.sd-article p.sd-text-indent-h2p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-h2p25,
+.sd-article section.sd-text-indent-h2p25 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-h2p25 > .line:first-child {
+  text-indent: -2.25rem;
+}
+.sd-article p.sd-text-indent-2p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-2p5,
+.sd-article section.sd-text-indent-2p5 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-2p5 > .line:first-child {
+  text-indent: 2.5rem;
+}
+.sd-article p.sd-text-indent-h2p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-h2p5,
+.sd-article section.sd-text-indent-h2p5 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-h2p5 > .line:first-child {
+  text-indent: -2.5rem;
+}
+.sd-article p.sd-text-indent-2p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-2p75,
+.sd-article section.sd-text-indent-2p75 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-2p75 > .line:first-child {
+  text-indent: 2.75rem;
+}
+.sd-article p.sd-text-indent-h2p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-h2p75,
+.sd-article section.sd-text-indent-h2p75 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-h2p75 > .line:first-child {
+  text-indent: -2.75rem;
+}
+.sd-article p.sd-text-indent-3,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-3,
+.sd-article section.sd-text-indent-3 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-3 > .line:first-child {
+  text-indent: 3rem;
+}
+.sd-article p.sd-text-indent-h3,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-h3,
+.sd-article section.sd-text-indent-h3 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-h3 > .line:first-child {
+  text-indent: -3rem;
+}
+.sd-article p.sd-text-indent-3p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-3p25,
+.sd-article section.sd-text-indent-3p25 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-3p25 > .line:first-child {
+  text-indent: 3.25rem;
+}
+.sd-article p.sd-text-indent-h3p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-h3p25,
+.sd-article section.sd-text-indent-h3p25 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-h3p25 > .line:first-child {
+  text-indent: -3.25rem;
+}
+.sd-article p.sd-text-indent-3p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-3p5,
+.sd-article section.sd-text-indent-3p5 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-3p5 > .line:first-child {
+  text-indent: 3.5rem;
+}
+.sd-article p.sd-text-indent-h3p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-h3p5,
+.sd-article section.sd-text-indent-h3p5 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-h3p5 > .line:first-child {
+  text-indent: -3.5rem;
+}
+.sd-article p.sd-text-indent-3p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-3p75,
+.sd-article section.sd-text-indent-3p75 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-3p75 > .line:first-child {
+  text-indent: 3.75rem;
+}
+.sd-article p.sd-text-indent-h3p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-h3p75,
+.sd-article section.sd-text-indent-h3p75 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-h3p75 > .line:first-child {
+  text-indent: -3.75rem;
+}
+.sd-article p.sd-text-indent-4,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-4,
+.sd-article section.sd-text-indent-4 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-4 > .line:first-child {
+  text-indent: 4rem;
+}
+.sd-article p.sd-text-indent-h4,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-text-indent-h4,
+.sd-article section.sd-text-indent-h4 > :is(h1, h2, h3, h4, h5, h6),
+.sd-article .line-block.sd-text-indent-h4 > .line:first-child {
+  text-indent: -4rem;
+}
+.sd-article p.sd-space-before-0,
+.sd-article .line-block.sd-space-before-0,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-before-0,
+.sd-article section.sd-space-before-0 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  padding-top: 0rem;
+}
+.sd-article p.sd-space-before-0p25,
+.sd-article .line-block.sd-space-before-0p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-before-0p25,
+.sd-article section.sd-space-before-0p25 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  padding-top: 0.25rem;
+}
+.sd-article p.sd-space-before-0p5,
+.sd-article .line-block.sd-space-before-0p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-before-0p5,
+.sd-article section.sd-space-before-0p5 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  padding-top: 0.5rem;
+}
+.sd-article p.sd-space-before-0p75,
+.sd-article .line-block.sd-space-before-0p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-before-0p75,
+.sd-article section.sd-space-before-0p75 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  padding-top: 0.75rem;
+}
+.sd-article p.sd-space-before-1,
+.sd-article .line-block.sd-space-before-1,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-before-1,
+.sd-article section.sd-space-before-1 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  padding-top: 1rem;
+}
+.sd-article p.sd-space-before-1p25,
+.sd-article .line-block.sd-space-before-1p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-before-1p25,
+.sd-article section.sd-space-before-1p25 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  padding-top: 1.25rem;
+}
+.sd-article p.sd-space-before-1p5,
+.sd-article .line-block.sd-space-before-1p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-before-1p5,
+.sd-article section.sd-space-before-1p5 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  padding-top: 1.5rem;
+}
+.sd-article p.sd-space-before-1p75,
+.sd-article .line-block.sd-space-before-1p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-before-1p75,
+.sd-article section.sd-space-before-1p75 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  padding-top: 1.75rem;
+}
+.sd-article p.sd-space-before-2,
+.sd-article .line-block.sd-space-before-2,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-before-2,
+.sd-article section.sd-space-before-2 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  padding-top: 2rem;
+}
+.sd-article p.sd-space-before-2p25,
+.sd-article .line-block.sd-space-before-2p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-before-2p25,
+.sd-article section.sd-space-before-2p25 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  padding-top: 2.25rem;
+}
+.sd-article p.sd-space-before-2p5,
+.sd-article .line-block.sd-space-before-2p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-before-2p5,
+.sd-article section.sd-space-before-2p5 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  padding-top: 2.5rem;
+}
+.sd-article p.sd-space-before-2p75,
+.sd-article .line-block.sd-space-before-2p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-before-2p75,
+.sd-article section.sd-space-before-2p75 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  padding-top: 2.75rem;
+}
+.sd-article p.sd-space-before-3,
+.sd-article .line-block.sd-space-before-3,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-before-3,
+.sd-article section.sd-space-before-3 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  padding-top: 3rem;
+}
+.sd-article p.sd-space-before-3p25,
+.sd-article .line-block.sd-space-before-3p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-before-3p25,
+.sd-article section.sd-space-before-3p25 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  padding-top: 3.25rem;
+}
+.sd-article p.sd-space-before-3p5,
+.sd-article .line-block.sd-space-before-3p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-before-3p5,
+.sd-article section.sd-space-before-3p5 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  padding-top: 3.5rem;
+}
+.sd-article p.sd-space-before-3p75,
+.sd-article .line-block.sd-space-before-3p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-before-3p75,
+.sd-article section.sd-space-before-3p75 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  padding-top: 3.75rem;
+}
+.sd-article p.sd-space-before-4,
+.sd-article .line-block.sd-space-before-4,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-before-4,
+.sd-article section.sd-space-before-4 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  padding-top: 4rem;
+}
+.sd-article p.sd-space-after-0,
+.sd-article .line-block.sd-space-after-0,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-after-0,
+.sd-article section.sd-space-after-0 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-bottom: 0;
+  padding-bottom: 0rem;
+}
+.sd-article p.sd-space-after-0p25,
+.sd-article .line-block.sd-space-after-0p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-after-0p25,
+.sd-article section.sd-space-after-0p25 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-bottom: 0;
+  padding-bottom: 0.25rem;
+}
+.sd-article p.sd-space-after-0p5,
+.sd-article .line-block.sd-space-after-0p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-after-0p5,
+.sd-article section.sd-space-after-0p5 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-bottom: 0;
+  padding-bottom: 0.5rem;
+}
+.sd-article p.sd-space-after-0p75,
+.sd-article .line-block.sd-space-after-0p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-after-0p75,
+.sd-article section.sd-space-after-0p75 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-bottom: 0;
+  padding-bottom: 0.75rem;
+}
+.sd-article p.sd-space-after-1,
+.sd-article .line-block.sd-space-after-1,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-after-1,
+.sd-article section.sd-space-after-1 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-bottom: 0;
+  padding-bottom: 1rem;
+}
+.sd-article p.sd-space-after-1p25,
+.sd-article .line-block.sd-space-after-1p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-after-1p25,
+.sd-article section.sd-space-after-1p25 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-bottom: 0;
+  padding-bottom: 1.25rem;
+}
+.sd-article p.sd-space-after-1p5,
+.sd-article .line-block.sd-space-after-1p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-after-1p5,
+.sd-article section.sd-space-after-1p5 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-bottom: 0;
+  padding-bottom: 1.5rem;
+}
+.sd-article p.sd-space-after-1p75,
+.sd-article .line-block.sd-space-after-1p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-after-1p75,
+.sd-article section.sd-space-after-1p75 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-bottom: 0;
+  padding-bottom: 1.75rem;
+}
+.sd-article p.sd-space-after-2,
+.sd-article .line-block.sd-space-after-2,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-after-2,
+.sd-article section.sd-space-after-2 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-bottom: 0;
+  padding-bottom: 2rem;
+}
+.sd-article p.sd-space-after-2p25,
+.sd-article .line-block.sd-space-after-2p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-after-2p25,
+.sd-article section.sd-space-after-2p25 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-bottom: 0;
+  padding-bottom: 2.25rem;
+}
+.sd-article p.sd-space-after-2p5,
+.sd-article .line-block.sd-space-after-2p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-after-2p5,
+.sd-article section.sd-space-after-2p5 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-bottom: 0;
+  padding-bottom: 2.5rem;
+}
+.sd-article p.sd-space-after-2p75,
+.sd-article .line-block.sd-space-after-2p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-after-2p75,
+.sd-article section.sd-space-after-2p75 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-bottom: 0;
+  padding-bottom: 2.75rem;
+}
+.sd-article p.sd-space-after-3,
+.sd-article .line-block.sd-space-after-3,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-after-3,
+.sd-article section.sd-space-after-3 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-bottom: 0;
+  padding-bottom: 3rem;
+}
+.sd-article p.sd-space-after-3p25,
+.sd-article .line-block.sd-space-after-3p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-after-3p25,
+.sd-article section.sd-space-after-3p25 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-bottom: 0;
+  padding-bottom: 3.25rem;
+}
+.sd-article p.sd-space-after-3p5,
+.sd-article .line-block.sd-space-after-3p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-after-3p5,
+.sd-article section.sd-space-after-3p5 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-bottom: 0;
+  padding-bottom: 3.5rem;
+}
+.sd-article p.sd-space-after-3p75,
+.sd-article .line-block.sd-space-after-3p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-after-3p75,
+.sd-article section.sd-space-after-3p75 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-bottom: 0;
+  padding-bottom: 3.75rem;
+}
+.sd-article p.sd-space-after-4,
+.sd-article .line-block.sd-space-after-4,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-space-after-4,
+.sd-article section.sd-space-after-4 > :is(h1, h2, h3, h4, h5, h6) {
+  margin-bottom: 0;
+  padding-bottom: 4rem;
+}
+.sd-article p.sd-line-height-1,
+.sd-article .line-block.sd-line-height-1,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-1,
+.sd-article section.sd-line-height-1 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1;
+}
+.sd-article p.sd-line-height-1p05,
+.sd-article .line-block.sd-line-height-1p05,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-1p05,
+.sd-article section.sd-line-height-1p05 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.05;
+}
+.sd-article p.sd-line-height-1p1,
+.sd-article .line-block.sd-line-height-1p1,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-1p1,
+.sd-article section.sd-line-height-1p1 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.1;
+}
+.sd-article p.sd-line-height-1p15,
+.sd-article .line-block.sd-line-height-1p15,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-1p15,
+.sd-article section.sd-line-height-1p15 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.15;
+}
+.sd-article p.sd-line-height-1p2,
+.sd-article .line-block.sd-line-height-1p2,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-1p2,
+.sd-article section.sd-line-height-1p2 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.2;
+}
+.sd-article p.sd-line-height-1p25,
+.sd-article .line-block.sd-line-height-1p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-1p25,
+.sd-article section.sd-line-height-1p25 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.25;
+}
+.sd-article p.sd-line-height-1p3,
+.sd-article .line-block.sd-line-height-1p3,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-1p3,
+.sd-article section.sd-line-height-1p3 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.3;
+}
+.sd-article p.sd-line-height-1p35,
+.sd-article .line-block.sd-line-height-1p35,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-1p35,
+.sd-article section.sd-line-height-1p35 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.35;
+}
+.sd-article p.sd-line-height-1p4,
+.sd-article .line-block.sd-line-height-1p4,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-1p4,
+.sd-article section.sd-line-height-1p4 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.4;
+}
+.sd-article p.sd-line-height-1p45,
+.sd-article .line-block.sd-line-height-1p45,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-1p45,
+.sd-article section.sd-line-height-1p45 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.45;
+}
+.sd-article p.sd-line-height-1p5,
+.sd-article .line-block.sd-line-height-1p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-1p5,
+.sd-article section.sd-line-height-1p5 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.5;
+}
+.sd-article p.sd-line-height-1p55,
+.sd-article .line-block.sd-line-height-1p55,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-1p55,
+.sd-article section.sd-line-height-1p55 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.55;
+}
+.sd-article p.sd-line-height-1p6,
+.sd-article .line-block.sd-line-height-1p6,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-1p6,
+.sd-article section.sd-line-height-1p6 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.6;
+}
+.sd-article p.sd-line-height-1p65,
+.sd-article .line-block.sd-line-height-1p65,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-1p65,
+.sd-article section.sd-line-height-1p65 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.65;
+}
+.sd-article p.sd-line-height-1p7,
+.sd-article .line-block.sd-line-height-1p7,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-1p7,
+.sd-article section.sd-line-height-1p7 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.7;
+}
+.sd-article p.sd-line-height-1p75,
+.sd-article .line-block.sd-line-height-1p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-1p75,
+.sd-article section.sd-line-height-1p75 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.75;
+}
+.sd-article p.sd-line-height-1p8,
+.sd-article .line-block.sd-line-height-1p8,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-1p8,
+.sd-article section.sd-line-height-1p8 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.8;
+}
+.sd-article p.sd-line-height-1p85,
+.sd-article .line-block.sd-line-height-1p85,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-1p85,
+.sd-article section.sd-line-height-1p85 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.85;
+}
+.sd-article p.sd-line-height-1p9,
+.sd-article .line-block.sd-line-height-1p9,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-1p9,
+.sd-article section.sd-line-height-1p9 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.9;
+}
+.sd-article p.sd-line-height-1p95,
+.sd-article .line-block.sd-line-height-1p95,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-1p95,
+.sd-article section.sd-line-height-1p95 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.95;
+}
+.sd-article p.sd-line-height-2,
+.sd-article .line-block.sd-line-height-2,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-2,
+.sd-article section.sd-line-height-2 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2;
+}
+.sd-article p.sd-line-height-2p05,
+.sd-article .line-block.sd-line-height-2p05,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-2p05,
+.sd-article section.sd-line-height-2p05 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2.05;
+}
+.sd-article p.sd-line-height-2p1,
+.sd-article .line-block.sd-line-height-2p1,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-2p1,
+.sd-article section.sd-line-height-2p1 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2.1;
+}
+.sd-article p.sd-line-height-2p15,
+.sd-article .line-block.sd-line-height-2p15,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-2p15,
+.sd-article section.sd-line-height-2p15 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2.15;
+}
+.sd-article p.sd-line-height-2p2,
+.sd-article .line-block.sd-line-height-2p2,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-2p2,
+.sd-article section.sd-line-height-2p2 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2.2;
+}
+.sd-article p.sd-line-height-2p25,
+.sd-article .line-block.sd-line-height-2p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-2p25,
+.sd-article section.sd-line-height-2p25 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2.25;
+}
+.sd-article p.sd-line-height-2p3,
+.sd-article .line-block.sd-line-height-2p3,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-2p3,
+.sd-article section.sd-line-height-2p3 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2.3;
+}
+.sd-article p.sd-line-height-2p35,
+.sd-article .line-block.sd-line-height-2p35,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-2p35,
+.sd-article section.sd-line-height-2p35 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2.35;
+}
+.sd-article p.sd-line-height-2p4,
+.sd-article .line-block.sd-line-height-2p4,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-2p4,
+.sd-article section.sd-line-height-2p4 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2.4;
+}
+.sd-article p.sd-line-height-2p45,
+.sd-article .line-block.sd-line-height-2p45,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-2p45,
+.sd-article section.sd-line-height-2p45 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2.45;
+}
+.sd-article p.sd-line-height-2p5,
+.sd-article .line-block.sd-line-height-2p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-2p5,
+.sd-article section.sd-line-height-2p5 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2.5;
+}
+.sd-article p.sd-line-height-2p55,
+.sd-article .line-block.sd-line-height-2p55,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-2p55,
+.sd-article section.sd-line-height-2p55 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2.55;
+}
+.sd-article p.sd-line-height-2p6,
+.sd-article .line-block.sd-line-height-2p6,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-2p6,
+.sd-article section.sd-line-height-2p6 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2.6;
+}
+.sd-article p.sd-line-height-2p65,
+.sd-article .line-block.sd-line-height-2p65,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-2p65,
+.sd-article section.sd-line-height-2p65 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2.65;
+}
+.sd-article p.sd-line-height-2p7,
+.sd-article .line-block.sd-line-height-2p7,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-2p7,
+.sd-article section.sd-line-height-2p7 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2.7;
+}
+.sd-article p.sd-line-height-2p75,
+.sd-article .line-block.sd-line-height-2p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-2p75,
+.sd-article section.sd-line-height-2p75 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2.75;
+}
+.sd-article p.sd-line-height-2p8,
+.sd-article .line-block.sd-line-height-2p8,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-2p8,
+.sd-article section.sd-line-height-2p8 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2.8;
+}
+.sd-article p.sd-line-height-2p85,
+.sd-article .line-block.sd-line-height-2p85,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-2p85,
+.sd-article section.sd-line-height-2p85 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2.85;
+}
+.sd-article p.sd-line-height-2p9,
+.sd-article .line-block.sd-line-height-2p9,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-2p9,
+.sd-article section.sd-line-height-2p9 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2.9;
+}
+.sd-article p.sd-line-height-2p95,
+.sd-article .line-block.sd-line-height-2p95,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-2p95,
+.sd-article section.sd-line-height-2p95 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2.95;
+}
+.sd-article p.sd-line-height-3,
+.sd-article .line-block.sd-line-height-3,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-3,
+.sd-article section.sd-line-height-3 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 3;
+}
+
 .sd-article :is(ul, ol) { margin: 0 0 var(--sd-s4); padding-left: var(--sd-s6); }
 .sd-article li { margin: 0 0 var(--sd-s1); }
 .sd-article li > p { margin-bottom: var(--sd-s1); }

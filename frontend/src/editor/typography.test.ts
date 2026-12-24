@@ -3,6 +3,8 @@ import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { PARAGRAPH_FORMAT_CLASS_TABLE } from "./paragraphFormat";
+
 const css = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
 const themeCss = readFileSync(
   resolve(
@@ -690,6 +692,99 @@ describe("editor typography parity with the published theme", () => {
     // section — never section body content.
     for (const rule of themeAlignmentRules) {
       expect(rule.selector).not.toMatch(/section\.sd-align-\w+\s+p\b/);
+    }
+  });
+
+  it("mirrors all 155 bounded paragraph formatting classes with scoped selectors", () => {
+    expect(PARAGRAPH_FORMAT_CLASS_TABLE.size).toBe(155);
+    const formatPrefix =
+      /\.sd-(?:indent-start|indent-end|text-indent|space-before|space-after|line-height)-/;
+    const themeFormatRules = themeRules.filter((rule) =>
+      formatPrefix.test(rule.selector),
+    );
+    const editorFormatRules = rules.filter(
+      (rule) =>
+        rule.selector.startsWith(".tiptap .sd-") &&
+        formatPrefix.test(rule.selector),
+    );
+    expect(themeFormatRules).toHaveLength(155);
+    expect(editorFormatRules).toHaveLength(155);
+
+    for (const [token, { attr, value }] of PARAGRAPH_FORMAT_CLASS_TABLE) {
+      const isTextIndent = attr === "textIndent";
+      const themeSelector = isTextIndent
+        ? [
+            `.sd-article p.${token}`,
+            `.sd-article :is(h1, h2, h3, h4, h5, h6).${token}`,
+            `.sd-article section.${token} > :is(h1, h2, h3, h4, h5, h6)`,
+            `.sd-article .line-block.${token} > .line:first-child`,
+          ].join(", ")
+        : [
+            `.sd-article p.${token}`,
+            `.sd-article .line-block.${token}`,
+            `.sd-article :is(h1, h2, h3, h4, h5, h6).${token}`,
+            `.sd-article section.${token} > :is(h1, h2, h3, h4, h5, h6)`,
+          ].join(", ");
+      const expectedTheme = themeRules.filter(
+        (rule) => rule.selector === themeSelector,
+      );
+      expect(expectedTheme, `${token} published rule`).toHaveLength(1);
+      const themeDeclarations = declarations(expectedTheme[0]?.body ?? "");
+      const expectedDeclarations = new Map<string, string>();
+      if (attr === "indentStart") {
+        expectedDeclarations.set("margin-inline-start", `${value}rem`);
+      } else if (attr === "indentEnd") {
+        expectedDeclarations.set("margin-inline-end", `${value}rem`);
+      } else if (attr === "textIndent") {
+        expectedDeclarations.set("text-indent", `${value}rem`);
+      } else if (attr === "spaceBefore") {
+        expectedDeclarations.set("margin-top", "0");
+        expectedDeclarations.set("padding-top", `${value}rem`);
+      } else if (attr === "spaceAfter") {
+        expectedDeclarations.set("margin-bottom", "0");
+        expectedDeclarations.set("padding-bottom", `${value}rem`);
+      } else {
+        expectedDeclarations.set("line-height", `${value}`);
+      }
+      expect([...themeDeclarations.entries()].sort()).toEqual(
+        [...expectedDeclarations.entries()].sort(),
+      );
+
+      const editorRule = rules.filter(
+        (rule) => rule.selector === `.tiptap .${token}`,
+      );
+      expect(editorRule, `${token} editor rule`).toHaveLength(1);
+      expect(
+        [...declarations(editorRule[0]?.body ?? "").entries()].sort(),
+      ).toEqual([...expectedDeclarations.entries()].sort());
+    }
+
+    for (const rule of themeFormatRules) {
+      expect(rule.selector).toMatch(
+        /\.sd-article section\.sd-[\w-]+ > :is\(h1, h2, h3, h4, h5, h6\)/,
+      );
+      expect(rule.selector).not.toMatch(/section\.sd-[\w-]+\s+p\b/);
+    }
+    for (const rule of editorFormatRules) {
+      expect(rule.selector).toMatch(/^\.tiptap \.sd-[\w-]+$/);
+    }
+    for (const token of PARAGRAPH_FORMAT_CLASS_TABLE.keys()) {
+      if (PARAGRAPH_FORMAT_CLASS_TABLE.get(token)?.attr === "textIndent") {
+        const rule = themeRules.find(
+          (candidate) =>
+            candidate.selector ===
+            [
+              `.sd-article p.${token}`,
+              `.sd-article :is(h1, h2, h3, h4, h5, h6).${token}`,
+              `.sd-article section.${token} > :is(h1, h2, h3, h4, h5, h6)`,
+              `.sd-article .line-block.${token} > .line:first-child`,
+            ].join(", "),
+        );
+        expect(rule?.selector).toContain(
+          `.line-block.${token} > .line:first-child`,
+        );
+        expect(rule?.selector).not.toContain(`.line-block.${token},`);
+      }
     }
   });
 });

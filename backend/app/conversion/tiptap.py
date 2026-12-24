@@ -4,14 +4,17 @@ Minimal typed builders plus `canon_doc`, the canonicalizer that makes
 round-trips deterministic: sorted marks, no empty paragraphs, no falsy
 attrs (`start` 1, empty language), trailing newlines stripped from code
 blocks, a validated canonical code-block language (0046), paragraph/
-heading `textAlign` (`left` omitted; 0047), and one canonical admonition
+heading `textAlign` (`left` omitted; 0047), paragraph/heading indentation,
+spacing, and line-height primitives (0050), and one canonical admonition
 shape (`{type: "admonition", attrs: {kind, title?}, content: [...]}`).
 Import and export both funnel through these helpers.
 """
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable
+from decimal import Decimal
 from typing import Any
 
 from .languages import LanguageError, canonical_language
@@ -60,6 +63,226 @@ ALIGNMENT_CLASSES = {
     "sd-align-right": "right",
     "sd-align-justify": "justify",
 }
+
+# Paragraph formatting (0050): CSS-native relative primitives on
+# paragraph/heading nodes only. Values are bounded finite grids so every
+# canonical value maps to one static sd-* utility class. Unset indentation
+# and text-indent are zero; spaceBefore/spaceAfter keep an explicit 0 and
+# lineHeight keeps an explicit 1 because those differ from theme defaults.
+FORMAT_ATTRS = (
+    "indentStart",
+    "indentEnd",
+    "textIndent",
+    "spaceBefore",
+    "spaceAfter",
+    "lineHeight",
+)
+_QUARTER = Decimal("0.25")
+_LINE_STEP = Decimal("0.05")
+
+
+def _format_number(d: Decimal) -> int | float:
+    if d == d.to_integral_value():
+        return int(d)
+    return float(d)
+
+
+def _format_decimal(value: object, attr: str) -> Decimal:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ConversionError(f"{attr} must be a number.")
+    if isinstance(value, float) and not math.isfinite(value):
+        raise ConversionError(f"{attr} must be finite.")
+    return Decimal(str(value))
+
+
+def _encoded_value(d: Decimal) -> str:
+    return format(d.normalize(), "f").replace(".", "p")
+
+
+def _grid_values(lo: Decimal, hi: Decimal, step: Decimal) -> list[Decimal]:
+    count = int((hi - lo) / step)
+    return [lo + step * i for i in range(count + 1)]
+
+
+def _build_format_class_table() -> dict[str, tuple[str, int | float]]:
+    table: dict[str, tuple[str, int | float]] = {}
+    for attr, prefix in (
+        ("indentStart", "sd-indent-start-"),
+        ("indentEnd", "sd-indent-end-"),
+    ):
+        for d in _grid_values(Decimal(0), Decimal(6), _QUARTER):
+            if d == 0:
+                continue
+            table[prefix + _encoded_value(d)] = (attr, _format_number(d))
+    for d in _grid_values(Decimal("0.25"), Decimal(4), _QUARTER):
+        table["sd-text-indent-" + _encoded_value(d)] = (
+            "textIndent",
+            _format_number(d),
+        )
+        table["sd-text-indent-h" + _encoded_value(d)] = (
+            "textIndent",
+            _format_number(-d),
+        )
+    for attr, prefix in (
+        ("spaceBefore", "sd-space-before-"),
+        ("spaceAfter", "sd-space-after-"),
+    ):
+        for d in _grid_values(Decimal(0), Decimal(4), _QUARTER):
+            table[prefix + _encoded_value(d)] = (attr, _format_number(d))
+    for d in _grid_values(Decimal(1), Decimal(3), _LINE_STEP):
+        table["sd-line-height-" + _encoded_value(d)] = (
+            "lineHeight",
+            _format_number(d),
+        )
+    return table
+
+
+# class token -> (canonical attr, canonical value). Shared by import and
+# export/tests; 155 finite classes (0050).
+FORMAT_CLASS_TABLE = _build_format_class_table()
+
+
+def _format_class(attr: str, canonical: float) -> str:
+    d = Decimal(str(canonical))
+    if attr == "textIndent" and d < 0:
+        return "sd-text-indent-h" + _encoded_value(-d)
+    prefix = {
+        "indentStart": "sd-indent-start-",
+        "indentEnd": "sd-indent-end-",
+        "textIndent": "sd-text-indent-",
+        "spaceBefore": "sd-space-before-",
+        "spaceAfter": "sd-space-after-",
+        "lineHeight": "sd-line-height-",
+    }[attr]
+    return prefix + _encoded_value(d)
+
+
+def canonical_format_attr(attr: str, value: object) -> int | float | None:
+    """Validate one canonical paragraph-format attribute (0050).
+
+    `None`/unset returns None. Indent start/end and text-indent omit zero;
+    space before/after preserve explicit zero; lineHeight preserves 1.
+    Non-numbers, non-finite values, off-grid values, and out-of-range values
+    fail loudly with ConversionError.
+    """
+    if attr not in FORMAT_ATTRS:
+        raise ConversionError(f"Unsupported paragraph formatting attr {attr!r}.")
+    if value is None:
+        return None
+    d = _format_decimal(value, attr)
+    if attr in ("indentStart", "indentEnd"):
+        if d < 0 or d > Decimal(6) or d % _QUARTER != 0:
+            raise ConversionError(
+                f"{attr} must be 0–6 rem in 0.25 rem steps (got {value!r})."
+            )
+        return None if d == 0 else _format_number(d)
+    if attr == "textIndent":
+        magnitude = abs(d)
+        if (
+            magnitude > Decimal(4)
+            or magnitude % _QUARTER != 0
+            or (d != 0 and magnitude < _QUARTER)
+        ):
+            raise ConversionError(
+                f"textIndent must be +/−0.25–4 rem in 0.25 rem steps (got {value!r})."
+            )
+        return None if d == 0 else _format_number(d)
+    if attr in ("spaceBefore", "spaceAfter"):
+        if d < 0 or d > Decimal(4) or d % _QUARTER != 0:
+            raise ConversionError(
+                f"{attr} must be 0–4 rem in 0.25 rem steps (got {value!r})."
+            )
+        return _format_number(d)
+    if d < 1 or d > 3 or d % _LINE_STEP != 0:
+        raise ConversionError(f"lineHeight must be 1–3 in 0.05 steps (got {value!r}).")
+    return _format_number(d)
+
+
+def paragraph_attrs_from_classes(
+    classes: Iterable[object], *, context: str
+) -> dict[str, Any]:
+    """Map combined alignment + formatting classes to canonical attrs.
+
+    Unknown classes, conflicting values for the same property, and malformed
+    off-grid format class tokens fail loudly. Alignment remains in the same
+    native rst-class namespace; classes are order-independent.
+    """
+    items = [str(cls) for cls in classes]
+    unknown = [
+        cls
+        for cls in items
+        if cls not in ALIGNMENT_CLASSES and cls not in FORMAT_CLASS_TABLE
+    ]
+    if unknown:
+        raise ConversionError(
+            f"Unsupported classes {unknown!r} on {context} (fail-loud)."
+        )
+    selected: dict[str, list[object]] = {}
+    for cls in items:
+        if cls in ALIGNMENT_CLASSES:
+            attr = "textAlign"
+            value: object = ALIGNMENT_CLASSES[cls]
+        else:
+            attr, value = FORMAT_CLASS_TABLE[cls]
+        values = selected.setdefault(attr, [])
+        if value not in values:
+            values.append(value)
+    for attr, values in selected.items():
+        if len(values) > 1:
+            if attr == "textAlign":
+                raise ConversionError(
+                    f"Conflicting alignment classes {items!r} on {context}."
+                )
+            raise ConversionError(f"Conflicting {attr} classes {items!r} on {context}.")
+    attrs: dict[str, Any] = {}
+    align_values = selected.pop("textAlign", [])
+    if align_values and align_values[0] != "left":
+        attrs["textAlign"] = align_values[0]
+    for attr in FORMAT_ATTRS:
+        attr_values = selected.get(attr)
+        if attr_values:
+            canonical = canonical_format_attr(attr, attr_values[0])
+            if canonical is not None:
+                attrs[attr] = canonical
+    return attrs
+
+
+def paragraph_export_classes(node: Node) -> list[str]:
+    """Validate and return source classes in canonical deterministic order."""
+    attrs = node.get("attrs") or {}
+    if not isinstance(attrs, dict):
+        raise ConversionError("Node attrs must be a JSON object.")
+    classes: list[str] = []
+    align = text_align_export_class(node)
+    if align is not None:
+        classes.append(align)
+    for attr in FORMAT_ATTRS:
+        if attr not in attrs:
+            continue
+        canonical = canonical_format_attr(attr, attrs[attr])
+        if canonical is not None:
+            classes.append(_format_class(attr, canonical))
+    return classes
+
+
+def validate_paragraph_format_tree(node: object) -> None:
+    """Validate every paragraph/heading formatting attr in a raw tree (0050)."""
+    if not isinstance(node, dict):
+        return
+    attrs = node.get("attrs")
+    if isinstance(attrs, dict):
+        for attr in FORMAT_ATTRS:
+            if attr not in attrs:
+                continue
+            if node.get("type") not in ("paragraph", "heading"):
+                raise ConversionError(
+                    f"{attr} is only supported on paragraph and heading nodes."
+                )
+            canonical_format_attr(attr, attrs[attr])
+    content = node.get("content")
+    if isinstance(content, list):
+        for child in content:
+            validate_paragraph_format_tree(child)
 
 
 def canonical_text_align(value: object) -> str | None:
@@ -214,16 +437,31 @@ def _canon_node(node: Node, *, in_admonition: bool = False) -> Node | None:
                 except LanguageError as exc:
                     raise ConversionError(str(exc)) from exc
                 attrs = {**attrs, "language": language}
-        if kind in ("paragraph", "heading") and "textAlign" in attrs:
-            align = canonical_text_align(attrs["textAlign"])
-            if align is None:
-                attrs = {k: v for k, v in attrs.items() if k != "textAlign"}
-            else:
-                attrs = {**attrs, "textAlign": align}
-        elif kind not in ("paragraph", "heading") and "textAlign" in attrs:
-            raise ConversionError(
-                "textAlign is only supported on paragraph and heading nodes."
-            )
+        if kind in ("paragraph", "heading"):
+            if "textAlign" in attrs:
+                align = canonical_text_align(attrs["textAlign"])
+                if align is None:
+                    attrs = {k: v for k, v in attrs.items() if k != "textAlign"}
+                else:
+                    attrs = {**attrs, "textAlign": align}
+            for attr in FORMAT_ATTRS:
+                if attr not in attrs:
+                    continue
+                value = canonical_format_attr(attr, attrs[attr])
+                if value is None:
+                    attrs = {k: v for k, v in attrs.items() if k != attr}
+                else:
+                    attrs = {**attrs, attr: value}
+        else:
+            if "textAlign" in attrs:
+                raise ConversionError(
+                    "textAlign is only supported on paragraph and heading nodes."
+                )
+            for attr in FORMAT_ATTRS:
+                if attr in attrs:
+                    raise ConversionError(
+                        f"{attr} is only supported on paragraph and heading nodes."
+                    )
         if attrs:
             out["attrs"] = attrs
 

@@ -21,7 +21,18 @@ from app.conversion.export_myst import export_myst
 from app.conversion.export_rst import export_rst
 from app.conversion.import_doc import import_document
 from app.conversion.languages import LANGUAGE_LABELS, SOURCE_ALIASES
-from app.conversion.tiptap import ConversionError, Mark, Node, canon_doc, new_text
+from app.conversion.tiptap import (
+    FORMAT_ATTRS,
+    FORMAT_CLASS_TABLE,
+    ConversionError,
+    Mark,
+    Node,
+    canon_doc,
+    canonical_format_attr,
+    new_text,
+    paragraph_attrs_from_classes,
+    paragraph_export_classes,
+)
 
 BOTH = ("rst", "myst")
 
@@ -66,6 +77,10 @@ def aligned(node: Node, text_align: str) -> Node:
     attrs = dict(node.get("attrs") or {})
     attrs["textAlign"] = text_align
     return {**node, "attrs": attrs}
+
+
+def formatted(node: Node, **attrs: object) -> Node:
+    return {**node, "attrs": {**(node.get("attrs") or {}), **attrs}}
 
 
 ADMONITION_KINDS = (
@@ -441,6 +456,65 @@ ROUNDTRIP_CORPUS: list[tuple[str, Node, tuple[str, ...]]] = [
                 p(t("after figure")),
             ),
             {"type": "image", "attrs": {"src": "after.png", "alt": "after"}},
+        ),
+        BOTH,
+    ),
+    (
+        "paragraph-formatting",
+        doc(
+            formatted(
+                aligned(p(t("all formatting")), "justify"),
+                indentStart=1.25,
+                indentEnd=0.5,
+                textIndent=-0.75,
+                spaceBefore=0,
+                spaceAfter=2,
+                lineHeight=1.15,
+            ),
+            formatted(
+                p(t("first line"), hb(), t("second line")),
+                indentStart=0.25,
+                textIndent=1,
+                spaceBefore=0.25,
+                spaceAfter=0,
+                lineHeight=1,
+            ),
+            formatted(
+                {"type": "heading", "attrs": {"level": 1}, "content": [t("Title")]},
+                textAlign="right",
+                indentEnd=6,
+                textIndent=4,
+                spaceBefore=4,
+                lineHeight=3,
+            ),
+        ),
+        BOTH,
+    ),
+    (
+        "nested-formatting",
+        doc(
+            {
+                "type": "blockquote",
+                "content": [
+                    formatted(
+                        p(t("quoted")),
+                        indentStart=2,
+                        textIndent=-0.25,
+                        spaceAfter=0.75,
+                        lineHeight=2.5,
+                    )
+                ],
+            },
+            adm(
+                "note",
+                formatted(
+                    p(t("inside note")),
+                    indentStart=0.75,
+                    indentEnd=1.5,
+                    spaceBefore=1,
+                    lineHeight=1.5,
+                ),
+            ),
         ),
         BOTH,
     ),
@@ -1260,3 +1334,390 @@ def test_cjk_heading_bar_width() -> None:
     # CJK chars count as 2 columns; level 1 uses overline + underline.
     assert "日本語の見出し\n" + "=" * 14 in source
     assert import_document(source, "rst") == json_doc
+
+
+FORMAT_ATTR_COUNTS = {
+    "indentStart": 24,
+    "indentEnd": 24,
+    "textIndent": 32,
+    "spaceBefore": 17,
+    "spaceAfter": 17,
+    "lineHeight": 41,
+}
+
+
+def test_format_class_table_is_complete_and_bijective() -> None:
+    assert len(FORMAT_CLASS_TABLE) == 155
+    counts = {attr: 0 for attr in FORMAT_ATTRS}
+    for cls, (attr, value) in FORMAT_CLASS_TABLE.items():
+        counts[attr] += 1
+        node = formatted(p(t("x")), **{attr: value})
+        assert paragraph_export_classes(node) == [cls]
+        assert paragraph_attrs_from_classes([cls], context="paragraph") == {attr: value}
+        assert canonical_format_attr(attr, value) == value
+    assert counts == FORMAT_ATTR_COUNTS
+
+
+def test_canonical_format_attr_grids_zero_rules_and_bounds() -> None:
+    assert canonical_format_attr("indentStart", None) is None
+    assert canonical_format_attr("indentStart", 0) is None
+    assert canonical_format_attr("indentStart", 0.25) == 0.25
+    assert canonical_format_attr("indentStart", 6) == 6
+    assert canonical_format_attr("indentEnd", 0) is None
+    assert canonical_format_attr("indentEnd", 6) == 6
+    assert canonical_format_attr("textIndent", 0) is None
+    assert canonical_format_attr("textIndent", -0.0) is None
+    assert canonical_format_attr("textIndent", 0.25) == 0.25
+    assert canonical_format_attr("textIndent", -0.25) == -0.25
+    assert canonical_format_attr("textIndent", 4) == 4
+    assert canonical_format_attr("textIndent", -4) == -4
+    assert canonical_format_attr("spaceBefore", 0) == 0
+    assert canonical_format_attr("spaceBefore", 4) == 4
+    assert canonical_format_attr("spaceAfter", 0) == 0
+    assert canonical_format_attr("spaceAfter", 4) == 4
+    assert canonical_format_attr("lineHeight", 1) == 1
+    assert canonical_format_attr("lineHeight", 1.05) == 1.05
+    assert canonical_format_attr("lineHeight", 3) == 3
+
+
+@pytest.mark.parametrize(
+    "attr,values",
+    [
+        ("indentStart", [-0.25, 0.3, 6.25, True, "1", None]),
+        ("indentEnd", [-0.25, 0.3, 6.25, False, "1", None]),
+        ("textIndent", [0.1, -0.1, -4.25, 4.25, True, "1", None]),
+        ("spaceBefore", [-0.25, 0.3, 4.25, True, "1", None]),
+        ("spaceAfter", [-0.25, 0.3, 4.25, False, "1", None]),
+        ("lineHeight", [0.95, 1.13, 3.05, True, "1", None]),
+    ],
+)
+def test_canonical_format_attr_rejects_invalid_inputs(
+    attr: str, values: list[object]
+) -> None:
+    for value in values:
+        if value is None:
+            continue
+        with pytest.raises(ConversionError):
+            canonical_format_attr(attr, value)
+    for value in (float("nan"), float("inf"), -float("inf"), [], {}):
+        with pytest.raises(ConversionError):
+            canonical_format_attr(attr, value)
+
+
+def test_canon_doc_omits_default_indentation_and_keeps_explicit_spacing() -> None:
+    raw = doc(
+        formatted(
+            p(t("defaults")),
+            indentStart=0,
+            indentEnd=0,
+            textIndent=0,
+            spaceBefore=0,
+            spaceAfter=0,
+            lineHeight=1,
+        ),
+        formatted(
+            p(t("nulls")),
+            indentStart=None,
+            indentEnd=None,
+            textIndent=None,
+            spaceBefore=None,
+            spaceAfter=None,
+            lineHeight=None,
+        ),
+        formatted(
+            {"type": "heading", "attrs": {"level": 2}, "content": [t("Title")]},
+            indentStart=3,
+            spaceBefore=0,
+        ),
+    )
+    canon = canon_doc(raw)
+    assert canon["content"] == [
+        formatted(p(t("defaults")), spaceBefore=0, spaceAfter=0, lineHeight=1),
+        p(t("nulls")),
+        formatted(
+            {"type": "heading", "attrs": {"level": 2}, "content": [t("Title")]},
+            indentStart=3,
+            spaceBefore=0,
+        ),
+    ]
+
+
+@pytest.mark.parametrize("attr", FORMAT_ATTRS)
+def test_canon_doc_rejects_paragraph_format_on_wrong_node_types(attr: str) -> None:
+    for raw in (
+        {"type": "doc", "attrs": {attr: None}, "content": [p(t("x"))]},
+        doc(
+            {
+                "type": "blockquote",
+                "attrs": {attr: 0},
+                "content": [p(t("x"))],
+            }
+        ),
+        doc(
+            {
+                "type": "bulletList",
+                "content": [
+                    {
+                        "type": "listItem",
+                        "attrs": {attr: 1},
+                        "content": [p(t("x"))],
+                    }
+                ],
+            }
+        ),
+        doc(
+            {
+                "type": "codeBlock",
+                "attrs": {attr: 0.25},
+                "content": [t("x = 1")],
+            }
+        ),
+    ):
+        with pytest.raises(ConversionError, match="only supported on paragraph"):
+            canon_doc(raw)
+
+
+@pytest.mark.parametrize(
+    "attr,value",
+    [
+        ("indentStart", 0.3),
+        ("indentEnd", 7),
+        ("textIndent", -4.25),
+        ("spaceBefore", -0.25),
+        ("spaceAfter", 4.25),
+        ("lineHeight", 1.13),
+    ],
+)
+def test_canon_doc_rejects_invalid_paragraph_format(attr: str, value: object) -> None:
+    with pytest.raises(ConversionError):
+        canon_doc(doc(formatted(p(t("x")), **{attr: value})))
+    with pytest.raises(ConversionError):
+        canon_doc(doc(formatted(p(t("x")), **{attr: True})))
+
+
+@pytest.mark.parametrize("fmt", BOTH)
+@pytest.mark.parametrize(
+    "attrs",
+    [
+        {"indentStart": 0.3},
+        {"indentEnd": 7},
+        {"textIndent": -4.25},
+        {"spaceBefore": -0.25},
+        {"spaceAfter": 4.25},
+        {"lineHeight": 1.13},
+        {"indentStart": True},
+        {"lineHeight": "1.5"},
+    ],
+)
+def test_export_rejects_invalid_paragraph_format(
+    fmt: str, attrs: dict[str, object]
+) -> None:
+    writer = export_rst if fmt == "rst" else export_myst
+    with pytest.raises(ConversionError):
+        writer(doc(formatted(p(t("x")), **attrs)))
+
+
+@pytest.mark.parametrize("fmt", BOTH)
+def test_export_rejects_paragraph_format_on_wrong_node_types(fmt: str) -> None:
+    writer = export_rst if fmt == "rst" else export_myst
+    for raw in (
+        {"type": "doc", "attrs": {"indentStart": 1}, "content": [p(t("x"))]},
+        doc(
+            {
+                "type": "blockquote",
+                "attrs": {"lineHeight": 1.5},
+                "content": [p(t("x"))],
+            }
+        ),
+        doc(
+            {
+                "type": "bulletList",
+                "content": [
+                    {
+                        "type": "listItem",
+                        "attrs": {"spaceAfter": 0},
+                        "content": [p(t("x"))],
+                    }
+                ],
+            }
+        ),
+    ):
+        with pytest.raises(ConversionError, match="only supported on paragraph"):
+            writer(raw)
+
+
+def test_paragraph_format_combined_directives_are_deterministic() -> None:
+    attrs = {
+        "lineHeight": 1.15,
+        "spaceAfter": 2,
+        "spaceBefore": 0,
+        "textIndent": -0.75,
+        "indentEnd": 0.5,
+        "indentStart": 1.25,
+    }
+    raw = doc(
+        formatted(
+            aligned(p(t("formatted para")), "center"),
+            **attrs,
+        ),
+        formatted(
+            {"type": "heading", "attrs": {"level": 1}, "content": [t("Title")]},
+            indentEnd=6,
+            spaceBefore=0,
+            lineHeight=1,
+        ),
+    )
+    echoed = doc(
+        formatted(
+            aligned(p(t("formatted para")), "center"),
+            **dict(reversed(list(attrs.items()))),
+        ),
+        formatted(
+            {"type": "heading", "attrs": {"level": 1}, "content": [t("Title")]},
+            lineHeight=1,
+            spaceBefore=0,
+            indentEnd=6,
+        ),
+    )
+    canonical = canon_doc(raw)
+    assert export_rst(canonical) == export_rst(canon_doc(echoed))
+    assert export_myst(canonical) == export_myst(canon_doc(echoed))
+
+    rst = export_rst(canonical)
+    assert (
+        ".. rst-class:: sd-align-center sd-indent-start-1p25 sd-indent-end-0p5 "
+        "sd-text-indent-h0p75 sd-space-before-0 sd-space-after-2 "
+        "sd-line-height-1p15\n\nformatted para"
+    ) in rst
+    assert (".. rst-class:: sd-indent-end-6 sd-space-before-0 sd-line-height-1") in rst
+    assert rst.count(".. rst-class::") == 2
+
+    myst = export_myst(canonical)
+    assert (
+        "```{rst-class} sd-align-center sd-indent-start-1p25 sd-indent-end-0p5 "
+        "sd-text-indent-h0p75 sd-space-before-0 sd-space-after-2 "
+        "sd-line-height-1p15\n```\n\nformatted para"
+    ) in myst
+    assert (
+        "```{rst-class} sd-indent-end-6 sd-space-before-0 sd-line-height-1\n```"
+    ) in myst
+    assert myst.count("{rst-class}") == 2
+
+
+@pytest.mark.parametrize("fmt", BOTH)
+def test_paragraph_format_import_combined_order_independent_and_duplicates(
+    fmt: str,
+) -> None:
+    classes = [
+        "sd-line-height-2p5",
+        "sd-space-after-0",
+        "sd-align-right",
+        "sd-indent-end-1p75",
+        "sd-text-indent-1p25",
+        "sd-space-before-0p25",
+        "sd-indent-start-0p75",
+    ]
+    duplicate = [classes[0], classes[3], *classes]
+    source = (
+        f".. rst-class:: {' '.join(duplicate)}\n\npara\n"
+        if fmt == "rst"
+        else f"```{{rst-class}} {' '.join(duplicate)}\n```\n\npara\n"
+    )
+    got = import_document(source, fmt)
+    assert got["content"] == [
+        formatted(
+            aligned(p(t("para")), "right"),
+            indentStart=0.75,
+            indentEnd=1.75,
+            textIndent=1.25,
+            spaceBefore=0.25,
+            spaceAfter=0,
+            lineHeight=2.5,
+        )
+    ]
+
+
+@pytest.mark.parametrize("fmt", BOTH)
+@pytest.mark.parametrize(
+    "classes",
+    [
+        "sd-indent-start-1 sd-indent-start-2",
+        "sd-indent-end-1 sd-indent-end-1p25",
+        "sd-text-indent-1 sd-text-indent-h1",
+        "sd-space-before-0 sd-space-before-0p5",
+        "sd-space-after-0 sd-space-after-1",
+        "sd-line-height-1 sd-line-height-1p1",
+        "sd-align-center sd-align-right",
+        "sd-indent-start-0p3",
+        "sd-line-height-1p15p5",
+        "unknown-format-class",
+    ],
+)
+def test_paragraph_format_import_rejects_conflicts_and_unknown_classes(
+    fmt: str, classes: str
+) -> None:
+    source = (
+        f".. rst-class:: {classes}\n\npara\n"
+        if fmt == "rst"
+        else f"```{{rst-class}} {classes}\n```\n\npara\n"
+    )
+    with pytest.raises(ConversionError):
+        import_document(source, fmt)
+
+
+def test_paragraph_format_section_class_maps_to_heading_only() -> None:
+    for fmt, source in (
+        (
+            "rst",
+            (
+                "Top\n===\n\nBody.\n\n"
+                ".. rst-class:: sd-indent-start-1 sd-space-after-0\n\n"
+                "Sec\n---\n\nSub body.\n\n"
+                ".. rst-class:: sd-line-height-1p5\n\n"
+                "Formatted body.\n"
+            ),
+        ),
+        (
+            "myst",
+            (
+                "# Top\n\nBody.\n\n"
+                "```{rst-class} sd-indent-start-1 sd-space-after-0\n```\n\n"
+                "## Sec\n\nSub body.\n\n"
+                "```{rst-class} sd-line-height-1p5\n```\n\n"
+                "Formatted body.\n"
+            ),
+        ),
+    ):
+        got = import_document(source, fmt)
+        assert got["content"] == [
+            {"type": "heading", "attrs": {"level": 1}, "content": [t("Top")]},
+            p(t("Body.")),
+            {
+                "type": "heading",
+                "attrs": {"level": 2, "indentStart": 1, "spaceAfter": 0},
+                "content": [t("Sec")],
+            },
+            p(t("Sub body.")),
+            formatted(p(t("Formatted body.")), lineHeight=1.5),
+        ]
+
+
+def test_paragraph_format_hard_break_line_block_roundtrip() -> None:
+    raw = canon_doc(
+        doc(
+            formatted(
+                p(t("line one"), hb(), t("line two")),
+                textAlign="center",
+                indentStart=1,
+                indentEnd=0.5,
+                textIndent=-0.5,
+                spaceBefore=0.75,
+                spaceAfter=0,
+                lineHeight=1.5,
+            )
+        )
+    )
+    for fmt in BOTH:
+        source = export_rst(raw) if fmt == "rst" else export_myst(raw)
+        assert ".. rst-class::" in source or "{rst-class}" in source
+        assert import_document(source, fmt) == raw

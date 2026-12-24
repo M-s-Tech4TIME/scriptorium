@@ -81,9 +81,24 @@ ignore, plain-text fallback, and meta-only transactions that preserve
 canonical plain-text JSON/selection/undo/dirty/save; all 56 published
 Pygments token selectors are mirrored under `.tiptap .sd-cb`. Published
 artifacts remain static with build-time Pygments and no API dependency.
+Text indentation, paragraph spacing, and line spacing (decision 0050) are
+implemented: six bounded relative attributes on `paragraph`/`heading`
+only (`indentStart`, `indentEnd`, `textIndent`, `spaceBefore`,
+`spaceAfter`, `lineHeight`) with fail-loud `ConversionError`/`422`
+validation, 155 static `rst-class` utility classes, one deterministic
+combined RST/MyST directive, published/editor CSS parity (logical inline
+margins, `text-indent`, unitless line-height, and an additive explicit
+spacing workaround using zeroed base margin plus block padding), and
+Word-like toolbar/menu/dialog controls (quick indent, line-and-paragraph
+spacing menu, Indentation/Spacing dialog with mixed/edit-only/reset/
+validation/focus behavior). No migration, new dependency, Sphinx
+extension, inline style, or CSP change. `vision.md` records the
+aspirational future of a continuous vs. paginated/page-layout mode with
+A4/margins/headers-footers/page-breaks and print/PDF from the same
+editorial composition; none of that is approved or implemented.
 `vision.md` records the owner's living Microsoft Word-native authoring
 vision with Sphinx as the engine, its translation contract, current
-capabilities through 0049, and all owner-approved editorial batches now
+capabilities through 0050, and all owner-approved editorial batches now
 implemented. Distribution and the dedicated SEO phase remain later; SEO
 still requires its own plan and owner rulings. No further editorial batch
 is currently approved; M5 implementation remains paused under 0042.

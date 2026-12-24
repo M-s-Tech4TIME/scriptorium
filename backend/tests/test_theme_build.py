@@ -28,6 +28,7 @@ from urllib.parse import unquote, urlsplit
 import pytest
 import sphinx
 
+from app.conversion.tiptap import FORMAT_CLASS_TABLE
 from app.highlighting import highlight_segments
 from app.sphinx.runner import RunnerConfigError, _materialize, run_build
 from app.sphinx.sourcegen import SitePlan, SnapshotNode, StagedBook, plan_site
@@ -803,6 +804,208 @@ def test_run_build_renders_text_alignment_and_scoped_theme_css(
         assert f".sd-article section.sd-align-{cls} p" not in theme_css
     assert "text-align: center;" in theme_css
     assert "text-align: justify;" in theme_css
+
+
+def _formatting_doc() -> dict[str, Any]:
+    return {
+        "type": "doc",
+        "content": [
+            {
+                "type": "paragraph",
+                "attrs": {
+                    "textAlign": "center",
+                    "indentStart": 1.25,
+                    "indentEnd": 0.5,
+                    "textIndent": -0.75,
+                    "spaceBefore": 0,
+                    "spaceAfter": 2,
+                    "lineHeight": 1.15,
+                },
+                "content": [{"type": "text", "text": "Formatted para"}],
+            },
+            {
+                "type": "paragraph",
+                "attrs": {
+                    "indentStart": 1.5,
+                    "textIndent": -0.5,
+                    "spaceBefore": 0.25,
+                    "spaceAfter": 0,
+                    "lineHeight": 1.15,
+                },
+                "content": [
+                    {"type": "text", "text": "line one"},
+                    {"type": "hardBreak"},
+                    {"type": "text", "text": "line two"},
+                ],
+            },
+            {
+                "type": "heading",
+                "attrs": {
+                    "level": 2,
+                    "textAlign": "right",
+                    "indentStart": 2,
+                    "indentEnd": 0.5,
+                    "textIndent": 0.5,
+                    "spaceBefore": 0,
+                    "spaceAfter": 1,
+                    "lineHeight": 2,
+                },
+                "content": [{"type": "text", "text": "Formatted heading"}],
+            },
+            {
+                "type": "paragraph",
+                "content": [{"type": "text", "text": "Section body"}],
+            },
+        ],
+    }
+
+
+def _css_rule_body(css: str, selector: str) -> str:
+    flat = re.sub(r"\s+", " ", css)
+    match = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", flat)
+    assert match is not None, f"missing CSS rule {selector}"
+    return match.group(1).strip()
+
+
+def test_run_build_renders_paragraph_formatting_and_scoped_theme_css(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Formatting publishes combined static classes and additive CSS (0050)."""
+    monkeypatch.setenv("SC_ARTIFACT_ROOT", str(tmp_path / "artifacts"))
+    monkeypatch.setenv("SC_BUILD_ROOT", str(tmp_path / "builds"))
+    books = [
+        StagedBook(
+            slug=f"{fmt}-format",
+            title=f"{fmt} format",
+            source_format=fmt,
+            nodes=(
+                SnapshotNode(
+                    id="one",
+                    kind="folio",
+                    slug="one",
+                    title="One",
+                    tiptap=_formatting_doc(),
+                ),
+            ),
+            category_label=None,
+        )
+        for fmt in ("rst", "myst")
+    ]
+    plan = plan_site("Athos", books, site_id="athos")
+    outcome = run_build(plan, uuid.uuid4(), uuid.uuid4(), 1, site_id="athos")
+    assert outcome.ok, (
+        Path(outcome.log_path).read_text() if outcome.log_path else outcome
+    )
+    artifact = Path(str(outcome.artifact_path)) / "html"
+    para_classes = {
+        "sd-align-center",
+        "sd-indent-start-1p25",
+        "sd-indent-end-0p5",
+        "sd-text-indent-h0p75",
+        "sd-space-before-0",
+        "sd-space-after-2",
+        "sd-line-height-1p15",
+    }
+    line_classes = {
+        "sd-indent-start-1p5",
+        "sd-text-indent-h0p5",
+        "sd-space-before-0p25",
+        "sd-space-after-0",
+        "sd-line-height-1p15",
+    }
+    heading_classes = {
+        "sd-align-right",
+        "sd-indent-start-2",
+        "sd-indent-end-0p5",
+        "sd-text-indent-0p5",
+        "sd-space-before-0",
+        "sd-space-after-1",
+        "sd-line-height-2",
+    }
+    for fmt in ("rst", "myst"):
+        page = (artifact / f"{fmt}-format" / "one.html").read_text()
+        para = re.search(r'<p class="([^"]*)">Formatted para</p>', page)
+        assert para is not None
+        assert set(para.group(1).split()) == para_classes
+        if fmt == "rst":
+            line = re.search(
+                r'<div class="([^"]*\bline-block\b[^"]*)">\s*'
+                r'<div class="line">line one</div>\s*'
+                r'<div class="line">line two</div>',
+                page,
+            )
+            assert line is not None
+            assert line_classes <= set(line.group(1).split())
+        else:
+            line = re.search(r'<p class="([^"]*)">line one<br />\s*line two</p>', page)
+            assert line is not None
+            assert set(line.group(1).split()) == line_classes
+        section = re.search(
+            r'<section class="([^"]*)"[^>]*>\s*<h2[^>]*>Formatted heading',
+            page,
+        )
+        assert section is not None
+        assert set(section.group(1).split()) == heading_classes
+        assert re.search(
+            r'<section class="[^"]*sd-indent-start-2[^"]*"[^>]*>.*?'
+            r"<p>Section body</p>",
+            page,
+            re.DOTALL,
+        )
+
+    theme_css = (artifact / "_static" / "scriptorium.css").read_text()
+    assert len(FORMAT_CLASS_TABLE) == 155
+    for token, (attr, value) in FORMAT_CLASS_TABLE.items():
+        if attr == "indentStart":
+            selector = (
+                f".sd-article p.{token}, "
+                f".sd-article .line-block.{token}, "
+                f".sd-article :is(h1, h2, h3, h4, h5, h6).{token}, "
+                f".sd-article section.{token} > :is(h1, h2, h3, h4, h5, h6)"
+            )
+            body = f"margin-inline-start: {value}rem;"
+        elif attr == "indentEnd":
+            selector = (
+                f".sd-article p.{token}, "
+                f".sd-article .line-block.{token}, "
+                f".sd-article :is(h1, h2, h3, h4, h5, h6).{token}, "
+                f".sd-article section.{token} > :is(h1, h2, h3, h4, h5, h6)"
+            )
+            body = f"margin-inline-end: {value}rem;"
+        elif attr == "textIndent":
+            selector = (
+                f".sd-article p.{token}, "
+                f".sd-article :is(h1, h2, h3, h4, h5, h6).{token}, "
+                f".sd-article section.{token} > :is(h1, h2, h3, h4, h5, h6), "
+                f".sd-article .line-block.{token} > .line:first-child"
+            )
+            body = f"text-indent: {value}rem;"
+        elif attr == "spaceBefore":
+            selector = (
+                f".sd-article p.{token}, "
+                f".sd-article .line-block.{token}, "
+                f".sd-article :is(h1, h2, h3, h4, h5, h6).{token}, "
+                f".sd-article section.{token} > :is(h1, h2, h3, h4, h5, h6)"
+            )
+            body = f"margin-top: 0; padding-top: {value}rem;"
+        elif attr == "spaceAfter":
+            selector = (
+                f".sd-article p.{token}, "
+                f".sd-article .line-block.{token}, "
+                f".sd-article :is(h1, h2, h3, h4, h5, h6).{token}, "
+                f".sd-article section.{token} > :is(h1, h2, h3, h4, h5, h6)"
+            )
+            body = f"margin-bottom: 0; padding-bottom: {value}rem;"
+        else:
+            selector = (
+                f".sd-article p.{token}, "
+                f".sd-article .line-block.{token}, "
+                f".sd-article :is(h1, h2, h3, h4, h5, h6).{token}, "
+                f".sd-article section.{token} > :is(h1, h2, h3, h4, h5, h6)"
+            )
+            body = f"line-height: {value};"
+        assert _css_rule_body(theme_css, selector) == body
+        assert f"section.{token} p" not in theme_css
 
 
 def test_run_build_custom_css_is_external_and_namespaced(

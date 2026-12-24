@@ -1,6 +1,6 @@
 # Threat model (initial, Q22 / §10)
 
-Last updated: 2026-12-24 / Ref: live code-block highlighting (0049)
+Last updated: 2026-12-24 / Ref: text indentation and spacing (0050)
 
 ## Primary risk: untrusted content → Sphinx code exec
 - Generated-only `conf.py`; extension allowlist (any addition = Rule 4 + record).
@@ -183,6 +183,22 @@ Last updated: 2026-12-24 / Ref: live code-block highlighting (0049)
   container classes attach only to the heading node, and published CSS
   scopes section-level rules to the heading child so body content is never
   aligned.
+- **Paragraph-formatting boundary (0050):** canonical `indentStart`,
+  `indentEnd`, `textIndent`, `spaceBefore`, `spaceAfter`, and `lineHeight`
+  are accepted only on `paragraph`/`heading` (including nested blocks) and
+  validated against bounded grids/ranges (`0–6` rem, `±0.25–4` rem,
+  `0–4` rem, `1–3` multiplier in `0.05` steps); `null`/absent normalizes
+  to unset, zero indentation/text-indent is omitted, and explicit zero
+  spacing/`lineHeight: 1` are retained. Wrong node types, booleans,
+  non-numeric/non-finite/off-grid/out-of-range values, and malformed/
+  unknown/conflicting/off-grid formatting classes fail loudly with
+  `ConversionError`/`422` on save, restore, import, and export. Source
+  representation is a closed 155-class static `rst-class` allowlist; CSS
+  values are literal bounded declarations maintained in the theme/editor,
+  never author-supplied CSS, inline `style`, or raw HTML, so the strict
+  manifest-derived CSP is unchanged. The additive spacing workaround
+  (`margin-*: 0` + bounded block `padding-*`) is deliberate and documented;
+  it adds no script/network/database surface.
 - **Live-highlighting boundary (0049):** `POST /api/v1/highlight` requires
   bearer auth, touches no database, and accepts only exact canonical ids
   from the 0046 41-language allowlist (aliases, uppercase, `text`, unknown,

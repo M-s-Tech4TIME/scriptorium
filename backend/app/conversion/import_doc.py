@@ -40,7 +40,7 @@ from .tiptap import (
     canon_doc,
     new_node,
     new_text,
-    text_align_from_classes,
+    paragraph_attrs_from_classes,
 )
 
 
@@ -281,9 +281,9 @@ def _node_classes(*nodes: DocutilsNode | None) -> list[object]:
     return classes
 
 
-def _alignment_attrs(classes: list[object], *, context: str) -> dict[str, Any]:
-    align = text_align_from_classes(classes, context=context)
-    return {"textAlign": align} if align else {}
+def _paragraph_attrs(classes: list[object], *, context: str) -> dict[str, Any]:
+    """Map native alignment/formatting classes to canonical attrs (0047/0050)."""
+    return paragraph_attrs_from_classes(classes, context=context)
 
 
 def _collect_runs(parent: DocutilsNode, marks: tuple[Mark, ...]) -> list[_RUN]:
@@ -445,7 +445,7 @@ class _Importer:
             # document (no section wrapper) — emit it as a level-1 heading.
             attrs: dict[str, Any] = {"level": 1}
             attrs.update(
-                _alignment_attrs(_node_classes(child.parent, child), context="heading")
+                _paragraph_attrs(_node_classes(child.parent, child), context="heading")
             )
             return [
                 new_node(
@@ -458,7 +458,7 @@ class _Importer:
             # docutils docinfo convention: an h2 immediately following the
             # h1 title (with no intervening body) becomes the subtitle.
             attrs = {"level": 2}
-            attrs.update(_alignment_attrs(_node_classes(child), context="heading"))
+            attrs.update(_paragraph_attrs(_node_classes(child), context="heading"))
             return [
                 new_node(
                     "heading",
@@ -511,7 +511,7 @@ class _Importer:
                 level = min(depth, 6)
                 attrs: dict[str, Any] = {"level": level}
                 attrs.update(
-                    _alignment_attrs(_node_classes(section, child), context="heading")
+                    _paragraph_attrs(_node_classes(section, child), context="heading")
                 )
                 out.append(
                     new_node(
@@ -606,7 +606,7 @@ class _Importer:
         return new_node("image", attrs=attrs)
 
     def _paragraph(self, para: DocutilsNode) -> Node:
-        attrs = _alignment_attrs(_node_classes(para), context="paragraph")
+        attrs = _paragraph_attrs(_node_classes(para), context="paragraph")
         return new_node("paragraph", attrs=attrs, content=self._inline(para))
 
     def _code_block(self, block: DocutilsNode) -> Node:
@@ -631,7 +631,7 @@ class _Importer:
             if idx:
                 content.append(new_node("hardBreak"))
             content.extend(self._inline(line))
-        attrs = _alignment_attrs(_node_classes(block), context="paragraph")
+        attrs = _paragraph_attrs(_node_classes(block), context="paragraph")
         return new_node("paragraph", attrs=attrs, content=content)
 
 

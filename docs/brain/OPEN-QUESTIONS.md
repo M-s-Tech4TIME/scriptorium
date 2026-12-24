@@ -1,6 +1,6 @@
 # OPEN-QUESTIONS
 
-Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
+Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
 
 | ID | Question | Blocks | Asked |
 |---|---|---|---|
@@ -152,6 +152,19 @@ unsupported paragraph/heading classes, scoped theme CSS) is
 Microsoft Word-native authoring vision with Sphinx as the engine. No new
 question is open; no further editorial batch is approved; M5
 implementation remains paused under 0042 until the owner resumes it.
+
+**Paragraph formatting (2026-12-24): RESOLVED and implemented as decision
+0050.** The owner approved text/paragraph indentation, paragraph spacing,
+and line spacing with CSS-native relative attrs on `paragraph`/`heading`
+only, 155 bounded static `rst-class` classes, deterministic combined
+RST/MyST export/import with fail-loud validation, published/editor CSS
+parity (including additive explicit-spacing padding workaround), and
+Word-like toolbar/menu/dialog controls. Aspirational continuous vs
+paginated/page-layout/A4/margins/headers-footers/page-breaks/print/PDF
+direction is recorded in `docs/vision.md` only. Deferred and not approved:
+same-style spacing checkbox, Exactly/At least line-spacing modes,
+pagination controls, and all page-layout/print/PDF implementation. No open
+question; M5 remains paused under 0042.
 
 **Live code-block highlighting (2026-12-23/24): RESOLVED and implemented
 as decision 0049.** The owner approved server-side pinned Pygments 2.21.0 +

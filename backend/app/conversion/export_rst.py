@@ -22,7 +22,8 @@ from .tiptap import (
     ADMONITION_KINDS,
     ConversionError,
     Node,
-    text_align_export_class,
+    paragraph_export_classes,
+    validate_paragraph_format_tree,
     validate_text_align_tree,
 )
 
@@ -208,11 +209,11 @@ def _blocks_str(blocks: list[Node], indent: str, roles: set[str]) -> str:
     return "\n\n".join(parts)
 
 
-def _align_directive(node: Node, indent: str) -> str | None:
-    align_class = text_align_export_class(node)
-    if align_class is None:
+def _format_directive(node: Node, indent: str) -> str | None:
+    classes = paragraph_export_classes(node)
+    if not classes:
         return None
-    return f"{indent}.. rst-class:: {align_class}"
+    return f"{indent}.. rst-class:: {' '.join(classes)}"
 
 
 def _block_str(node: Node, indent: str, roles: set[str]) -> str:
@@ -220,11 +221,11 @@ def _block_str(node: Node, indent: str, roles: set[str]) -> str:
     content = node.get("content") or []
     if kind == "paragraph":
         body = "\n".join(_paragraph_lines(content, indent, roles))
-        directive = _align_directive(node, indent)
+        directive = _format_directive(node, indent)
         return f"{directive}\n\n{body}" if directive else body
     if kind == "heading":
         body = "\n".join(_heading(node, indent, roles))
-        directive = _align_directive(node, indent)
+        directive = _format_directive(node, indent)
         return f"{directive}\n\n{body}" if directive else body
     if kind == "codeBlock":
         return _code_block(node, indent)
@@ -379,6 +380,7 @@ def export_rst(doc: Node, *, base_level: int = 0) -> str:
     if doc.get("type") != "doc":
         raise ConversionError("Expected a doc node at the root.")
     validate_text_align_tree(doc)
+    validate_paragraph_format_tree(doc)
     roles: set[str] = set()
     last: list[int] = [base_level]
     _scan_heading_skips(doc.get("content") or [], last)

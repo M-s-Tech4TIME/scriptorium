@@ -1,13 +1,13 @@
 # PROJECT-SUMMARY (brain map, not a copy)
 
-Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
+Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
 
 - **What:** Scriptorium — self-hosted docs platform. Browser WYSIWYG (TipTap) → valid
   Sphinx source (RST default, MyST opt-in) → sandboxed background build → served HTML.
 - **Vision:** `docs/vision.md` records the owner's Microsoft Word-native
   authoring vision with Sphinx as the engine, the editor → canonical TipTap
   JSON → RST/MyST → Sphinx `-W` → published-site translation contract,
-  capabilities through 0049, and all owner-approved editorial batches
+  capabilities through 0050, and all owner-approved editorial batches
   implemented while M5 remains paused.
 - **Stack (frozen, Rule 5; 0037/0040):** Python 3.14.10 bundled (PBS 20261026),
   FastAPI 0.162.0, SQLA 2.1.6, Alembic 1.20.1, asyncpg 0.32.0, Celery 5.6.3 +
@@ -52,8 +52,20 @@ Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
   classes on section/document/subtitle containers attach heading-only;
   published/editor CSS scopes section heading classes to heading child;
   importer section-depth fix restores heading levels beneath document
-  title/subtitle. See `docs/technology/conversion.md` + 0017/0045/0046/
-  0047.
+  title/subtitle. Paragraph formatting (0050): six CSS-native relative attrs
+  on `paragraph`/`heading` only (`indentStart`/`indentEnd` 0–6 rem,
+  `textIndent` ±0.25–4 rem, `spaceBefore`/`spaceAfter` 0–4 rem,
+  `lineHeight` 1–3) on bounded grids; null/absent normalizes, zero
+  indentation/text-indent omits, explicit zero spacing/`lineHeight: 1`
+  retain; invalid/off-grid/wrong-node values fail loudly with
+  `ConversionError`/422; 155 static `rst-class` utilities combined
+  deterministically with alignment in RST/MyST; unknown/conflicting/
+  malformed classes fail loudly; section heading classes heading-only;
+  line-block first-line `text-indent`; published/editor CSS parity with
+  logical inline margins, unitless line-height, and additive explicit
+  spacing (zero base margin + block padding; explicit 0 clears side; unset
+  keeps theme defaults). See `docs/technology/conversion.md` +
+  0017/0045/0046/0047/0050.
 - **M4 status (as of this sync):** M3 C1–C6 complete, green ×3
   (0021–0025 landed). **M4-C1 + C2 + C3 + C3.5 complete:** 0026
   per-Athenaeum numbered builds, `sourcegen.py` deterministic staging,
@@ -228,7 +240,22 @@ Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
   `51403269016`, security `51403269135`, packaging `51403269042`); brain
   closeout committed and `main` fast-forwarded (ff-only) to the final `dev`
   closeout commit. No migration and no new frontend package; M5
-  implementation remains paused under 0042.
+  implementation remains paused under 0042. Paragraph formatting (0050,
+  2026-12-24) is implemented: CSS-native relative indentation/paragraph
+  spacing/line-height attrs on paragraphs/headings only, bounded grids/
+  ranges with fail-loud `422`, 155 static `rst-class` utilities, combined
+  deterministic RST/MyST directives, scoped published/editor CSS parity
+  with additive explicit-spacing padding workaround, and Word-like
+  toolbar/menu/dialog controls (quick indent ±0.5 clamp 0–6, line/spacing
+  presets/menu, Indentation/Spacing dialog with mixed/edit-only/Reset/OK/
+  Cancel/Escape/inline validation/focus/read-only). Backend targeted 283
+  passed/6 skipped (`-W error`), full local 494 passed/66 skipped with
+  only pre-existing TLS failures; frontend gates 13 files/136 tests.
+  Vision adds aspirational continuous-vs-paginated/page-layout/A4/margins/
+  headers-footers/page-breaks/print/PDF direction (not implemented;
+  deferred same-style checkbox/Exactly-At-least/pagination too). No
+  migration/new dependency/Sphinx extension/inline style/CSP change;
+  implementation commit recorded in closeout; M5 paused under 0042.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere

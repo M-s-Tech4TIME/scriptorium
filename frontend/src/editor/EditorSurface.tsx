@@ -4,6 +4,7 @@ import Image from "@tiptap/extension-image";
 import { Placeholder } from "@tiptap/extensions";
 import StarterKit from "@tiptap/starter-kit";
 import {
+  IconAdjustmentsHorizontal,
   IconAlertOctagon,
   IconAlertTriangle,
   IconAlignCenter,
@@ -26,8 +27,11 @@ import {
   IconH5,
   IconH6,
   IconHeading,
+  IconIndentDecrease,
+  IconIndentIncrease,
   IconInfoCircle,
   IconItalic,
+  IconLineHeight,
   IconLink,
   IconList,
   IconListNumbers,
@@ -60,6 +64,19 @@ import {
 } from "./admonitions";
 import { ScriptoriumCodeBlock } from "./codeBlockExtension";
 import { canonicalizeCodeBlocks } from "./codeLanguages";
+import {
+  ADDED_SPACE_BEFORE_REM,
+  LINE_SPACING_PRESETS,
+  PARAGRAPH_INDENT_STEP,
+  canonicalizeParagraphFormat,
+  type ParagraphFormatValues,
+} from "./paragraphFormat";
+import { ParagraphFormatDialog } from "./paragraphFormatDialog";
+import {
+  ParagraphFormatExtension,
+  selectedParagraphBlocks,
+  type SelectedParagraphBlock,
+} from "./paragraphFormatExtension";
 import { canonicalizeTextAlign, type TextAlign } from "./textAlign";
 import { TextAlignExtension } from "./textAlignExtension";
 
@@ -102,6 +119,27 @@ function activeTextAlignOf(editor: Editor): TextAlign | null {
   return value === "center" || value === "right" || value === "justify"
     ? value
     : "left";
+}
+
+function canonicalizeEditorJson(json: unknown): unknown {
+  return canonicalizeParagraphFormat(
+    canonicalizeTextAlign(
+      canonicalizeCodeBlocks(canonicalizeAdmonitions(json)),
+    ),
+  );
+}
+
+function lineSpacingChoiceOf(blocks: SelectedParagraphBlock[]): string | null {
+  if (!blocks.length) return null;
+  const values = blocks.map(({ node }) => {
+    const raw = node.attrs.lineHeight;
+    return typeof raw === "number" && Number.isFinite(raw) ? raw : null;
+  });
+  const first = values[0] ?? null;
+  if (!values.every((value) => Object.is(value, first))) return null;
+  if (first === null) return "theme";
+  const preset = LINE_SPACING_PRESETS.find((value) => value === first);
+  return preset !== undefined ? String(preset) : "custom";
 }
 
 function activeAdmonitionOf(editor: Editor) {
@@ -239,6 +277,12 @@ export function EditorSurface({
   const [editor, setEditor] = useState<Editor | null>(null);
   const [linkOpen, setLinkOpen] = useState(false);
   const [linkValue, setLinkValue] = useState("");
+  const [paragraphOpen, setParagraphOpen] = useState(false);
+  const [paragraphDialogBlocks, setParagraphDialogBlocks] = useState<
+    SelectedParagraphBlock[]
+  >([]);
+  const [paragraphDialogSession, setParagraphDialogSession] = useState(0);
+  const openingParagraphFromMenuRef = useRef(false);
   const [uploading, setUploading] = useState(false);
   const [, forceRender] = useReducer((value: number) => value + 1, 0);
 
@@ -266,6 +310,7 @@ export function EditorSurface({
         ScriptoriumCodeBlock,
         Admonition,
         TextAlignExtension,
+        ParagraphFormatExtension,
         Image.configure({
           inline: false,
           allowBase64: false,
@@ -289,13 +334,7 @@ export function EditorSurface({
             event.key.toLowerCase() === "s"
           ) {
             event.preventDefault();
-            saveRef.current(
-              canonicalizeTextAlign(
-                canonicalizeCodeBlocks(
-                  canonicalizeAdmonitions(instance.getJSON()),
-                ),
-              ),
-            );
+            saveRef.current(canonicalizeEditorJson(instance.getJSON()));
             return true;
           }
           return false;
@@ -303,11 +342,7 @@ export function EditorSurface({
       },
       onUpdate: ({ editor: current }) => {
         dirtyRef.current(true);
-        changeRef.current?.(
-          canonicalizeTextAlign(
-            canonicalizeCodeBlocks(canonicalizeAdmonitions(current.getJSON())),
-          ),
-        );
+        changeRef.current?.(canonicalizeEditorJson(current.getJSON()));
       },
     });
     setEditor(instance);
@@ -374,6 +409,62 @@ export function EditorSurface({
     ? ADMONITION_ICONS[activeAdmonition.kind]
     : IconMessageCircle;
   const activeTextAlign = editor ? activeTextAlignOf(editor) : null;
+  const selectedBlocks = editor ? selectedParagraphBlocks(editor) : [];
+  const activeLineChoice = lineSpacingChoiceOf(selectedBlocks);
+
+  const restoreEditorFocus = () => {
+    if (editor && !editor.isDestroyed) editor.commands.focus();
+  };
+
+  const openParagraphDialog = () => {
+    if (!editor) return;
+    setParagraphDialogBlocks(selectedParagraphBlocks(editor));
+    setParagraphDialogSession((session) => session + 1);
+    setParagraphOpen(true);
+  };
+
+  const closeParagraphDialog = () => {
+    setParagraphOpen(false);
+  };
+
+  const applyParagraphDialog = (attrs: ParagraphFormatValues) => {
+    if (editor && Object.keys(attrs).length > 0) {
+      editor.chain().focus().setParagraphFormat(attrs).run();
+    } else {
+      restoreEditorFocus();
+    }
+    setParagraphOpen(false);
+  };
+
+  const applyIndentDelta = (delta: number) => {
+    if (!editor) return;
+    editor.chain().focus().adjustParagraphIndent(delta).run();
+  };
+
+  const applyLineSpacingChoice = (choice: string) => {
+    if (!editor) return;
+    const lineHeight = choice === "theme" ? null : Number(choice);
+    editor.chain().focus().setParagraphFormat({ lineHeight }).run();
+  };
+
+  const addSpaceBeforeParagraph = () => {
+    if (!editor) return;
+    editor
+      .chain()
+      .focus()
+      .setParagraphFormat({ spaceBefore: ADDED_SPACE_BEFORE_REM })
+      .run();
+  };
+
+  const removeSpaceAfterParagraph = () => {
+    if (!editor) return;
+    editor.chain().focus().setParagraphFormat({ spaceAfter: 0 }).run();
+  };
+
+  const openParagraphOptionsFromMenu = () => {
+    openingParagraphFromMenuRef.current = true;
+    openParagraphDialog();
+  };
 
   const applyTextAlign = (alignment: TextAlign) => {
     if (!editor) return;
@@ -630,6 +721,116 @@ export function EditorSurface({
               <IconAlignJustified size={17} />
             </ToolButton>
           </div>
+          <div
+            className="tool-group"
+            role="group"
+            aria-label="Paragraph formatting"
+          >
+            <ToolButton
+              label="Decrease paragraph indent"
+              onClick={() => applyIndentDelta(-PARAGRAPH_INDENT_STEP)}
+            >
+              <IconIndentDecrease size={17} />
+            </ToolButton>
+            <ToolButton
+              label="Increase paragraph indent"
+              onClick={() => applyIndentDelta(PARAGRAPH_INDENT_STEP)}
+            >
+              <IconIndentIncrease size={17} />
+            </ToolButton>
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger asChild>
+                <button
+                  type="button"
+                  className={`line-spacing-trigger ${
+                    activeLineChoice && activeLineChoice !== "theme"
+                      ? "active"
+                      : ""
+                  }`.trim()}
+                  aria-label="Line and paragraph spacing"
+                  title="Line and paragraph spacing"
+                >
+                  <IconLineHeight size={18} aria-hidden="true" />
+                </button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content
+                  className="spacing-menu-content"
+                  align="start"
+                  sideOffset={4}
+                  aria-label="Line and paragraph spacing"
+                  onCloseAutoFocus={(event) => {
+                    event.preventDefault();
+                    if (openingParagraphFromMenuRef.current) {
+                      openingParagraphFromMenuRef.current = false;
+                      return;
+                    }
+                    if (editor && !editor.isDestroyed) editor.commands.focus();
+                  }}
+                >
+                  <DropdownMenu.RadioGroup
+                    value={activeLineChoice ?? ""}
+                    onValueChange={applyLineSpacingChoice}
+                  >
+                    <DropdownMenu.RadioItem
+                      value="theme"
+                      className="spacing-menu-item"
+                      aria-label="Theme default"
+                      title="Theme default"
+                    >
+                      <span>Theme default</span>
+                    </DropdownMenu.RadioItem>
+                    {LINE_SPACING_PRESETS.map((preset) => {
+                      const value = String(preset);
+                      return (
+                        <DropdownMenu.RadioItem
+                          key={value}
+                          value={value}
+                          className="spacing-menu-item"
+                          aria-label={value}
+                          title={`Line spacing ${value}`}
+                        >
+                          <span>{value}</span>
+                        </DropdownMenu.RadioItem>
+                      );
+                    })}
+                  </DropdownMenu.RadioGroup>
+                  <DropdownMenu.Separator className="spacing-menu-separator" />
+                  <DropdownMenu.Item
+                    className="spacing-menu-item"
+                    aria-label="Add Space Before Paragraph"
+                    title="Add Space Before Paragraph"
+                    onSelect={addSpaceBeforeParagraph}
+                  >
+                    <span>Add Space Before Paragraph</span>
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Item
+                    className="spacing-menu-item"
+                    aria-label="Remove Space After Paragraph"
+                    title="Remove Space After Paragraph"
+                    onSelect={removeSpaceAfterParagraph}
+                  >
+                    <span>Remove Space After Paragraph</span>
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Separator className="spacing-menu-separator" />
+                  <DropdownMenu.Item
+                    className="spacing-menu-item"
+                    aria-label="Line Spacing Options…"
+                    title="Line Spacing Options…"
+                    onSelect={openParagraphOptionsFromMenu}
+                  >
+                    <span>Line Spacing Options…</span>
+                  </DropdownMenu.Item>
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
+            <ToolButton
+              label="Paragraph formatting"
+              onClick={openParagraphDialog}
+            >
+              <IconAdjustmentsHorizontal size={17} />
+            </ToolButton>
+          </div>
           <div className="tool-group">
             <ToolButton
               label="Bold"
@@ -775,6 +976,15 @@ export function EditorSurface({
           </Button>
         </div>
       </Modal>
+
+      <ParagraphFormatDialog
+        key={paragraphDialogSession}
+        open={paragraphOpen}
+        initialBlocks={paragraphDialogBlocks}
+        onApply={applyParagraphDialog}
+        onCancel={closeParagraphDialog}
+        onRestoreFocus={restoreEditorFocus}
+      />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 # Technology — Sphinx 9.2.0 + docutils 0.23.2 + MyST-Parser 5.2.1
 
-Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
+Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
 
 - Versions (locked): Sphinx 9.2.0, docutils 0.23.2 (0048 security bump;
   manual probe gate retained, decision 0003/0017/0048), MyST-Parser 5.2.1
@@ -179,6 +179,23 @@ Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
   heading class aligns only the heading child and never the section body.
   `test_theme_build.py` builds both RST and MyST aligned pages and asserts
   the published classes, scoped CSS, and unaffected section body.
+- **Paragraph formatting (0050):** paragraphs/headings export the same
+  native `.. rst-class::` (RST) / fenced `{rst-class}` (MyST) mechanism
+  with bounded static utilities (`sd-indent-start-*`, `sd-indent-end-*`,
+  `sd-text-indent-*`/`sd-text-indent-h*`, `sd-space-before-*`,
+  `sd-space-after-*`, `sd-line-height-*` combined with alignment in
+  deterministic order). `scriptorium.css` contains all 155 scoped rules:
+  logical inline margins for indent start/end, `text-indent` for
+  special/hanging indents (including `.line-block > .line:first-child`),
+  unitless line-height, and additive explicit spacing (explicit
+  `spaceBefore`/`spaceAfter` zeroes that side's base margin and applies
+  block padding on an `0.25`-rem grid so adjacent explicit values add;
+  explicit zero clears the side while unset sides keep existing theme
+  defaults). Section-level heading classes affect only the heading child.
+  No Sphinx extension, inline style, raw HTML, or CSP change is added;
+  `test_theme_build.py` builds formatted RST/MyST pages and asserts the
+  classes, scoped selectors/declarations, and unaffected section body,
+  while the editor mirrors all 155 rules under `.tiptap`.
 - **Runner (M4-C3, 0026 P3):** `app/sphinx/runner.py` materializes the
   plan into `/var/lib/scriptorium/builds/{build_id}/` (FHS default;
   `SC_BUILD_ROOT` dev override) and runs `python -m sphinx -W -b html .
@@ -222,7 +239,11 @@ Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
   docutils 0.23.2 / MyST-Parser 5.2.1 was owner-approved on 2026-12-22
   after the advisories CVE-2026-144963 / CVE-2026-144966; probe run
   2026-12-22 green with Sphinx 9.2.0.
-- Verified: 2026-12-24 (live highlighting 0049: published build parity
+- Verified: 2026-12-24 (paragraph formatting 0050: targeted backend
+  **283 passed, 6 skipped** with `-W error`, full local 494 passed/66
+  skipped with only pre-existing TLS config failures; published/editor 155
+  formatting selector/declaration parity); 2026-12-24 (live highlighting
+  0049: published build parity
   test and backend targeted 70 passed with `-W error`, full local 427
   passed/65 skipped with only pre-existing TLS config failures); 2026-12-22
   (engine set update 0048; lock resolved and audit-clean); 2026-10-30 theme

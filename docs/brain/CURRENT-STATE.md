@@ -1,7 +1,72 @@
 # CURRENT-STATE
 
-Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused for editorial-panel review
+Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused for editorial-panel review
 
+- **Paragraph formatting (0050, 2026-12-24):** owner-approved editorial
+  batch implemented while M5 remains paused under 0042. Adds CSS-native
+  relative `indentStart`/`indentEnd` (0–6 rem, 0.25 steps; zero omitted),
+  `textIndent` (±0.25–4 rem, 0.25 steps; zero omitted),
+  `spaceBefore`/`spaceAfter` (0–4 rem, 0.25 steps; explicit 0 retained),
+  and `lineHeight` (1–3, 0.05 steps; explicit 1 retained) on
+  `paragraph`/`heading` only, including nested blocks. `null`/absent
+  normalizes to unset; wrong node types, invalid types, non-finite/off-grid/
+  out-of-range values raise `ConversionError` → HTTP `422` on save,
+  restore, and export, while the editor canonicalizer preserves invalid
+  values for fail-loud server rejection. Backend: `conversion/tiptap.py`
+  owns `FORMAT_ATTRS`, canonical validation, 155-entry
+  `FORMAT_CLASS_TABLE`, combined class parsing/encoding, and recursive
+  tree validation; `import_doc.py` maps combined alignment/formatting
+  classes (order-independent, section heading classes heading-only,
+  line-block paragraph classes to the resulting paragraph, fail-loud
+  unknown/conflicting/malformed/off-grid classes); `export_rst.py`/
+  `export_myst.py` emit one deterministic combined `rst-class` directive
+  in order alignment → indentStart → indentEnd → textIndent → spaceBefore
+  → spaceAfter → lineHeight. `scriptorium.css` publishes all 155 scoped
+  rules using logical inline margins, `text-indent` (including
+  `.line-block > .line:first-child`), unitless `line-height`, and the
+  additive spacing workaround: explicit `spaceBefore`/`spaceAfter` zeroes
+  that side's base margin and applies block padding so adjacent explicit
+  values add; explicit `0` clears that side while unset sides retain
+  existing theme margins/defaults (1.65 body / 1.25 headings when
+  `lineHeight` unset). Frontend: `paragraphFormat.ts` model/grid/155-class
+  table/canonicalizer; local `paragraphFormatExtension.ts` parsing/
+  rendering classes and set/reset/adjust-indent commands;
+  `paragraphFormatDialog.tsx` Indentation (`Before text`, `After text`,
+  `Special` None/First line/Hanging, `By`) + Spacing (`Before`, `After`,
+  line preset/custom) dialog with mixed display, edit-only application,
+  blank spacing = theme default while explicit 0 retained, unchanged
+  untouched mixed fields, First line/Hanging empty `By` → 0.5 rem,
+  Special not auto-adjusting Before text, Reset clearing formatting but
+  not alignment, atomic OK, Cancel/Escape discard, inline validation
+  disabling OK, focus restore, and no duplicated alignment controls;
+  `EditorSurface.tsx` adds the `Paragraph formatting` group after `Text
+  alignment` with quick decrease/increase indent (`±0.5` rem, clamp
+  0–6), `Line and paragraph spacing` menu (`Theme default`, presets
+  1/1.15/1.5/2/2.5/3, `Add Space Before Paragraph` → 1 rem,
+  `Remove Space After Paragraph` → 0, `Line Spacing Options…`), and
+  dialog button; formatting controls hidden read-only; `ui.tsx` adds
+  ref-capable `Input` and Modal focus callbacks. `styles.css` mirrors all
+  155 rules under `.tiptap`. Tests: backend targeted **283 passed,
+  6 skipped** with `-W error` (DB-gated API 422 coverage skips locally,
+  runs in CI), ruff/format/mypy strict clean, full local pytest 494
+  passed/66 skipped with only the two pre-existing TLS redirect config
+  failures; frontend format/lint/typecheck, **13 files / 136 tests**,
+  production build, high audit pass (same two dev-only moderate minimatch
+  advisories); docs validator passes; staging browser verified quick
+  indent computed style (0.5 rem), spacing menu, dialog focus/Hanging
+  default/inline error/OK disable, combined RST directive, and published
+  CSS rules parsing/loading (only pre-existing `/favicon.ico` 404 noise).
+  Decision 0050, changelog
+  `docs/changelog/2026-12-24-paragraph-formatting.md`, session log,
+  vision (capabilities through 0050 plus aspirational continuous vs
+  paginated/page-layout/A4/margins/headers-footers/page-breaks/print/PDF
+  direction, none implemented), technology/architecture/threat/structure/
+  onboarding/roadmap/conversion/history/docs index and brain updated.
+  Implementation commit recorded in closeout; no migration, new
+  dependency, Sphinx extension, inline style, or CSP change. Deferred
+  (not approved): same-style spacing checkbox, Exactly/At least line
+  modes, pagination controls, and all page-layout/print/PDF behavior. M5
+  remains paused under 0042.
 - **Live code-block highlighting (0049, 2026-12-24):** owner-approved
   editorial follow-up implemented while M5 remains paused under 0042. The
   approved server-side Pygments + frontend ProseMirror decoration design
@@ -802,7 +867,14 @@ Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused f
   headings, not lists/tables/images/arbitrary nodes; section-level source
   alignment classes attach to the heading child only, and unknown/
   conflicting paragraph/heading classes fail loudly while other node
-  types keep prior import behavior. Live code-block highlighting (0049)
+  types keep prior behavior. Paragraph formatting (0050) applies only to
+  paragraphs and headings, not lists/tables/code blocks/arbitrary nodes;
+  its additive explicit spacing uses zeroed base margins plus bounded
+  block padding instead of native margin collapsing, explicit zero spacing
+  clears the side while unset sides keep 0034/theme defaults, line height
+  is a unitless multiplier (no Word Exactly/At least or same-style
+  checkbox), and pagination/page-layout/print/PDF remain aspirational
+  vision only in `docs/vision.md`. Live code-block highlighting (0049)
   applies only to code blocks with a canonical language and ≤100,000
   characters while the editor API is reachable; Code/no-language, empty,
   oversize, failed/mismatched responses remain plain text, and published

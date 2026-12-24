@@ -2,7 +2,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { IconLoader2, IconX } from "@tabler/icons-react";
 import type {
   ButtonHTMLAttributes,
-  InputHTMLAttributes,
+  ComponentPropsWithRef,
   ReactNode,
 } from "react";
 
@@ -38,8 +38,8 @@ export function IconButton({
   );
 }
 
-export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className="input" {...props} />;
+export function Input({ ref, ...props }: ComponentPropsWithRef<"input">) {
+  return <input ref={ref} className="input" {...props} />;
 }
 
 export function Field({
@@ -96,12 +96,16 @@ export function EmptyState({
 export function Modal({
   open,
   onOpenChange,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   title,
   children,
   wide = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onOpenAutoFocus?: (event: Event) => void;
+  onCloseAutoFocus?: (event: Event) => void;
   title: string;
   children: ReactNode;
   wide?: boolean;
@@ -113,6 +117,8 @@ export function Modal({
         <Dialog.Content
           className={`dialog-content ${wide ? "dialog-wide" : ""}`.trim()}
           aria-describedby={undefined}
+          onOpenAutoFocus={onOpenAutoFocus}
+          onCloseAutoFocus={onCloseAutoFocus}
         >
           <div className="dialog-head">
             <Dialog.Title className="dialog-title">{title}</Dialog.Title>

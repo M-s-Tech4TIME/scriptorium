@@ -1,8 +1,8 @@
 # HANDOFF
 
-Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
+Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
 
-## Paused state (2026-12-24): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045), code-block language selection (0046), security dependency update (0048), text alignment (0047), and live code-block highlighting (0049) implemented; no further editorial batch approved
+## Paused state (2026-12-24): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045), code-block language selection (0046), security dependency update (0048), text alignment (0047), live code-block highlighting (0049), and paragraph formatting (0050) implemented; no further editorial batch approved
 
 Owner selected M5 packaging/hardening as the next tranche and approved
 all **Q-M5-A…M** rulings as recommended on 2026-12-18. The binding record
@@ -84,6 +84,89 @@ clean-install matrix, admin guide, tests/docs); extend
 `backend/tests/test_packaging.py` and keep existing assertions; update
 docs/brain/changelog same commit; local gates; push `dev`; verify CI ×3
 green; closeout brain; ff-only `main` (0013).
+
+## Current tranche (2026-12-24): paragraph formatting (0050)
+
+Owner-approved editorial batch (decision 0050) implemented while M5 remains
+paused under 0042: text/paragraph indentation, paragraph spacing, and line
+spacing with a Word-like editor UX using Sphinx-native static utility
+classes and CSS-native rendering. No migration, new dependency, Sphinx
+extension, inline style, or CSP change.
+
+- **Canonical schema:** six relative attrs on `paragraph`/`heading` only
+  (including nested blocks): `indentStart`/`indentEnd` 0–6 rem, `textIndent`
+  ±0.25–4 rem, `spaceBefore`/`spaceAfter` 0–4 rem (all 0.25 steps), and
+  `lineHeight` 1–3 (0.05 steps). `null`/absent normalizes to unset; zero
+  indentation/text-indent is omitted; explicit zero spacing and
+  `lineHeight: 1` are retained. Wrong node types, invalid types, and
+  off-grid/out-of-range values fail loudly with `ConversionError` → `422`
+  on save/restore/export; editor canonicalizer preserves invalid values
+  for server rejection.
+- **Backend:** `app/conversion/tiptap.py` adds `FORMAT_ATTRS`,
+  `canonical_format_attr`, bounded 155-entry `FORMAT_CLASS_TABLE`,
+  alignment/formatting class encoding/decoding, `paragraph_attrs_from_
+  classes`, `paragraph_export_classes`, and
+  `validate_paragraph_format_tree`. `import_doc.py` maps combined,
+  order-independent alignment/formatting classes (section heading classes
+  heading-only, line-block paragraph classes to paragraph, fail-loud
+  unknown/conflicting/malformed/off-grid). `export_rst.py`/`export_myst.py`
+  emit one deterministic combined `rst-class` directive in order
+  alignment → indentStart → indentEnd → textIndent → spaceBefore →
+  spaceAfter → lineHeight, pre-validating raw trees.
+  `theme/scriptorium/static/scriptorium.css` publishes all 155 scoped
+  rules using logical inline margins, `text-indent` incl. line-block first
+  line, unitless line-height, and additive explicit spacing (zero base
+  margin + block padding on an explicit side; explicit 0 clears the side;
+  unset keeps theme defaults/margins).
+- **Frontend:** `paragraphFormat.ts` model/specs/grid validation/155-class
+  table/canonicalizer/quick clamp; local `paragraphFormatExtension.ts`
+  parsing/rendering `.sd-*` classes with set/reset/adjust-indent commands;
+  `paragraphFormatDialog.tsx` Indentation/Spacing dialog with mixed values,
+  edit-only updates, blank spacing = theme while explicit 0 retained,
+  special indent defaults, Reset (formatting only), OK atomic, Cancel/
+  Escape, inline validation, focus restore, no alignment duplication;
+  `EditorSurface.tsx` adds `Paragraph formatting` group after `Text
+  alignment` (decrease/increase indent ±0.5 rem clamp 0–6,
+  `Line and paragraph spacing` menu with theme/presets/Add Space Before/
+  Remove Space After/`Line Spacing Options…`, dialog button) and hides
+  controls read-only; `ui.tsx` ref-capable `Input` + Modal focus callbacks;
+  `styles.css` mirrors all 155 rules under `.tiptap`. Alignment, heading
+  levels, code blocks, admonitions, lists/quotes/nested blocks, undo/redo,
+  dirty/save, and read-only rendering preserved.
+- **Vision:** `docs/vision.md` now records the aspirational continuous vs
+  paginated/page-layout mode, A4/margins/headers-footers/page-breaks, and
+  exact print/PDF from the same editorial composition; none is approved or
+  implemented. Deferred: same-style spacing checkbox, Exactly/At least
+  line modes, pagination controls.
+- **Tests/gates:** backend targeted `pytest tests/test_roundtrip.py
+  tests/test_theme_build.py tests/test_document_api.py -q -W error`:
+  **283 passed, 6 skipped**; ruff/format and mypy strict clean; full local
+  pytest **494 passed, 66 skipped, 2 failed** (only pre-existing local TLS
+  redirect config failures from `/etc/scriptorium/config.env`
+  `SC_TLS_REDIRECT_HOST=catalystforge`). Frontend format:check, lint,
+  typecheck, Vitest **13 files / 136 tests**, production build, and high
+  audit pass (same two dev-only moderate `minimatch` advisories; no new
+  package). Staging browser verified the toolbar quick indent (0.5 rem
+  computed margin), line/paragraph spacing menu, Indentation/Spacing
+  dialog (`Before text` focus, Hanging defaulting `By` to 0.5, inline
+  error disabling OK), combined generated RST directive, and published CSS
+  parsing/loading (only pre-existing `/favicon.ico` 404 console noise);
+  local DB-gated API tests skip and run in CI. `bash
+  scripts/validate-docs.sh` passes.
+- **Records:** decision `0050`, changelog
+  `2026-12-24-paragraph-formatting.md`, session log, vision, docs index,
+  architecture/api + overview + data-model, technology/conversion + sphinx
+  + tiptap + frontend + compatibility-matrix, roadmap/phases,
+  onboarding/codebase-map, structure/layout, security/threat-model,
+  history, and brain (current state, handoff, tasks, open questions,
+  module notes, decision index, project summary, glossary) updated.
+- **CI and closeout:** implementation commit recorded after push; all
+  three workflows to be verified green on the implementation commit, then
+  brain closeout committed and `main` fast-forwarded (ff-only) to the
+  final `dev` closeout commit. M5 remains paused under 0042.
+- **Next:** no further editorial batch is currently approved; M5
+  implementation remains paused under 0042 pending explicit owner
+  resumption.
 
 ## Current tranche (2026-12-24): live code-block highlighting (0049)
 
@@ -959,7 +1042,7 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
 
 ## Next steps (in order)
 1. **Editorial-panel review:** all owner-approved editorial batches
-   through 0049 plus security update 0048 are implemented and closed out;
+   through 0050 plus security update 0048 are implemented and closed out;
    no further batch is currently approved. M5 remains paused until the
    owner explicitly resumes it.
 2. **M5 (when resumed):** signed package pipeline (lintian/rpmlint,
@@ -1016,6 +1099,29 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
   from there. Import disables file insertion/raw, rejects `{eval-rst}`,
   fails on docutils `level >= 2`, and scopes directive registry
   overrides. Version-change/collapsible admonitions are excluded.
+- **Paragraph formatting (0050):** six attrs only on `paragraph`/`heading`
+  with exact grids/ranges (`0.25` rem for indent/space; `0.05` for
+  `lineHeight`); null/absent omitted, zero indentation/text-indent omitted,
+  explicit zero spacing and `lineHeight: 1` retained; wrong node types or
+  invalid values raise `ConversionError`/`422` (editor preserves invalid
+  values for server rejection). RST/MyST use one combined deterministic
+  `rst-class` directive (alignment → indentStart → indentEnd → textIndent →
+  spaceBefore → spaceAfter → lineHeight) and never inline `style`; section
+  heading classes apply heading-only. All 155 static classes (`p` decimal,
+  `h` negative text indent) must stay in parity across backend
+  `FORMAT_CLASS_TABLE`, published `scriptorium.css`, frontend
+  `PARAGRAPH_FORMAT_CLASS_TABLE`, editor `styles.css`, and
+  `typography.test.ts`. Explicit spacing deliberately zeroes the base
+  margin and uses block padding (so adjacent explicit values add and
+  explicit 0 clears the side); unset sides keep theme margins/defaults
+  (1.65 body / 1.25 headings). Indentation uses logical inline margins;
+  `textIndent` on line blocks targets `.line-block > .line:first-child`.
+  Dialog: blank spacing = theme/explicit 0 retained, mixed shows `Mixed`,
+  only edited fields apply, First line/Hanging + blank `By` → 0.5 rem,
+  Special does not change `Before text`, Reset leaves alignment alone,
+  OK atomic, Cancel/Escape discard, inline validation disables OK, focus
+  restores. Formatting controls hide read-only while static classes still
+  render. No same-style checkbox, Exactly/At least, pagination, print/PDF.
 - **Live code-block highlighting (0049):** authenticated no-DB `POST
   /api/v1/highlight` tokenizes with direct exact pinned Pygments 2.21.0 +
   `ScriptoriumStyle` and returns inert JSON `{text, class}` segments only

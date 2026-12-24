@@ -1170,3 +1170,915 @@ describe("EditorSurface code blocks", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("EditorSurface paragraph formatting", () => {
+  it("renders the paragraph formatting group after alignment with exact controls", async () => {
+    renderEditor();
+
+    const decrease = await screen.findByRole("button", {
+      name: "Decrease paragraph indent",
+    });
+    const increase = screen.getByRole("button", {
+      name: "Increase paragraph indent",
+    });
+    const spacing = screen.getByRole("button", {
+      name: "Line and paragraph spacing",
+    });
+    const options = screen.getByRole("button", {
+      name: "Paragraph formatting",
+    });
+    const group = screen.getByRole("group", { name: "Paragraph formatting" });
+
+    for (const [button, label] of [
+      [decrease, "Decrease paragraph indent"],
+      [increase, "Increase paragraph indent"],
+      [spacing, "Line and paragraph spacing"],
+      [options, "Paragraph formatting"],
+    ] as const) {
+      expect(button).toHaveAttribute("title", label);
+      expect(button).toHaveTextContent("");
+      expect(button.querySelector("svg")).not.toBeNull();
+    }
+    expect(decrease).toHaveAttribute("aria-pressed", "false");
+    expect(increase).toHaveAttribute("aria-pressed", "false");
+    expect(spacing).not.toHaveAttribute("aria-pressed");
+    expect(spacing).toHaveClass("line-spacing-trigger");
+    expect(spacing).not.toHaveClass("active");
+
+    expect(
+      within(group)
+        .getAllByRole("button")
+        .map((button) => button.getAttribute("aria-label")),
+    ).toEqual([
+      "Decrease paragraph indent",
+      "Increase paragraph indent",
+      "Line and paragraph spacing",
+      "Paragraph formatting",
+    ]);
+    const toolbar = screen.getByRole("toolbar", { name: "Formatting" });
+    const toolGroups = toolbar.querySelectorAll(".tool-group");
+    expect(toolGroups[1]?.getAttribute("aria-label")).toBe("Text alignment");
+    expect(toolGroups[2]).toBe(group);
+  });
+
+  it("steps and clamps paragraph indentation without changing alignment", async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderEditor(vi.fn(), {
+      initialContent: {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            attrs: { textAlign: "center" },
+            content: [{ type: "text", text: "Indented" }],
+          },
+        ],
+      },
+    });
+    const increase = await screen.findByRole("button", {
+      name: "Increase paragraph indent",
+    });
+    const decrease = screen.getByRole("button", {
+      name: "Decrease paragraph indent",
+    });
+    const paragraph = () => document.querySelector(".tiptap p");
+
+    await user.click(increase);
+    await waitFor(() => {
+      expect(
+        collectNodes(onChange.mock.calls.at(-1)?.[0], "paragraph")[0]?.attrs,
+      ).toEqual({
+        textAlign: "center",
+        indentStart: 0.5,
+      });
+      expect(paragraph()).toHaveClass("sd-align-center", "sd-indent-start-0p5");
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+    });
+
+    await user.keyboard("{Control>}z{/Control}");
+    await waitFor(() => {
+      expect(
+        collectNodes(onChange.mock.calls.at(-1)?.[0], "paragraph")[0]?.attrs,
+      ).toEqual({
+        textAlign: "center",
+      });
+      expect(paragraph()).not.toHaveClass("sd-indent-start-0p5");
+    });
+
+    for (let index = 0; index < 12; index += 1) {
+      await user.click(increase);
+    }
+    await waitFor(() => {
+      expect(
+        collectNodes(onChange.mock.calls.at(-1)?.[0], "paragraph")[0]?.attrs,
+      ).toEqual({
+        textAlign: "center",
+        indentStart: 6,
+      });
+      expect(paragraph()).toHaveClass("sd-indent-start-6");
+    });
+
+    await user.click(increase);
+    await waitFor(() => {
+      expect(
+        collectNodes(onChange.mock.calls.at(-1)?.[0], "paragraph")[0]?.attrs,
+      ).toEqual({
+        textAlign: "center",
+        indentStart: 6,
+      });
+    });
+
+    for (let index = 0; index < 12; index += 1) {
+      await user.click(decrease);
+    }
+    await waitFor(() => {
+      expect(
+        collectNodes(onChange.mock.calls.at(-1)?.[0], "paragraph")[0]?.attrs,
+      ).toEqual({
+        textAlign: "center",
+      });
+      expect(paragraph()).not.toHaveClass("sd-indent-start-6");
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+    });
+    await user.click(decrease);
+    expect(
+      collectNodes(onChange.mock.calls.at(-1)?.[0], "paragraph")[0]?.attrs,
+    ).toEqual({
+      textAlign: "center",
+    });
+
+    await user.click(increase);
+    await user.click(increase);
+    await waitFor(() => {
+      expect(
+        collectNodes(onChange.mock.calls.at(-1)?.[0], "paragraph")[0]?.attrs,
+      ).toEqual({
+        textAlign: "center",
+        indentStart: 1,
+      });
+    });
+    await user.click(decrease);
+    await waitFor(() => {
+      expect(
+        collectNodes(onChange.mock.calls.at(-1)?.[0], "paragraph")[0]?.attrs,
+      ).toEqual({
+        textAlign: "center",
+        indentStart: 0.5,
+      });
+    });
+  });
+
+  it("offers the line-spacing menu, applies presets/theme default, and returns focus", async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderEditor();
+    const trigger = await screen.findByRole("button", {
+      name: "Line and paragraph spacing",
+    });
+
+    await user.click(trigger);
+    const menu = await screen.findByRole("menu", {
+      name: "Line and paragraph spacing",
+    });
+    expect(
+      within(menu)
+        .getAllByRole("menuitemradio")
+        .map((item) => item.getAttribute("aria-label")),
+    ).toEqual(["Theme default", "1", "1.15", "1.5", "2", "2.5", "3"]);
+    expect(
+      within(menu)
+        .getAllByRole("menuitem")
+        .map((item) => item.getAttribute("aria-label")),
+    ).toEqual([
+      "Add Space Before Paragraph",
+      "Remove Space After Paragraph",
+      "Line Spacing Options…",
+    ]);
+    expect(
+      within(menu).getByRole("menuitemradio", { name: "Theme default" }),
+    ).toHaveAttribute("aria-checked", "true");
+    expect(
+      within(menu).getByRole("menuitemradio", { name: "1.15" }),
+    ).toHaveAttribute("aria-checked", "false");
+
+    await user.click(within(menu).getByRole("menuitemradio", { name: "1.15" }));
+    await waitFor(() => {
+      expect(
+        collectNodes(onChange.mock.calls.at(-1)?.[0], "paragraph")[0]?.attrs,
+      ).toEqual({
+        lineHeight: 1.15,
+      });
+      expect(document.querySelector(".tiptap p")).toHaveClass(
+        "sd-line-height-1p15",
+      );
+      expect(trigger).toHaveClass("active");
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+    });
+
+    await user.click(trigger);
+    const reopened = await screen.findByRole("menu", {
+      name: "Line and paragraph spacing",
+    });
+    expect(
+      within(reopened).getByRole("menuitemradio", { name: "1.15" }),
+    ).toHaveAttribute("aria-checked", "true");
+    expect(
+      within(reopened).getByRole("menuitemradio", { name: "Theme default" }),
+    ).toHaveAttribute("aria-checked", "false");
+    await user.click(
+      within(reopened).getByRole("menuitemradio", { name: "Theme default" }),
+    );
+    await waitFor(() => {
+      expect(
+        collectNodes(onChange.mock.calls.at(-1)?.[0], "paragraph")[0]?.attrs,
+      ).toBeUndefined();
+      expect(document.querySelector(".tiptap p")?.className).toBe("");
+      expect(trigger).not.toHaveClass("active");
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+    });
+  });
+
+  it("applies Add Space Before and Remove Space After paragraph actions", async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderEditor(vi.fn(), {
+      initialContent: {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            attrs: { textAlign: "right", textIndent: 0.5 },
+            content: [{ type: "text", text: "Spaced" }],
+          },
+        ],
+      },
+    });
+    const trigger = await screen.findByRole("button", {
+      name: "Line and paragraph spacing",
+    });
+    await user.click(trigger);
+    await user.click(
+      await screen.findByRole("menuitem", {
+        name: "Add Space Before Paragraph",
+      }),
+    );
+    await waitFor(() => {
+      expect(
+        collectNodes(onChange.mock.calls.at(-1)?.[0], "paragraph")[0]?.attrs,
+      ).toEqual({
+        textAlign: "right",
+        textIndent: 0.5,
+        spaceBefore: 1,
+      });
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+    });
+
+    await user.click(trigger);
+    await user.click(
+      await screen.findByRole("menuitem", {
+        name: "Remove Space After Paragraph",
+      }),
+    );
+    await waitFor(() => {
+      expect(
+        collectNodes(onChange.mock.calls.at(-1)?.[0], "paragraph")[0]?.attrs,
+      ).toEqual({
+        textAlign: "right",
+        textIndent: 0.5,
+        spaceBefore: 1,
+        spaceAfter: 0,
+      });
+      expect(document.querySelector(".tiptap p")).toHaveClass(
+        "sd-space-before-1",
+        "sd-space-after-0",
+        "sd-align-right",
+        "sd-text-indent-0p5",
+      );
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+    });
+  });
+
+  it("opens the Paragraph formatting dialog with defaults and applies all edited fields", async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderEditor(vi.fn(), {
+      initialContent: {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            attrs: { textAlign: "center" },
+            content: [{ type: "text", text: "Dialog paragraph" }],
+          },
+        ],
+      },
+    });
+    await user.click(
+      await screen.findByRole("button", { name: "Paragraph formatting" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Paragraph formatting",
+    });
+    expect(
+      within(dialog).getByRole("heading", { name: "Indentation" }),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("heading", { name: "Spacing" }),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).queryByRole("button", { name: "Center align" }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(dialog).queryByRole("group", { name: "Text alignment" }),
+    ).not.toBeInTheDocument();
+
+    const beforeText = within(dialog).getByLabelText("Before text");
+    const afterText = within(dialog).getByLabelText("After text");
+    const special = within(dialog).getByLabelText("Special");
+    const by = within(dialog).getByLabelText("By");
+    const spaceBefore = within(dialog).getByLabelText("Before");
+    const spaceAfter = within(dialog).getByLabelText("After");
+    const lineSpacing = within(dialog).getByLabelText("Line spacing");
+    expect(beforeText).toHaveValue("0");
+    expect(afterText).toHaveValue("0");
+    expect(special).toHaveValue("none");
+    expect(by).toHaveValue("");
+    expect(by).toBeDisabled();
+    expect(spaceBefore).toHaveValue("");
+    expect(spaceBefore).toHaveAttribute("placeholder", "Theme default");
+    expect(spaceAfter).toHaveValue("");
+    expect(spaceAfter).toHaveAttribute("placeholder", "Theme default");
+    expect(lineSpacing).toHaveValue("theme");
+    expect(
+      within(dialog).queryByLabelText("Custom line spacing"),
+    ).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(document.activeElement).toBe(beforeText);
+    });
+
+    await user.clear(beforeText);
+    await user.type(beforeText, "1.5");
+    await user.clear(afterText);
+    await user.type(afterText, "2");
+    await user.selectOptions(special, "first");
+    await waitFor(() => {
+      expect(by).toBeEnabled();
+      expect(by).toHaveValue("0.5");
+      expect(beforeText).toHaveValue("1.5");
+    });
+    await user.clear(by);
+    await user.type(by, "0.75");
+    await user.type(spaceBefore, "1.25");
+    await user.type(spaceAfter, "0");
+    await user.selectOptions(lineSpacing, "2");
+    await user.click(within(dialog).getByRole("button", { name: "OK" }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(
+        collectNodes(onChange.mock.calls.at(-1)?.[0], "paragraph")[0]?.attrs,
+      ).toEqual({
+        textAlign: "center",
+        indentStart: 1.5,
+        indentEnd: 2,
+        textIndent: 0.75,
+        spaceBefore: 1.25,
+        spaceAfter: 0,
+        lineHeight: 2,
+      });
+      expect(document.querySelector(".tiptap p")).toHaveClass(
+        "sd-align-center",
+        "sd-indent-start-1p5",
+        "sd-indent-end-2",
+        "sd-text-indent-0p75",
+        "sd-space-before-1p25",
+        "sd-space-after-0",
+        "sd-line-height-2",
+      );
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+    });
+  });
+
+  it("handles mixed selections by applying only the fields the user edits", async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderEditor(vi.fn(), {
+      initialContent: {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            attrs: {
+              textAlign: "center",
+              indentStart: 1,
+              indentEnd: 2,
+              textIndent: 0.5,
+              spaceBefore: 0,
+              spaceAfter: 1,
+              lineHeight: 1.5,
+            },
+            content: [{ type: "text", text: "First mixed" }],
+          },
+          {
+            type: "paragraph",
+            attrs: {
+              textAlign: "right",
+              indentStart: 2,
+              indentEnd: 0.5,
+              textIndent: -0.5,
+              spaceBefore: 1,
+              spaceAfter: 0,
+              lineHeight: 2.5,
+            },
+            content: [{ type: "text", text: "Second mixed" }],
+          },
+        ],
+      },
+    });
+    const editorEl = document.querySelector<HTMLElement>(".tiptap");
+    editorEl?.focus();
+    await user.keyboard("{Control>}a{/Control}");
+    await user.click(
+      await screen.findByRole("button", { name: "Paragraph formatting" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Paragraph formatting",
+    });
+    const beforeText = within(dialog).getByLabelText("Before text");
+    const afterText = within(dialog).getByLabelText("After text");
+    const special = within(dialog).getByLabelText("Special");
+    const by = within(dialog).getByLabelText("By");
+    const spaceBefore = within(dialog).getByLabelText("Before");
+    const spaceAfter = within(dialog).getByLabelText("After");
+    const lineSpacing = within(dialog).getByLabelText("Line spacing");
+
+    for (const [input, label] of [
+      [beforeText, "Before text"],
+      [afterText, "After text"],
+      [spaceBefore, "Before"],
+      [spaceAfter, "After"],
+    ] as const) {
+      expect(input, label).toHaveValue("");
+      expect(input, label).toHaveAttribute("placeholder", "Mixed");
+    }
+    expect(special).toHaveValue("mixed");
+    expect(
+      within(special).getByRole("option", { name: "Mixed" }),
+    ).toBeInTheDocument();
+    expect(by).toBeDisabled();
+    expect(by).toHaveAttribute("placeholder", "Mixed");
+    expect(lineSpacing).toHaveValue("mixed");
+    expect(
+      within(lineSpacing).getByRole("option", { name: "Mixed" }),
+    ).toBeInTheDocument();
+
+    await user.type(spaceBefore, "0.75");
+    await user.selectOptions(lineSpacing, "2");
+    await user.click(within(dialog).getByRole("button", { name: "OK" }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      const paragraphs = collectNodes(
+        onChange.mock.calls.at(-1)?.[0],
+        "paragraph",
+      );
+      expect(paragraphs[0]?.attrs).toEqual({
+        textAlign: "center",
+        indentStart: 1,
+        indentEnd: 2,
+        textIndent: 0.5,
+        spaceBefore: 0.75,
+        spaceAfter: 1,
+        lineHeight: 2,
+      });
+      expect(paragraphs[1]?.attrs).toEqual({
+        textAlign: "right",
+        indentStart: 2,
+        indentEnd: 0.5,
+        textIndent: -0.5,
+        spaceBefore: 0.75,
+        spaceAfter: 0,
+        lineHeight: 2,
+      });
+    });
+  });
+
+  it("defaults Special By to 0.5rem, leaves Before text untouched, and clears special on None", async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderEditor();
+    const openDialog = async () => {
+      await user.click(
+        await screen.findByRole("button", { name: "Paragraph formatting" }),
+      );
+      return screen.findByRole("dialog", { name: "Paragraph formatting" });
+    };
+
+    let dialog = await openDialog();
+    const beforeText = within(dialog).getByLabelText("Before text");
+    const special = within(dialog).getByLabelText("Special");
+    const by = within(dialog).getByLabelText("By");
+    await user.clear(beforeText);
+    await user.type(beforeText, "1.25");
+    await user.selectOptions(special, "first");
+    await waitFor(() => {
+      expect(by).toBeEnabled();
+      expect(by).toHaveValue("0.5");
+      expect(beforeText).toHaveValue("1.25");
+    });
+    await user.selectOptions(special, "hanging");
+    await waitFor(() => {
+      expect(by).toHaveValue("0.5");
+    });
+    await user.clear(by);
+    await user.type(by, "1.5");
+    await user.click(within(dialog).getByRole("button", { name: "OK" }));
+    await waitFor(() => {
+      expect(
+        collectNodes(onChange.mock.calls.at(-1)?.[0], "paragraph")[0]?.attrs,
+      ).toEqual({
+        indentStart: 1.25,
+        textIndent: -1.5,
+      });
+    });
+
+    dialog = await openDialog();
+    await user.selectOptions(within(dialog).getByLabelText("Special"), "none");
+    await waitFor(() => {
+      expect(within(dialog).getByLabelText("By")).toBeDisabled();
+    });
+    await user.click(within(dialog).getByRole("button", { name: "OK" }));
+    await waitFor(() => {
+      expect(
+        collectNodes(onChange.mock.calls.at(-1)?.[0], "paragraph")[0]?.attrs,
+      ).toEqual({
+        indentStart: 1.25,
+      });
+      expect(document.querySelector(".tiptap p")).not.toHaveClass(
+        "sd-text-indent-h1p5",
+      );
+    });
+  });
+
+  it("validates dialog fields inline and treats blank spacing as theme default while keeping explicit 0", async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderEditor(vi.fn(), {
+      initialContent: {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            attrs: {
+              spaceBefore: 0.5,
+              spaceAfter: 0.75,
+              lineHeight: 1.5,
+            },
+            content: [{ type: "text", text: "Validated" }],
+          },
+        ],
+      },
+    });
+    await user.click(
+      await screen.findByRole("button", { name: "Paragraph formatting" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Paragraph formatting",
+    });
+    const beforeText = within(dialog).getByLabelText("Before text");
+    const afterText = within(dialog).getByLabelText("After text");
+    const special = within(dialog).getByLabelText("Special");
+    const by = within(dialog).getByLabelText("By");
+    const spaceBefore = within(dialog).getByLabelText("Before");
+    const spaceAfter = within(dialog).getByLabelText("After");
+    const lineSpacing = within(dialog).getByLabelText("Line spacing");
+    const ok = within(dialog).getByRole("button", { name: "OK" });
+    const expectError = async (
+      input: HTMLElement,
+      value: string,
+      message: string,
+      replace: boolean,
+    ) => {
+      if (replace) await user.clear(input);
+      await user.type(input, value);
+      await waitFor(() => {
+        expect(input).toHaveAttribute("aria-invalid", "true");
+        expect(
+          input.closest("label")?.querySelector('[role="alert"]')?.textContent,
+        ).toBe(message);
+        expect(ok).toBeDisabled();
+      });
+    };
+    const expectValid = async (input: HTMLElement) => {
+      await waitFor(() => {
+        expect(input).toHaveAttribute("aria-invalid", "false");
+        expect(ok).toBeEnabled();
+      });
+    };
+
+    await expectError(
+      beforeText,
+      "0.3",
+      "Enter a value from 0 to 6 rem in 0.25 rem steps.",
+      true,
+    );
+    await user.clear(beforeText);
+    await user.type(beforeText, "6.5");
+    await waitFor(() => {
+      expect(beforeText).toHaveAttribute("aria-invalid", "true");
+    });
+    await user.clear(beforeText);
+    await user.type(beforeText, "1.5");
+    await expectValid(beforeText);
+
+    await expectError(
+      afterText,
+      "-0.25",
+      "Enter a value from 0 to 6 rem in 0.25 rem steps.",
+      true,
+    );
+    await user.clear(afterText);
+    await user.type(afterText, "2");
+    await expectValid(afterText);
+
+    await user.selectOptions(special, "first");
+    await user.clear(by);
+    await expectError(
+      by,
+      "0",
+      "Enter a value from 0.25 to 4 rem in 0.25 rem steps.",
+      false,
+    );
+    await user.clear(by);
+    await user.type(by, "1");
+    await expectValid(by);
+
+    await expectError(
+      spaceBefore,
+      "-0.25",
+      "Enter a value from 0 to 4 rem in 0.25 rem steps.",
+      true,
+    );
+    await user.clear(spaceBefore);
+    await user.type(spaceBefore, "0.3");
+    await waitFor(() => {
+      expect(spaceBefore).toHaveAttribute("aria-invalid", "true");
+    });
+    await user.clear(spaceBefore);
+    await user.type(spaceBefore, "0.5");
+    await expectValid(spaceBefore);
+
+    await expectError(
+      spaceAfter,
+      "4.25",
+      "Enter a value from 0 to 4 rem in 0.25 rem steps.",
+      true,
+    );
+    await user.clear(spaceAfter);
+    await user.type(spaceAfter, "0");
+    await expectValid(spaceAfter);
+
+    await user.selectOptions(lineSpacing, "custom");
+    const custom = within(dialog).getByLabelText("Custom line spacing");
+    expect(custom).toHaveValue("1.5");
+    await expectError(
+      custom,
+      "13",
+      "Enter a value from 1 to 3 in 0.05 steps.",
+      true,
+    );
+    await user.clear(custom);
+    await user.type(custom, "1.15");
+    await expectValid(custom);
+
+    // Blank spacing clears explicit values back to theme default; 0 stays 0.
+    await user.clear(spaceBefore);
+    await user.clear(spaceAfter);
+    await user.type(spaceAfter, "0");
+    await user.selectOptions(lineSpacing, "theme");
+    await waitFor(() => {
+      expect(spaceBefore).toHaveValue("");
+      expect(spaceAfter).toHaveValue("0");
+      expect(ok).toBeEnabled();
+    });
+    await user.click(ok);
+    await waitFor(() => {
+      expect(
+        collectNodes(onChange.mock.calls.at(-1)?.[0], "paragraph")[0]?.attrs,
+      ).toEqual({
+        indentStart: 1.5,
+        indentEnd: 2,
+        textIndent: 1,
+        spaceAfter: 0,
+      });
+    });
+  });
+
+  it("resets formatting without touching alignment and cancels with Cancel or Escape restoring focus", async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderEditor(vi.fn(), {
+      initialContent: {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            attrs: {
+              textAlign: "center",
+              indentStart: 1,
+              indentEnd: 2,
+              textIndent: 0.5,
+              spaceBefore: 1,
+              spaceAfter: 0.5,
+              lineHeight: 1.5,
+            },
+            content: [{ type: "text", text: "Reset target" }],
+          },
+        ],
+      },
+    });
+    await user.click(
+      await screen.findByRole("button", { name: "Paragraph formatting" }),
+    );
+    let dialog = await screen.findByRole("dialog", {
+      name: "Paragraph formatting",
+    });
+    const beforeText = within(dialog).getByLabelText("Before text");
+    expect(beforeText).toHaveValue("1");
+    expect(within(dialog).getByLabelText("After text")).toHaveValue("2");
+    expect(within(dialog).getByLabelText("Special")).toHaveValue("first");
+    expect(within(dialog).getByLabelText("By")).toHaveValue("0.5");
+    expect(within(dialog).getByLabelText("Before")).toHaveValue("1");
+    expect(within(dialog).getByLabelText("After")).toHaveValue("0.5");
+    expect(within(dialog).getByLabelText("Line spacing")).toHaveValue("1.5");
+
+    await user.clear(beforeText);
+    await user.type(beforeText, "3");
+    await user.click(within(dialog).getByRole("button", { name: "Reset" }));
+    await waitFor(() => {
+      expect(within(dialog).getByLabelText("Before text")).toHaveValue("0");
+      expect(within(dialog).getByLabelText("After text")).toHaveValue("0");
+      expect(within(dialog).getByLabelText("Special")).toHaveValue("none");
+      expect(within(dialog).getByLabelText("By")).toBeDisabled();
+      expect(within(dialog).getByLabelText("Before")).toHaveValue("");
+      expect(within(dialog).getByLabelText("After")).toHaveValue("");
+      expect(within(dialog).getByLabelText("Line spacing")).toHaveValue(
+        "theme",
+      );
+    });
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(onChange).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+    });
+    expect(document.querySelector(".tiptap p")).toHaveClass(
+      "sd-align-center",
+      "sd-indent-start-1",
+      "sd-space-after-0p5",
+    );
+
+    await user.click(
+      await screen.findByRole("button", { name: "Paragraph formatting" }),
+    );
+    dialog = await screen.findByRole("dialog", {
+      name: "Paragraph formatting",
+    });
+    const escapeBeforeText = within(dialog).getByLabelText(/Before text/);
+    await user.clear(escapeBeforeText);
+    await user.type(escapeBeforeText, "4");
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(onChange).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+    });
+
+    await user.click(
+      await screen.findByRole("button", { name: "Paragraph formatting" }),
+    );
+    dialog = await screen.findByRole("dialog", {
+      name: "Paragraph formatting",
+    });
+    await user.click(within(dialog).getByRole("button", { name: "Reset" }));
+    await user.click(within(dialog).getByRole("button", { name: "OK" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(
+        collectNodes(onChange.mock.calls.at(-1)?.[0], "paragraph")[0]?.attrs,
+      ).toEqual({
+        textAlign: "center",
+      });
+      expect(document.querySelector(".tiptap p")).toHaveClass(
+        "sd-align-center",
+      );
+      expect(document.querySelector(".tiptap p")?.className).toBe(
+        "sd-align-center",
+      );
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+    });
+  });
+
+  it("opens Line Spacing Options from the menu, restores focus on close, and keeps headings' level", async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderEditor(vi.fn(), {
+      initialContent: {
+        type: "doc",
+        content: [
+          {
+            type: "heading",
+            attrs: { level: 2, textAlign: "right", textIndent: 1 },
+            content: [{ type: "text", text: "Heading format" }],
+          },
+        ],
+      },
+    });
+    const trigger = await screen.findByRole("button", {
+      name: "Line and paragraph spacing",
+    });
+    await user.click(trigger);
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Line Spacing Options…" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Paragraph formatting",
+    });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        within(dialog).getByLabelText("Before text"),
+      );
+    });
+    expect(within(dialog).getByLabelText("Before text")).toHaveValue("0");
+    expect(within(dialog).getByLabelText("Special")).toHaveValue("first");
+    expect(within(dialog).getByLabelText("By")).toHaveValue("1");
+    const by = within(dialog).getByLabelText(/By/);
+    await user.clear(by);
+    await user.type(by, "2.5");
+    await user.click(within(dialog).getByRole("button", { name: "OK" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(
+        collectNodes(onChange.mock.calls.at(-1)?.[0], "heading")[0]?.attrs,
+      ).toEqual({
+        level: 2,
+        textAlign: "right",
+        textIndent: 2.5,
+      });
+      expect(document.querySelector(".tiptap h2")).toHaveClass(
+        "sd-align-right",
+        "sd-text-indent-2p5",
+      );
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+    });
+
+    await user.click(trigger);
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Line Spacing Options…" }),
+    );
+    const secondDialog = await screen.findByRole("dialog", {
+      name: "Paragraph formatting",
+    });
+    await user.click(
+      within(secondDialog).getByRole("button", { name: "Cancel" }),
+    );
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+    });
+  });
+
+  it("hides formatting controls in read-only mode while rendering static classes", async () => {
+    renderEditor(vi.fn(), {
+      canEdit: false,
+      initialContent: {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            attrs: {
+              textAlign: "center",
+              indentStart: 1,
+              spaceAfter: 0,
+              lineHeight: 1.5,
+            },
+            content: [{ type: "text", text: "Read only" }],
+          },
+        ],
+      },
+    });
+    await waitFor(() => {
+      expect(document.querySelector(".tiptap p")).toHaveClass(
+        "sd-align-center",
+        "sd-indent-start-1",
+        "sd-space-after-0",
+        "sd-line-height-1p5",
+      );
+    });
+    expect(screen.queryByRole("toolbar")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("group", { name: "Paragraph formatting" }),
+    ).not.toBeInTheDocument();
+    for (const name of [
+      "Decrease paragraph indent",
+      "Increase paragraph indent",
+      "Line and paragraph spacing",
+      "Paragraph formatting",
+    ]) {
+      expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+    }
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});

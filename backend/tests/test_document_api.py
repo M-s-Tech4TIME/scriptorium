@@ -889,6 +889,357 @@ def test_document_text_alignment_validation() -> None:
 
 
 @needs_db
+def test_document_paragraph_format_validation() -> None:
+    users = asyncio.run(_seed_users(1))
+    me = users[0]
+
+    async def run() -> None:
+        async with _client() as client:
+            aid = await _mk_lib(client, me, "paraformat")
+            g = await _mk_grimoire(
+                client, me, aid, "paraformat-book", "Paragraph format book"
+            )
+            gid = str(g["id"])
+            folio = await _mk_folio(client, me, gid, "paraformat-folio")
+            base = f"/api/v1/grimoires/{gid}/nodes/{folio['id']}/document"
+
+            formatted = {
+                "type": "paragraph",
+                "attrs": {
+                    "textAlign": "center",
+                    "indentStart": 1.25,
+                    "indentEnd": 0.5,
+                    "textIndent": -0.75,
+                    "spaceBefore": 0,
+                    "spaceAfter": 2,
+                    "lineHeight": 1.15,
+                },
+                "content": [{"type": "text", "text": "Formatted body"}],
+            }
+            zeroed = {
+                "type": "paragraph",
+                "attrs": {
+                    "indentStart": 0,
+                    "indentEnd": 0,
+                    "textIndent": 0,
+                    "spaceBefore": 0,
+                    "spaceAfter": 0,
+                    "lineHeight": 1,
+                },
+                "content": [{"type": "text", "text": "Zeroed body"}],
+            }
+            nulled = {
+                "type": "paragraph",
+                "attrs": {
+                    "indentStart": None,
+                    "indentEnd": None,
+                    "textIndent": None,
+                    "spaceBefore": None,
+                    "spaceAfter": None,
+                    "lineHeight": None,
+                },
+                "content": [{"type": "text", "text": "Plain body"}],
+            }
+            heading = {
+                "type": "heading",
+                "attrs": {
+                    "level": 1,
+                    "textAlign": "right",
+                    "indentEnd": 6,
+                    "textIndent": 4,
+                    "spaceBefore": 4,
+                    "lineHeight": 3,
+                },
+                "content": [{"type": "text", "text": "Formatted title"}],
+            }
+            nested = {
+                "type": "blockquote",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "attrs": {
+                            "indentStart": 2,
+                            "textIndent": 0.5,
+                            "spaceAfter": 0,
+                            "lineHeight": 1.5,
+                        },
+                        "content": [{"type": "text", "text": "Quoted"}],
+                    }
+                ],
+            }
+            valid_doc = {
+                "type": "doc",
+                "content": [formatted, zeroed, nulled, heading, nested],
+            }
+            saved = await client.put(
+                base,
+                json={"tiptap_json": valid_doc, "expected_version": 0},
+                headers=_headers(me),
+            )
+            assert saved.status_code == 200
+            body = saved.json()
+            assert body["tiptap_json"] == {
+                "type": "doc",
+                "content": [
+                    formatted,
+                    {
+                        "type": "paragraph",
+                        "attrs": {
+                            "spaceBefore": 0,
+                            "spaceAfter": 0,
+                            "lineHeight": 1,
+                        },
+                        "content": [{"type": "text", "text": "Zeroed body"}],
+                    },
+                    {
+                        "type": "paragraph",
+                        "content": [{"type": "text", "text": "Plain body"}],
+                    },
+                    heading,
+                    nested,
+                ],
+            }
+            source = body["source_text"]
+            assert (
+                ".. rst-class:: sd-align-center sd-indent-start-1p25 "
+                "sd-indent-end-0p5 sd-text-indent-h0p75 sd-space-before-0 "
+                "sd-space-after-2 sd-line-height-1p15"
+            ) in source
+            assert (
+                ".. rst-class:: sd-space-before-0 sd-space-after-0 sd-line-height-1"
+            ) in source
+            assert (
+                ".. rst-class:: sd-align-right sd-indent-end-6 sd-text-indent-4 "
+                "sd-space-before-4 sd-line-height-3"
+            ) in source
+            assert (
+                "   .. rst-class:: sd-indent-start-2 sd-text-indent-0p5 "
+                "sd-space-after-0 sd-line-height-1p5"
+            ) in source
+
+            invalid_docs: list[dict[str, object]] = []
+            for attrs in (
+                {"indentStart": -0.25},
+                {"indentEnd": 6.25},
+                {"textIndent": 0.3},
+                {"textIndent": -4.25},
+                {"spaceBefore": -0.25},
+                {"spaceAfter": 4.25},
+                {"lineHeight": 0.95},
+                {"lineHeight": 1.13},
+                {"indentStart": "1"},
+                {"spaceBefore": True},
+                {"lineHeight": None, "indentEnd": 7},
+            ):
+                invalid_docs.append(
+                    {
+                        "type": "doc",
+                        "content": [
+                            {
+                                "type": "paragraph",
+                                "attrs": attrs,
+                                "content": [{"type": "text", "text": "Bad"}],
+                            }
+                        ],
+                    }
+                )
+            invalid_docs += [
+                {
+                    "type": "doc",
+                    "attrs": {"indentStart": 1},
+                    "content": [
+                        {
+                            "type": "paragraph",
+                            "content": [{"type": "text", "text": "x"}],
+                        }
+                    ],
+                },
+                {
+                    "type": "doc",
+                    "content": [
+                        {
+                            "type": "blockquote",
+                            "attrs": {"spaceAfter": 0},
+                            "content": [
+                                {
+                                    "type": "paragraph",
+                                    "content": [{"type": "text", "text": "x"}],
+                                }
+                            ],
+                        }
+                    ],
+                },
+                {
+                    "type": "doc",
+                    "content": [
+                        {
+                            "type": "codeBlock",
+                            "attrs": {
+                                "language": "python",
+                                "lineHeight": 1.5,
+                            },
+                            "content": [{"type": "text", "text": "x"}],
+                        }
+                    ],
+                },
+                {
+                    "type": "doc",
+                    "content": [
+                        {
+                            "type": "bulletList",
+                            "content": [
+                                {
+                                    "type": "listItem",
+                                    "attrs": {"textIndent": 0.5},
+                                    "content": [
+                                        {
+                                            "type": "paragraph",
+                                            "content": [{"type": "text", "text": "x"}],
+                                        }
+                                    ],
+                                }
+                            ],
+                        }
+                    ],
+                },
+            ]
+            for invalid in invalid_docs:
+                bad = await client.put(
+                    base,
+                    json={"tiptap_json": invalid, "expected_version": 1},
+                    headers=_headers(me),
+                )
+                assert bad.status_code == 422
+                assert bad.json()["detail"]
+
+            for bad_source in (
+                ".. rst-class:: sd-indent-start-1 sd-indent-start-2\n\npara\n",
+                ".. rst-class:: sd-indent-end-1 sd-indent-end-1p25\n\npara\n",
+                ".. rst-class:: sd-text-indent-1 sd-text-indent-h1\n\npara\n",
+                ".. rst-class:: sd-space-before-0 sd-space-before-0p5\n\npara\n",
+                ".. rst-class:: sd-space-after-0 sd-space-after-1\n\npara\n",
+                ".. rst-class:: sd-line-height-1 sd-line-height-1p1\n\npara\n",
+                ".. rst-class:: sd-indent-start-0p3\n\npara\n",
+                ".. rst-class:: sd-line-height-1p15p5\n\npara\n",
+                ".. rst-class:: unknown-format-class\n\npara\n",
+            ):
+                bad_import = await client.put(
+                    base,
+                    json={"source_text": bad_source, "expected_version": 1},
+                    headers=_headers(me),
+                )
+                assert bad_import.status_code == 422
+
+            imported = await client.put(
+                base,
+                json={
+                    "source_text": (
+                        "Top\n===\n\n"
+                        ".. rst-class:: sd-line-height-1p5 sd-indent-start-1 "
+                        "sd-align-center sd-text-indent-h0p5\n\n"
+                        "Formatted body\n\n"
+                        ".. rst-class:: sd-space-before-0 sd-space-after-0 "
+                        "sd-line-height-1\n\n"
+                        "Zeroed body\n\n"
+                        ".. rst-class:: sd-indent-start-2 sd-space-before-1\n\n"
+                        "Sec\n---\n\n"
+                        "Sub body.\n"
+                    ),
+                    "expected_version": 1,
+                },
+                headers=_headers(me),
+            )
+            assert imported.status_code == 200
+            content = imported.json()["tiptap_json"]["content"]
+            assert content == [
+                {
+                    "type": "heading",
+                    "attrs": {"level": 1},
+                    "content": [{"type": "text", "text": "Top"}],
+                },
+                {
+                    "type": "paragraph",
+                    "attrs": {
+                        "textAlign": "center",
+                        "indentStart": 1,
+                        "textIndent": -0.5,
+                        "lineHeight": 1.5,
+                    },
+                    "content": [{"type": "text", "text": "Formatted body"}],
+                },
+                {
+                    "type": "paragraph",
+                    "attrs": {
+                        "spaceBefore": 0,
+                        "spaceAfter": 0,
+                        "lineHeight": 1,
+                    },
+                    "content": [{"type": "text", "text": "Zeroed body"}],
+                },
+                {
+                    "type": "heading",
+                    "attrs": {
+                        "level": 2,
+                        "indentStart": 2,
+                        "spaceBefore": 1,
+                    },
+                    "content": [{"type": "text", "text": "Sec"}],
+                },
+                {
+                    "type": "paragraph",
+                    "content": [{"type": "text", "text": "Sub body."}],
+                },
+            ]
+
+            myst_g = await _mk_grimoire(
+                client,
+                me,
+                aid,
+                "paraformat-myst",
+                "Paragraph format myst",
+                source_format="myst",
+            )
+            myst_folio = await _mk_folio(
+                client, me, str(myst_g["id"]), "paraformat-myst-folio"
+            )
+            myst_base = (
+                f"/api/v1/grimoires/{myst_g['id']}/nodes/{myst_folio['id']}/document"
+            )
+            myst_bad = await client.put(
+                myst_base,
+                json={
+                    "source_text": "```{rst-class} sd-line-height-1p13\n```\n\npara\n",
+                    "expected_version": 0,
+                },
+                headers=_headers(me),
+            )
+            assert myst_bad.status_code == 422
+            myst_ok = await client.put(
+                myst_base,
+                json={
+                    "source_text": (
+                        "```{rst-class} sd-space-after-0 sd-indent-start-1p25 "
+                        "sd-text-indent-1\n```\n\nformatted\n"
+                    ),
+                    "expected_version": 0,
+                },
+                headers=_headers(me),
+            )
+            assert myst_ok.status_code == 200
+            assert myst_ok.json()["tiptap_json"]["content"][0] == {
+                "type": "paragraph",
+                "attrs": {
+                    "indentStart": 1.25,
+                    "textIndent": 1,
+                    "spaceAfter": 0,
+                },
+                "content": [{"type": "text", "text": "formatted"}],
+            }
+
+    _run(run())
+
+
+@needs_db
 def test_document_history_detail_and_restore() -> None:
     users = asyncio.run(_seed_users(2))
     me, outsider = users

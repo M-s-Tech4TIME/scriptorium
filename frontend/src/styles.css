@@ -186,6 +186,7 @@ pre {
 .tool-button:focus-visible,
 .heading-trigger:focus-visible,
 .admonition-trigger:focus-visible,
+.line-spacing-trigger:focus-visible,
 .tree-drag-handle:focus-visible,
 .tree-label:focus-visible,
 .history-row:focus-visible {
@@ -262,6 +263,13 @@ pre {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
   border-color: var(--accent);
+}
+
+.input:disabled {
+  background: var(--surface-2);
+  color: var(--muted);
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 .field {
@@ -1249,6 +1257,82 @@ pre {
   background: var(--line);
 }
 
+.line-spacing-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.line-spacing-trigger:hover,
+.line-spacing-trigger[data-state="open"] {
+  background: var(--surface-2);
+}
+
+.line-spacing-trigger.active {
+  border-color: #c7dccf;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.spacing-menu-content {
+  z-index: 70;
+  display: grid;
+  gap: 1px;
+  min-width: 240px;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.spacing-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+
+.spacing-menu-item[data-highlighted] {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.spacing-menu-item[data-state="checked"] {
+  border-color: #c7dccf;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.spacing-menu-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.spacing-menu-separator {
+  height: 1px;
+  margin: 0.25rem 0;
+  background: var(--line);
+}
+
 .admonition-remove-item {
   color: var(--danger);
 }
@@ -1302,6 +1386,662 @@ pre {
 
 .tiptap .sd-align-justify {
   text-align: justify;
+}
+
+/* 0050 paragraph formatting parity: bounded static sd-* utilities. */
+
+.tiptap .sd-indent-start-0p25 {
+  margin-inline-start: 0.25rem;
+}
+
+.tiptap .sd-indent-start-0p5 {
+  margin-inline-start: 0.5rem;
+}
+
+.tiptap .sd-indent-start-0p75 {
+  margin-inline-start: 0.75rem;
+}
+
+.tiptap .sd-indent-start-1 {
+  margin-inline-start: 1rem;
+}
+
+.tiptap .sd-indent-start-1p25 {
+  margin-inline-start: 1.25rem;
+}
+
+.tiptap .sd-indent-start-1p5 {
+  margin-inline-start: 1.5rem;
+}
+
+.tiptap .sd-indent-start-1p75 {
+  margin-inline-start: 1.75rem;
+}
+
+.tiptap .sd-indent-start-2 {
+  margin-inline-start: 2rem;
+}
+
+.tiptap .sd-indent-start-2p25 {
+  margin-inline-start: 2.25rem;
+}
+
+.tiptap .sd-indent-start-2p5 {
+  margin-inline-start: 2.5rem;
+}
+
+.tiptap .sd-indent-start-2p75 {
+  margin-inline-start: 2.75rem;
+}
+
+.tiptap .sd-indent-start-3 {
+  margin-inline-start: 3rem;
+}
+
+.tiptap .sd-indent-start-3p25 {
+  margin-inline-start: 3.25rem;
+}
+
+.tiptap .sd-indent-start-3p5 {
+  margin-inline-start: 3.5rem;
+}
+
+.tiptap .sd-indent-start-3p75 {
+  margin-inline-start: 3.75rem;
+}
+
+.tiptap .sd-indent-start-4 {
+  margin-inline-start: 4rem;
+}
+
+.tiptap .sd-indent-start-4p25 {
+  margin-inline-start: 4.25rem;
+}
+
+.tiptap .sd-indent-start-4p5 {
+  margin-inline-start: 4.5rem;
+}
+
+.tiptap .sd-indent-start-4p75 {
+  margin-inline-start: 4.75rem;
+}
+
+.tiptap .sd-indent-start-5 {
+  margin-inline-start: 5rem;
+}
+
+.tiptap .sd-indent-start-5p25 {
+  margin-inline-start: 5.25rem;
+}
+
+.tiptap .sd-indent-start-5p5 {
+  margin-inline-start: 5.5rem;
+}
+
+.tiptap .sd-indent-start-5p75 {
+  margin-inline-start: 5.75rem;
+}
+
+.tiptap .sd-indent-start-6 {
+  margin-inline-start: 6rem;
+}
+
+.tiptap .sd-indent-end-0p25 {
+  margin-inline-end: 0.25rem;
+}
+
+.tiptap .sd-indent-end-0p5 {
+  margin-inline-end: 0.5rem;
+}
+
+.tiptap .sd-indent-end-0p75 {
+  margin-inline-end: 0.75rem;
+}
+
+.tiptap .sd-indent-end-1 {
+  margin-inline-end: 1rem;
+}
+
+.tiptap .sd-indent-end-1p25 {
+  margin-inline-end: 1.25rem;
+}
+
+.tiptap .sd-indent-end-1p5 {
+  margin-inline-end: 1.5rem;
+}
+
+.tiptap .sd-indent-end-1p75 {
+  margin-inline-end: 1.75rem;
+}
+
+.tiptap .sd-indent-end-2 {
+  margin-inline-end: 2rem;
+}
+
+.tiptap .sd-indent-end-2p25 {
+  margin-inline-end: 2.25rem;
+}
+
+.tiptap .sd-indent-end-2p5 {
+  margin-inline-end: 2.5rem;
+}
+
+.tiptap .sd-indent-end-2p75 {
+  margin-inline-end: 2.75rem;
+}
+
+.tiptap .sd-indent-end-3 {
+  margin-inline-end: 3rem;
+}
+
+.tiptap .sd-indent-end-3p25 {
+  margin-inline-end: 3.25rem;
+}
+
+.tiptap .sd-indent-end-3p5 {
+  margin-inline-end: 3.5rem;
+}
+
+.tiptap .sd-indent-end-3p75 {
+  margin-inline-end: 3.75rem;
+}
+
+.tiptap .sd-indent-end-4 {
+  margin-inline-end: 4rem;
+}
+
+.tiptap .sd-indent-end-4p25 {
+  margin-inline-end: 4.25rem;
+}
+
+.tiptap .sd-indent-end-4p5 {
+  margin-inline-end: 4.5rem;
+}
+
+.tiptap .sd-indent-end-4p75 {
+  margin-inline-end: 4.75rem;
+}
+
+.tiptap .sd-indent-end-5 {
+  margin-inline-end: 5rem;
+}
+
+.tiptap .sd-indent-end-5p25 {
+  margin-inline-end: 5.25rem;
+}
+
+.tiptap .sd-indent-end-5p5 {
+  margin-inline-end: 5.5rem;
+}
+
+.tiptap .sd-indent-end-5p75 {
+  margin-inline-end: 5.75rem;
+}
+
+.tiptap .sd-indent-end-6 {
+  margin-inline-end: 6rem;
+}
+
+.tiptap .sd-text-indent-0p25 {
+  text-indent: 0.25rem;
+}
+
+.tiptap .sd-text-indent-h0p25 {
+  text-indent: -0.25rem;
+}
+
+.tiptap .sd-text-indent-0p5 {
+  text-indent: 0.5rem;
+}
+
+.tiptap .sd-text-indent-h0p5 {
+  text-indent: -0.5rem;
+}
+
+.tiptap .sd-text-indent-0p75 {
+  text-indent: 0.75rem;
+}
+
+.tiptap .sd-text-indent-h0p75 {
+  text-indent: -0.75rem;
+}
+
+.tiptap .sd-text-indent-1 {
+  text-indent: 1rem;
+}
+
+.tiptap .sd-text-indent-h1 {
+  text-indent: -1rem;
+}
+
+.tiptap .sd-text-indent-1p25 {
+  text-indent: 1.25rem;
+}
+
+.tiptap .sd-text-indent-h1p25 {
+  text-indent: -1.25rem;
+}
+
+.tiptap .sd-text-indent-1p5 {
+  text-indent: 1.5rem;
+}
+
+.tiptap .sd-text-indent-h1p5 {
+  text-indent: -1.5rem;
+}
+
+.tiptap .sd-text-indent-1p75 {
+  text-indent: 1.75rem;
+}
+
+.tiptap .sd-text-indent-h1p75 {
+  text-indent: -1.75rem;
+}
+
+.tiptap .sd-text-indent-2 {
+  text-indent: 2rem;
+}
+
+.tiptap .sd-text-indent-h2 {
+  text-indent: -2rem;
+}
+
+.tiptap .sd-text-indent-2p25 {
+  text-indent: 2.25rem;
+}
+
+.tiptap .sd-text-indent-h2p25 {
+  text-indent: -2.25rem;
+}
+
+.tiptap .sd-text-indent-2p5 {
+  text-indent: 2.5rem;
+}
+
+.tiptap .sd-text-indent-h2p5 {
+  text-indent: -2.5rem;
+}
+
+.tiptap .sd-text-indent-2p75 {
+  text-indent: 2.75rem;
+}
+
+.tiptap .sd-text-indent-h2p75 {
+  text-indent: -2.75rem;
+}
+
+.tiptap .sd-text-indent-3 {
+  text-indent: 3rem;
+}
+
+.tiptap .sd-text-indent-h3 {
+  text-indent: -3rem;
+}
+
+.tiptap .sd-text-indent-3p25 {
+  text-indent: 3.25rem;
+}
+
+.tiptap .sd-text-indent-h3p25 {
+  text-indent: -3.25rem;
+}
+
+.tiptap .sd-text-indent-3p5 {
+  text-indent: 3.5rem;
+}
+
+.tiptap .sd-text-indent-h3p5 {
+  text-indent: -3.5rem;
+}
+
+.tiptap .sd-text-indent-3p75 {
+  text-indent: 3.75rem;
+}
+
+.tiptap .sd-text-indent-h3p75 {
+  text-indent: -3.75rem;
+}
+
+.tiptap .sd-text-indent-4 {
+  text-indent: 4rem;
+}
+
+.tiptap .sd-text-indent-h4 {
+  text-indent: -4rem;
+}
+
+.tiptap .sd-space-before-0 {
+  margin-top: 0;
+  padding-top: 0rem;
+}
+
+.tiptap .sd-space-before-0p25 {
+  margin-top: 0;
+  padding-top: 0.25rem;
+}
+
+.tiptap .sd-space-before-0p5 {
+  margin-top: 0;
+  padding-top: 0.5rem;
+}
+
+.tiptap .sd-space-before-0p75 {
+  margin-top: 0;
+  padding-top: 0.75rem;
+}
+
+.tiptap .sd-space-before-1 {
+  margin-top: 0;
+  padding-top: 1rem;
+}
+
+.tiptap .sd-space-before-1p25 {
+  margin-top: 0;
+  padding-top: 1.25rem;
+}
+
+.tiptap .sd-space-before-1p5 {
+  margin-top: 0;
+  padding-top: 1.5rem;
+}
+
+.tiptap .sd-space-before-1p75 {
+  margin-top: 0;
+  padding-top: 1.75rem;
+}
+
+.tiptap .sd-space-before-2 {
+  margin-top: 0;
+  padding-top: 2rem;
+}
+
+.tiptap .sd-space-before-2p25 {
+  margin-top: 0;
+  padding-top: 2.25rem;
+}
+
+.tiptap .sd-space-before-2p5 {
+  margin-top: 0;
+  padding-top: 2.5rem;
+}
+
+.tiptap .sd-space-before-2p75 {
+  margin-top: 0;
+  padding-top: 2.75rem;
+}
+
+.tiptap .sd-space-before-3 {
+  margin-top: 0;
+  padding-top: 3rem;
+}
+
+.tiptap .sd-space-before-3p25 {
+  margin-top: 0;
+  padding-top: 3.25rem;
+}
+
+.tiptap .sd-space-before-3p5 {
+  margin-top: 0;
+  padding-top: 3.5rem;
+}
+
+.tiptap .sd-space-before-3p75 {
+  margin-top: 0;
+  padding-top: 3.75rem;
+}
+
+.tiptap .sd-space-before-4 {
+  margin-top: 0;
+  padding-top: 4rem;
+}
+
+.tiptap .sd-space-after-0 {
+  margin-bottom: 0;
+  padding-bottom: 0rem;
+}
+
+.tiptap .sd-space-after-0p25 {
+  margin-bottom: 0;
+  padding-bottom: 0.25rem;
+}
+
+.tiptap .sd-space-after-0p5 {
+  margin-bottom: 0;
+  padding-bottom: 0.5rem;
+}
+
+.tiptap .sd-space-after-0p75 {
+  margin-bottom: 0;
+  padding-bottom: 0.75rem;
+}
+
+.tiptap .sd-space-after-1 {
+  margin-bottom: 0;
+  padding-bottom: 1rem;
+}
+
+.tiptap .sd-space-after-1p25 {
+  margin-bottom: 0;
+  padding-bottom: 1.25rem;
+}
+
+.tiptap .sd-space-after-1p5 {
+  margin-bottom: 0;
+  padding-bottom: 1.5rem;
+}
+
+.tiptap .sd-space-after-1p75 {
+  margin-bottom: 0;
+  padding-bottom: 1.75rem;
+}
+
+.tiptap .sd-space-after-2 {
+  margin-bottom: 0;
+  padding-bottom: 2rem;
+}
+
+.tiptap .sd-space-after-2p25 {
+  margin-bottom: 0;
+  padding-bottom: 2.25rem;
+}
+
+.tiptap .sd-space-after-2p5 {
+  margin-bottom: 0;
+  padding-bottom: 2.5rem;
+}
+
+.tiptap .sd-space-after-2p75 {
+  margin-bottom: 0;
+  padding-bottom: 2.75rem;
+}
+
+.tiptap .sd-space-after-3 {
+  margin-bottom: 0;
+  padding-bottom: 3rem;
+}
+
+.tiptap .sd-space-after-3p25 {
+  margin-bottom: 0;
+  padding-bottom: 3.25rem;
+}
+
+.tiptap .sd-space-after-3p5 {
+  margin-bottom: 0;
+  padding-bottom: 3.5rem;
+}
+
+.tiptap .sd-space-after-3p75 {
+  margin-bottom: 0;
+  padding-bottom: 3.75rem;
+}
+
+.tiptap .sd-space-after-4 {
+  margin-bottom: 0;
+  padding-bottom: 4rem;
+}
+
+.tiptap .sd-line-height-1 {
+  line-height: 1;
+}
+
+.tiptap .sd-line-height-1p05 {
+  line-height: 1.05;
+}
+
+.tiptap .sd-line-height-1p1 {
+  line-height: 1.1;
+}
+
+.tiptap .sd-line-height-1p15 {
+  line-height: 1.15;
+}
+
+.tiptap .sd-line-height-1p2 {
+  line-height: 1.2;
+}
+
+.tiptap .sd-line-height-1p25 {
+  line-height: 1.25;
+}
+
+.tiptap .sd-line-height-1p3 {
+  line-height: 1.3;
+}
+
+.tiptap .sd-line-height-1p35 {
+  line-height: 1.35;
+}
+
+.tiptap .sd-line-height-1p4 {
+  line-height: 1.4;
+}
+
+.tiptap .sd-line-height-1p45 {
+  line-height: 1.45;
+}
+
+.tiptap .sd-line-height-1p5 {
+  line-height: 1.5;
+}
+
+.tiptap .sd-line-height-1p55 {
+  line-height: 1.55;
+}
+
+.tiptap .sd-line-height-1p6 {
+  line-height: 1.6;
+}
+
+.tiptap .sd-line-height-1p65 {
+  line-height: 1.65;
+}
+
+.tiptap .sd-line-height-1p7 {
+  line-height: 1.7;
+}
+
+.tiptap .sd-line-height-1p75 {
+  line-height: 1.75;
+}
+
+.tiptap .sd-line-height-1p8 {
+  line-height: 1.8;
+}
+
+.tiptap .sd-line-height-1p85 {
+  line-height: 1.85;
+}
+
+.tiptap .sd-line-height-1p9 {
+  line-height: 1.9;
+}
+
+.tiptap .sd-line-height-1p95 {
+  line-height: 1.95;
+}
+
+.tiptap .sd-line-height-2 {
+  line-height: 2;
+}
+
+.tiptap .sd-line-height-2p05 {
+  line-height: 2.05;
+}
+
+.tiptap .sd-line-height-2p1 {
+  line-height: 2.1;
+}
+
+.tiptap .sd-line-height-2p15 {
+  line-height: 2.15;
+}
+
+.tiptap .sd-line-height-2p2 {
+  line-height: 2.2;
+}
+
+.tiptap .sd-line-height-2p25 {
+  line-height: 2.25;
+}
+
+.tiptap .sd-line-height-2p3 {
+  line-height: 2.3;
+}
+
+.tiptap .sd-line-height-2p35 {
+  line-height: 2.35;
+}
+
+.tiptap .sd-line-height-2p4 {
+  line-height: 2.4;
+}
+
+.tiptap .sd-line-height-2p45 {
+  line-height: 2.45;
+}
+
+.tiptap .sd-line-height-2p5 {
+  line-height: 2.5;
+}
+
+.tiptap .sd-line-height-2p55 {
+  line-height: 2.55;
+}
+
+.tiptap .sd-line-height-2p6 {
+  line-height: 2.6;
+}
+
+.tiptap .sd-line-height-2p65 {
+  line-height: 2.65;
+}
+
+.tiptap .sd-line-height-2p7 {
+  line-height: 2.7;
+}
+
+.tiptap .sd-line-height-2p75 {
+  line-height: 2.75;
+}
+
+.tiptap .sd-line-height-2p8 {
+  line-height: 2.8;
+}
+
+.tiptap .sd-line-height-2p85 {
+  line-height: 2.85;
+}
+
+.tiptap .sd-line-height-2p9 {
+  line-height: 2.9;
+}
+
+.tiptap .sd-line-height-2p95 {
+  line-height: 2.95;
+}
+
+.tiptap .sd-line-height-3 {
+  line-height: 3;
 }
 
 .tiptap h1,
@@ -2112,6 +2852,36 @@ pre {
   justify-content: flex-end;
   gap: 0.45rem;
   margin-top: 1rem;
+}
+
+.dialog-reset {
+  margin-right: auto;
+}
+
+.paragraph-dialog-section {
+  margin-top: 0.35rem;
+}
+
+.paragraph-dialog-section + .paragraph-dialog-section {
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+.paragraph-dialog-section-title {
+  margin: 0 0 0.65rem;
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 750;
+}
+
+.paragraph-dialog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 0.85rem;
+}
+
+.paragraph-dialog-grid .field {
+  margin-bottom: 0;
 }
 
 .error-banner {

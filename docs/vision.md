@@ -1,6 +1,6 @@
 # Vision — Microsoft Word-native authoring on Sphinx
 
-Last updated: 2026-12-24 / Ref: live code-block highlighting (0049)
+Last updated: 2026-12-24 / Ref: text indentation and spacing (0050)
 
 ## Owner's vision statement
 
@@ -57,7 +57,7 @@ That contract has practical consequences:
   rebuilding must not depend on incidental browser state or silent
   heuristics.
 
-## Current capability map (through decision 0049)
+## Current capability map (through decision 0050)
 
 - Athenaeum, Grimoire, chapter, and folio management with an ordered
   hierarchy and explicit page tree.
@@ -85,6 +85,18 @@ That contract has practical consequences:
   and MyST fenced `{rst-class}` round-trip natively; conflicting or
   unknown paragraph/heading classes fail loudly, and published/editor CSS
   scopes section heading classes to the heading child only.
+- Paragraph and heading indentation, spacing, and line spacing (0050)
+  through CSS-native relative attributes validated on paragraphs/headings
+  only (`indentStart`, `indentEnd`, `textIndent`, `spaceBefore`,
+  `spaceAfter`, `lineHeight`), 155 bounded static `rst-class` utility
+  classes, deterministic combined RST/MyST directives, and published/editor
+  CSS parity. Explicit spacing uses an additive block-padding workaround
+  where margins would collapse; unset sides retain theme defaults.
+  Word-like controls provide quick indent buttons, a line-and-paragraph
+  spacing menu, and an Indentation/Spacing dialog with mixed values,
+  edit-only application, inline validation, Reset/OK/Cancel/Escape, and
+  focus restoration. No schema migration, inline style, Sphinx extension,
+  CSP change, or new dependency.
 - Scriptorium's own Sphinx theme with first-party code-block chrome,
   language labels, copy buttons, search, navigation, and responsive
   reading layout.
@@ -96,7 +108,7 @@ That contract has practical consequences:
 
 ## Editorial scope status
 
-All owner-approved editorial batches through decision 0049 are
+All owner-approved editorial batches through decision 0050 are
 implemented. No further editorial batch is currently approved, and M5
 implementation remains paused under decision 0042 pending owner review.
 The future directions below are aspirational, not commitments.
@@ -110,6 +122,24 @@ They are directions, not commitments. Each one requires its own owner
 ruling, decision record, Sphinx-native representation, RST/MyST
 round-trip tests, theme parity, accessibility review, and security
 validation before implementation.
+
+### Page layout and print (aspirational, not approved)
+
+The long-term Word-like vision also includes a page-layout direction for
+documents authored for print as well as the web: a continuous editing
+view versus a paginated/page-layout view, explicit paper sizes such as
+A4, orientation, page margins, running headers and footers, and
+intentional page breaks, with exact print and PDF output produced from
+the same editorial composition and canonical TipTap content. This is
+vision only. Decision 0050 approves none of it: pagination controls
+(such as keep lines together, page break before, and widow/orphan
+control) and any print/PDF pipeline remain future directions requiring
+their own owner rulings, decision record, Sphinx-native representation,
+browser/print evaluation, round-trip and visual-parity tests, and
+security validation. The canonical document stays the shared source;
+published web artifacts and any future print/PDF output must remain
+consistent with it rather than becoming separate hand-maintained
+formats.
 
 ## What this vision is not
 

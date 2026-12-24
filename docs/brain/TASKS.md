@@ -1,8 +1,50 @@
 # TASKS
 
-Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
+Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
 
 ## In progress (max 1–2)
+- [x] Paragraph formatting (0050, 2026-12-24): owner-approved editorial
+      batch for text/paragraph indentation, paragraph spacing, and line
+      spacing while M5 remains paused under 0042. Six CSS-native relative
+      attrs on `paragraph`/`heading` only (including nested blocks):
+      `indentStart`/`indentEnd` 0–6 rem, `textIndent` ±0.25–4 rem,
+      `spaceBefore`/`spaceAfter` 0–4 rem (0.25 steps), `lineHeight` 1–3
+      (0.05 steps); null/absent normalizes, zero indentation/text-indent
+      omitted, explicit zero spacing/`lineHeight: 1` retained; wrong node
+      types/invalid values fail loudly `ConversionError`/422 while editor
+      preserves invalid values for server rejection. 155 bounded static
+      `rst-class` utilities (`p`/`h` encoding) with deterministic combined
+      RST/MyST export order (alignment → indentStart → indentEnd →
+      textIndent → spaceBefore → spaceAfter → lineHeight), order-independent
+      import, section heading classes heading-only, line-block paragraph
+      mapping/first-line indent, fail-loud unknown/conflicting/malformed/
+      off-grid classes. Published/editor CSS parity for all 155 rules with
+      logical inline margins, `text-indent`, unitless line-height, additive
+      explicit spacing workaround (zero base margin + block padding;
+      explicit 0 clears side; unset keeps theme defaults). Word-like UX:
+      Paragraph formatting toolbar group after Text alignment (quick
+      decrease/increase indent ±0.5 clamp 0–6, line/paragraph spacing menu
+      with theme/presets/Add Space Before/Remove Space After/Options,
+      dialog button), Indentation/Spacing dialog with mixed/edit-only/
+      blank-vs-zero/Reset/OK/Cancel/Escape/inline-validation/focus/special
+      defaults/no alignment duplication, read-only hiding. Vision adds
+      aspirational continuous-vs-paginated/page-layout/A4/margins/headers-
+      footers/page-breaks/print/PDF direction (not implemented). Local
+      gates: backend targeted **283 passed, 6 skipped** with `-W error`,
+      ruff/format/mypy strict clean, full local pytest 494 passed/66
+      skipped with only the two pre-existing TLS redirect failures;
+      frontend format/lint/typecheck/Vitest **13 files / 136 tests**/build/
+      high audit pass; docs validator passes; staging browser verified
+      quick indent computed style, spacing menu, dialog focus/Hanging
+      default/inline error/OK disable, combined RST directive, and
+      published CSS parsing (only pre-existing favicon 404 noise).
+      Decision 0050, changelog, session log, vision,
+      architecture/technology/threat/structure/
+      onboarding/roadmap/history/docs index and brain updated. No
+      migration/new dependency/Sphinx extension/inline style/CSP change.
+      Implementation commit recorded after push with CI ×3 green; brain
+      closeout and ff-only `main` promotion in closeout. M5 remains paused
+      under 0042.
 - [x] Live code-block highlighting (0049, 2026-12-24; owner ruled
       2026-12-23): server-side Pygments + frontend ProseMirror decorations,
       superseding only 0046's no-live-editor-coloring clause; direct exact
@@ -165,8 +207,9 @@ Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
 - [ ] **M5 implementation — PAUSED** (not blocked by a question; owner
       paused to review the already-built editorial panel; feedback
       batches 1–3 (0043–0045), code-block selection (0046), security
-      update (0048), text alignment (0047), and live code-block
-      highlighting (0049) are complete; await explicit owner resume). Resume
+      update (0048), text alignment (0047), live code-block highlighting
+      (0049), and paragraph formatting (0050) are complete; await explicit
+      owner resume). Resume
       from `docs/roadmap/m5-packaging-plan.md` + decision 0042 after
       owner-side GitHub `release` Environment, signing subkey, public
       key/fingerprint, and `v*` tag protection are confirmed. Then:
@@ -205,9 +248,9 @@ Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
 
 ## Todo (next phases)
 - [ ] No further editorial feedback batch is currently approved (batches
-      0043–0047, security update 0048, and live code-block highlighting
-      0049 implemented); await owner direction. Keep M5 paused until the
-      owner explicitly resumes it.
+      0043–0047, security update 0048, live code-block highlighting 0049,
+      and paragraph formatting 0050 implemented); await owner direction.
+      Keep M5 paused until the owner explicitly resumes it.
 - [ ] M5 implementation (approved 0042; paused pending editorial-panel
       review): signed package pipeline + hardening + admin guide per
       `docs/roadmap/m5-packaging-plan.md`.

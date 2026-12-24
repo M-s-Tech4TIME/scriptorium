@@ -1,6 +1,6 @@
 # MODULE-NOTES — backend (planned, M1)
 
-Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
+Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
 - Purpose: FastAPI API + SQLA models + convert/sphinx adapters + Celery worker.
 - Key files: `backend/app/{routers,schemas,models,convert,sphinx,serving,worker,backup,tls}/`, `backend/alembic/`, `backend/app/config.py`, `backend/app/cli.py`, `backend/app/page_aliases.py`.
 - Interfaces: REST `/api/v1/*` (RBAC per request); browser `/a/{public_slug}/...` serving; `convert.export(tiptap,format)`; `sphinx.build(snapshot)`; backup export/restore routes; CLI `setup`/`migrate`/`user`/`backup export`/`restore`/`verify`/`tls`.
@@ -87,9 +87,27 @@ Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
   Published Sphinx build output is unchanged/static; `test_theme_build.py`
   asserts per-character class parity with `highlight_segments` after
   normalizing unspanned published newlines. No migration.
+- Paragraph formatting (0050): `app/conversion/tiptap.py` adds
+  `FORMAT_ATTRS` (`indentStart`, `indentEnd`, `textIndent`, `spaceBefore`,
+  `spaceAfter`, `lineHeight`), `canonical_format_attr` grid/range checks
+  (wrong node types invalid too), 155-entry `FORMAT_CLASS_TABLE`,
+  alignment/formatting class encoding/decoding, and recursive
+  `validate_paragraph_format_tree`; paragraph/heading only incl. nested
+  blocks. `import_doc.py` parses combined order-independent classes
+  (heading-container classes heading-only, line-block paragraph classes to
+  paragraph, fail-loud unknown/conflicting/malformed/off-grid).
+  `export_rst.py`/`export_myst.py` emit one deterministic combined
+  `rst-class` directive (alignment → indentStart → indentEnd → textIndent →
+  spaceBefore → spaceAfter → lineHeight). `scriptorium.css` publishes all
+  155 scoped rules with logical inline margins, `text-indent` incl.
+  line-block first line, unitless line-height, and additive explicit
+  spacing (zero base margin + block padding on explicit side; explicit 0
+  clears; unset keeps theme defaults). No migration/new dependency/
+  extension/CSP change.
 - Tests: `backend/tests/` (IDOR, round-trip incl. admonitions/security/
-  all 41 code languages/aliases/alignment edge cases and heading-level
-  fix, live-highlighting segments/API/parity, theme label/build/alignment
+  all 41 code languages/aliases/alignment/paragraph-formatting grids/
+  classes/line-block/section-scoping/heading-level fix, live-highlighting
+  segments/API/parity, theme label/build/alignment/155-formatting-rule/API
   assertions, build-jailed, serving aliases/tombstones, page-alias
   path/mutation/serving/backup/CLI, media upload/ownership, history
   restore, backup archive hardening, live-DB backup round-trips).

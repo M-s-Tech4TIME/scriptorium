@@ -1,6 +1,6 @@
 # Technology — TipTap 3.32.1 (+ Vite, ESLint, Vitest)
 
-Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
+Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
 
 - Versions (locked): `@tiptap/core` + `starter-kit` + `extension-image` +
   `extension-code-block` **3.32.1**; Vite
@@ -12,7 +12,9 @@ Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
   0048 updated only the dev/test lock (`parse5` 8.1.1 / `entities` 9.0.0);
   decision 0049 adds the local highlighting plugin using existing
   `@tiptap/pm` modules with no new frontend package (Pygments 2.21.0 is
-  promoted to a direct exact pin on the backend only).
+  promoted to a direct exact pin on the backend only); decision 0050 adds
+  the local paragraph-formatting extension, model, and dialog with no new
+  package.
 - Why: v3 stable headless editor; custom nodes map to Sphinx directives (M2);
   JSON canonical `tiptap@1` is Yjs-compatible for Phase B (decision 0010).
 - Used: `frontend/src/editor/`; extensions allowlisted per directive (Rule 4).
@@ -59,12 +61,28 @@ Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
   canonicalizer (omits `null`/`undefined`/`left`; preserves empty/unknown
   values so the server rejects them loudly). There is no new dependency;
   alignment never attaches to block containers or code blocks.
+- **Paragraph formatting (0050):** the local `ParagraphFormatExtension`
+  adds six global attributes on `paragraph`/`heading` only (`indentStart`,
+  `indentEnd`, `textIndent`, `spaceBefore`, `spaceAfter`, `lineHeight`),
+  parses/renders the bounded `.sd-*` classes, and provides set/reset/
+  adjust-indent commands across selected blocks. `paragraphFormat.ts`
+  owns the grids/ranges, 155-class table/encoding, recursive canonicalizer
+  (omits zero indentation/text-indent, retains explicit zero spacing and
+  `lineHeight: 1`, preserves invalid/off-grid/wrong-node values for
+  fail-loud server rejection), and quick-indent clamping. No new package.
 - **Toolbar/menu:** `EditorSurface.tsx` orders the icon-only `Heading
   level` H1–H6 dropdown, standalone `Paragraph` button, then icon-only
   `Admonition` dropdown, followed by a dedicated `role="group"`
   `aria-label="Text alignment"` of four icon-only buttons: `Left align`,
   `Center align`, `Right align`, `Justify` (Tabler icons, `aria-pressed`
-  active state, keyboard/focus restore; left clears the attribute). Inside
+  active state, keyboard/focus restore; left clears the attribute). A
+  dedicated `Paragraph formatting` group follows alignment with
+  `Decrease paragraph indent`/`Increase paragraph indent` icon-only
+  buttons (`indentStart` ±0.5 rem, clamped 0–6), a `Line and paragraph
+  spacing` dropdown (`Theme default`, presets 1/1.15/1.5/2/2.5/3,
+  `Add Space Before Paragraph` → `spaceBefore=1`, `Remove Space After
+  Paragraph` → `spaceAfter=0`, `Line Spacing Options…`), and a
+  `Paragraph formatting` dialog button. Inside
   a callout the menu reflects the active kind, converts in place preserving
   the body, and offers `Remove admonition` (unwrapping the body, including
   nested/sole callouts). The code-block language picker lives in each code
@@ -72,11 +90,13 @@ Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
 - **Theme parity:** `.tiptap` callout CSS mirrors the current published
   `scriptorium.css` for all 11 kinds and structure, code-block chrome CSS
   mirrors `.sd-cb`/head/language/icon/copy rules, all 56 published Pygments
-  token selectors mirror into `.tiptap .sd-cb` (0049), and
-  `.tiptap .sd-align-*` mirrors the published alignment declarations;
-  `typography.test.ts` parses both stylesheets and pins the palette, mask
-  icons, spacing, title, link, code-chrome, token-class/background, and
-  alignment rules (including heading-child-only section selectors).
+  token selectors mirror into `.tiptap .sd-cb` (0049),
+  `.tiptap .sd-align-*` mirrors the published alignment declarations, and
+  all 155 `.sd-indent-*`/`.sd-text-indent-*`/`.sd-space-*`/
+  `.sd-line-height-*` rules mirror the published scoped selectors and
+  declarations (0050); `typography.test.ts` parses both stylesheets and
+  pins parity including heading-child-only section selectors and
+  line-block first-line rules.
 - Verified: 2026-12-18 (npm/tiptap.dev; lock resolved 2026-12-18); 2026-12-20
   batch 3: ESLint, Prettier check, `tsc --noEmit`, Vitest **9 files / 69
   tests**, production build, and `npm audit --audit-level=high` pass;
@@ -88,4 +108,7 @@ Last updated: 2026-12-24 / Ref: live code-block highlighting (0049); M5 paused
   (local alignment extension, no new package); 2026-12-24 batch 0049:
   format:check, lint, typecheck, Vitest **12 files / 111 tests**, production
   build, and `npm audit --audit-level=high` pass (local highlighting plugin,
-  no new frontend package).
+  no new frontend package); 2026-12-24 batch 0050: format:check, lint,
+  typecheck, Vitest **13 files / 136 tests**, production build, and
+  `npm audit --audit-level=high` pass (local paragraph-formatting
+  extension/model/dialog, no new package).
