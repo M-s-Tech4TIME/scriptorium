@@ -45,7 +45,11 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paus
   targeted **350 passed, 6 skipped** with `-W error`; ruff/format/mypy
   clean; full local pytest shows only the two pre-existing local TLS
   redirect config failures; docs validator and staging browser
-  verification pass; commit/push/CI/closeout pending. No migration, new dependency, Sphinx extension,
+  verification pass; implementation `9e2afa9` on `dev`; all three
+  workflows green on `9e2afa9` (lint-type-test `51742524169`, security
+  `51742524173`, packaging `51742524199`); brain closeout committed and
+  `main` fast-forwarded (ff-only) to the final `dev` closeout commit.
+  No migration, new dependency, Sphinx extension,
   inline style, or CSP change. Still deferred/unapproved: same-style
   spacing checkbox, pagination controls, page layout/print/PDF, M5.
 
@@ -862,13 +866,15 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paus
   ratelimit tests (PG18 version test excluded locally); ruff/format/mypy/
   compileall clean. Headless Chrome followed an alias `308` to the
   canonical page and loaded its assets.
-- **Last pushed:** paragraph formatting (0050) implementation `25f86b5`
-  on `dev`; all three workflows green on `25f86b5` (lint-type-test
-  `51640730535`, security `51640730622`, packaging `51640730521`); brain
-  closeout committed and `main` fast-forwarded (ff-only) to the final
-  `dev` closeout commit. It sits on live code-block highlighting (0049)
-  implementation `4baa28f` + closeout `d69e32c`, text alignment (0047)
-  implementation commits `b47a107`, `39c866e`, `abf8ef5` + closeout
+- **Last pushed:** paragraph formatting refinements (0051) implementation
+  `9e2afa9` on `dev`; all three workflows green on `9e2afa9`
+  (lint-type-test `51742524169`, security `51742524173`, packaging
+  `51742524199`); brain closeout committed and `main` fast-forwarded
+  (ff-only) to the final `dev` closeout commit. It sits on paragraph
+  formatting (0050) implementation `25f86b5` + closeout `3f6da16`, live
+  code-block highlighting (0049) implementation `4baa28f` + closeout
+  `d69e32c`, text alignment (0047) implementation commits `b47a107`,
+  `39c866e`, `abf8ef5` + closeout
   `6406596`, the 0048 security dependency update (`ee29627` + closeout
   `b3073df`), the 0046 code-block language selection tranche (`192ae17` +
   closeout `d45c8d4`), vision docs (`5e01385` + closeout `0b63f47`), 0045

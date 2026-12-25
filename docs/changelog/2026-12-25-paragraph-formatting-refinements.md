@@ -159,7 +159,9 @@ remains paused under 0042.
     At least/Exactly selectors parsed with `max(2.25rem, 1.2em)` and
     `2.25rem` declarations, and computed as 36px inside `.sd-article`.
     Only pre-existing `/favicon.ico` 404 console noise was observed.
-- Implementation commit and CI/closeout record are appended during the
-  commit/push closeout (Rule 7). No migration, new dependency, Sphinx
-  extension, inline style, or CSP change; existing theme defaults are
-  preserved when new attrs are absent.
+- Implementation `9e2afa9` on `dev`; all three workflows green on
+  `9e2afa9` (lint-type-test `51742524169`, security `51742524173`,
+  packaging `51742524199`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. No
+  migration, new dependency, Sphinx extension, inline style, or CSP
+  change; existing theme defaults are preserved when new attrs are absent.

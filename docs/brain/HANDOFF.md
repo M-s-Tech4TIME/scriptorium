@@ -146,8 +146,11 @@ migration, new dependency, Sphinx extension, inline style, or CSP change.
   onboarding/codebase-map, structure/layout, security/threat-model,
   history, and brain updates.
 - **CI and closeout:** docs validator and staging browser verification
-  pass; commit/push, CI ×3 green, brain closeout, and ff-only `main`
-  pending. M5 remains paused under 0042.
+  pass; implementation `9e2afa9` on `dev`; all three workflows green on
+  `9e2afa9` (lint-type-test `51742524169`, security `51742524173`,
+  packaging `51742524199`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. M5 remains
+  paused under 0042.
 - **Next:** no further editorial batch is currently approved; M5
   implementation remains paused under 0042 pending explicit owner
   resumption.

@@ -93,7 +93,10 @@ M5 remains paused under 0042.
   change; existing theme defaults remain preserved when attrs are absent.
   M5 remains paused under 0042.
 
-## Next
+## Closeout
 
-- Commit/push on `dev`, verify all three CI workflows green, record
-  closeout/hashes/branch alignment, and fast-forward `main` (ff-only).
+- Implementation `9e2afa9` pushed to `dev`; all three workflows green on
+  `9e2afa9` (lint-type-test `51742524169`, security `51742524173`,
+  packaging `51742524199`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. M5 remains
+  paused under 0042.

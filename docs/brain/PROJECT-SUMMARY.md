@@ -278,7 +278,10 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paus
   alignment with uniform-only active state, and living owner-governed
   defaults preserving existing metrics. Backend targeted 350 passed/6
   skipped (`-W error`), frontend 13 files/150 tests; docs validator and
-  staging browser verification pass; commit/push/CI/closeout pending.
+  staging browser verification pass; implementation `9e2afa9`; all three
+  workflows green on `9e2afa9` (lint-type-test `51742524169`, security
+  `51742524173`, packaging `51742524199`); brain closeout committed and
+  `main` fast-forwarded (ff-only) to the final `dev` closeout commit.
   M5 paused under 0042.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;

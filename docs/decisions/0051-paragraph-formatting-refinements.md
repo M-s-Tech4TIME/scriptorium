@@ -245,8 +245,11 @@ docs, tests, and changelog.
 - No database migration, no new backend/frontend dependency, no Sphinx
   extension, no inline style, and no CSP change. Existing theme defaults
   and metrics are preserved when the new attributes are absent.
-- Implementation commit and CI/closeout record are appended during the
-  commit/push closeout (Rule 7).
+- Implementation `9e2afa9` on `dev`; all three workflows green on
+  `9e2afa9` (lint-type-test `51742524169`, security `51742524173`,
+  packaging `51742524199`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. M5 remains
+  paused under 0042.
 
 ## Disclosures and limits
 
