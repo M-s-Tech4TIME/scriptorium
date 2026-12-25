@@ -517,7 +517,7 @@ details[open] > summary > .sd-chevron { transform: rotate(90deg); }
 .sd-article :is(h1, h2, h3, h4, h5, h6).sd-align-justify,
 .sd-article section.sd-align-justify > :is(h1, h2, h3, h4, h5, h6) { text-align: justify; }
 
-/* 0050 paragraph formatting: bounded static sd-* utilities on
+/* 0050/0051 paragraph formatting: bounded static sd-* utilities on
    paragraphs/headings (and line-blocks for RST hard-break paragraphs).
    Indentation uses logical inline margins; text-indent targets the first
    line only (line-blocks get it on their first .line child, not each
@@ -1489,6 +1489,202 @@ details[open] > summary > .sd-chevron { transform: rotate(90deg); }
 .sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-3,
 .sd-article section.sd-line-height-3 > :is(h1, h2, h3, h4, h5, h6) {
   line-height: 3;
+}
+
+/* 0051 Word-style line-spacing modes: Exactly renders an exact rem
+   line-height; At least renders max(<value>rem, 1.2em) as the approved
+   CSS-native approximation (limitation documented in decision 0051). */
+.sd-article p.sd-line-height-at-least-0p25,
+.sd-article .line-block.sd-line-height-at-least-0p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-at-least-0p25,
+.sd-article section.sd-line-height-at-least-0p25 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: max(0.25rem, 1.2em);
+}
+.sd-article p.sd-line-height-at-least-0p5,
+.sd-article .line-block.sd-line-height-at-least-0p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-at-least-0p5,
+.sd-article section.sd-line-height-at-least-0p5 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: max(0.5rem, 1.2em);
+}
+.sd-article p.sd-line-height-at-least-0p75,
+.sd-article .line-block.sd-line-height-at-least-0p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-at-least-0p75,
+.sd-article section.sd-line-height-at-least-0p75 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: max(0.75rem, 1.2em);
+}
+.sd-article p.sd-line-height-at-least-1,
+.sd-article .line-block.sd-line-height-at-least-1,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-at-least-1,
+.sd-article section.sd-line-height-at-least-1 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: max(1rem, 1.2em);
+}
+.sd-article p.sd-line-height-at-least-1p25,
+.sd-article .line-block.sd-line-height-at-least-1p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-at-least-1p25,
+.sd-article section.sd-line-height-at-least-1p25 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: max(1.25rem, 1.2em);
+}
+.sd-article p.sd-line-height-at-least-1p5,
+.sd-article .line-block.sd-line-height-at-least-1p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-at-least-1p5,
+.sd-article section.sd-line-height-at-least-1p5 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: max(1.5rem, 1.2em);
+}
+.sd-article p.sd-line-height-at-least-1p75,
+.sd-article .line-block.sd-line-height-at-least-1p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-at-least-1p75,
+.sd-article section.sd-line-height-at-least-1p75 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: max(1.75rem, 1.2em);
+}
+.sd-article p.sd-line-height-at-least-2,
+.sd-article .line-block.sd-line-height-at-least-2,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-at-least-2,
+.sd-article section.sd-line-height-at-least-2 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: max(2rem, 1.2em);
+}
+.sd-article p.sd-line-height-at-least-2p25,
+.sd-article .line-block.sd-line-height-at-least-2p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-at-least-2p25,
+.sd-article section.sd-line-height-at-least-2p25 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: max(2.25rem, 1.2em);
+}
+.sd-article p.sd-line-height-at-least-2p5,
+.sd-article .line-block.sd-line-height-at-least-2p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-at-least-2p5,
+.sd-article section.sd-line-height-at-least-2p5 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: max(2.5rem, 1.2em);
+}
+.sd-article p.sd-line-height-at-least-2p75,
+.sd-article .line-block.sd-line-height-at-least-2p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-at-least-2p75,
+.sd-article section.sd-line-height-at-least-2p75 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: max(2.75rem, 1.2em);
+}
+.sd-article p.sd-line-height-at-least-3,
+.sd-article .line-block.sd-line-height-at-least-3,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-at-least-3,
+.sd-article section.sd-line-height-at-least-3 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: max(3rem, 1.2em);
+}
+.sd-article p.sd-line-height-at-least-3p25,
+.sd-article .line-block.sd-line-height-at-least-3p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-at-least-3p25,
+.sd-article section.sd-line-height-at-least-3p25 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: max(3.25rem, 1.2em);
+}
+.sd-article p.sd-line-height-at-least-3p5,
+.sd-article .line-block.sd-line-height-at-least-3p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-at-least-3p5,
+.sd-article section.sd-line-height-at-least-3p5 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: max(3.5rem, 1.2em);
+}
+.sd-article p.sd-line-height-at-least-3p75,
+.sd-article .line-block.sd-line-height-at-least-3p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-at-least-3p75,
+.sd-article section.sd-line-height-at-least-3p75 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: max(3.75rem, 1.2em);
+}
+.sd-article p.sd-line-height-at-least-4,
+.sd-article .line-block.sd-line-height-at-least-4,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-at-least-4,
+.sd-article section.sd-line-height-at-least-4 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: max(4rem, 1.2em);
+}
+.sd-article p.sd-line-height-exact-0p25,
+.sd-article .line-block.sd-line-height-exact-0p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-exact-0p25,
+.sd-article section.sd-line-height-exact-0p25 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 0.25rem;
+}
+.sd-article p.sd-line-height-exact-0p5,
+.sd-article .line-block.sd-line-height-exact-0p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-exact-0p5,
+.sd-article section.sd-line-height-exact-0p5 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 0.5rem;
+}
+.sd-article p.sd-line-height-exact-0p75,
+.sd-article .line-block.sd-line-height-exact-0p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-exact-0p75,
+.sd-article section.sd-line-height-exact-0p75 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 0.75rem;
+}
+.sd-article p.sd-line-height-exact-1,
+.sd-article .line-block.sd-line-height-exact-1,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-exact-1,
+.sd-article section.sd-line-height-exact-1 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1rem;
+}
+.sd-article p.sd-line-height-exact-1p25,
+.sd-article .line-block.sd-line-height-exact-1p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-exact-1p25,
+.sd-article section.sd-line-height-exact-1p25 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.25rem;
+}
+.sd-article p.sd-line-height-exact-1p5,
+.sd-article .line-block.sd-line-height-exact-1p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-exact-1p5,
+.sd-article section.sd-line-height-exact-1p5 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.5rem;
+}
+.sd-article p.sd-line-height-exact-1p75,
+.sd-article .line-block.sd-line-height-exact-1p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-exact-1p75,
+.sd-article section.sd-line-height-exact-1p75 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.75rem;
+}
+.sd-article p.sd-line-height-exact-2,
+.sd-article .line-block.sd-line-height-exact-2,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-exact-2,
+.sd-article section.sd-line-height-exact-2 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2rem;
+}
+.sd-article p.sd-line-height-exact-2p25,
+.sd-article .line-block.sd-line-height-exact-2p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-exact-2p25,
+.sd-article section.sd-line-height-exact-2p25 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2.25rem;
+}
+.sd-article p.sd-line-height-exact-2p5,
+.sd-article .line-block.sd-line-height-exact-2p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-exact-2p5,
+.sd-article section.sd-line-height-exact-2p5 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2.5rem;
+}
+.sd-article p.sd-line-height-exact-2p75,
+.sd-article .line-block.sd-line-height-exact-2p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-exact-2p75,
+.sd-article section.sd-line-height-exact-2p75 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 2.75rem;
+}
+.sd-article p.sd-line-height-exact-3,
+.sd-article .line-block.sd-line-height-exact-3,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-exact-3,
+.sd-article section.sd-line-height-exact-3 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 3rem;
+}
+.sd-article p.sd-line-height-exact-3p25,
+.sd-article .line-block.sd-line-height-exact-3p25,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-exact-3p25,
+.sd-article section.sd-line-height-exact-3p25 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 3.25rem;
+}
+.sd-article p.sd-line-height-exact-3p5,
+.sd-article .line-block.sd-line-height-exact-3p5,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-exact-3p5,
+.sd-article section.sd-line-height-exact-3p5 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 3.5rem;
+}
+.sd-article p.sd-line-height-exact-3p75,
+.sd-article .line-block.sd-line-height-exact-3p75,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-exact-3p75,
+.sd-article section.sd-line-height-exact-3p75 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 3.75rem;
+}
+.sd-article p.sd-line-height-exact-4,
+.sd-article .line-block.sd-line-height-exact-4,
+.sd-article :is(h1, h2, h3, h4, h5, h6).sd-line-height-exact-4,
+.sd-article section.sd-line-height-exact-4 > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 4rem;
 }
 
 .sd-article :is(ul, ol) { margin: 0 0 var(--sd-s4); padding-left: var(--sd-s6); }

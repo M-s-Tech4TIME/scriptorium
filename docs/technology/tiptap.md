@@ -1,6 +1,6 @@
 # Technology — TipTap 3.32.1 (+ Vite, ESLint, Vitest)
 
-Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
+Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paused
 
 - Versions (locked): `@tiptap/core` + `starter-kit` + `extension-image` +
   `extension-code-block` **3.32.1**; Vite
@@ -12,9 +12,9 @@ Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
   0048 updated only the dev/test lock (`parse5` 8.1.1 / `entities` 9.0.0);
   decision 0049 adds the local highlighting plugin using existing
   `@tiptap/pm` modules with no new frontend package (Pygments 2.21.0 is
-  promoted to a direct exact pin on the backend only); decision 0050 adds
-  the local paragraph-formatting extension, model, and dialog with no new
-  package.
+  promoted to a direct exact pin on the backend only); decisions 0050 and
+  0051 add the local paragraph-formatting extension, model, and dialog
+  with no new package.
 - Why: v3 stable headless editor; custom nodes map to Sphinx directives (M2);
   JSON canonical `tiptap@1` is Yjs-compatible for Phase B (decision 0010).
 - Used: `frontend/src/editor/`; extensions allowlisted per directive (Rule 4).
@@ -53,49 +53,60 @@ Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
   validation, no request for Code/empty/oversize, meta-only transactions
   preserving canonical plain-text JSON/selection/undo/dirty/save, cleanup
   on destroy). Published artifacts remain static with build-time Pygments.
-- **Text alignment (0047):** the local `TextAlignExtension` adds a
-  `textAlign` global attribute on `paragraph`/`heading` only, parsing
-  `.sd-align-*` classes and inline `style.textAlign`, rendering
-  `sd-align-*` classes, and providing set/unset commands. `textAlign.ts`
-  owns the canonical values/type guard/class helper and recursive
-  canonicalizer (omits `null`/`undefined`/`left`; preserves empty/unknown
-  values so the server rejects them loudly). There is no new dependency;
-  alignment never attaches to block containers or code blocks.
-- **Paragraph formatting (0050):** the local `ParagraphFormatExtension`
-  adds six global attributes on `paragraph`/`heading` only (`indentStart`,
-  `indentEnd`, `textIndent`, `spaceBefore`, `spaceAfter`, `lineHeight`),
-  parses/renders the bounded `.sd-*` classes, and provides set/reset/
-  adjust-indent commands across selected blocks. `paragraphFormat.ts`
-  owns the grids/ranges, 155-class table/encoding, recursive canonicalizer
-  (omits zero indentation/text-indent, retains explicit zero spacing and
-  `lineHeight: 1`, preserves invalid/off-grid/wrong-node values for
-  fail-loud server rejection), and quick-indent clamping. No new package.
+- **Text alignment (0047, refined by 0051):** the local
+  `TextAlignExtension` adds a `textAlign` global attribute on
+  `paragraph`/`heading` only, parsing `.sd-align-*` classes and inline
+  `style.textAlign`, rendering `sd-align-*` classes, and providing
+  set/unset commands across all selected nested paragraph/heading blocks
+  in one undoable transaction via the shared `selectedBlocks.ts`
+  collector. `textAlign.ts` owns the canonical values/type guard/class
+  helper and recursive canonicalizer (omits `null`/`undefined`/`left`;
+  preserves empty/unknown values so the server rejects them loudly).
+  Toolbar active state is uniform-only and none is active for mixed
+  selections. There is no new dependency; alignment never attaches to block
+  containers or code blocks.
+- **Paragraph formatting (0050, refined by 0051):** the local
+  `ParagraphFormatExtension` adds eight global attributes on
+  `paragraph`/`heading` only (`indentStart`, `indentEnd`, `textIndent`,
+  `spaceBefore`, `spaceAfter`, `lineHeight`, `lineHeightAtLeast`,
+  `lineHeightExact`), parses/renders the bounded `.sd-*` classes, and
+  provides set/reset/adjust-indent/set-special-indent commands across
+  selected blocks. `lineHeightAtLeast`/`lineHeightExact` are mutually
+  exclusive with `lineHeight`; applying one line mode clears the others.
+  `paragraphFormat.ts` owns the grids/ranges, 187-class table/encoding,
+  recursive canonicalizer (omits zero indentation/text-indent, retains
+  explicit zero spacing and `lineHeight: 1`, preserves
+  invalid/conflicting/off-grid/wrong-node values for fail-loud server
+  rejection), special-indent quick semantics, explicit-positive spacing
+  detection, and quick-indent clamping. No new package.
 - **Toolbar/menu:** `EditorSurface.tsx` orders the icon-only `Heading
   level` H1–H6 dropdown, standalone `Paragraph` button, then icon-only
   `Admonition` dropdown, followed by a dedicated `role="group"`
   `aria-label="Text alignment"` of four icon-only buttons: `Left align`,
   `Center align`, `Right align`, `Justify` (Tabler icons, `aria-pressed`
-  active state, keyboard/focus restore; left clears the attribute). A
-  dedicated `Paragraph formatting` group follows alignment with
-  `Decrease paragraph indent`/`Increase paragraph indent` icon-only
-  buttons (`indentStart` ±0.5 rem, clamped 0–6), a `Line and paragraph
-  spacing` dropdown (`Theme default`, presets 1/1.15/1.5/2/2.5/3,
-  `Add Space Before Paragraph` → `spaceBefore=1`, `Remove Space After
-  Paragraph` → `spaceAfter=0`, `Line Spacing Options…`), and a
-  `Paragraph formatting` dialog button. Inside
-  a callout the menu reflects the active kind, converts in place preserving
-  the body, and offers `Remove admonition` (unwrapping the body, including
-  nested/sole callouts). The code-block language picker lives in each code
-  block's header, not the main toolbar.
+  uniform-only active state, keyboard/focus restore; left clears the
+  attribute across all selected nested blocks). A dedicated `Paragraph
+  formatting` group follows alignment in order: `Decrease paragraph
+  indent`, a `Special indent` dropdown (`None`, `First Line`, `Hanging`),
+  `Increase paragraph indent`, and a `Line and paragraph spacing`
+  dropdown (`Theme default`, presets 1/1.15/1.5/2/2.5/3, dynamic
+  `Add`/`Remove Space Before Paragraph` and `Add`/`Remove Space After
+  Paragraph`, `Line Spacing Options…`). The standalone `Paragraph
+  formatting` dialog button is gone; `Line Spacing Options…` opens the
+  dialog. Inside a callout the menu reflects the active kind, converts in
+  place preserving the body, and offers `Remove admonition` (unwrapping
+  the body, including nested/sole callouts). The code-block language
+  picker lives in each code block's header, not the main toolbar.
 - **Theme parity:** `.tiptap` callout CSS mirrors the current published
   `scriptorium.css` for all 11 kinds and structure, code-block chrome CSS
   mirrors `.sd-cb`/head/language/icon/copy rules, all 56 published Pygments
   token selectors mirror into `.tiptap .sd-cb` (0049),
   `.tiptap .sd-align-*` mirrors the published alignment declarations, and
-  all 155 `.sd-indent-*`/`.sd-text-indent-*`/`.sd-space-*`/
+  all 187 `.sd-indent-*`/`.sd-text-indent-*`/`.sd-space-*`/
   `.sd-line-height-*` rules mirror the published scoped selectors and
-  declarations (0050); `typography.test.ts` parses both stylesheets and
-  pins parity including heading-child-only section selectors and
+  declarations (0050/0051, including `Exactly` rem values and `At least`
+  `max(<value>rem, 1.2em)`); `typography.test.ts` parses both stylesheets
+  and pins parity including heading-child-only section selectors and
   line-block first-line rules.
 - Verified: 2026-12-18 (npm/tiptap.dev; lock resolved 2026-12-18); 2026-12-20
   batch 3: ESLint, Prettier check, `tsc --noEmit`, Vitest **9 files / 69
@@ -111,4 +122,7 @@ Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
   no new frontend package); 2026-12-24 batch 0050: format:check, lint,
   typecheck, Vitest **13 files / 136 tests**, production build, and
   `npm audit --audit-level=high` pass (local paragraph-formatting
-  extension/model/dialog, no new package).
+  extension/model/dialog, no new package); 2026-12-25 batch 0051:
+  format:check, lint, typecheck, Vitest **13 files / 150 tests**,
+  production build, and `npm audit --audit-level=high` pass (local
+  paragraph-formatting refinements, no new package).

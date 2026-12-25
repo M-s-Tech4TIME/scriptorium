@@ -1,6 +1,6 @@
 # Frontend support matrix and dependency policy
 
-Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
+Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paused
 
 ## Runtime and toolchain
 
@@ -68,29 +68,39 @@ Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
   `Remove admonition` to unwrap the body. `Ctrl/Cmd+S` saves. A dedicated
   `Text alignment` group follows with four icon-only buttons (`Left
   align`, `Center align`, `Right align`, `Justify`) and `aria-pressed`
-  active state for paragraph/heading selections (0047). A dedicated
+  active state for paragraph/heading selections (0047), now applied across
+  all selected nested blocks in one undoable transaction with uniform-only
+  active state and none active for mixed selections (0051). A dedicated
   `Paragraph formatting` group follows with icon-only `Decrease paragraph
-  indent`/`Increase paragraph indent` buttons (`indentStart` ±0.5 rem,
-  clamped 0–6), a `Line and paragraph spacing` dropdown (`Theme default`,
-  presets 1/1.15/1.5/2/2.5/3, `Add Space Before Paragraph`,
-  `Remove Space After Paragraph`, `Line Spacing Options…`), and a
-  `Paragraph formatting` dialog button (0050); all formatting controls
-  are hidden read-only.
-- `src/editor/paragraphFormat.ts` + `paragraphFormatExtension.ts` —
-  six-attribute paragraph/heading formatting model (grids/ranges,
-  validation, 155-class table/encoding, recursive canonicalizer that
-  preserves invalid values for server rejection, quick-indent clamping)
-  and local TipTap extension parsing/rendering classes with set/reset/
-  adjust-indent commands on selected paragraph/heading blocks (0050).
+  indent` button, a `Special indent` dropdown (`None`, `First Line`,
+  `Hanging`), `Increase paragraph indent` button, and a `Line and
+  paragraph spacing` dropdown (`Theme default`, presets 1/1.15/1.5/2/2.5/3,
+  dynamic `Add`/`Remove Space Before Paragraph` and `Add`/`Remove Space
+  After Paragraph` toggles, `Line Spacing Options…`) (0050/0051); the
+  standalone Paragraph formatting dialog button was removed. All
+  formatting controls are hidden read-only.
+- `src/editor/paragraphFormat.ts` + `paragraphFormatExtension.ts` +
+  `selectedBlocks.ts` — eight-attribute paragraph/heading formatting
+  model (grids/ranges, validation, 187-class table/encoding, recursive
+  canonicalizer that preserves invalid/conflicting values for server
+  rejection, quick-indent clamping, line-spacing mutual exclusion) and
+  local TipTap extension parsing/rendering classes with set/reset/
+  adjust-indent/set-special-indent commands on selected paragraph/heading
+  blocks (0050/0051). `selectedBlocks.ts` is the shared recursive selected
+  block collector used by paragraph formatting and multi-block alignment.
 - `src/editor/paragraphFormatDialog.tsx` — Word-like Indentation
   (`Before text`, `After text`, `Special` None/First line/Hanging, `By`)
-  and Spacing (`Before`, `After`, line spacing preset/custom) dialog;
-  mixed selection display, edit-only application, blank spacing = theme
-  default while explicit `0` is retained, `Reset` clears formatting but not
-  alignment, atomic `OK`, `Cancel`/Escape discard, inline validation,
-  special-indent `By` defaults, and focus restoration; alignment is not
-  duplicated (0050). `src/components/ui.tsx` supplies ref-capable `Input`
-  and `Modal` focus callbacks for it.
+  and Spacing (`Before`, `After`, Word-style `Line spacing` modes
+  `Theme default`/`Single`/`1.5 lines`/`Double`/`At least`/`Exactly`/
+  `Multiple`, `At`) dialog; mixed selection display, edit-only
+  application, blank spacing = theme default while explicit `0` is
+  retained, `At` enabled for At least/Exactly/Multiple with defaults
+  1.5rem/1.5rem/1 and disabled/implied for fixed presets, conflict/clear
+  handling, `Reset` clears formatting but not alignment, atomic `OK`,
+  `Cancel`/Escape discard, inline validation, special-indent `By`
+  defaults, and focus restoration; alignment is not duplicated
+  (0050/0051). `src/components/ui.tsx` supplies ref-capable `Input` and
+  `Modal` focus callbacks for it.
 - `src/editor/admonitions.ts` — kind metadata/order, fixed Sphinx titles,
   generic default `Admonition`, canonical JSON serializer (typed titles
   stripped; generic blank titles defaulted).
@@ -130,9 +140,10 @@ Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
   published code-block chrome (`.sd-cb` header, language, icon, copy)
   plus picker popover styles, all 56 published Pygments token selectors
   mirrored under `.tiptap .sd-cb` (0049), and `.tiptap .sd-align-*`
-  alignment parity plus all 155 `.sd-indent-*`/`.sd-text-indent-*`/
+  alignment parity plus all 187 `.sd-indent-*`/`.sd-text-indent-*`/
   `.sd-space-*`/`.sd-line-height-*` rules mirroring the published theme
-  (0050); zero runtime network except the authenticated
+  (0050/0051; including `Exactly` rem line-height and `At least`
+  `max(<value>rem, 1.2em)` approximation); zero runtime network except the authenticated
   highlighting API used by the editor (published artifacts remain static
   and zero-network).
 - `src/editor/TreePanel.tsx` — tree CRUD plus dnd-kit pointer/touch drag
@@ -166,8 +177,10 @@ metadata/filtering/canonicalization, alignment helpers/toolbar/save
 canonicalization, paragraph formatting model/canonicalizer/extension/
 toolbar/menu/dialog/validation/focus/read-only behavior, published
 typography/callout/code-chrome/alignment/formatting/CSS parity including
-all 56 Pygments token classes and 155 formatting rules, and grimoire
-back/loading copy (13 files / 136 tests).
+all 56 Pygments token classes and 187 formatting rules, and grimoire
+back/loading copy, Special Indent quick menu and dynamic Add/Remove
+spacing toggles, Word-style line-spacing dialog modes, and multi-block
+nested alignment (13 files / 150 tests).
 
 ## Browser support
 
@@ -193,7 +206,9 @@ back/loading copy (13 files / 136 tests).
   package (`@tiptap/pm` modules come from existing TipTap deps); only the
   backend promotes already-installed Pygments 2.21.0 to a direct exact pin.
   Decision 0050 adds no dependency or package change (local editor model/
-  extension/dialog and CSS only).
+  extension/dialog and CSS only). Decision 0051 also adds no dependency or
+  package change (local model/extension/dialog/toolbar/CSS refinements
+  only).
 - `npm audit --audit-level=high` is blocking in CI and the security workflow.
   A dev-only moderate `minimatch` advisory remains through ESLint 10.13.0;
   its fix requires ESLint 10.17.0, which is outside the approved pins.

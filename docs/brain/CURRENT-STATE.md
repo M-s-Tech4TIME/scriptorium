@@ -1,6 +1,53 @@
 # CURRENT-STATE
 
-Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused for editorial-panel review
+Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paused for editorial-panel review
+
+- **Paragraph formatting refinements (0051, 2026-12-25):** owner-approved
+  refinements from editorial feedback 1–5 implemented while M5 remains
+  paused under 0042. Supersedes only 0050's deferred Exactly/At least
+  clauses and its toolbar/menu/dialog clauses; all other 0047/0050
+  contracts (six base attrs, grids, omission/retention, class encoding,
+  deterministic combined export order, section heading-child scoping,
+  line-block first-line indent, additive spacing workaround,
+  mixed/edit-only/Reset/OK/Cancel/Escape/validation/focus/read-only
+  behavior, preserved default metrics) remain in force. Changes:
+  dynamic `Add`/`Remove Space Before/After Paragraph` toggles (Remove only
+  when every selected block has explicit positive spacing on that side;
+  Add sets `1rem`, Remove sets explicit `0`; unset defaults are not
+  positive; mixed/partial selections normalize to Add then Remove);
+  toolbar order `Decrease paragraph indent` → `Special indent` dropdown
+  (`None`/`First Line`/`Hanging`; None clears `textIndent`, First↔Hanging
+  flips sign preserving valid per-block magnitude, absent/invalid defaults
+  to `0.5rem`, mixed inactive) → `Increase paragraph indent` → `Line and
+  paragraph spacing` dropdown; standalone Paragraph formatting dialog
+  button removed (dialog remains via `Line Spacing Options…`); ribbon line
+  menu keeps Theme default + presets 1/1.15/1.5/2/2.5/3 and clears all
+  three line attrs; Word-style dialog modes Theme default/Single/1.5
+  lines/Double/At least/Exactly/Multiple with `At` enabled for At least/
+  Exactly/Multiple (defaults 1.5rem/1.5rem/1) and disabled/implied for
+  fixed presets; canonical `lineHeight` 1–3 (0.05) kept plus mutually
+  exclusive `lineHeightAtLeast`/`lineHeightExact` 0.25–4 rem (0.25 steps;
+  16 classes each) with fail-loud conflicts/off-grid/wrong-node
+  `ConversionError`/422 across canonicalize/import/export/tree
+  validation; 155 → 187 static classes; CSS `Exactly` rem line-height and
+  documented `At least` `max(<value>rem, 1.2em)` approximation; alignment
+  actions apply to all selected nested paragraph/heading blocks in one
+  undoable transaction with uniform-only active state and none for mixed
+  selections; shared `selectedBlocks.ts` collector. Living
+  owner-governed defaults principle recorded in 0051 and `docs/vision.md`:
+  absent attrs follow current Scriptorium defaults, explicit attrs remain
+  overrides, new controls are opt-in, and changing defaults requires
+  owner-approved decision/docs/tests/changelog; body 17px/1.65, headings
+  1.25/existing margins, existing paragraph/list/quote margins, zero
+  default indent/text-indent, left alignment, Special Indent None, and
+  theme-default line spacing preserved. Tests: frontend **13 files / 150
+  tests** plus format/lint/typecheck/build/high audit pass; backend
+  targeted **350 passed, 6 skipped** with `-W error`; ruff/format/mypy
+  clean; full local pytest shows only the two pre-existing local TLS
+  redirect config failures; docs validator and staging browser
+  verification pass; commit/push/CI/closeout pending. No migration, new dependency, Sphinx extension,
+  inline style, or CSP change. Still deferred/unapproved: same-style
+  spacing checkbox, pagination controls, page layout/print/PDF, M5.
 
 - **Paragraph formatting (0050, 2026-12-24):** owner-approved editorial
   batch implemented while M5 remains paused under 0042. Adds CSS-native
@@ -67,8 +114,9 @@ Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused f
   packaging `51640730521`); brain closeout committed and `main`
   fast-forwarded (ff-only) to the final `dev` closeout commit. No
   migration, new dependency, Sphinx extension, inline style, or CSP
-  change. Deferred (not approved): same-style spacing checkbox,
-  Exactly/At least line modes, pagination controls, and all
+  change. Deferred at 0050 (Exactly/At least line modes and
+  toolbar/menu/dialog refinements later approved by 0051): same-style
+  spacing checkbox, pagination controls, and all
   page-layout/print/PDF behavior. M5 remains paused under 0042.
 - **Live code-block highlighting (0049, 2026-12-24):** owner-approved
   editorial follow-up implemented while M5 remains paused under 0042. The
@@ -848,8 +896,9 @@ Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused f
   `dev` carries M3 + M4 implementation + serving + URL durability +
   backup/restore + server move/TLS + page-level path aliases + editorial
   batches 0043–0047 + live code-block highlighting 0049 + paragraph
-  formatting 0050 + security update 0048; `main` is fast-forwarded to the
-  same commit at each closeout (0013).
+  formatting 0050 + security update 0048 + paragraph formatting
+  refinements 0051; `main` is fast-forwarded to the same commit at each
+  closeout (0013).
 - **Known/limitations (documented, not bugs):** docutils 0.23.2 inline
   markup does not nest — 0017 fail-loud matrix in
   `docs/technology/conversion.md`; RST writer rejects mark-run edge spaces,
@@ -871,14 +920,19 @@ Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused f
   headings, not lists/tables/images/arbitrary nodes; section-level source
   alignment classes attach to the heading child only, and unknown/
   conflicting paragraph/heading classes fail loudly while other node
-  types keep prior behavior. Paragraph formatting (0050) applies only to
-  paragraphs and headings, not lists/tables/code blocks/arbitrary nodes;
-  its additive explicit spacing uses zeroed base margins plus bounded
-  block padding instead of native margin collapsing, explicit zero spacing
-  clears the side while unset sides keep 0034/theme defaults, line height
-  is a unitless multiplier (no Word Exactly/At least or same-style
-  checkbox), and pagination/page-layout/print/PDF remain aspirational
-  vision only in `docs/vision.md`. Live code-block highlighting (0049)
+  types keep prior behavior. Paragraph formatting (0050, refined by 0051)
+  applies only to paragraphs and headings, not lists/tables/code blocks/
+  arbitrary nodes; its additive explicit spacing uses zeroed base margins
+  plus bounded block padding instead of native margin collapsing, explicit
+  zero spacing clears the side while unset sides keep 0034/theme defaults,
+  `lineHeight` remains a unitless multiplier alongside mutually exclusive
+  `lineHeightAtLeast`/`lineHeightExact` rem modes (`Exactly` renders the
+  rem value; `At least` is the documented `max(<value>rem, 1.2em)`
+  approximation rather than a true font-metric minimum), same-style
+  checkbox is not implemented, defaults are living owner-governed values
+  preserving existing metrics when attrs are absent, and
+  pagination/page-layout/print/PDF remain aspirational vision only in
+  `docs/vision.md`. Live code-block highlighting (0049)
   applies only to code blocks with a canonical language and ≤100,000
   characters while the editor API is reachable; Code/no-language, empty,
   oversize, failed/mismatched responses remain plain text, and published

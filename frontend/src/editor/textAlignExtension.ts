@@ -1,5 +1,6 @@
 import { Extension } from "@tiptap/core";
 
+import { collectSelectedBlocks } from "./selectedBlocks";
 import { isTextAlign, textAlignClass, type TextAlign } from "./textAlign";
 
 declare module "@tiptap/core" {
@@ -49,18 +50,35 @@ export const TextAlignExtension = Extension.create({
     return {
       setTextAlign:
         (alignment) =>
-        ({ commands }) => {
+        ({ tr, state }) => {
           const value = alignment === "left" ? null : alignment;
-          return TEXT_ALIGN_TYPES.map((type) =>
-            commands.updateAttributes(type, { textAlign: value }),
-          ).some(Boolean);
+          let changed = false;
+          for (const entry of collectSelectedBlocks(state)) {
+            const current = entry.node.attrs.textAlign ?? null;
+            if (current === value) continue;
+            tr.setNodeMarkup(entry.pos, undefined, {
+              ...entry.node.attrs,
+              textAlign: value,
+            });
+            changed = true;
+          }
+          return changed;
         },
       unsetTextAlign:
         () =>
-        ({ commands }) =>
-          TEXT_ALIGN_TYPES.map((type) =>
-            commands.updateAttributes(type, { textAlign: null }),
-          ).some(Boolean),
+        ({ tr, state }) => {
+          let changed = false;
+          for (const entry of collectSelectedBlocks(state)) {
+            const current = entry.node.attrs.textAlign ?? null;
+            if (current === null) continue;
+            tr.setNodeMarkup(entry.pos, undefined, {
+              ...entry.node.attrs,
+              textAlign: null,
+            });
+            changed = true;
+          }
+          return changed;
+        },
     };
   },
 });

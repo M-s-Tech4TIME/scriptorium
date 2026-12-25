@@ -1,6 +1,6 @@
 # OPEN-QUESTIONS
 
-Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
+Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paused
 
 | ID | Question | Blocks | Asked |
 |---|---|---|---|
@@ -161,10 +161,30 @@ RST/MyST export/import with fail-loud validation, published/editor CSS
 parity (including additive explicit-spacing padding workaround), and
 Word-like toolbar/menu/dialog controls. Aspirational continuous vs
 paginated/page-layout/A4/margins/headers-footers/page-breaks/print/PDF
-direction is recorded in `docs/vision.md` only. Deferred and not approved:
+direction is recorded in `docs/vision.md` only. Deferred at 0050:
 same-style spacing checkbox, Exactly/At least line-spacing modes,
-pagination controls, and all page-layout/print/PDF implementation. No open
+pagination controls, and all page-layout/print/PDF implementation.
+Paragraph formatting refinements (0051, below) later approved and
+implemented Exactly/At least plus the toolbar/menu/dialog changes; the
+same-style checkbox and page-layout/print/PDF remain unapproved. No open
 question; M5 remains paused under 0042.
+
+**Paragraph formatting refinements (2026-12-25): RESOLVED and implemented
+as decision 0051 (editorial feedback 1–5).** Approves dynamic Add/Remove
+spacing toggles, toolbar order Decrease → Special indent quick menu →
+Increase → Line and paragraph spacing menu with standalone dialog button
+removed (dialog via `Line Spacing Options…`), Word-style line-spacing
+modes with `At`, mutually exclusive `lineHeightAtLeast`/`lineHeightExact`
+(0.25–4 rem, 0.25 steps; 155 → 187 static classes), `Exactly` rem CSS and
+`At least` `max(<value>rem, 1.2em)` approximation, multi-block nested
+alignment in one undoable transaction with uniform-only active state, and
+the living owner-governed defaults principle (preserving existing
+default metrics; new controls opt-in; default changes require
+owner-approved decision/docs/tests/changelog). Supersedes only 0050's
+deferred Exactly/At least and toolbar/menu/dialog clauses while preserving
+all other 0047/0050 contracts. No open question; no migration/new
+dependency/Sphinx extension/inline style/CSP change; M5 remains paused
+under 0042.
 
 **Live code-block highlighting (2026-12-23/24): RESOLVED and implemented
 as decision 0049.** The owner approved server-side pinned Pygments 2.21.0 +

@@ -1343,11 +1343,13 @@ FORMAT_ATTR_COUNTS = {
     "spaceBefore": 17,
     "spaceAfter": 17,
     "lineHeight": 41,
+    "lineHeightAtLeast": 16,
+    "lineHeightExact": 16,
 }
 
 
 def test_format_class_table_is_complete_and_bijective() -> None:
-    assert len(FORMAT_CLASS_TABLE) == 155
+    assert len(FORMAT_CLASS_TABLE) == 187
     counts = {attr: 0 for attr in FORMAT_ATTRS}
     for cls, (attr, value) in FORMAT_CLASS_TABLE.items():
         counts[attr] += 1
@@ -1378,6 +1380,14 @@ def test_canonical_format_attr_grids_zero_rules_and_bounds() -> None:
     assert canonical_format_attr("lineHeight", 1) == 1
     assert canonical_format_attr("lineHeight", 1.05) == 1.05
     assert canonical_format_attr("lineHeight", 3) == 3
+    assert canonical_format_attr("lineHeightAtLeast", None) is None
+    assert canonical_format_attr("lineHeightAtLeast", 0.25) == 0.25
+    assert canonical_format_attr("lineHeightAtLeast", 1.5) == 1.5
+    assert canonical_format_attr("lineHeightAtLeast", 4) == 4
+    assert canonical_format_attr("lineHeightExact", None) is None
+    assert canonical_format_attr("lineHeightExact", 0.25) == 0.25
+    assert canonical_format_attr("lineHeightExact", 2.25) == 2.25
+    assert canonical_format_attr("lineHeightExact", 4) == 4
 
 
 @pytest.mark.parametrize(
@@ -1389,6 +1399,8 @@ def test_canonical_format_attr_grids_zero_rules_and_bounds() -> None:
         ("spaceBefore", [-0.25, 0.3, 4.25, True, "1", None]),
         ("spaceAfter", [-0.25, 0.3, 4.25, False, "1", None]),
         ("lineHeight", [0.95, 1.13, 3.05, True, "1", None]),
+        ("lineHeightAtLeast", [0, 0.2, 0.3, 1.13, 4.25, True, "1.5", None]),
+        ("lineHeightExact", [0, 0.2, 0.3, 1.13, 4.25, False, "1.5", None]),
     ],
 )
 def test_canonical_format_attr_rejects_invalid_inputs(
@@ -1414,6 +1426,8 @@ def test_canon_doc_omits_default_indentation_and_keeps_explicit_spacing() -> Non
             spaceBefore=0,
             spaceAfter=0,
             lineHeight=1,
+            lineHeightAtLeast=None,
+            lineHeightExact=None,
         ),
         formatted(
             p(t("nulls")),
@@ -1423,6 +1437,8 @@ def test_canon_doc_omits_default_indentation_and_keeps_explicit_spacing() -> Non
             spaceBefore=None,
             spaceAfter=None,
             lineHeight=None,
+            lineHeightAtLeast=None,
+            lineHeightExact=None,
         ),
         formatted(
             {"type": "heading", "attrs": {"level": 2}, "content": [t("Title")]},
@@ -1486,6 +1502,12 @@ def test_canon_doc_rejects_paragraph_format_on_wrong_node_types(attr: str) -> No
         ("spaceBefore", -0.25),
         ("spaceAfter", 4.25),
         ("lineHeight", 1.13),
+        ("lineHeightAtLeast", 0),
+        ("lineHeightAtLeast", 1.13),
+        ("lineHeightAtLeast", 4.25),
+        ("lineHeightExact", 0),
+        ("lineHeightExact", 1.13),
+        ("lineHeightExact", 4.25),
     ],
 )
 def test_canon_doc_rejects_invalid_paragraph_format(attr: str, value: object) -> None:
@@ -1505,8 +1527,16 @@ def test_canon_doc_rejects_invalid_paragraph_format(attr: str, value: object) ->
         {"spaceBefore": -0.25},
         {"spaceAfter": 4.25},
         {"lineHeight": 1.13},
+        {"lineHeightAtLeast": 0},
+        {"lineHeightAtLeast": 1.13},
+        {"lineHeightAtLeast": 4.25},
+        {"lineHeightExact": 0},
+        {"lineHeightExact": 1.13},
+        {"lineHeightExact": 4.25},
         {"indentStart": True},
         {"lineHeight": "1.5"},
+        {"lineHeightAtLeast": "1.5"},
+        {"lineHeightExact": True},
     ],
 )
 def test_export_rejects_invalid_paragraph_format(
@@ -1604,6 +1634,107 @@ def test_paragraph_format_combined_directives_are_deterministic() -> None:
     assert myst.count("{rst-class}") == 2
 
 
+@pytest.mark.parametrize(
+    "attrs",
+    [
+        {"lineHeight": 1.5, "lineHeightAtLeast": 1.5},
+        {"lineHeight": 1.15, "lineHeightExact": 2},
+        {"lineHeightAtLeast": 1.5, "lineHeightExact": 2},
+        {"lineHeight": 2, "lineHeightAtLeast": 1.5, "lineHeightExact": 2.25},
+    ],
+)
+@pytest.mark.parametrize("fmt", BOTH)
+def test_line_spacing_modes_are_mutually_exclusive_in_canon_and_export(
+    fmt: str, attrs: dict[str, object]
+) -> None:
+    writer = export_rst if fmt == "rst" else export_myst
+    with pytest.raises(ConversionError, match="Conflicting line-spacing attrs"):
+        canon_doc(doc(formatted(p(t("x")), **attrs)))
+    with pytest.raises(ConversionError, match="Conflicting line-spacing attrs"):
+        canon_doc(
+            doc(
+                {
+                    "type": "blockquote",
+                    "content": [formatted(p(t("nested")), **attrs)],
+                }
+            )
+        )
+    with pytest.raises(ConversionError, match="Conflicting line-spacing attrs"):
+        writer(doc(formatted(p(t("x")), **attrs)))
+    with pytest.raises(ConversionError, match="Conflicting line-spacing attrs"):
+        writer(
+            doc(
+                {
+                    "type": "blockquote",
+                    "content": [formatted(p(t("nested")), **attrs)],
+                }
+            )
+        )
+
+
+def test_line_spacing_modes_ignore_null_conflicts_and_retain_modes() -> None:
+    raw = doc(
+        formatted(
+            p(t("at least")),
+            lineHeight=None,
+            lineHeightAtLeast=1.5,
+            lineHeightExact=None,
+        ),
+        formatted(
+            p(t("exactly")),
+            lineHeight=None,
+            lineHeightAtLeast=None,
+            lineHeightExact=2.25,
+        ),
+    )
+    assert canon_doc(raw)["content"] == [
+        formatted(p(t("at least")), lineHeightAtLeast=1.5),
+        formatted(p(t("exactly")), lineHeightExact=2.25),
+    ]
+
+
+@pytest.mark.parametrize("fmt", BOTH)
+@pytest.mark.parametrize(
+    "attr,value,classes",
+    [
+        ("lineHeightAtLeast", 0.25, ["sd-line-height-at-least-0p25"]),
+        ("lineHeightAtLeast", 1.5, ["sd-line-height-at-least-1p5"]),
+        ("lineHeightAtLeast", 4, ["sd-line-height-at-least-4"]),
+        ("lineHeightExact", 0.25, ["sd-line-height-exact-0p25"]),
+        ("lineHeightExact", 2.25, ["sd-line-height-exact-2p25"]),
+        ("lineHeightExact", 4, ["sd-line-height-exact-4"]),
+        (
+            "lineHeightExact",
+            1.75,
+            [
+                "sd-align-center",
+                "sd-indent-start-0p75",
+                "sd-space-after-0",
+                "sd-line-height-exact-1p75",
+            ],
+        ),
+    ],
+)
+def test_line_spacing_at_least_and_exactly_roundtrip(
+    fmt: str, attr: str, value: float, classes: list[str]
+) -> None:
+    aligned_para = (
+        aligned(p(t("lines")), "center")
+        if "sd-align-center" in classes
+        else p(t("lines"))
+    )
+    extra: dict[str, object] = {}
+    if "sd-indent-start-0p75" in classes:
+        extra["indentStart"] = 0.75
+    if "sd-space-after-0" in classes:
+        extra["spaceAfter"] = 0
+    raw = canon_doc(doc(formatted(aligned_para, **extra, **{attr: value})))
+    source = export_rst(raw) if fmt == "rst" else export_myst(raw)
+    joined = " ".join(classes)
+    assert joined in source
+    assert import_document(source, fmt) == raw
+
+
 @pytest.mark.parametrize("fmt", BOTH)
 def test_paragraph_format_import_combined_order_independent_and_duplicates(
     fmt: str,
@@ -1647,6 +1778,15 @@ def test_paragraph_format_import_combined_order_independent_and_duplicates(
         "sd-space-before-0 sd-space-before-0p5",
         "sd-space-after-0 sd-space-after-1",
         "sd-line-height-1 sd-line-height-1p1",
+        "sd-line-height-1 sd-line-height-at-least-1p5",
+        "sd-line-height-1p15 sd-line-height-exact-2",
+        "sd-line-height-at-least-1 sd-line-height-exact-1",
+        "sd-line-height-at-least-0",
+        "sd-line-height-at-least-4p25",
+        "sd-line-height-at-least-1p13",
+        "sd-line-height-exact-0",
+        "sd-line-height-exact-4p25",
+        "sd-line-height-exact-1p13",
         "sd-align-center sd-align-right",
         "sd-indent-start-0p3",
         "sd-line-height-1p15p5",

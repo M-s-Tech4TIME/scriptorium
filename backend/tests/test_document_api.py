@@ -925,6 +925,8 @@ def test_document_paragraph_format_validation() -> None:
                     "spaceBefore": 0,
                     "spaceAfter": 0,
                     "lineHeight": 1,
+                    "lineHeightAtLeast": None,
+                    "lineHeightExact": None,
                 },
                 "content": [{"type": "text", "text": "Zeroed body"}],
             }
@@ -937,6 +939,8 @@ def test_document_paragraph_format_validation() -> None:
                     "spaceBefore": None,
                     "spaceAfter": None,
                     "lineHeight": None,
+                    "lineHeightAtLeast": None,
+                    "lineHeightExact": None,
                 },
                 "content": [{"type": "text", "text": "Plain body"}],
             }
@@ -967,9 +971,34 @@ def test_document_paragraph_format_validation() -> None:
                     }
                 ],
             }
+            at_least = {
+                "type": "paragraph",
+                "attrs": {
+                    "indentStart": 0.75,
+                    "spaceAfter": 0,
+                    "lineHeightAtLeast": 1.5,
+                },
+                "content": [{"type": "text", "text": "At least body"}],
+            }
+            exact = {
+                "type": "paragraph",
+                "attrs": {
+                    "textIndent": -0.5,
+                    "lineHeightExact": 2.25,
+                },
+                "content": [{"type": "text", "text": "Exactly body"}],
+            }
             valid_doc = {
                 "type": "doc",
-                "content": [formatted, zeroed, nulled, heading, nested],
+                "content": [
+                    formatted,
+                    zeroed,
+                    nulled,
+                    heading,
+                    nested,
+                    at_least,
+                    exact,
+                ],
             }
             saved = await client.put(
                 base,
@@ -997,6 +1026,8 @@ def test_document_paragraph_format_validation() -> None:
                     },
                     heading,
                     nested,
+                    at_least,
+                    exact,
                 ],
             }
             source = body["source_text"]
@@ -1016,6 +1047,13 @@ def test_document_paragraph_format_validation() -> None:
                 "   .. rst-class:: sd-indent-start-2 sd-text-indent-0p5 "
                 "sd-space-after-0 sd-line-height-1p5"
             ) in source
+            assert (
+                ".. rst-class:: sd-indent-start-0p75 sd-space-after-0 "
+                "sd-line-height-at-least-1p5"
+            ) in source
+            assert (
+                ".. rst-class:: sd-text-indent-h0p5 sd-line-height-exact-2p25"
+            ) in source
 
             invalid_docs: list[dict[str, object]] = []
             for attrs in (
@@ -1027,9 +1065,26 @@ def test_document_paragraph_format_validation() -> None:
                 {"spaceAfter": 4.25},
                 {"lineHeight": 0.95},
                 {"lineHeight": 1.13},
+                {"lineHeightAtLeast": 0},
+                {"lineHeightAtLeast": 0.2},
+                {"lineHeightAtLeast": 1.13},
+                {"lineHeightAtLeast": 4.25},
+                {"lineHeightAtLeast": "1.5"},
+                {"lineHeightExact": 0},
+                {"lineHeightExact": 1.13},
+                {"lineHeightExact": 4.25},
+                {"lineHeightExact": True},
                 {"indentStart": "1"},
                 {"spaceBefore": True},
                 {"lineHeight": None, "indentEnd": 7},
+                {"lineHeight": 1.5, "lineHeightAtLeast": 1.5},
+                {"lineHeight": 1.15, "lineHeightExact": 2},
+                {"lineHeightAtLeast": 1.5, "lineHeightExact": 2},
+                {
+                    "lineHeight": 2,
+                    "lineHeightAtLeast": 1.5,
+                    "lineHeightExact": 2.25,
+                },
             ):
                 invalid_docs.append(
                     {
@@ -1073,10 +1128,38 @@ def test_document_paragraph_format_validation() -> None:
                     "type": "doc",
                     "content": [
                         {
+                            "type": "blockquote",
+                            "attrs": {"lineHeightAtLeast": 1.5},
+                            "content": [
+                                {
+                                    "type": "paragraph",
+                                    "content": [{"type": "text", "text": "x"}],
+                                }
+                            ],
+                        }
+                    ],
+                },
+                {
+                    "type": "doc",
+                    "content": [
+                        {
                             "type": "codeBlock",
                             "attrs": {
                                 "language": "python",
                                 "lineHeight": 1.5,
+                            },
+                            "content": [{"type": "text", "text": "x"}],
+                        }
+                    ],
+                },
+                {
+                    "type": "doc",
+                    "content": [
+                        {
+                            "type": "codeBlock",
+                            "attrs": {
+                                "language": "python",
+                                "lineHeightExact": 2,
                             },
                             "content": [{"type": "text", "text": "x"}],
                         }
@@ -1119,6 +1202,13 @@ def test_document_paragraph_format_validation() -> None:
                 ".. rst-class:: sd-space-before-0 sd-space-before-0p5\n\npara\n",
                 ".. rst-class:: sd-space-after-0 sd-space-after-1\n\npara\n",
                 ".. rst-class:: sd-line-height-1 sd-line-height-1p1\n\npara\n",
+                ".. rst-class:: sd-line-height-1 sd-line-height-at-least-1p5\n\npara\n",
+                ".. rst-class:: sd-line-height-1p15 sd-line-height-exact-2\n\npara\n",
+                ".. rst-class:: sd-line-height-at-least-1 sd-line-height-exact-1\n\npara\n",
+                ".. rst-class:: sd-line-height-at-least-1p13\n\npara\n",
+                ".. rst-class:: sd-line-height-at-least-4p25\n\npara\n",
+                ".. rst-class:: sd-line-height-exact-0\n\npara\n",
+                ".. rst-class:: sd-line-height-exact-1p13\n\npara\n",
                 ".. rst-class:: sd-indent-start-0p3\n\npara\n",
                 ".. rst-class:: sd-line-height-1p15p5\n\npara\n",
                 ".. rst-class:: unknown-format-class\n\npara\n",
@@ -1141,7 +1231,14 @@ def test_document_paragraph_format_validation() -> None:
                         ".. rst-class:: sd-space-before-0 sd-space-after-0 "
                         "sd-line-height-1\n\n"
                         "Zeroed body\n\n"
-                        ".. rst-class:: sd-indent-start-2 sd-space-before-1\n\n"
+                        ".. rst-class:: sd-indent-start-0p75 sd-space-after-0 "
+                        "sd-line-height-at-least-1p5\n\n"
+                        "At least body\n\n"
+                        ".. rst-class:: sd-text-indent-h0p5 "
+                        "sd-line-height-exact-2p25\n\n"
+                        "Exactly body\n\n"
+                        ".. rst-class:: sd-indent-start-2 sd-space-before-1 "
+                        "sd-line-height-at-least-1p5\n\n"
                         "Sec\n---\n\n"
                         "Sub body.\n"
                     ),
@@ -1177,11 +1274,29 @@ def test_document_paragraph_format_validation() -> None:
                     "content": [{"type": "text", "text": "Zeroed body"}],
                 },
                 {
+                    "type": "paragraph",
+                    "attrs": {
+                        "indentStart": 0.75,
+                        "spaceAfter": 0,
+                        "lineHeightAtLeast": 1.5,
+                    },
+                    "content": [{"type": "text", "text": "At least body"}],
+                },
+                {
+                    "type": "paragraph",
+                    "attrs": {
+                        "textIndent": -0.5,
+                        "lineHeightExact": 2.25,
+                    },
+                    "content": [{"type": "text", "text": "Exactly body"}],
+                },
+                {
                     "type": "heading",
                     "attrs": {
                         "level": 2,
                         "indentStart": 2,
                         "spaceBefore": 1,
+                        "lineHeightAtLeast": 1.5,
                     },
                     "content": [{"type": "text", "text": "Sec"}],
                 },
@@ -1214,27 +1329,50 @@ def test_document_paragraph_format_validation() -> None:
                 headers=_headers(me),
             )
             assert myst_bad.status_code == 422
+            myst_conflict = await client.put(
+                myst_base,
+                json={
+                    "source_text": (
+                        "```{rst-class} sd-line-height-1 "
+                        "sd-line-height-at-least-1p5\n```\n\npara\n"
+                    ),
+                    "expected_version": 0,
+                },
+                headers=_headers(me),
+            )
+            assert myst_conflict.status_code == 422
             myst_ok = await client.put(
                 myst_base,
                 json={
                     "source_text": (
                         "```{rst-class} sd-space-after-0 sd-indent-start-1p25 "
-                        "sd-text-indent-1\n```\n\nformatted\n"
+                        "sd-text-indent-1 sd-line-height-at-least-1p75\n```\n\n"
+                        "formatted\n\n"
+                        "```{rst-class} sd-line-height-exact-2p25\n```\n\n"
+                        "exact\n"
                     ),
                     "expected_version": 0,
                 },
                 headers=_headers(me),
             )
             assert myst_ok.status_code == 200
-            assert myst_ok.json()["tiptap_json"]["content"][0] == {
-                "type": "paragraph",
-                "attrs": {
-                    "indentStart": 1.25,
-                    "textIndent": 1,
-                    "spaceAfter": 0,
+            assert myst_ok.json()["tiptap_json"]["content"] == [
+                {
+                    "type": "paragraph",
+                    "attrs": {
+                        "indentStart": 1.25,
+                        "textIndent": 1,
+                        "spaceAfter": 0,
+                        "lineHeightAtLeast": 1.75,
+                    },
+                    "content": [{"type": "text", "text": "formatted"}],
                 },
-                "content": [{"type": "text", "text": "formatted"}],
-            }
+                {
+                    "type": "paragraph",
+                    "attrs": {"lineHeightExact": 2.25},
+                    "content": [{"type": "text", "text": "exact"}],
+                },
+            ]
 
     _run(run())
 

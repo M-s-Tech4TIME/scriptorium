@@ -1,4 +1,4 @@
-# Compatibility matrix (frozen set, updated 2026-12-24 / 0050)
+# Compatibility matrix (frozen set, updated 2026-12-25 / 0051)
 
 | Component | Pinned | Latest stable seen | Support | Verified source |
 |---|---|---|---|---|
@@ -80,8 +80,10 @@
   2026-12-22, `-W error`). Pygments 2.21.0 is a direct exact backend
   dependency since 0049 (no lock resolution change; published parity and
   all-language lexer tests guard upgrades). Decision 0050 adds only local
-  conversion/editor code and static published/editor CSS, with no
-  dependency, lock, or version change.
+  conversion/editor code and static published/editor CSS; 0051 extends
+  the local conversion/editor model and CSS with `lineHeightAtLeast`/
+  `lineHeightExact` (187 static classes), with no dependency, lock, or
+  version change.
 - Known dev-only moderate advisory: `minimatch <=11.0.7` via ESLint 10.13.0's
   `^10.2.5` dependency. The fix requires ESLint 10.17.0 (not approved);
   `npm audit --audit-level=high` passes and production has no minimatch path.

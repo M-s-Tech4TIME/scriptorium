@@ -4,7 +4,6 @@ import Image from "@tiptap/extension-image";
 import { Placeholder } from "@tiptap/extensions";
 import StarterKit from "@tiptap/starter-kit";
 import {
-  IconAdjustmentsHorizontal,
   IconAlertOctagon,
   IconAlertTriangle,
   IconAlignCenter,
@@ -39,6 +38,7 @@ import {
   IconMinus,
   IconPhotoPlus,
   IconPilcrow,
+  IconPilcrowLeft,
   IconSkull,
   IconStrikethrough,
   IconUnderline,
@@ -65,11 +65,15 @@ import {
 import { ScriptoriumCodeBlock } from "./codeBlockExtension";
 import { canonicalizeCodeBlocks } from "./codeLanguages";
 import {
+  ADDED_SPACE_AFTER_REM,
   ADDED_SPACE_BEFORE_REM,
   LINE_SPACING_PRESETS,
   PARAGRAPH_INDENT_STEP,
   canonicalizeParagraphFormat,
+  hasExplicitPositiveSpacing,
+  specialIndentKindOf,
   type ParagraphFormatValues,
+  type SpecialIndentKind,
 } from "./paragraphFormat";
 import { ParagraphFormatDialog } from "./paragraphFormatDialog";
 import {
@@ -110,15 +114,21 @@ const ADMONITION_ICONS: Record<AdmonitionKind, typeof IconMessageCircle> = {
 
 type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
-function activeTextAlignOf(editor: Editor): TextAlign | null {
-  const parent = editor.state.selection.$from.parent;
-  if (parent.type.name !== "paragraph" && parent.type.name !== "heading") {
+function activeTextAlignOf(blocks: SelectedParagraphBlock[]): TextAlign | null {
+  if (!blocks.length) return null;
+  const alignments = blocks.map(({ node }) => {
+    const value = node.attrs.textAlign;
+    if (value === null || value === undefined || value === "left") {
+      return "left" as const;
+    }
+    if (value === "center" || value === "right" || value === "justify") {
+      return value;
+    }
     return null;
-  }
-  const value = parent.attrs.textAlign;
-  return value === "center" || value === "right" || value === "justify"
-    ? value
-    : "left";
+  });
+  const first = alignments[0];
+  if (first === undefined || first === null) return null;
+  return alignments.every((value) => value === first) ? first : null;
 }
 
 function canonicalizeEditorJson(json: unknown): unknown {
@@ -131,15 +141,39 @@ function canonicalizeEditorJson(json: unknown): unknown {
 
 function lineSpacingChoiceOf(blocks: SelectedParagraphBlock[]): string | null {
   if (!blocks.length) return null;
-  const values = blocks.map(({ node }) => {
-    const raw = node.attrs.lineHeight;
-    return typeof raw === "number" && Number.isFinite(raw) ? raw : null;
+  const choices = blocks.map(({ node }) => {
+    const present = [
+      node.attrs.lineHeight,
+      node.attrs.lineHeightAtLeast,
+      node.attrs.lineHeightExact,
+    ].filter(
+      (value): value is number =>
+        typeof value === "number" && Number.isFinite(value),
+    );
+    if (present.length > 1) return null;
+    if (present.length === 0) return "theme";
+    const lineHeight = node.attrs.lineHeight;
+    if (typeof lineHeight !== "number" || !Number.isFinite(lineHeight)) {
+      return "custom";
+    }
+    const preset = LINE_SPACING_PRESETS.find((value) => value === lineHeight);
+    return preset !== undefined ? String(preset) : "custom";
   });
-  const first = values[0] ?? null;
-  if (!values.every((value) => Object.is(value, first))) return null;
-  if (first === null) return "theme";
-  const preset = LINE_SPACING_PRESETS.find((value) => value === first);
-  return preset !== undefined ? String(preset) : "custom";
+  const first = choices[0];
+  if (first === undefined || first === null) return null;
+  return choices.every((choice) => choice === first) ? first : null;
+}
+
+function specialIndentChoiceOf(
+  blocks: SelectedParagraphBlock[],
+): SpecialIndentKind | null {
+  if (!blocks.length) return null;
+  const kinds = blocks.map(({ node }) =>
+    specialIndentKindOf(node.attrs.textIndent),
+  );
+  const first = kinds[0];
+  if (first === undefined) return null;
+  return kinds.every((kind) => kind === first) ? first : null;
 }
 
 function activeAdmonitionOf(editor: Editor) {
@@ -408,9 +442,26 @@ export function EditorSurface({
   const CurrentAdmonitionIcon = activeAdmonition
     ? ADMONITION_ICONS[activeAdmonition.kind]
     : IconMessageCircle;
-  const activeTextAlign = editor ? activeTextAlignOf(editor) : null;
   const selectedBlocks = editor ? selectedParagraphBlocks(editor) : [];
+  const activeTextAlign = activeTextAlignOf(selectedBlocks);
   const activeLineChoice = lineSpacingChoiceOf(selectedBlocks);
+  const activeSpecialIndent = specialIndentChoiceOf(selectedBlocks);
+  const spacingBeforeIsPositive =
+    selectedBlocks.length > 0 &&
+    selectedBlocks.every(({ node }) =>
+      hasExplicitPositiveSpacing(node.attrs.spaceBefore),
+    );
+  const spacingAfterIsPositive =
+    selectedBlocks.length > 0 &&
+    selectedBlocks.every(({ node }) =>
+      hasExplicitPositiveSpacing(node.attrs.spaceAfter),
+    );
+  const spaceBeforeLabel = spacingBeforeIsPositive
+    ? "Remove Space Before Paragraph"
+    : "Add Space Before Paragraph";
+  const spaceAfterLabel = spacingAfterIsPositive
+    ? "Remove Space After Paragraph"
+    : "Add Space After Paragraph";
 
   const restoreEditorFocus = () => {
     if (editor && !editor.isDestroyed) editor.commands.focus();
@@ -441,24 +492,59 @@ export function EditorSurface({
     editor.chain().focus().adjustParagraphIndent(delta).run();
   };
 
-  const applyLineSpacingChoice = (choice: string) => {
+  const applySpecialIndent = (kind: string) => {
     if (!editor) return;
-    const lineHeight = choice === "theme" ? null : Number(choice);
-    editor.chain().focus().setParagraphFormat({ lineHeight }).run();
+    if (kind !== "none" && kind !== "first" && kind !== "hanging") return;
+    editor.chain().focus().setSpecialIndent(kind).run();
   };
 
-  const addSpaceBeforeParagraph = () => {
+  const applyLineSpacingChoice = (choice: string) => {
+    if (!editor) return;
+    if (choice === "theme") {
+      editor
+        .chain()
+        .focus()
+        .setParagraphFormat({
+          lineHeight: null,
+          lineHeightAtLeast: null,
+          lineHeightExact: null,
+        })
+        .run();
+      return;
+    }
+    const lineHeight = Number(choice);
+    if (!Number.isFinite(lineHeight)) return;
+    editor
+      .chain()
+      .focus()
+      .setParagraphFormat({
+        lineHeight,
+        lineHeightAtLeast: null,
+        lineHeightExact: null,
+      })
+      .run();
+  };
+
+  const toggleSpaceBefore = () => {
     if (!editor) return;
     editor
       .chain()
       .focus()
-      .setParagraphFormat({ spaceBefore: ADDED_SPACE_BEFORE_REM })
+      .setParagraphFormat({
+        spaceBefore: spacingBeforeIsPositive ? 0 : ADDED_SPACE_BEFORE_REM,
+      })
       .run();
   };
 
-  const removeSpaceAfterParagraph = () => {
+  const toggleSpaceAfter = () => {
     if (!editor) return;
-    editor.chain().focus().setParagraphFormat({ spaceAfter: 0 }).run();
+    editor
+      .chain()
+      .focus()
+      .setParagraphFormat({
+        spaceAfter: spacingAfterIsPositive ? 0 : ADDED_SPACE_AFTER_REM,
+      })
+      .run();
   };
 
   const openParagraphOptionsFromMenu = () => {
@@ -732,6 +818,64 @@ export function EditorSurface({
             >
               <IconIndentDecrease size={17} />
             </ToolButton>
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger asChild>
+                <button
+                  type="button"
+                  className={`special-indent-trigger ${
+                    activeSpecialIndent && activeSpecialIndent !== "none"
+                      ? "active"
+                      : ""
+                  }`.trim()}
+                  aria-label="Special indent"
+                  title="Special indent"
+                >
+                  <IconPilcrowLeft size={18} aria-hidden="true" />
+                </button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content
+                  className="special-indent-menu-content"
+                  align="start"
+                  sideOffset={4}
+                  aria-label="Special indent"
+                  onCloseAutoFocus={(event) => {
+                    event.preventDefault();
+                    if (editor && !editor.isDestroyed) editor.commands.focus();
+                  }}
+                >
+                  <DropdownMenu.RadioGroup
+                    value={activeSpecialIndent ?? ""}
+                    onValueChange={applySpecialIndent}
+                  >
+                    <DropdownMenu.RadioItem
+                      value="none"
+                      className="special-indent-menu-item"
+                      aria-label="None"
+                      title="None"
+                    >
+                      <span>None</span>
+                    </DropdownMenu.RadioItem>
+                    <DropdownMenu.RadioItem
+                      value="first"
+                      className="special-indent-menu-item"
+                      aria-label="First Line"
+                      title="First Line"
+                    >
+                      <span>First Line</span>
+                    </DropdownMenu.RadioItem>
+                    <DropdownMenu.RadioItem
+                      value="hanging"
+                      className="special-indent-menu-item"
+                      aria-label="Hanging"
+                      title="Hanging"
+                    >
+                      <span>Hanging</span>
+                    </DropdownMenu.RadioItem>
+                  </DropdownMenu.RadioGroup>
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
             <ToolButton
               label="Increase paragraph indent"
               onClick={() => applyIndentDelta(PARAGRAPH_INDENT_STEP)}
@@ -798,19 +942,19 @@ export function EditorSurface({
                   <DropdownMenu.Separator className="spacing-menu-separator" />
                   <DropdownMenu.Item
                     className="spacing-menu-item"
-                    aria-label="Add Space Before Paragraph"
-                    title="Add Space Before Paragraph"
-                    onSelect={addSpaceBeforeParagraph}
+                    aria-label={spaceBeforeLabel}
+                    title={spaceBeforeLabel}
+                    onSelect={toggleSpaceBefore}
                   >
-                    <span>Add Space Before Paragraph</span>
+                    <span>{spaceBeforeLabel}</span>
                   </DropdownMenu.Item>
                   <DropdownMenu.Item
                     className="spacing-menu-item"
-                    aria-label="Remove Space After Paragraph"
-                    title="Remove Space After Paragraph"
-                    onSelect={removeSpaceAfterParagraph}
+                    aria-label={spaceAfterLabel}
+                    title={spaceAfterLabel}
+                    onSelect={toggleSpaceAfter}
                   >
-                    <span>Remove Space After Paragraph</span>
+                    <span>{spaceAfterLabel}</span>
                   </DropdownMenu.Item>
                   <DropdownMenu.Separator className="spacing-menu-separator" />
                   <DropdownMenu.Item
@@ -824,12 +968,6 @@ export function EditorSurface({
                 </DropdownMenu.Content>
               </DropdownMenu.Portal>
             </DropdownMenu.Root>
-            <ToolButton
-              label="Paragraph formatting"
-              onClick={openParagraphDialog}
-            >
-              <IconAdjustmentsHorizontal size={17} />
-            </ToolButton>
           </div>
           <div className="tool-group">
             <ToolButton

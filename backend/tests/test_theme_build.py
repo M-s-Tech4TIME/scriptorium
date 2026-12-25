@@ -854,6 +854,24 @@ def _formatting_doc() -> dict[str, Any]:
             },
             {
                 "type": "paragraph",
+                "attrs": {
+                    "indentStart": 0.75,
+                    "spaceAfter": 0,
+                    "lineHeightAtLeast": 1.5,
+                },
+                "content": [{"type": "text", "text": "At least para"}],
+            },
+            {
+                "type": "heading",
+                "attrs": {
+                    "level": 3,
+                    "textIndent": -0.5,
+                    "lineHeightExact": 2.25,
+                },
+                "content": [{"type": "text", "text": "Exactly heading"}],
+            },
+            {
+                "type": "paragraph",
                 "content": [{"type": "text", "text": "Section body"}],
             },
         ],
@@ -922,6 +940,15 @@ def test_run_build_renders_paragraph_formatting_and_scoped_theme_css(
         "sd-space-after-1",
         "sd-line-height-2",
     }
+    at_least_classes = {
+        "sd-indent-start-0p75",
+        "sd-space-after-0",
+        "sd-line-height-at-least-1p5",
+    }
+    exact_classes = {
+        "sd-text-indent-h0p5",
+        "sd-line-height-exact-2p25",
+    }
     for fmt in ("rst", "myst"):
         page = (artifact / f"{fmt}-format" / "one.html").read_text()
         para = re.search(r'<p class="([^"]*)">Formatted para</p>', page)
@@ -952,9 +979,18 @@ def test_run_build_renders_paragraph_formatting_and_scoped_theme_css(
             page,
             re.DOTALL,
         )
+        at_least = re.search(r'<p class="([^"]*)">At least para</p>', page)
+        assert at_least is not None
+        assert set(at_least.group(1).split()) == at_least_classes
+        exact = re.search(
+            r'<section class="([^"]*)"[^>]*>\s*<h3[^>]*>Exactly heading',
+            page,
+        )
+        assert exact is not None
+        assert set(exact.group(1).split()) == exact_classes
 
     theme_css = (artifact / "_static" / "scriptorium.css").read_text()
-    assert len(FORMAT_CLASS_TABLE) == 155
+    assert len(FORMAT_CLASS_TABLE) == 187
     for token, (attr, value) in FORMAT_CLASS_TABLE.items():
         if attr == "indentStart":
             selector = (
@@ -996,6 +1032,22 @@ def test_run_build_renders_paragraph_formatting_and_scoped_theme_css(
                 f".sd-article section.{token} > :is(h1, h2, h3, h4, h5, h6)"
             )
             body = f"margin-bottom: 0; padding-bottom: {value}rem;"
+        elif attr == "lineHeightAtLeast":
+            selector = (
+                f".sd-article p.{token}, "
+                f".sd-article .line-block.{token}, "
+                f".sd-article :is(h1, h2, h3, h4, h5, h6).{token}, "
+                f".sd-article section.{token} > :is(h1, h2, h3, h4, h5, h6)"
+            )
+            body = f"line-height: max({value}rem, 1.2em);"
+        elif attr == "lineHeightExact":
+            selector = (
+                f".sd-article p.{token}, "
+                f".sd-article .line-block.{token}, "
+                f".sd-article :is(h1, h2, h3, h4, h5, h6).{token}, "
+                f".sd-article section.{token} > :is(h1, h2, h3, h4, h5, h6)"
+            )
+            body = f"line-height: {value}rem;"
         else:
             selector = (
                 f".sd-article p.{token}, "

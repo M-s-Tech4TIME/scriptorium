@@ -1,8 +1,8 @@
 # HANDOFF
 
-Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
+Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paused
 
-## Paused state (2026-12-24): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045), code-block language selection (0046), security dependency update (0048), text alignment (0047), live code-block highlighting (0049), and paragraph formatting (0050) implemented; no further editorial batch approved
+## Paused state (2026-12-25): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045), code-block language selection (0046), security dependency update (0048), text alignment (0047), live code-block highlighting (0049), paragraph formatting (0050), and paragraph formatting refinements (0051) implemented; no further editorial batch approved
 
 Owner selected M5 packaging/hardening as the next tranche and approved
 all **Q-M5-A…M** rulings as recommended on 2026-12-18. The binding record
@@ -85,7 +85,74 @@ clean-install matrix, admin guide, tests/docs); extend
 docs/brain/changelog same commit; local gates; push `dev`; verify CI ×3
 green; closeout brain; ff-only `main` (0013).
 
-## Current tranche (2026-12-24): paragraph formatting (0050)
+## Current tranche (2026-12-25): paragraph formatting refinements (0051)
+
+Owner-approved refinements from editorial feedback 1–5 implemented while
+M5 remains paused under 0042. Decision 0051 supersedes only decision
+0050's deferred Exactly/At least line-mode clause and its toolbar/menu/
+dialog clauses; all other 0047/0050 contracts remain in force. No
+migration, new dependency, Sphinx extension, inline style, or CSP change.
+
+- **Defaults principle:** Scriptorium defaults are living,
+  owner-governed defaults; absent attrs follow current defaults, explicit
+  attrs remain overrides, new controls are opt-in, and changing defaults
+  needs an owner-approved decision/docs/tests/changelog. Preserved
+  metrics: body `17px / 1.65`, headings `1.25` + existing margins,
+  paragraph/list/quote margins, zero default indent/text-indent, left
+  alignment, Special Indent `None`, theme-default line spacing.
+- **Canonical schema:** `lineHeight` 1–3 (0.05 steps) stays; added
+  mutually exclusive `lineHeightAtLeast`/`lineHeightExact` 0.25–4 rem in
+  0.25 steps (16 classes each) on `paragraph`/`heading` only, nested
+  included. Conflicts, off-grid/out-of-range/wrong-node values fail
+  loudly `ConversionError`/`422` across canonicalize/import/export/tree
+  validation; editor preserves invalid values. 155 → 187 static classes;
+  deterministic export order adds `lineHeightAtLeast` → `lineHeightExact`.
+- **CSS:** `Exactly` renders `line-height: <value>rem`; `At least`
+  renders documented approximation `line-height: max(<value>rem, 1.2em)`.
+  All 187 rules mirrored published/editor with parity tests; 155
+  original rules/defaults preserved.
+- **Toolbar/menus:** group order is `Decrease paragraph indent` →
+  `Special indent` dropdown (`None`/`First Line`/`Hanging`) → `Increase
+  paragraph indent` → `Line and paragraph spacing`; standalone Paragraph
+  formatting dialog button removed (still reachable via `Line Spacing
+  Options…`). Special Indent: None clears `textIndent`; First↔Hanging
+  flips sign preserving valid per-block magnitude; absent/invalid defaults
+  to `0.5rem`; mixed inactive. Spacing toggles show `Remove …` only when
+  every selected block has explicit positive spacing on that side,
+  otherwise `Add …`; Add sets `1rem`, Remove sets explicit `0`; mixed/
+  partial normalizes Add then Remove. Ribbon line menu keeps Theme +
+  presets 1/1.15/1.5/2/2.5/3 and clears all three line attrs.
+- **Dialog:** Word-style line modes `Theme default`, `Single`, `1.5
+  lines`, `Double`, `At least`, `Exactly`, `Multiple`; `At` enabled for
+  At least/Exactly/Multiple with defaults `1.5rem`/`1.5rem`/`1` and
+  disabled/implied for fixed presets; mode changes clear other line attrs;
+  mixed/conflicting values preserve untouched unless edited, as before.
+- **Alignment:** actions apply across all selected nested paragraph/
+  heading blocks in one undoable transaction; toolbar active state is
+  uniform-only and none for mixed selections; shared `selectedBlocks.ts`
+  collector.
+- **Tests/gates:** backend targeted `pytest tests/test_roundtrip.py
+  tests/test_theme_build.py tests/test_document_api.py -q -W error`:
+  **350 passed, 6 skipped**; ruff/format/mypy strict clean; full local
+  pytest only the two pre-existing local TLS redirect config failures.
+  Frontend format:check, lint, typecheck, Vitest **13 files / 150 tests**,
+  production build, and high audit pass (same two dev-only moderate
+  `minimatch` advisories; no new package).
+- **Records:** decision `0051`, changelog
+  `2026-12-25-paragraph-formatting-refinements.md`, session log, vision
+  (living-defaults + capabilities through 0051), docs index,
+  architecture/api + overview + data-model, technology/conversion + sphinx
+  + tiptap + frontend + compatibility-matrix, roadmap/phases,
+  onboarding/codebase-map, structure/layout, security/threat-model,
+  history, and brain updates.
+- **CI and closeout:** docs validator and staging browser verification
+  pass; commit/push, CI ×3 green, brain closeout, and ff-only `main`
+  pending. M5 remains paused under 0042.
+- **Next:** no further editorial batch is currently approved; M5
+  implementation remains paused under 0042 pending explicit owner
+  resumption.
+
+## Current tranche (2026-12-24): paragraph formatting (0050; refined by 0051)
 
 Owner-approved editorial batch (decision 0050) implemented while M5 remains
 paused under 0042: text/paragraph indentation, paragraph spacing, and line
@@ -1043,7 +1110,7 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
 
 ## Next steps (in order)
 1. **Editorial-panel review:** all owner-approved editorial batches
-   through 0050 plus security update 0048 are implemented and closed out;
+   through 0051 plus security update 0048 are implemented and closed out;
    no further batch is currently approved. M5 remains paused until the
    owner explicitly resumes it.
 2. **M5 (when resumed):** signed package pipeline (lintian/rpmlint,
@@ -1100,29 +1167,45 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
   from there. Import disables file insertion/raw, rejects `{eval-rst}`,
   fails on docutils `level >= 2`, and scopes directive registry
   overrides. Version-change/collapsible admonitions are excluded.
-- **Paragraph formatting (0050):** six attrs only on `paragraph`/`heading`
-  with exact grids/ranges (`0.25` rem for indent/space; `0.05` for
-  `lineHeight`); null/absent omitted, zero indentation/text-indent omitted,
-  explicit zero spacing and `lineHeight: 1` retained; wrong node types or
-  invalid values raise `ConversionError`/`422` (editor preserves invalid
-  values for server rejection). RST/MyST use one combined deterministic
-  `rst-class` directive (alignment → indentStart → indentEnd → textIndent →
-  spaceBefore → spaceAfter → lineHeight) and never inline `style`; section
-  heading classes apply heading-only. All 155 static classes (`p` decimal,
-  `h` negative text indent) must stay in parity across backend
-  `FORMAT_CLASS_TABLE`, published `scriptorium.css`, frontend
-  `PARAGRAPH_FORMAT_CLASS_TABLE`, editor `styles.css`, and
-  `typography.test.ts`. Explicit spacing deliberately zeroes the base
-  margin and uses block padding (so adjacent explicit values add and
-  explicit 0 clears the side); unset sides keep theme margins/defaults
-  (1.65 body / 1.25 headings). Indentation uses logical inline margins;
-  `textIndent` on line blocks targets `.line-block > .line:first-child`.
-  Dialog: blank spacing = theme/explicit 0 retained, mixed shows `Mixed`,
-  only edited fields apply, First line/Hanging + blank `By` → 0.5 rem,
-  Special does not change `Before text`, Reset leaves alignment alone,
-  OK atomic, Cancel/Escape discard, inline validation disables OK, focus
-  restores. Formatting controls hide read-only while static classes still
-  render. No same-style checkbox, Exactly/At least, pagination, print/PDF.
+- **Paragraph formatting (0050, refined by 0051):** eight attrs only on
+  `paragraph`/`heading` with exact grids/ranges (`0.25` rem for
+  indent/space/lineHeightAtLeast/lineHeightExact; `0.05` for `lineHeight`);
+  `lineHeight`, `lineHeightAtLeast`, and `lineHeightExact` are mutually
+  exclusive (conflicts fail loudly); null/absent omitted, zero
+  indentation/text-indent omitted, explicit zero spacing and
+  `lineHeight: 1` retained; wrong node types or invalid values raise
+  `ConversionError`/`422` (editor preserves invalid values for server
+  rejection). RST/MyST use one combined deterministic `rst-class`
+  directive (alignment → indentStart → indentEnd → textIndent →
+  spaceBefore → spaceAfter → lineHeight → lineHeightAtLeast →
+  lineHeightExact) and never inline `style`; section heading classes
+  apply heading-only. All 187 static classes (`p` decimal, `h` negative
+  text indent) must stay in parity across backend `FORMAT_CLASS_TABLE`,
+  published `scriptorium.css`, frontend `PARAGRAPH_FORMAT_CLASS_TABLE`,
+  editor `styles.css`, and `typography.test.ts`. Explicit spacing
+  deliberately zeroes the base margin and uses block padding (so adjacent
+  explicit values add and explicit 0 clears the side); unset sides keep
+  theme margins/defaults (1.65 body / 1.25 headings). Indentation uses
+  logical inline margins; `textIndent` on line blocks targets
+  `.line-block > .line:first-child`. `Exactly` renders rem line-height;
+  `At least` uses documented `max(<value>rem, 1.2em)`. Toolbar order is
+  Decrease indent → Special indent quick menu (`None`/`First Line`/
+  `Hanging`; flips sign preserving per-block valid magnitude, default
+  0.5rem) → Increase indent → Line and paragraph spacing menu; no
+  standalone dialog button (dialog via `Line Spacing Options…`). Dynamic
+  Add/Remove Space Before/After labels show Remove only when every
+  selected block has explicit positive spacing on that side; Add sets
+  1rem, Remove sets explicit 0. Dialog: blank spacing = theme/explicit 0
+  retained, mixed shows `Mixed`, only edited fields apply, First line/
+  Hanging + blank `By` → 0.5 rem, Special does not change `Before text`,
+  Word-style line modes enable `At` for At least/Exactly/Multiple
+  (defaults 1.5rem/1.5rem/1) and preserve `At` across At least↔Exactly,
+  conflicting line attrs show Mixed and resolve on mode choice, Reset
+  leaves alignment alone, OK atomic, Cancel/Escape discard, inline
+  validation disables OK, focus restores. Formatting controls hide
+  read-only while static classes still render. No same-style checkbox,
+  pagination, print/PDF; defaults are living owner-governed values
+  (0051) preserving existing metrics when attrs are absent.
 - **Live code-block highlighting (0049):** authenticated no-DB `POST
   /api/v1/highlight` tokenizes with direct exact pinned Pygments 2.21.0 +
   `ScriptoriumStyle` and returns inert JSON `{text, class}` segments only
@@ -1137,15 +1220,18 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
   published Pygments token selectors mirror under `.tiptap .sd-cb` with
   palette/declaration parity tests. Published artifacts stay fully static;
   Pygments 2.21.0 is a direct exact backend dependency (already in locks).
-- **Text alignment (0047):** canonical `textAlign` only on
-  `paragraph`/`heading` (`left|center|right|justify`, `left` omitted);
-  exporters recursively validate the raw tree. RST/MyST use `rst-class`
-  alignment directives (`sd-align-*`) only — MyST fenced `{rst-class}`,
-  never `{class}`; left is never emitted; import normalizes
-  `sd-align-left` to default, fails loudly on conflicting/unknown
-  paragraph/heading classes, and maps section/document/subtitle heading
-  container classes to the heading child only. Published CSS uses
-  heading-child-only `section.sd-align-* > :is(h1..h6)`; editor CSS
+- **Text alignment (0047, refined by 0051):** canonical `textAlign` only
+  on `paragraph`/`heading` (`left|center|right|justify`, `left` omitted;
+  `left` clears the attr); exporters recursively validate the raw tree.
+  RST/MyST use `rst-class` alignment directives (`sd-align-*`) only —
+  MyST fenced `{rst-class}`, never `{class}`; left is never emitted;
+  import normalizes `sd-align-left` to default, fails loudly on
+  conflicting/unknown paragraph/heading classes, and maps
+  section/document/subtitle heading container classes to the heading
+  child only. Alignment actions apply to all selected nested blocks in
+  one undoable transaction via `selectedBlocks.ts`; toolbar active state
+  is uniform-only and none active for mixed selections. Published CSS
+  uses heading-child-only `section.sd-align-* > :is(h1..h6)`; editor CSS
   mirrors `.tiptap .sd-align-*`. TipTap `focus()` restores focus on the
   next animation frame, so tests must await editor focus before keyboard
   shortcuts.

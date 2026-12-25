@@ -1,8 +1,46 @@
 # TASKS
 
-Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
+Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paused
 
 ## In progress (max 1–2)
+- [x] Paragraph formatting refinements (0051, 2026-12-25): owner-approved
+      editorial feedback 1–5 while M5 remains paused under 0042. Supersedes
+      only 0050's deferred Exactly/At least clauses and toolbar/menu/dialog
+      clauses; preserves all other 0047/0050 contracts and default metrics.
+      Dynamic Add/Remove Space Before/After Paragraph toggles (Remove only
+      when every selected block has explicit positive spacing; Add=1rem,
+      Remove=explicit 0; mixed normalizes Add then Remove); toolbar order
+      Decrease paragraph indent → Special indent quick menu (`None`/`First
+      Line`/`Hanging`; None clears, First↔Hanging flips sign preserving
+      valid per-block magnitude, absent/invalid defaults 0.5rem, mixed
+      inactive) → Increase paragraph indent → Line and paragraph spacing
+      menu; standalone dialog button removed (dialog via `Line Spacing
+      Options…`); ribbon line menu keeps Theme default + presets
+      1/1.15/1.5/2/2.5/3 and clears all three line attrs; Word-style dialog
+      modes Theme default/Single/1.5 lines/Double/At least/Exactly/Multiple
+      with At enabled for At least/Exactly/Multiple (defaults 1.5rem/
+      1.5rem/1) and disabled/implied for fixed presets; canonical
+      `lineHeight` kept + mutually exclusive `lineHeightAtLeast`/
+      `lineHeightExact` 0.25–4 rem (0.25 steps, 16 classes each; 187 total
+      static classes) with fail-loud conflicts/off-grid/wrong-node
+      `ConversionError`/422 across canonicalize/import/export/tree
+      validation; CSS `Exactly` rem line-height and documented `At least`
+      `max(<value>rem, 1.2em)` approximation; alignment applies to all
+      selected nested paragraphs/headings in one undoable transaction with
+      uniform-only active state/none for mixed; shared `selectedBlocks.ts`.
+      Living owner-governed defaults principle in 0051/vision preserving
+      body 17px/1.65, headings 1.25/existing margins, paragraph/list/quote
+      margins, zero default indent/text-indent, left alignment, Special
+      Indent None, theme-default line spacing; new controls opt-in only;
+      defaults change only via owner-approved decision/docs/tests/changelog.
+      Local gates: backend targeted **350 passed, 6 skipped** with `-W
+      error`, ruff/format/mypy strict clean, full local pytest only two
+      pre-existing TLS redirect failures; frontend format/lint/typecheck/
+      Vitest **13 files / 150 tests**/build/high audit pass; docs validator
+      and staging browser pass; commit/push/CI/closeout pending. No migration/new
+      dependency/Sphinx extension/inline style/CSP change. Decision 0051,
+      changelog, session log, vision, architecture/technology/threat/
+      structure/onboarding/roadmap/history/docs index and brain updated.
 - [x] Paragraph formatting (0050, 2026-12-24): owner-approved editorial
       batch for text/paragraph indentation, paragraph spacing, and line
       spacing while M5 remains paused under 0042. Six CSS-native relative
@@ -210,7 +248,8 @@ Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
       paused to review the already-built editorial panel; feedback
       batches 1–3 (0043–0045), code-block selection (0046), security
       update (0048), text alignment (0047), live code-block highlighting
-      (0049), and paragraph formatting (0050) are complete; await explicit
+      (0049), paragraph formatting (0050), and paragraph formatting
+      refinements (0051) are complete; await explicit
       owner resume). Resume
       from `docs/roadmap/m5-packaging-plan.md` + decision 0042 after
       owner-side GitHub `release` Environment, signing subkey, public
@@ -251,7 +290,8 @@ Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
 ## Todo (next phases)
 - [ ] No further editorial feedback batch is currently approved (batches
       0043–0047, security update 0048, live code-block highlighting 0049,
-      and paragraph formatting 0050 implemented); await owner direction.
+      paragraph formatting 0050, and paragraph formatting refinements 0051
+      implemented); await owner direction.
       Keep M5 paused until the owner explicitly resumes it.
 - [ ] M5 implementation (approved 0042; paused pending editorial-panel
       review): signed package pipeline + hardening + admin guide per

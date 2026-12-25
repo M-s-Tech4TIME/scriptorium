@@ -187,6 +187,7 @@ pre {
 .heading-trigger:focus-visible,
 .admonition-trigger:focus-visible,
 .line-spacing-trigger:focus-visible,
+.special-indent-trigger:focus-visible,
 .tree-drag-handle:focus-visible,
 .tree-label:focus-visible,
 .history-row:focus-visible {
@@ -1257,7 +1258,8 @@ pre {
   background: var(--line);
 }
 
-.line-spacing-trigger {
+.line-spacing-trigger,
+.special-indent-trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1272,17 +1274,21 @@ pre {
 }
 
 .line-spacing-trigger:hover,
-.line-spacing-trigger[data-state="open"] {
+.line-spacing-trigger[data-state="open"],
+.special-indent-trigger:hover,
+.special-indent-trigger[data-state="open"] {
   background: var(--surface-2);
 }
 
-.line-spacing-trigger.active {
+.line-spacing-trigger.active,
+.special-indent-trigger.active {
   border-color: #c7dccf;
   background: var(--accent-soft);
   color: var(--accent-strong);
 }
 
-.spacing-menu-content {
+.spacing-menu-content,
+.special-indent-menu-content {
   z-index: 70;
   display: grid;
   gap: 1px;
@@ -1294,7 +1300,12 @@ pre {
   box-shadow: var(--shadow-md);
 }
 
-.spacing-menu-item {
+.special-indent-menu-content {
+  min-width: 160px;
+}
+
+.spacing-menu-item,
+.special-indent-menu-item {
   display: flex;
   align-items: center;
   gap: 0.55rem;
@@ -1311,18 +1322,21 @@ pre {
   user-select: none;
 }
 
-.spacing-menu-item[data-highlighted] {
+.spacing-menu-item[data-highlighted],
+.special-indent-menu-item[data-highlighted] {
   background: var(--surface-2);
   color: var(--ink);
 }
 
-.spacing-menu-item[data-state="checked"] {
+.spacing-menu-item[data-state="checked"],
+.special-indent-menu-item[data-state="checked"] {
   border-color: #c7dccf;
   background: var(--accent-soft);
   color: var(--accent-strong);
 }
 
-.spacing-menu-item:focus-visible {
+.spacing-menu-item:focus-visible,
+.special-indent-menu-item:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
@@ -1388,7 +1402,7 @@ pre {
   text-align: justify;
 }
 
-/* 0050 paragraph formatting parity: bounded static sd-* utilities. */
+/* 0050/0051 paragraph formatting parity: bounded static sd-* utilities. */
 
 .tiptap .sd-indent-start-0p25 {
   margin-inline-start: 0.25rem;
@@ -2042,6 +2056,104 @@ pre {
 
 .tiptap .sd-line-height-3 {
   line-height: 3;
+}
+
+/* 0051 line-spacing modes: Exactly and At least parity. */
+.tiptap .sd-line-height-at-least-0p25 {
+  line-height: max(0.25rem, 1.2em);
+}
+.tiptap .sd-line-height-at-least-0p5 {
+  line-height: max(0.5rem, 1.2em);
+}
+.tiptap .sd-line-height-at-least-0p75 {
+  line-height: max(0.75rem, 1.2em);
+}
+.tiptap .sd-line-height-at-least-1 {
+  line-height: max(1rem, 1.2em);
+}
+.tiptap .sd-line-height-at-least-1p25 {
+  line-height: max(1.25rem, 1.2em);
+}
+.tiptap .sd-line-height-at-least-1p5 {
+  line-height: max(1.5rem, 1.2em);
+}
+.tiptap .sd-line-height-at-least-1p75 {
+  line-height: max(1.75rem, 1.2em);
+}
+.tiptap .sd-line-height-at-least-2 {
+  line-height: max(2rem, 1.2em);
+}
+.tiptap .sd-line-height-at-least-2p25 {
+  line-height: max(2.25rem, 1.2em);
+}
+.tiptap .sd-line-height-at-least-2p5 {
+  line-height: max(2.5rem, 1.2em);
+}
+.tiptap .sd-line-height-at-least-2p75 {
+  line-height: max(2.75rem, 1.2em);
+}
+.tiptap .sd-line-height-at-least-3 {
+  line-height: max(3rem, 1.2em);
+}
+.tiptap .sd-line-height-at-least-3p25 {
+  line-height: max(3.25rem, 1.2em);
+}
+.tiptap .sd-line-height-at-least-3p5 {
+  line-height: max(3.5rem, 1.2em);
+}
+.tiptap .sd-line-height-at-least-3p75 {
+  line-height: max(3.75rem, 1.2em);
+}
+.tiptap .sd-line-height-at-least-4 {
+  line-height: max(4rem, 1.2em);
+}
+.tiptap .sd-line-height-exact-0p25 {
+  line-height: 0.25rem;
+}
+.tiptap .sd-line-height-exact-0p5 {
+  line-height: 0.5rem;
+}
+.tiptap .sd-line-height-exact-0p75 {
+  line-height: 0.75rem;
+}
+.tiptap .sd-line-height-exact-1 {
+  line-height: 1rem;
+}
+.tiptap .sd-line-height-exact-1p25 {
+  line-height: 1.25rem;
+}
+.tiptap .sd-line-height-exact-1p5 {
+  line-height: 1.5rem;
+}
+.tiptap .sd-line-height-exact-1p75 {
+  line-height: 1.75rem;
+}
+.tiptap .sd-line-height-exact-2 {
+  line-height: 2rem;
+}
+.tiptap .sd-line-height-exact-2p25 {
+  line-height: 2.25rem;
+}
+.tiptap .sd-line-height-exact-2p5 {
+  line-height: 2.5rem;
+}
+.tiptap .sd-line-height-exact-2p75 {
+  line-height: 2.75rem;
+}
+.tiptap .sd-line-height-exact-3 {
+  line-height: 3rem;
+}
+.tiptap .sd-line-height-exact-3p25 {
+  line-height: 3.25rem;
+}
+.tiptap .sd-line-height-exact-3p5 {
+  line-height: 3.5rem;
+}
+.tiptap .sd-line-height-exact-3p75 {
+  line-height: 3.75rem;
+}
+.tiptap .sd-line-height-exact-4 {
+  line-height: 4rem;
 }
 
 .tiptap h1,

@@ -1,6 +1,6 @@
 # API surface — auth, athenaeums, categories, grimoires, documents, highlighting, media, serving, backups
 
-Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
+Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paused
 
 ## Conventions
 
@@ -95,7 +95,7 @@ server-derived (Q-M3-3=A). Optimistic concurrency per Q-M3-2=A.
 | Route | Access | Notes |
 |---|---|---|
 | GET `/grimoires/{gid}/nodes/{nid}/document` | any member | `404` until the first save |
-| PUT `…/document` `{tiptap_json \| source_text, expected_version}` | editor/owner (`403` viewer) | exactly one content field; `expected_version` required (`0` = create assertion); mismatch → `409` with expected/current, nothing written; import mode runs the M2 importer, `ConversionError` → `422`; canonical TipTap is validated on save/restore too (including the `admonition` node shape/title/heading rules, the curated canonical code-block language allowlist, paragraph/heading `textAlign` values with `left` omitted, and the six 0050 paragraph/heading formatting attrs with bounded grids/ranges) and `ConversionError` → `422`; every save: version+1, history append, source re-derived from canonical TipTap via the grimoire's `source_format`; audit `document_saved` |
+| PUT `…/document` `{tiptap_json \| source_text, expected_version}` | editor/owner (`403` viewer) | exactly one content field; `expected_version` required (`0` = create assertion); mismatch → `409` with expected/current, nothing written; import mode runs the M2 importer, `ConversionError` → `422`; canonical TipTap is validated on save/restore too (including the `admonition` node shape/title/heading rules, the curated canonical code-block language allowlist, paragraph/heading `textAlign` values with `left` omitted, and the 0050/0051 paragraph/heading formatting attrs with bounded grids/ranges and mutually exclusive line-spacing attrs) and `ConversionError` → `422`; every save: version+1, history append, source re-derived from canonical TipTap via the grimoire's `source_format`; audit `document_saved` |
 | GET `…/document/history` | any member | metadata list `{version, author, at}` — blobs omitted (0024) |
 | GET `…/document/history/{version}` | any member | one history row `{document_id,version,tiptap_json,source_text,author,at}`; unknown version → `404` |
 | POST `…/document/history/{version}/restore` `{expected_version}` | editor/owner (`403` viewer) | appends a **new** version copied from history (history stays immutable); stale `expected_version` → `409`; re-validates media refs → `422`; audit `document_restored` |
@@ -106,16 +106,19 @@ node addressing → uniform `404` (IDOR). Image nodes must reference an
 uploaded asset owned by the same grimoire (`/_static/media/{uuid}.{ext}`);
 external/inline sources and foreign assets → `422`.
 
-Paragraph formatting validation (0050, no new route): six relative attrs
-(`indentStart`/`indentEnd` 0–6 rem; `textIndent` ±0.25–4 rem;
-`spaceBefore`/`spaceAfter` 0–4 rem; `lineHeight` 1–3) are accepted only on
+Paragraph formatting validation (0050, refined by 0051, no new route):
+eight relative attrs (`indentStart`/`indentEnd` 0–6 rem; `textIndent`
+±0.25–4 rem; `spaceBefore`/`spaceAfter` 0–4 rem; `lineHeight` 1–3;
+`lineHeightAtLeast`/`lineHeightExact` 0.25–4 rem) are accepted only on
 `paragraph`/`heading` (including nested blocks) on exact 0.25/0.05 grids.
 `null`/absent normalizes to unset, zero indentation/text-indent is
-omitted, and explicit zero spacing/`lineHeight: 1` are retained. Invalid
-types, non-finite/off-grid/out-of-range values, and wrong node types
-raise `ConversionError` → `422` on save, restore, and export; no database
-column or migration is involved. RST/MyST source uses bounded static
-`sd-*` `rst-class` utilities and combined deterministic directives.
+omitted, and explicit zero spacing/`lineHeight: 1` are retained. At most
+one of `lineHeight`, `lineHeightAtLeast`, and `lineHeightExact` may be
+active per block; conflicts, invalid types, non-finite/off-grid/
+out-of-range values, and wrong node types raise `ConversionError` → `422`
+on save, restore, and export; no database column or migration is
+involved. RST/MyST source uses 187 bounded static `sd-*` `rst-class`
+utilities and combined deterministic directives.
 
 ## Live code-block highlighting (`routers/highlight.py`, 0049)
 

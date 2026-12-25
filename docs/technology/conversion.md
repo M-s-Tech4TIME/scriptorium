@@ -1,6 +1,6 @@
 # Conversion layer (M2, decision 0017)
 
-Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
+Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paused
 
 TipTap JSON (`tiptap@1`) ↔ reStructuredText / MyST. Single canonical form for
 storage; the converters are the only place that knows both representations.
@@ -27,16 +27,19 @@ backend/app/conversion/
 - paragraph/heading `textAlign` is validated (`left|center|right|justify`),
   `left`/`null`/absent is omitted, and any other value or `textAlign` on
   another node type raises `ConversionError` (0047),
-- paragraph/heading formatting (0050) is allowed only on
-  `paragraph`/`heading` (including nested blocks): `indentStart`/`indentEnd`
-  `0–6` rem, `textIndent` `±0.25–4` rem, `spaceBefore`/`spaceAfter`
-  `0–4` rem (all `0.25`-rem grid), and `lineHeight` `1–3` (`0.05` grid).
-  `null`/absent normalizes to unset; zero indentation/text-indent is
-  omitted while explicit zero spacing and `lineHeight: 1` are retained.
-  Wrong node types, non-numeric/boolean/non-finite values, and off-grid/
-  out-of-range values raise `ConversionError`; the editor canonicalizer
-  preserves invalid/off-grid/wrong-node values so the server rejects them
-  loudly (0050),
+- paragraph/heading formatting (0050, refined by 0051) is allowed only
+  on `paragraph`/`heading` (including nested blocks): `indentStart`/
+  `indentEnd` `0–6` rem, `textIndent` `±0.25–4` rem, `spaceBefore`/
+  `spaceAfter` `0–4` rem (all `0.25`-rem grid), `lineHeight` `1–3`
+  (`0.05` grid), and `lineHeightAtLeast`/`lineHeightExact` `0.25–4` rem
+  (`0.25`-rem grid). `null`/absent normalizes to unset; zero indentation/
+  text-indent is omitted while explicit zero spacing and `lineHeight: 1`
+  are retained. At most one of `lineHeight`, `lineHeightAtLeast`, and
+  `lineHeightExact` may be active; conflicts fail loudly. Wrong node
+  types, non-numeric/boolean/non-finite values, and off-grid/out-of-range
+  values raise `ConversionError`; the editor canonicalizer preserves
+  invalid/off-grid/conflicting/wrong-node values so the server rejects
+  them loudly (0050/0051),
 - `hardBreak` is a node (never a `"\n"` text node),
 - one `admonition` node shape (`{type:"admonition", attrs:{kind,title?},
   content:[…]}`) with typed kinds omitting `title` and the generic kind
@@ -97,16 +100,17 @@ Shape notes (probe-verified, docutils 0.23.2 / myst-parser 5.2.1)
   fail loudly, and unrelated node types retain their existing class
   behavior. Paragraph classes on line-block paragraphs map to `textAlign`
   on the resulting paragraph node.
-- Paragraph formatting classes (0050) accept the bounded static class
-  set (`sd-indent-start-*`, `sd-indent-end-*`,
+- Paragraph formatting classes (0050, extended by 0051) accept the
+  bounded static class set (`sd-indent-start-*`, `sd-indent-end-*`,
   `sd-text-indent-*`/`sd-text-indent-h*`, `sd-space-before-*`,
-  `sd-space-after-*`, `sd-line-height-*`) combined with alignment classes
-  in any order; values are validated against the same grids/ranges.
-  Unknown, malformed, duplicate/conflicting, off-grid, or out-of-range
-  formatting classes fail loudly. Section/document/subtitle heading
-  classes map to the heading child only (preserving 0047), and line-block
-  paragraph classes map to the resulting paragraph node; line-block
-  `textIndent` applies to the first line via CSS.
+  `sd-space-after-*`, `sd-line-height-*`, `sd-line-height-at-least-*`,
+  `sd-line-height-exact-*`) combined with alignment classes in any order;
+  values are validated against the same grids/ranges. Unknown, malformed,
+  duplicate/conflicting (including multiple line-spacing attrs), off-grid,
+  or out-of-range formatting classes fail loudly. Section/document/subtitle
+  heading classes map to the heading child only (preserving 0047), and
+  line-block paragraph classes map to the resulting paragraph node;
+  line-block `textIndent` applies to the first line via CSS.
 - Images import as TipTap `image` nodes with `src`/`alt`/`title`. The
   document API accepts only local media URLs owned by the same grimoire
   (`/_static/media/{uuid}.{ext}`); remote/data/inline images are rejected.
@@ -167,24 +171,27 @@ lookalikes, parenthesized enumerators).
   recursively pre-validate every `textAlign` in the raw tree (including
   `doc`/`listItem`) and fail loudly on invalid values/node types.
 
-### Paragraph formatting (0050)
+### Paragraph formatting (0050, refined by 0051)
 
 - RST emits one `.. rst-class::` directive before the formatted paragraph/
   heading at the correct indentation; MyST emits one fenced
   `` ```{rst-class} `` block (never `{class}`). Classes from alignment and
   formatting are combined deterministically in order: alignment,
   `indentStart`, `indentEnd`, `textIndent`, `spaceBefore`, `spaceAfter`,
-  `lineHeight`.
+  `lineHeight`, `lineHeightAtLeast`, `lineHeightExact`.
 - Classes use `p` for the decimal point (for example `0.25` → `0p25`,
   `1.15` → `1p15`) and `h` for negative/hanging text indent (for example
-  `-0.75` → `sd-text-indent-h0p75`). There are 155 static classes:
+  `-0.75` → `sd-text-indent-h0p75`). There are 187 static classes:
   24 `sd-indent-start-*`, 24 `sd-indent-end-*`, 32
   `sd-text-indent-*`/`sd-text-indent-h*`, 17 `sd-space-before-*`,
-  17 `sd-space-after-*`, and 41 `sd-line-height-*`. The exporter never
-  emits author-supplied CSS or inline styles.
-- Exporters recursively pre-validate every paragraph/heading formatting
-  attribute in the raw tree and fail loudly on invalid values or wrong
-  node types, matching the canonicalizer.
+  17 `sd-space-after-*`, 41 `sd-line-height-*`, 16
+  `sd-line-height-at-least-*`, and 16 `sd-line-height-exact-*`. The
+  exporter never emits author-supplied CSS or inline styles.
+- Line spacing attrs are mutually exclusive; canonical conflicts and
+  conflicting classes fail loudly. Exporters recursively pre-validate
+  every paragraph/heading formatting attribute in the raw tree and fail
+  loudly on invalid values, conflicts, or wrong node types, matching the
+  canonicalizer.
 
 ### Code blocks
 
@@ -234,6 +241,7 @@ alignment classes (including section/document heading containers,
 left normalization, conflicting/unknown class failures, and heading-level
 restoration beneath document titles/subtitles), and paragraph formatting
 grids/ranges, combined class directives, order-independent import,
-conflict/unknown-class failures, section-heading scoping, and line-block
-round-trips (0050), plus the RST/MyST security, code-language, alignment,
+conflict/unknown-class failures, line-spacing attr conflicts,
+section-heading scoping, At least/Exactly round-trips, and line-block
+round-trips (0050/0051), plus the RST/MyST security, code-language, alignment,
 and unsupported-construct failures.

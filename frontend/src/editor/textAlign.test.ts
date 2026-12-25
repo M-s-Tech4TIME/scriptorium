@@ -1,4 +1,9 @@
-import { generateHTML, generateJSON } from "@tiptap/core";
+import {
+  Editor,
+  generateHTML,
+  generateJSON,
+  type JSONContent,
+} from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { describe, expect, it } from "vitest";
 
@@ -83,6 +88,117 @@ describe("TextAlignExtension", () => {
     );
     expect(html).toContain('<p class="sd-align-center">center</p>');
     expect(html).toContain('<h2 class="sd-align-justify">heading</h2>');
+  });
+
+  it("applies and clears alignment across selected nested headings and paragraphs in one undoable transaction", () => {
+    const content: JSONContent = {
+      type: "doc",
+      content: [
+        {
+          type: "paragraph",
+          attrs: { textAlign: "center" },
+          content: [{ type: "text", text: "Top" }],
+        },
+        {
+          type: "heading",
+          attrs: { level: 2 },
+          content: [{ type: "text", text: "Heading" }],
+        },
+        {
+          type: "bulletList",
+          content: [
+            {
+              type: "listItem",
+              content: [
+                {
+                  type: "paragraph",
+                  content: [{ type: "text", text: "Nested list" }],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          type: "blockquote",
+          content: [
+            {
+              type: "paragraph",
+              attrs: { textAlign: "justify" },
+              content: [{ type: "text", text: "Nested quote" }],
+            },
+          ],
+        },
+        {
+          type: "paragraph",
+          content: [{ type: "text", text: "Bottom" }],
+        },
+      ],
+    };
+    const editor = new Editor({ extensions, content });
+    const blockAttrs = () => {
+      const blocks: Array<Record<string, unknown>> = [];
+      editor.state.doc.descendants((node) => {
+        if (node.type.name === "paragraph" || node.type.name === "heading") {
+          blocks.push({ ...node.attrs });
+        }
+        return true;
+      });
+      return blocks;
+    };
+    try {
+      const initial = blockAttrs();
+      expect(initial.map((attrs) => attrs.textAlign ?? null)).toEqual([
+        "center",
+        null,
+        null,
+        "justify",
+        null,
+      ]);
+      editor.commands.setTextSelection({
+        from: 1,
+        to: editor.state.doc.content.size - 1,
+      });
+      expect(editor.commands.setTextAlign("right")).toBe(true);
+      expect(blockAttrs().map((attrs) => attrs.textAlign)).toEqual([
+        "right",
+        "right",
+        "right",
+        "right",
+        "right",
+      ]);
+
+      editor.commands.undo();
+      expect(blockAttrs().map((attrs) => attrs.textAlign ?? null)).toEqual([
+        "center",
+        null,
+        null,
+        "justify",
+        null,
+      ]);
+
+      editor.commands.setTextSelection({
+        from: 1,
+        to: editor.state.doc.content.size - 1,
+      });
+      expect(editor.commands.unsetTextAlign()).toBe(true);
+      expect(blockAttrs().map((attrs) => attrs.textAlign ?? null)).toEqual([
+        null,
+        null,
+        null,
+        null,
+        null,
+      ]);
+      editor.commands.undo();
+      expect(blockAttrs().map((attrs) => attrs.textAlign ?? null)).toEqual([
+        "center",
+        null,
+        null,
+        "justify",
+        null,
+      ]);
+    } finally {
+      editor.destroy();
+    }
   });
 });
 

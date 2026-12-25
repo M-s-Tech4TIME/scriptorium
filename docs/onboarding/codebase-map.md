@@ -1,6 +1,6 @@
 # Codebase map — "Where is X? Where do I change Y?"
 
-Last updated: 2026-12-24 / Ref: text indentation and spacing (0050)
+Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051)
 
 | Want | Edit |
 |---|---|
@@ -10,7 +10,7 @@ Last updated: 2026-12-24 / Ref: text indentation and spacing (0050)
 | Code-block languages/picker/chrome | `frontend/src/editor/{codeLanguages.ts,codeBlockExtension.tsx}`, `frontend/src/editor/EditorSurface.tsx`, `frontend/src/styles.css`; `backend/app/conversion/languages.py`; theme labels `backend/app/sphinx/theme/scriptorium/static/scriptorium.js` (0046) |
 | Live code-block highlighting | `backend/app/highlighting.py`, `backend/app/routers/highlight.py`, `backend/tests/test_highlighting.py`; `frontend/src/editor/codeHighlight.ts`, `frontend/src/editor/codeBlockExtension.tsx`, `frontend/src/api/{client,types}.ts`, `frontend/src/styles.css`, `frontend/src/editor/{codeHighlight,typography}.test.tsx` (0049) |
 | Text alignment/classes | `frontend/src/editor/{textAlign.ts,textAlignExtension.ts}`, `frontend/src/editor/EditorSurface.tsx`, `frontend/src/styles.css`; `backend/app/conversion/{tiptap,import_doc,export_rst,export_myst}.py`; published theme `backend/app/sphinx/theme/scriptorium/static/scriptorium.css` (0047) |
-| Paragraph indentation/spacing/line-height | `frontend/src/editor/{paragraphFormat.ts,paragraphFormatExtension.ts,paragraphFormatDialog.tsx,EditorSurface.tsx}`, `frontend/src/components/ui.tsx`, `frontend/src/editor/typography.test.ts`, `frontend/src/styles.css`; `backend/app/conversion/{tiptap,import_doc,export_rst,export_myst}.py`; published theme `backend/app/sphinx/theme/scriptorium/static/scriptorium.css` (0050) |
+| Paragraph indentation/spacing/line-height | `frontend/src/editor/{paragraphFormat.ts,paragraphFormatExtension.ts,paragraphFormatDialog.tsx,selectedBlocks.ts,EditorSurface.tsx}`, `frontend/src/components/ui.tsx`, `frontend/src/editor/{typography,paragraphFormat,EditorSurface}.test.*`, `frontend/src/styles.css`; `backend/app/conversion/{tiptap,import_doc,export_rst,export_myst}.py`; published theme `backend/app/sphinx/theme/scriptorium/static/scriptorium.css` (0050/0051) |
 | RST/MyST export + round-trip | `backend/app/conversion/` + `backend/tests/test_roundtrip*` (M2, high coverage) |
 | TOC/tree API + UI | `backend/app/routers/nodes.py`, `frontend/src/editor/TreePanel.tsx` + `treeMove.ts` (M3; DnD/keyboard organization 0044) |
 | `conf.py`/`toctree` generation | `backend/app/sphinx/sourcegen.py` (generated only, never hand-edit output) |

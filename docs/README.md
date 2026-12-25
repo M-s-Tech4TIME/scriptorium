@@ -18,7 +18,7 @@
 - `roadmap/` — phases, milestones, gates.
 - `vision.md` — living vision: Microsoft Word-native authoring with Sphinx as the engine.
 
-## Status (2026-12-24)
+## Status (2026-12-25)
 M0–M4 implementation, serving (0035), URL durability (0036), backup/restore
 (0039), server move/first-run + built-in TLS (0040), and page-level path
 aliases (0041) are implemented. Decision 0041 adds automatic transactional
@@ -81,25 +81,36 @@ ignore, plain-text fallback, and meta-only transactions that preserve
 canonical plain-text JSON/selection/undo/dirty/save; all 56 published
 Pygments token selectors are mirrored under `.tiptap .sd-cb`. Published
 artifacts remain static with build-time Pygments and no API dependency.
-Text indentation, paragraph spacing, and line spacing (decision 0050) are
-implemented: six bounded relative attributes on `paragraph`/`heading`
-only (`indentStart`, `indentEnd`, `textIndent`, `spaceBefore`,
-`spaceAfter`, `lineHeight`) with fail-loud `ConversionError`/`422`
-validation, 155 static `rst-class` utility classes, one deterministic
-combined RST/MyST directive, published/editor CSS parity (logical inline
-margins, `text-indent`, unitless line-height, and an additive explicit
-spacing workaround using zeroed base margin plus block padding), and
-Word-like toolbar/menu/dialog controls (quick indent, line-and-paragraph
-spacing menu, Indentation/Spacing dialog with mixed/edit-only/reset/
-validation/focus behavior). No migration, new dependency, Sphinx
-extension, inline style, or CSP change. `vision.md` records the
-aspirational future of a continuous vs. paginated/page-layout mode with
-A4/margins/headers-footers/page-breaks and print/PDF from the same
-editorial composition; none of that is approved or implemented.
-`vision.md` records the owner's living Microsoft Word-native authoring
-vision with Sphinx as the engine, its translation contract, current
-capabilities through 0050, and all owner-approved editorial batches now
-implemented. Distribution and the dedicated SEO phase remain later; SEO
-still requires its own plan and owner rulings. No further editorial batch
-is currently approved; M5 implementation remains paused under 0042.
+Text indentation, paragraph spacing, and line spacing (decision 0050,
+refined by 0051) are implemented: CSS-native relative attributes on
+`paragraph`/`heading` only (`indentStart`, `indentEnd`, `textIndent`,
+`spaceBefore`, `spaceAfter`, `lineHeight`, plus mutually exclusive
+`lineHeightAtLeast`/`lineHeightExact` from 0051) with fail-loud
+`ConversionError`/`422` validation, 187 static `rst-class` utility
+classes, deterministic combined RST/MyST directives, published/editor CSS
+parity (logical inline margins, `text-indent`, unitless line-height,
+`line-height` rem values for `Exactly`, `max(<value>rem, 1.2em)` for
+`At least`, and an additive explicit spacing workaround using zeroed base
+margin plus block padding), and Word-like toolbar/menu/dialog controls
+(quick indent, Special Indent quick menu, dynamic Add/Remove spacing
+toggles, line-and-paragraph spacing menu, and a Paragraph formatting
+dialog opened via `Line Spacing Options…` with mixed/edit-only/reset/
+validation/focus behavior and Word-style line modes). Alignment (0047)
+applies across all selected nested blocks in one undoable transaction
+with uniform-only active state. Preserved Scriptorium defaults remain
+body 17px/line-height 1.65, headings 1.25 and existing margins, existing
+paragraph/list/quote margins, zero default indentation/text-indent, left
+alignment, Special Indent None, and theme-default line spacing; the
+living-defaults principle is recorded in 0051 and `vision.md`. No
+migration, new dependency, Sphinx extension, inline style, or CSP
+change. `vision.md` records the aspirational future of a continuous vs.
+paginated/page-layout mode with A4/margins/headers-footers/page-breaks
+and print/PDF from the same editorial composition; none of that is
+approved or implemented. `vision.md` records the owner's living
+Microsoft Word-native authoring vision with Sphinx as the engine, its
+translation contract, current capabilities through 0051, and all
+owner-approved editorial batches now implemented. Distribution and the
+dedicated SEO phase remain later; SEO still requires its own plan and
+owner rulings. No further editorial batch is currently approved; M5
+implementation remains paused under 0042.
 Approved: Q1–Q23, Rules 1–8. See `brain/DECISIONS-INDEX.md`.

@@ -5,6 +5,8 @@ export const PARAGRAPH_FORMAT_ATTRS = [
   "spaceBefore",
   "spaceAfter",
   "lineHeight",
+  "lineHeightAtLeast",
+  "lineHeightExact",
 ] as const;
 
 export type ParagraphFormatAttr = (typeof PARAGRAPH_FORMAT_ATTRS)[number];
@@ -12,11 +14,23 @@ export type ParagraphFormatValues = Partial<
   Record<ParagraphFormatAttr, number | null>
 >;
 
+export const LINE_SPACING_ATTRS = [
+  "lineHeight",
+  "lineHeightAtLeast",
+  "lineHeightExact",
+] as const;
+export type LineSpacingAttr = (typeof LINE_SPACING_ATTRS)[number];
+
 export const PARAGRAPH_INDENT_STEP = 0.5;
 export const ADDED_SPACE_BEFORE_REM = 1;
+export const ADDED_SPACE_AFTER_REM = 1;
 export const DEFAULT_SPECIAL_INDENT_REM = 0.5;
+export const DEFAULT_LINE_AT_LEAST_REM = 1.5;
+export const DEFAULT_LINE_EXACT_REM = 1.5;
+export const DEFAULT_LINE_MULTIPLE = 1;
 export const LINE_SPACING_PRESETS = [1, 1.15, 1.5, 2, 2.5, 3] as const;
 export type LineSpacingPreset = (typeof LINE_SPACING_PRESETS)[number];
+export type SpecialIndentKind = "none" | "first" | "hanging";
 
 interface FormatSpec {
   min: number;
@@ -34,6 +48,8 @@ export const PARAGRAPH_FORMAT_SPECS: Readonly<
   spaceBefore: { min: 0, max: 4, step: 0.25, omitZero: false },
   spaceAfter: { min: 0, max: 4, step: 0.25, omitZero: false },
   lineHeight: { min: 1, max: 3, step: 0.05, omitZero: false },
+  lineHeightAtLeast: { min: 0.25, max: 4, step: 0.25, omitZero: false },
+  lineHeightExact: { min: 0.25, max: 4, step: 0.25, omitZero: false },
 };
 
 const CLASS_PREFIXES: Record<ParagraphFormatAttr, string> = {
@@ -43,6 +59,8 @@ const CLASS_PREFIXES: Record<ParagraphFormatAttr, string> = {
   spaceBefore: "sd-space-before-",
   spaceAfter: "sd-space-after-",
   lineHeight: "sd-line-height-",
+  lineHeightAtLeast: "sd-line-height-at-least-",
+  lineHeightExact: "sd-line-height-exact-",
 };
 
 function onGrid(value: number, step: number): boolean {
@@ -118,10 +136,14 @@ function buildFormatClassTable(): ReadonlyMap<string, FormatClassEntry> {
   for (let i = 0; i <= 40; i += 1) {
     add("lineHeight", Math.round((1 + i * 0.05) * 100) / 100);
   }
+  for (let i = 1; i <= 16; i += 1) {
+    add("lineHeightAtLeast", i / 4);
+    add("lineHeightExact", i / 4);
+  }
   return table;
 }
 
-/** All 155 bounded static class tokens shared with the backend converters. */
+/** All 187 bounded static class tokens shared with the backend converters. */
 export const PARAGRAPH_FORMAT_CLASS_TABLE = buildFormatClassTable();
 
 /** Read this attribute's class value from an element's class list. */
@@ -175,10 +197,11 @@ function canonicalizeNode(node: unknown): unknown {
 }
 
 /**
- * Canonical TipTap JSON for saves and `onChange` (decision 0050): omit
- * null/absent attributes and zero indentation/text-indent on paragraphs and
- * headings, retain explicit zero spacing and line-height 1, and preserve
- * every invalid/off-grid/wrong-node value so the server rejects it loudly.
+ * Canonical TipTap JSON for saves and `onChange` (decisions 0050/0051):
+ * omit null/absent attributes and zero indentation/text-indent on paragraphs
+ * and headings, retain explicit zero spacing and line-height 1, and preserve
+ * every invalid/off-grid/conflicting/wrong-node value so the server rejects
+ * it loudly.
  */
 export function canonicalizeParagraphFormat(json: unknown): unknown {
   return canonicalizeNode(json);
@@ -201,4 +224,34 @@ export function adjustIndentStart(current: unknown, delta: number): number {
 
 export function formatValueText(value: number): string {
   return Object.is(value, -0) ? "0" : String(value);
+}
+
+/** True only for an explicit positive numeric spacing override. */
+export function hasExplicitPositiveSpacing(value: unknown): boolean {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+
+/** Classify a selected block's special indent for quick-menu state. */
+export function specialIndentKindOf(value: unknown): SpecialIndentKind {
+  if (typeof value === "number" && Number.isFinite(value) && value !== 0) {
+    return value > 0 ? "first" : "hanging";
+  }
+  return "none";
+}
+
+/**
+ * Quick-menu special indent value: preserve a valid existing magnitude,
+ * default absent/invalid magnitudes to 0.5rem, and flip sign for First
+ * Line/Hanging; None clears the attribute.
+ */
+export function specialIndentValue(
+  current: unknown,
+  kind: SpecialIndentKind,
+): number | null {
+  if (kind === "none") return null;
+  const magnitude =
+    isValidParagraphFormatValue("textIndent", current) && current !== 0
+      ? Math.abs(current)
+      : DEFAULT_SPECIAL_INDENT_REM;
+  return kind === "first" ? magnitude : -magnitude;
 }

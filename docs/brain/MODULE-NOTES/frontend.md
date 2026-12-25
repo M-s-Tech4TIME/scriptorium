@@ -1,6 +1,6 @@
 # MODULE-NOTES — frontend (V1 app)
 
-Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
+Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paused
 
 - Purpose: React 19.3.1 + TypeScript 7.0.2 + TipTap 3.32.1 WYSIWYG,
   tree/TOC management, publishing controls, and media upload UX.
@@ -36,19 +36,22 @@ Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
     classes/inline `style.textAlign`, rendering classes, set/unset
     commands on paragraph/heading only;
   - `frontend/src/editor/paragraphFormat.ts` +
-    `paragraphFormatExtension.ts` + `paragraphFormatDialog.tsx` — six-attr
-    paragraph/heading formatting model (grids/ranges, 155-class table,
-    recursive canonicalizer preserving invalid values, quick indent clamp),
-    local TipTap extension with set/reset/adjust-indent commands, and
-    Indentation/Spacing dialog with mixed/edit-only/Reset/OK/Cancel/Escape/
-    inline validation/focus/read-only behavior;
+    `paragraphFormatExtension.ts` + `paragraphFormatDialog.tsx` +
+    `selectedBlocks.ts` — eight-attr paragraph/heading formatting model
+    (grids/ranges, 187-class table, recursive canonicalizer preserving
+    invalid/conflicting values, quick indent/special-indent helpers,
+    explicit-positive spacing detection), local TipTap extension with
+    set/reset/adjust-indent/set-special-indent commands, Word-style
+    line-spacing Indentation/Spacing dialog with mixed/edit-only/Reset/OK/
+    Cancel/Escape/inline validation/focus/read-only behavior, and shared
+    recursive selected-block collector;
   - `frontend/src/editor/TreePanel.tsx` + `treeMove.ts` — tree CRUD,
     dnd-kit drag organization, keyboard move mode, optimistic moves, copy;
   - `frontend/src/styles.css` — local Inter faces + `.tiptap` published
     typography parity + 11-kind callout palette/structure parity +
     code-block chrome/picker styles + all 56 published Pygments token
     selectors under `.tiptap .sd-cb` + `.tiptap .sd-align-*` alignment
-    parity + all 155 paragraph-formatting rules + dialog/menu styles;
+    parity + all 187 paragraph-formatting rules + dialog/menu styles;
     back/drag/drop/overlay/keyboard/focus/admonition-menu styles;
     `frontend/public/fonts/` — byte-identical theme Inter woff2 + OFL copies;
   - `frontend/src/pages/GrimoirePage.tsx` — editor page, icon-only
@@ -67,7 +70,7 @@ Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
   and `npm audit --audit-level=high`; CI runs all six.
 - Lint caveat: typescript-eslint 8.72.1 excludes TS 7, so ESLint covers
   JS/config only; `tsc --noEmit` is the type gate.
-- Tests (136, 13 files): `src/lib/format.test.ts`, `src/editor/media.test.ts`,
+- Tests (150, 13 files): `src/lib/format.test.ts`, `src/editor/media.test.ts`,
   `src/api/client.test.ts`, `src/editor/TreePanel.test.tsx`,
   `src/editor/treeMove.test.ts`, `src/editor/admonitions.test.ts`,
   `src/editor/codeLanguages.test.ts`, `src/editor/codeHighlight.test.tsx`,
@@ -124,38 +127,55 @@ Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
   `.tiptap .sd-cb` and `typography.test.ts` pins palette/declaration parity
   (replaces the 0046 no-live-coloring assertion). Published artifacts stay
   static; no new frontend package.
-- Paragraph formatting (0050): `Paragraph formatting` toolbar group follows
-  `Text alignment` with icon-only decrease/increase indent (`indentStart`
-  ±0.5 rem, clamp 0–6), `Line and paragraph spacing` dropdown (Theme
-  default, presets 1/1.15/1.5/2/2.5/3, Add Space Before Paragraph = 1 rem,
-  Remove Space After Paragraph = 0, `Line Spacing Options…`), and
-  `Paragraph formatting` dialog button; controls hidden read-only.
-  `paragraphFormat.ts` owns specs/grid validation, 155-class table/
-  encoding, recursive canonicalizer (omits zero indent/text-indent, keeps
-  explicit zero spacing/lineHeight 1, preserves invalid for server
-  rejection), quick clamp. `ParagraphFormatExtension` parses/renders
-  `.sd-*` classes and adds set/reset/adjust-indent commands on paragraph/
-  heading only. `ParagraphFormatDialog` has Indentation (`Before text`,
-  `After text`, `Special` None/First line/Hanging, `By`) + Spacing
-  (`Before`, `After`, preset/custom line); mixed shows `Mixed`, only
-  edited fields apply, blank spacing = theme default while explicit 0
-  stays, First line/Hanging + blank By → 0.5 rem, Special doesn't touch
-  Before text, Reset leaves alignment, OK atomic, Cancel/Escape discard,
-  inline validation disables OK, focus restore, no alignment duplication;
+- Paragraph formatting (0050, refined by 0051): `Paragraph formatting`
+  toolbar group follows `Text alignment` in order: icon-only decrease
+  indent (`indentStart` ±0.5 rem, clamp 0–6), `Special indent` dropdown
+  (`None` clears `textIndent`; `First Line`/`Hanging` flips sign preserving
+  valid per-block magnitude, absent/invalid defaults to 0.5 rem; mixed
+  inactive; `By` editable only in dialog), icon-only increase indent, and
+  `Line and paragraph spacing` dropdown (`Theme default`, presets
+  1/1.15/1.5/2/2.5/3 clearing all three line attrs; dynamic `Add`/`Remove
+  Space Before Paragraph` and `Add`/`Remove Space After Paragraph` — Remove
+  only when every selected block has explicit positive spacing on that
+  side, Add sets 1 rem, Remove sets explicit 0; `Line Spacing Options…`).
+  Standalone Paragraph formatting dialog button removed; controls hidden
+  read-only. `paragraphFormat.ts` owns specs/grid validation, 187-class
+  table/encoding (32 new mutually exclusive `lineHeightAtLeast`/
+  `lineHeightExact` classes), recursive canonicalizer (omits zero indent/
+  text-indent, keeps explicit zero spacing/lineHeight 1, preserves
+  invalid/conflicting values for server rejection), special-indent and
+  explicit-positive-spacing helpers, quick clamp. `ParagraphFormatExtension`
+  parses/renders `.sd-*` classes and adds set/reset/adjust-indent/
+  set-special-indent commands on paragraph/heading only; applying a line
+  attr clears the other two. `ParagraphFormatDialog` has Indentation
+  (`Before text`, `After text`, `Special` None/First line/Hanging, `By`) +
+  Spacing (`Before`, `After`, Word-style `Line spacing` modes Theme
+  default/Single/1.5 lines/Double/At least/Exactly/Multiple, `At` enabled
+  for At least/Exactly/Multiple with defaults 1.5 rem/1.5 rem/1 and
+  disabled/implied for fixed presets); mixed shows `Mixed`, only edited
+  fields apply, conflicting line attrs display mixed and resolve on mode
+  choice, blank spacing = theme default while explicit 0 stays, First
+  line/Hanging + blank By → 0.5 rem, Special doesn't touch Before text,
+  Reset leaves alignment, OK atomic, Cancel/Escape discard, inline
+  validation disables OK, focus restore, no alignment duplication;
   `ui.tsx` adds ref-capable Input + Modal focus callbacks. `styles.css`
-  mirrors all 155 published rules under `.tiptap`; `typography.test.ts`
-  pins selector/declaration parity including section heading-child and
-  line-block first-line rules. No new dependency.
-- Text alignment (0047): a dedicated `Text alignment` group follows
-  Paragraph/Admonition with four icon-only buttons (`Left align`, `Center
-  align`, `Right align`, `Justify`; Tabler align icons, `aria-pressed`
-  active state, labels/titles, keyboard/focus restore, left clears).
+  mirrors all 187 published rules under `.tiptap` (`Exactly` rem
+  line-height; documented `At least` `max(<value>rem, 1.2em)`
+  approximation); `typography.test.ts` pins selector/declaration parity
+  including section heading-child and line-block first-line rules. Living
+  owner-governed defaults preserve existing metrics; no new dependency.
+- Text alignment (0047, refined by 0051): a dedicated `Text alignment`
+  group follows Paragraph/Admonition with four icon-only buttons (`Left
+  align`, `Center align`, `Right align`, `Justify`; Tabler align icons,
+  `aria-pressed` uniform-only active state and none active for mixed
+  selections, labels/titles, keyboard/focus restore, left clears).
   `TextAlignExtension` parses `.sd-align-*` classes and inline
   `style.textAlign` and renders classes; canonicalizer runs after
   code-block/admonition canonicalizers on update and save, omits
   `left`/null/undefined, and preserves empty/unknown values for server
-  rejection. Alignment preserves heading levels and works in nested
-  blockquote/list paragraphs; `.tiptap .sd-align-*` matches published CSS
+  rejection. Alignment applies to all selected nested paragraph/heading
+  blocks in one undoable transaction via shared `selectedBlocks.ts`,
+  preserving heading levels; `.tiptap .sd-align-*` matches published CSS
   including heading-child-only section rules. No new dependency.
 - Tree organization (0044): `@dnd-kit/core@6.3.1`, `sortable@10.0.0`,
   `utilities@3.2.2` (MIT); any chapter/folio can contain children; dragged

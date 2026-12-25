@@ -1,6 +1,6 @@
 # Threat model (initial, Q22 / §10)
 
-Last updated: 2026-12-24 / Ref: text indentation and spacing (0050)
+Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051)
 
 ## Primary risk: untrusted content → Sphinx code exec
 - Generated-only `conf.py`; extension allowlist (any addition = Rule 4 + record).
@@ -183,22 +183,29 @@ Last updated: 2026-12-24 / Ref: text indentation and spacing (0050)
   container classes attach only to the heading node, and published CSS
   scopes section-level rules to the heading child so body content is never
   aligned.
-- **Paragraph-formatting boundary (0050):** canonical `indentStart`,
-  `indentEnd`, `textIndent`, `spaceBefore`, `spaceAfter`, and `lineHeight`
-  are accepted only on `paragraph`/`heading` (including nested blocks) and
-  validated against bounded grids/ranges (`0–6` rem, `±0.25–4` rem,
-  `0–4` rem, `1–3` multiplier in `0.05` steps); `null`/absent normalizes
-  to unset, zero indentation/text-indent is omitted, and explicit zero
-  spacing/`lineHeight: 1` are retained. Wrong node types, booleans,
+- **Paragraph-formatting boundary (0050, refined by 0051):** canonical
+  `indentStart`, `indentEnd`, `textIndent`, `spaceBefore`, `spaceAfter`,
+  `lineHeight`, `lineHeightAtLeast`, and `lineHeightExact` are accepted
+  only on `paragraph`/`heading` (including nested blocks) and validated
+  against bounded grids/ranges (`0–6` rem, `±0.25–4` rem, `0–4` rem,
+  `1–3` multiplier in `0.05` steps, and `0.25–4` rem for the two
+  line-length attrs); `null`/absent normalizes to unset, zero indentation/
+  text-indent is omitted, and explicit zero spacing/`lineHeight: 1` are
+  retained. `lineHeight`, `lineHeightAtLeast`, and `lineHeightExact` are
+  mutually exclusive per block; conflicts, wrong node types, booleans,
   non-numeric/non-finite/off-grid/out-of-range values, and malformed/
   unknown/conflicting/off-grid formatting classes fail loudly with
   `ConversionError`/`422` on save, restore, import, and export. Source
-  representation is a closed 155-class static `rst-class` allowlist; CSS
+  representation is a closed 187-class static `rst-class` allowlist; CSS
   values are literal bounded declarations maintained in the theme/editor,
-  never author-supplied CSS, inline `style`, or raw HTML, so the strict
-  manifest-derived CSP is unchanged. The additive spacing workaround
-  (`margin-*: 0` + bounded block `padding-*`) is deliberate and documented;
-  it adds no script/network/database surface.
+  including `Exactly` rem line-height and the documented `At least`
+  `max(<value>rem, 1.2em)` approximation, never author-supplied CSS,
+  inline `style`, or raw HTML, so the strict manifest-derived CSP is
+  unchanged. The additive spacing workaround (`margin-*: 0` + bounded
+  block `padding-*`) is deliberate and documented; it adds no
+  script/network/database surface. Default metrics remain owner-governed
+  living defaults (0051); absent attrs keep current Scriptorium defaults
+  and explicit attrs remain bounded user overrides.
 - **Live-highlighting boundary (0049):** `POST /api/v1/highlight` requires
   bearer auth, touches no database, and accepts only exact canonical ids
   from the 0046 41-language allowlist (aliases, uppercase, `text`, unknown,

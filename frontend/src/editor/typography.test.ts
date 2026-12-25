@@ -695,10 +695,10 @@ describe("editor typography parity with the published theme", () => {
     }
   });
 
-  it("mirrors all 155 bounded paragraph formatting classes with scoped selectors", () => {
-    expect(PARAGRAPH_FORMAT_CLASS_TABLE.size).toBe(155);
+  it("mirrors all 187 bounded paragraph formatting classes with scoped selectors", () => {
+    expect(PARAGRAPH_FORMAT_CLASS_TABLE.size).toBe(187);
     const formatPrefix =
-      /\.sd-(?:indent-start|indent-end|text-indent|space-before|space-after|line-height)-/;
+      /\.sd-(?:indent-start|indent-end|text-indent|space-before|space-after|line-height(?:-at-least|-exact)?)-/;
     const themeFormatRules = themeRules.filter((rule) =>
       formatPrefix.test(rule.selector),
     );
@@ -707,8 +707,8 @@ describe("editor typography parity with the published theme", () => {
         rule.selector.startsWith(".tiptap .sd-") &&
         formatPrefix.test(rule.selector),
     );
-    expect(themeFormatRules).toHaveLength(155);
-    expect(editorFormatRules).toHaveLength(155);
+    expect(themeFormatRules).toHaveLength(187);
+    expect(editorFormatRules).toHaveLength(187);
 
     for (const [token, { attr, value }] of PARAGRAPH_FORMAT_CLASS_TABLE) {
       const isTextIndent = attr === "textIndent";
@@ -743,6 +743,10 @@ describe("editor typography parity with the published theme", () => {
       } else if (attr === "spaceAfter") {
         expectedDeclarations.set("margin-bottom", "0");
         expectedDeclarations.set("padding-bottom", `${value}rem`);
+      } else if (attr === "lineHeightAtLeast") {
+        expectedDeclarations.set("line-height", `max(${value}rem, 1.2em)`);
+      } else if (attr === "lineHeightExact") {
+        expectedDeclarations.set("line-height", `${value}rem`);
       } else {
         expectedDeclarations.set("line-height", `${value}`);
       }

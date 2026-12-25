@@ -1,14 +1,15 @@
 # PROJECT-SUMMARY (brain map, not a copy)
 
-Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
+Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paused
 
 - **What:** Scriptorium — self-hosted docs platform. Browser WYSIWYG (TipTap) → valid
   Sphinx source (RST default, MyST opt-in) → sandboxed background build → served HTML.
 - **Vision:** `docs/vision.md` records the owner's Microsoft Word-native
   authoring vision with Sphinx as the engine, the editor → canonical TipTap
   JSON → RST/MyST → Sphinx `-W` → published-site translation contract,
-  capabilities through 0050, and all owner-approved editorial batches
-  implemented while M5 remains paused.
+  capabilities through 0051, the living owner-governed defaults principle
+  (existing default metrics preserved; new controls opt-in), and all
+  owner-approved editorial batches implemented while M5 remains paused.
 - **Stack (frozen, Rule 5; 0037/0040):** Python 3.14.10 bundled (PBS 20261026),
   FastAPI 0.162.0, SQLA 2.1.6, Alembic 1.20.1, asyncpg 0.32.0, Celery 5.6.3 +
   redis-py 6.4.0 + bundled Redis 8.10.2, PG 18.6 exclusive, Node 26.13.0 LTS,
@@ -52,20 +53,29 @@ Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
   classes on section/document/subtitle containers attach heading-only;
   published/editor CSS scopes section heading classes to heading child;
   importer section-depth fix restores heading levels beneath document
-  title/subtitle. Paragraph formatting (0050): six CSS-native relative attrs
-  on `paragraph`/`heading` only (`indentStart`/`indentEnd` 0–6 rem,
+  title/subtitle; 0051 applies alignment across all selected nested
+  blocks in one undoable transaction with uniform-only active state.
+  Paragraph formatting (0050, refined by 0051): eight canonical relative
+  attrs on `paragraph`/`heading` only (`indentStart`/`indentEnd` 0–6 rem,
   `textIndent` ±0.25–4 rem, `spaceBefore`/`spaceAfter` 0–4 rem,
-  `lineHeight` 1–3) on bounded grids; null/absent normalizes, zero
-  indentation/text-indent omits, explicit zero spacing/`lineHeight: 1`
-  retain; invalid/off-grid/wrong-node values fail loudly with
-  `ConversionError`/422; 155 static `rst-class` utilities combined
+  `lineHeight` 1–3, plus mutually exclusive `lineHeightAtLeast`/
+  `lineHeightExact` 0.25–4 rem) on bounded grids; null/absent normalizes,
+  zero indentation/text-indent omits, explicit zero spacing/`lineHeight: 1`
+  retain; conflicts/invalid/off-grid/wrong-node values fail loudly with
+  `ConversionError`/422; 187 static `rst-class` utilities combined
   deterministically with alignment in RST/MyST; unknown/conflicting/
   malformed classes fail loudly; section heading classes heading-only;
   line-block first-line `text-indent`; published/editor CSS parity with
-  logical inline margins, unitless line-height, and additive explicit
-  spacing (zero base margin + block padding; explicit 0 clears side; unset
-  keeps theme defaults). See `docs/technology/conversion.md` +
-  0017/0045/0046/0047/0050.
+  logical inline margins, unitless line-height, `Exactly` rem line-height,
+  documented `At least` `max(<value>rem, 1.2em)` approximation, and
+  additive explicit spacing (zero base margin + block padding; explicit 0
+  clears side; unset keeps theme defaults). UI: dynamic Add/Remove spacing
+  toggles, Special Indent quick menu, toolbar order Decrease → Special
+  indent → Increase → Line/paragraph spacing (no standalone dialog button;
+  dialog via `Line Spacing Options…`), Word-style line-spacing dialog
+  modes with `At`, and living owner-governed defaults preserving existing
+  metrics (0051). See `docs/technology/conversion.md` +
+  0017/0045/0046/0047/0050/0051.
 - **M4 status (as of this sync):** M3 C1–C6 complete, green ×3
   (0021–0025 landed). **M4-C1 + C2 + C3 + C3.5 complete:** 0026
   per-Athenaeum numbered builds, `sourcegen.py` deterministic staging,
@@ -258,7 +268,18 @@ Last updated: 2026-12-24 / Ref: text indentation and spacing (0050); M5 paused
   implementation `25f86b5`; all three workflows green on `25f86b5`
   (lint-type-test `51640730535`, security `51640730622`, packaging
   `51640730521`); brain closeout committed and `main` fast-forwarded
-  (ff-only) to the final `dev` closeout commit. M5 paused under 0042.
+  (ff-only) to the final `dev` closeout commit. Paragraph formatting
+  refinements (0051, 2026-12-25) are implemented: dynamic Add/Remove
+  spacing toggles, toolbar order Decrease → Special indent quick menu →
+  Increase → Line and paragraph spacing menu with standalone dialog button
+  removed (dialog via `Line Spacing Options…`), Word-style line-spacing
+  modes with `At`, mutually exclusive `lineHeightAtLeast`/`lineHeightExact`
+  (187 static classes), `Exactly`/`At least` CSS, multi-block nested
+  alignment with uniform-only active state, and living owner-governed
+  defaults preserving existing metrics. Backend targeted 350 passed/6
+  skipped (`-W error`), frontend 13 files/150 tests; docs validator and
+  staging browser verification pass; commit/push/CI/closeout pending.
+  M5 paused under 0042.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere

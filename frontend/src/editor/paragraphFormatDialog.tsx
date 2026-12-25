@@ -2,8 +2,10 @@ import { useRef, useState } from "react";
 
 import { Button, Field, Input, Modal } from "../components/ui";
 import {
+  DEFAULT_LINE_AT_LEAST_REM,
+  DEFAULT_LINE_EXACT_REM,
+  DEFAULT_LINE_MULTIPLE,
   DEFAULT_SPECIAL_INDENT_REM,
-  LINE_SPACING_PRESETS,
   formatValueText,
   type ParagraphFormatAttr,
   type ParagraphFormatValues,
@@ -12,8 +14,16 @@ import type { SelectedParagraphBlock } from "./paragraphFormatExtension";
 
 type SpecialKind = "none" | "first" | "hanging";
 type SpecialValue = SpecialKind | "mixed";
-type LineChoice =
-  "theme" | "1" | "1.15" | "1.5" | "2" | "2.5" | "3" | "custom" | "mixed";
+type LineMode =
+  | "theme"
+  | "single"
+  | "1.5"
+  | "double"
+  | "atLeast"
+  | "exact"
+  | "multiple"
+  | "mixed";
+type LineUnit = "none" | "rem" | "multiple";
 
 interface TextFieldState {
   value: string;
@@ -27,20 +37,20 @@ interface FormState {
   by: TextFieldState;
   spaceBefore: TextFieldState;
   spaceAfter: TextFieldState;
-  lineChoice: LineChoice;
-  customLine: string;
+  lineMode: LineMode;
+  lineAt: TextFieldState;
   edited: Set<ParagraphFormatAttr>;
 }
 
 type ErrorField =
-  | "beforeText"
-  | "afterText"
-  | "by"
-  | "spaceBefore"
-  | "spaceAfter"
-  | "customLine";
+  "beforeText" | "afterText" | "by" | "spaceBefore" | "spaceAfter" | "lineAt";
 
 type Summary<T> = { mixed: true } | { mixed: false; value: T };
+
+interface BlockLineState {
+  mode: LineMode;
+  at: number | null;
+}
 
 function summarize<T>(values: T[], empty: T): Summary<T> {
   if (values.length === 0) return { mixed: false, value: empty };
@@ -57,6 +67,56 @@ function readNumericAttr(
 ): number | null {
   const raw = node.attrs[attr];
   return typeof raw === "number" && Number.isFinite(raw) ? raw : null;
+}
+
+function lineModeUnit(mode: LineMode): LineUnit {
+  if (mode === "multiple") return "multiple";
+  if (mode === "atLeast" || mode === "exact") return "rem";
+  return "none";
+}
+
+function impliedLineAt(mode: LineMode): string {
+  if (mode === "single") return "1";
+  if (mode === "1.5") return "1.5";
+  if (mode === "double") return "2";
+  return "";
+}
+
+function defaultLineAt(mode: "atLeast" | "exact" | "multiple"): string {
+  if (mode === "multiple") return formatValueText(DEFAULT_LINE_MULTIPLE);
+  return formatValueText(
+    mode === "atLeast" ? DEFAULT_LINE_AT_LEAST_REM : DEFAULT_LINE_EXACT_REM,
+  );
+}
+
+function readBlockLineState(
+  node: SelectedParagraphBlock["node"],
+): BlockLineState {
+  const present: Array<{
+    attr: "lineHeight" | "lineHeightAtLeast" | "lineHeightExact";
+    value: number;
+  }> = [];
+  for (const attr of [
+    "lineHeight",
+    "lineHeightAtLeast",
+    "lineHeightExact",
+  ] as const) {
+    const value = readNumericAttr(node, attr);
+    if (value !== null) present.push({ attr, value });
+  }
+  if (present.length > 1) return { mode: "mixed", at: null };
+  const only = present[0];
+  if (!only) return { mode: "theme", at: null };
+  if (only.attr === "lineHeight") {
+    if (only.value === 1) return { mode: "single", at: null };
+    if (only.value === 1.5) return { mode: "1.5", at: null };
+    if (only.value === 2) return { mode: "double", at: null };
+    return { mode: "multiple", at: only.value };
+  }
+  return {
+    mode: only.attr === "lineHeightAtLeast" ? "atLeast" : "exact",
+    at: only.value,
+  };
 }
 
 function buildInitialForm(blocks: SelectedParagraphBlock[]): FormState {
@@ -108,25 +168,42 @@ function buildInitialForm(blocks: SelectedParagraphBlock[]): FormState {
     return { value: formatValueText(summary.value), mixed: false };
   };
 
-  const lineSummary = summarize<number | null>(
-    blocks.map(({ node }) => readNumericAttr(node, "lineHeight")),
-    null,
-  );
-  let lineChoice: LineChoice;
-  let customLine = "";
-  if (lineSummary.mixed) {
-    lineChoice = "mixed";
-  } else if (lineSummary.value === null) {
-    lineChoice = "theme";
+  const blockLines = blocks.map(({ node }) => readBlockLineState(node));
+  let lineMode: LineMode;
+  let lineAt: TextFieldState;
+  const firstLine = blockLines[0];
+  if (!firstLine) {
+    lineMode = "theme";
+    lineAt = { value: "", mixed: false };
+  } else if (
+    firstLine.mode === "mixed" ||
+    blockLines.some((line) => line.mode !== firstLine.mode)
+  ) {
+    lineMode = "mixed";
+    lineAt = { value: "", mixed: true };
   } else {
-    const preset = LINE_SPACING_PRESETS.find(
-      (value) => value === lineSummary.value,
-    );
-    if (preset !== undefined) {
-      lineChoice = String(preset) as LineChoice;
+    lineMode = firstLine.mode;
+    if (
+      lineMode === "multiple" ||
+      lineMode === "atLeast" ||
+      lineMode === "exact"
+    ) {
+      const atSummary = summarize<number | null>(
+        blockLines.map((line) => line.at),
+        null,
+      );
+      if (atSummary.mixed) {
+        lineAt = { value: "", mixed: true };
+      } else if (atSummary.value === null) {
+        lineAt = {
+          value: defaultLineAt(lineMode),
+          mixed: false,
+        };
+      } else {
+        lineAt = { value: formatValueText(atSummary.value), mixed: false };
+      }
     } else {
-      lineChoice = "custom";
-      customLine = formatValueText(lineSummary.value);
+      lineAt = { value: impliedLineAt(lineMode), mixed: false };
     }
   }
 
@@ -141,8 +218,8 @@ function buildInitialForm(blocks: SelectedParagraphBlock[]): FormState {
     by,
     spaceBefore: readSpace("spaceBefore"),
     spaceAfter: readSpace("spaceAfter"),
-    lineChoice,
-    customLine,
+    lineMode,
+    lineAt,
     edited: new Set(),
   };
 }
@@ -152,6 +229,7 @@ const INDENT_MESSAGE = "Enter a value from 0 to 6 rem in 0.25 rem steps.";
 const BY_MESSAGE = "Enter a value from 0.25 to 4 rem in 0.25 rem steps.";
 const SPACE_MESSAGE = "Enter a value from 0 to 4 rem in 0.25 rem steps.";
 const LINE_MESSAGE = "Enter a value from 1 to 3 in 0.05 steps.";
+const LINE_AT_MESSAGE = "Enter a value from 0.25 to 4 rem in 0.25 rem steps.";
 
 type ParsedGrid = { value: number } | { error: string };
 
@@ -217,15 +295,60 @@ function validateForm(form: FormState): {
     if ("error" in parsed) errors.spaceAfter = parsed.error;
     else updates.spaceAfter = parsed.value;
   }
-  if (form.edited.has("lineHeight")) {
-    if (form.lineChoice === "theme") {
+  if (
+    form.edited.has("lineHeight") ||
+    form.edited.has("lineHeightAtLeast") ||
+    form.edited.has("lineHeightExact")
+  ) {
+    const clearLineSpacing = () => {
       updates.lineHeight = null;
-    } else if (form.lineChoice === "custom") {
-      const parsed = parseGrid(form.customLine, 1, 3, 0.05, LINE_MESSAGE);
-      if ("error" in parsed) errors.customLine = parsed.error;
-      else updates.lineHeight = parsed.value;
-    } else if (form.lineChoice !== "mixed") {
-      updates.lineHeight = Number(form.lineChoice);
+      updates.lineHeightAtLeast = null;
+      updates.lineHeightExact = null;
+    };
+    if (form.lineMode === "theme") {
+      clearLineSpacing();
+    } else if (form.lineMode === "single") {
+      clearLineSpacing();
+      updates.lineHeight = 1;
+    } else if (form.lineMode === "1.5") {
+      clearLineSpacing();
+      updates.lineHeight = 1.5;
+    } else if (form.lineMode === "double") {
+      clearLineSpacing();
+      updates.lineHeight = 2;
+    } else if (form.lineMode === "multiple") {
+      const parsed = parseGrid(form.lineAt.value, 1, 3, 0.05, LINE_MESSAGE);
+      if ("error" in parsed) errors.lineAt = parsed.error;
+      else {
+        clearLineSpacing();
+        updates.lineHeight = parsed.value;
+      }
+    } else if (form.lineMode === "atLeast") {
+      const parsed = parseGrid(
+        form.lineAt.value,
+        0.25,
+        4,
+        0.25,
+        LINE_AT_MESSAGE,
+      );
+      if ("error" in parsed) errors.lineAt = parsed.error;
+      else {
+        clearLineSpacing();
+        updates.lineHeightAtLeast = parsed.value;
+      }
+    } else if (form.lineMode === "exact") {
+      const parsed = parseGrid(
+        form.lineAt.value,
+        0.25,
+        4,
+        0.25,
+        LINE_AT_MESSAGE,
+      );
+      if ("error" in parsed) errors.lineAt = parsed.error;
+      else {
+        clearLineSpacing();
+        updates.lineHeightExact = parsed.value;
+      }
     }
   }
   return { errors, updates };
@@ -238,6 +361,23 @@ function addEdit(
   if (edited.has(attr)) return edited;
   const next = new Set(edited);
   next.add(attr);
+  return next;
+}
+
+function addLineSpacingEdit(
+  edited: Set<ParagraphFormatAttr>,
+): Set<ParagraphFormatAttr> {
+  if (
+    edited.has("lineHeight") &&
+    edited.has("lineHeightAtLeast") &&
+    edited.has("lineHeightExact")
+  ) {
+    return edited;
+  }
+  const next = new Set(edited);
+  next.add("lineHeight");
+  next.add("lineHeightAtLeast");
+  next.add("lineHeightExact");
   return next;
 }
 
@@ -262,6 +402,19 @@ export function ParagraphFormatDialog({
   );
   const { errors, updates } = validateForm(form);
   const hasErrors = Object.keys(errors).length > 0;
+  const lineAtEnabled =
+    form.lineMode === "atLeast" ||
+    form.lineMode === "exact" ||
+    form.lineMode === "multiple";
+  const lineAtPlaceholder = form.lineAt.mixed
+    ? "Mixed"
+    : form.lineMode === "multiple"
+      ? formatValueText(DEFAULT_LINE_MULTIPLE)
+      : form.lineMode === "atLeast"
+        ? formatValueText(DEFAULT_LINE_AT_LEAST_REM)
+        : form.lineMode === "exact"
+          ? formatValueText(DEFAULT_LINE_EXACT_REM)
+          : undefined;
 
   const handleCancel = () => {
     onCancel();
@@ -275,8 +428,8 @@ export function ParagraphFormatDialog({
       by: { value: "", mixed: false },
       spaceBefore: { value: "", mixed: false },
       spaceAfter: { value: "", mixed: false },
-      lineChoice: "theme",
-      customLine: "",
+      lineMode: "theme",
+      lineAt: { value: "", mixed: false },
       edited: new Set([
         "indentStart",
         "indentEnd",
@@ -284,6 +437,8 @@ export function ParagraphFormatDialog({
         "spaceBefore",
         "spaceAfter",
         "lineHeight",
+        "lineHeightAtLeast",
+        "lineHeightExact",
       ]),
     });
   };
@@ -338,31 +493,41 @@ export function ParagraphFormatDialog({
     }));
   };
 
-  const handleLineChoiceChange = (raw: string) => {
-    const choice = raw as LineChoice;
+  const handleLineModeChange = (raw: string) => {
+    const mode = raw as LineMode;
+    if (mode === "mixed") return;
     setForm((previous) => {
-      let customLine = previous.customLine;
-      if (choice === "custom" && customLine.trim() === "") {
-        if (
-          previous.lineChoice === "1" ||
-          previous.lineChoice === "1.15" ||
-          previous.lineChoice === "1.5" ||
-          previous.lineChoice === "2" ||
-          previous.lineChoice === "2.5" ||
-          previous.lineChoice === "3"
-        ) {
-          customLine = previous.lineChoice;
-        } else {
-          customLine = "1";
-        }
+      const nextUnit = lineModeUnit(mode);
+      const previousUnit = lineModeUnit(previous.lineMode);
+      const numericMode =
+        mode === "atLeast" || mode === "exact" || mode === "multiple"
+          ? mode
+          : null;
+      let lineAtValue = impliedLineAt(mode);
+      if (numericMode !== null) {
+        const preserve =
+          nextUnit === previousUnit &&
+          !previous.lineAt.mixed &&
+          previous.lineAt.value.trim() !== "";
+        lineAtValue = preserve
+          ? previous.lineAt.value
+          : defaultLineAt(numericMode);
       }
       return {
         ...previous,
-        lineChoice: choice,
-        customLine,
-        edited: addEdit(previous.edited, "lineHeight"),
+        lineMode: mode,
+        lineAt: { value: lineAtValue, mixed: false },
+        edited: addLineSpacingEdit(previous.edited),
       };
     });
+  };
+
+  const handleLineAtChange = (value: string) => {
+    setForm((previous) => ({
+      ...previous,
+      lineAt: { value, mixed: false },
+      edited: addLineSpacingEdit(previous.edited),
+    }));
   };
 
   const errorNode = (field: ErrorField) => {
@@ -489,38 +654,31 @@ export function ParagraphFormatDialog({
           <Field label="Line spacing">
             <select
               className="input"
-              value={form.lineChoice}
-              onChange={(event) => handleLineChoiceChange(event.target.value)}
+              value={form.lineMode}
+              onChange={(event) => handleLineModeChange(event.target.value)}
             >
-              {form.lineChoice === "mixed" ? (
+              {form.lineMode === "mixed" ? (
                 <option value="mixed">Mixed</option>
               ) : null}
               <option value="theme">Theme default</option>
-              {LINE_SPACING_PRESETS.map((preset) => (
-                <option key={preset} value={String(preset)}>
-                  {formatValueText(preset)}
-                </option>
-              ))}
-              <option value="custom">Custom…</option>
+              <option value="single">Single</option>
+              <option value="1.5">1.5 lines</option>
+              <option value="double">Double</option>
+              <option value="atLeast">At least</option>
+              <option value="exact">Exactly</option>
+              <option value="multiple">Multiple</option>
             </select>
           </Field>
-          {form.lineChoice === "custom" ? (
-            <Field label="Custom line spacing">
-              <Input
-                value={form.customLine}
-                placeholder="1.15"
-                aria-invalid={Boolean(errors.customLine)}
-                onChange={(event) =>
-                  setForm((previous) => ({
-                    ...previous,
-                    customLine: event.target.value,
-                    edited: addEdit(previous.edited, "lineHeight"),
-                  }))
-                }
-              />
-              {errorNode("customLine")}
-            </Field>
-          ) : null}
+          <Field label="At">
+            <Input
+              value={form.lineAt.mixed ? "" : form.lineAt.value}
+              placeholder={lineAtPlaceholder}
+              disabled={!lineAtEnabled}
+              aria-invalid={Boolean(errors.lineAt)}
+              onChange={(event) => handleLineAtChange(event.target.value)}
+            />
+            {errorNode("lineAt")}
+          </Field>
         </div>
       </section>
 
