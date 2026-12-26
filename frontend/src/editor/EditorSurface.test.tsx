@@ -2022,6 +2022,9 @@ describe("EditorSurface paragraph formatting", () => {
         { spaceBefore: 1, spaceAfter: 0 },
         { spaceBefore: 1 },
       ]);
+      expect(
+        screen.queryByRole("menu", { name: "Line and paragraph spacing" }),
+      ).not.toBeInTheDocument();
     });
 
     await user.click(trigger);
@@ -2043,6 +2046,9 @@ describe("EditorSurface paragraph formatting", () => {
         { spaceBefore: 1, spaceAfter: 1 },
         { spaceBefore: 1, spaceAfter: 1 },
       ]);
+      expect(
+        screen.queryByRole("menu", { name: "Line and paragraph spacing" }),
+      ).not.toBeInTheDocument();
     });
 
     await user.click(trigger);
@@ -2059,6 +2065,9 @@ describe("EditorSurface paragraph formatting", () => {
         { spaceBefore: 0, spaceAfter: 1 },
         { spaceBefore: 0, spaceAfter: 1 },
       ]);
+      expect(
+        screen.queryByRole("menu", { name: "Line and paragraph spacing" }),
+      ).not.toBeInTheDocument();
     });
 
     await user.click(trigger);
@@ -2075,6 +2084,9 @@ describe("EditorSurface paragraph formatting", () => {
         { spaceBefore: 0, spaceAfter: 0 },
         { spaceBefore: 0, spaceAfter: 0 },
       ]);
+      expect(
+        screen.queryByRole("menu", { name: "Line and paragraph spacing" }),
+      ).not.toBeInTheDocument();
     });
   });
 

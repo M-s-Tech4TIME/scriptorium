@@ -128,8 +128,10 @@ owner-governed defaults principle all remain unchanged.
     outside-click dismissal with clicked-target focus retention, and
     Escape dismissal with editor focus restoration;
   - fixed an admonition test race by waiting for menu removal before
-    reopening the trigger (async Radix menu close); no product behavior
-    was weakened.
+    reopening the trigger (async Radix menu close) and fixed a CI-discovered
+    analogous async spacing-menu close race by waiting for menu removal
+    before reopening the Line and paragraph spacing trigger; no product
+    behavior was weakened.
 - `frontend/src/editor/typography.test.ts`:
   - added a CSS parity regression test pinning Special Indent trigger
     base/hover/open/active declarations to the spacing trigger and

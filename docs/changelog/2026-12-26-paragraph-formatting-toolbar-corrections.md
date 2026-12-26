@@ -54,7 +54,10 @@ or CSP change; M5 remains paused under 0042.
   all four toolbar dropdowns checking no scroll lock/pointer-events
   blocking/wheel prevention, outside-click close with clicked-target
   focus retention, and Escape close with editor focus restoration; fixed
-  an async admonition menu-close race in the test harness.
+  an async admonition menu-close race in the test harness and, after CI
+  exposed the analogous race in the spacing toggle test, waited for menu
+  removal before reopening the Line and paragraph spacing trigger (no
+  product behavior change).
 - `frontend/src/editor/typography.test.ts`: added CSS parity regression
   coverage for Special Indent trigger base/hover/open/active
   declarations against the spacing trigger and `.tool-button.active`, and

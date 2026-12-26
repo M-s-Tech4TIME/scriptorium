@@ -36,7 +36,9 @@ metrics remain in force. M5 remains paused under 0042.
   assertions; new regression test covering all four toolbar dropdowns
   for no scroll lock/pointer-events/wheel blocking, outside-click
   dismissal and focus retention, and Escape focus restoration; fixed
-  async menu-close wait in the admonition test.
+  async menu-close wait in the admonition test and the analogous spacing
+  toggle test after CI exposed the timing race (test-only; no product
+  behavior change).
 - `frontend/src/editor/typography.test.ts`: added parity regression test
   for Special Indent active/base/hover/open trigger rules against
   `.tool-button.active` and spacing trigger, and Special Indent menu
