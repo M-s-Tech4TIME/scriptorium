@@ -831,6 +831,7 @@ describe("EditorSurface admonitions", () => {
       expect(
         screen.queryByRole("menu", { name: "Admonition" }),
       ).not.toBeInTheDocument();
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
     });
     await user.click(trigger);
     await user.click(
@@ -1495,6 +1496,7 @@ describe("EditorSurface paragraph formatting", () => {
         "sd-text-indent-0p5",
       );
       expect(trigger).toHaveClass("active");
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
     });
 
     menu = await openMenu();
@@ -1564,6 +1566,7 @@ describe("EditorSurface paragraph formatting", () => {
         { textIndent: 0.5 },
       ]);
       expect(trigger).toHaveClass("active");
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
     });
 
     await user.click(trigger);
@@ -1933,6 +1936,7 @@ describe("EditorSurface paragraph formatting", () => {
         "sd-space-before-0",
         "sd-space-after-1",
       );
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
     });
 
     await user.click(trigger);
@@ -2025,6 +2029,7 @@ describe("EditorSurface paragraph formatting", () => {
       expect(
         screen.queryByRole("menu", { name: "Line and paragraph spacing" }),
       ).not.toBeInTheDocument();
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
     });
 
     await user.click(trigger);
@@ -2049,6 +2054,7 @@ describe("EditorSurface paragraph formatting", () => {
       expect(
         screen.queryByRole("menu", { name: "Line and paragraph spacing" }),
       ).not.toBeInTheDocument();
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
     });
 
     await user.click(trigger);
@@ -2068,6 +2074,7 @@ describe("EditorSurface paragraph formatting", () => {
       expect(
         screen.queryByRole("menu", { name: "Line and paragraph spacing" }),
       ).not.toBeInTheDocument();
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
     });
 
     await user.click(trigger);
@@ -2087,6 +2094,7 @@ describe("EditorSurface paragraph formatting", () => {
       expect(
         screen.queryByRole("menu", { name: "Line and paragraph spacing" }),
       ).not.toBeInTheDocument();
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
     });
   });
 

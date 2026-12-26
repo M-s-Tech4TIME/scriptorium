@@ -127,11 +127,13 @@ owner-governed defaults principle all remain unchanged.
     body scroll lock / `pointer-events: none` / blocked wheel event,
     outside-click dismissal with clicked-target focus retention, and
     Escape dismissal with editor focus restoration;
-  - fixed an admonition test race by waiting for menu removal before
-    reopening the trigger (async Radix menu close) and fixed a CI-discovered
-    analogous async spacing-menu close race by waiting for menu removal
-    before reopening the Line and paragraph spacing trigger; no product
-    behavior was weakened.
+  - stabilized async toolbar-menu close races in the test harness by
+    waiting for menu removal and editor focus restoration before
+    reopening triggers (the deferred FocusScope unmount auto-focus can
+    otherwise move focus into the editor and dismiss a newly reopened
+    menu); applied to the admonition, special-indent, and spacing menu
+    tests after CI exposed the spacing race; no product behavior was
+    weakened.
 - `frontend/src/editor/typography.test.ts`:
   - added a CSS parity regression test pinning Special Indent trigger
     base/hover/open/active declarations to the spacing trigger and
