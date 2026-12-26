@@ -1,6 +1,6 @@
 # Threat model (initial, Q22 / §10)
 
-Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051)
+Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052)
 
 ## Primary risk: untrusted content → Sphinx code exec
 - Generated-only `conf.py`; extension allowlist (any addition = Rule 4 + record).
@@ -183,7 +183,8 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051)
   container classes attach only to the heading node, and published CSS
   scopes section-level rules to the heading child so body content is never
   aligned.
-- **Paragraph-formatting boundary (0050, refined by 0051):** canonical
+- **Paragraph-formatting boundary (0050, refined by 0051; 0052 is
+  UI-only):** canonical
   `indentStart`, `indentEnd`, `textIndent`, `spaceBefore`, `spaceAfter`,
   `lineHeight`, `lineHeightAtLeast`, and `lineHeightExact` are accepted
   only on `paragraph`/`heading` (including nested blocks) and validated
@@ -205,7 +206,11 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051)
   block `padding-*`) is deliberate and documented; it adds no
   script/network/database surface. Default metrics remain owner-governed
   living defaults (0051); absent attrs keep current Scriptorium defaults
-  and explicit attrs remain bounded user overrides.
+  and explicit attrs remain bounded user overrides. Decision 0052's
+  toolbar/menu corrections are client-side presentation and dropdown
+  interaction only (local inline SVG glyph, non-modal Radix menus): no
+  schema, backend, database, network, dependency, inline-style, or CSP
+  boundary changes.
 - **Live-highlighting boundary (0049):** `POST /api/v1/highlight` requires
   bearer auth, touches no database, and accepts only exact canonical ids
   from the 0046 41-language allowlist (aliases, uppercase, `text`, unknown,

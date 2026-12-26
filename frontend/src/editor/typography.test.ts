@@ -791,4 +791,54 @@ describe("editor typography parity with the published theme", () => {
       }
     }
   });
+
+  it("styles Special indent controls like line-spacing controls and other active toolbar buttons", () => {
+    const declarationsFor = (selector: string) => {
+      const found = new Map<string, string>();
+      for (const rule of rules) {
+        const selectors = rule.selector.split(",").map((part) => part.trim());
+        if (!selectors.includes(selector)) continue;
+        for (const [property, value] of declarations(rule.body)) {
+          found.set(property, value);
+        }
+      }
+      expect(found.size, selector).toBeGreaterThan(0);
+      return found;
+    };
+    const sortedEntries = (selector: string) =>
+      [...declarationsFor(selector).entries()].sort();
+
+    const activeTool = sortedEntries(".tool-button.active");
+    expect(activeTool.length).toBeGreaterThan(0);
+    expect(sortedEntries(".special-indent-trigger.active")).toEqual(activeTool);
+    expect(sortedEntries(".line-spacing-trigger.active")).toEqual(activeTool);
+    expect(sortedEntries(".special-indent-trigger")).toEqual(
+      sortedEntries(".line-spacing-trigger"),
+    );
+    for (const state of [":hover", '[data-state="open"]']) {
+      expect(sortedEntries(`.special-indent-trigger${state}`)).toEqual(
+        sortedEntries(`.line-spacing-trigger${state}`),
+      );
+    }
+
+    const spacingMenu = declarationsFor(".spacing-menu-content");
+    const specialMenu = declarationsFor(".special-indent-menu-content");
+    expect(spacingMenu.get("background")).toBe("var(--surface)");
+    expect(specialMenu.get("background")).toBe(spacingMenu.get("background"));
+    for (const property of [
+      "z-index",
+      "display",
+      "gap",
+      "padding",
+      "border",
+      "border-radius",
+      "box-shadow",
+    ]) {
+      expect(specialMenu.get(property), property).toBe(
+        spacingMenu.get(property),
+      );
+    }
+    expect(specialMenu.get("min-width")).toBe("160px");
+    expect(spacingMenu.get("min-width")).toBe("240px");
+  });
 });

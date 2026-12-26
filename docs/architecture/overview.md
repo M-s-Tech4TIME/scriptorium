@@ -1,6 +1,6 @@
 # Architecture (Q20–Q22, Section 10)
 
-Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051)
+Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052)
 
 ```
 [HTTP :80] --308--> [HTTPS :443, built-in TLS] <--REST /api/v1-- [Browser: React 19.3 + TipTap 3.32]
@@ -65,7 +65,7 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051)
   alias-redirected; there is no manual alias API/UI. Cross-Athenaeum moves
   drop old-site aliases and create none on the target. Distribution
   remains a later phase.
-- **Canonical:** TipTap JSON `tiptap@1`; export RST/MyST deterministic; DB tree `nodes` → `toctree`; `conf.py` generated (allowlisted extensions only). Paragraph/heading alignment (0047, applied across all selected nested blocks in 0051) and indentation/spacing/line-height (0050, refined with mutually exclusive `lineHeightAtLeast`/`lineHeightExact` in 0051) live only in canonical JSON and map to bounded static `sd-*` `rst-class` utility classes (187 formatting classes) rendered by scoped published/editor CSS; invalid, conflicting, off-grid, or wrong-node values fail loudly with `ConversionError`/`422`. V1 media is images/GIF only: uploads are sniffed, stored under `SC_MEDIA_ROOT`, referenced as `/_static/media/{uuid}.{ext}`, validated against the owning grimoire on save, and copied into each build artifact. Video/audio/attachments and bulk import are later.
+- **Canonical:** TipTap JSON `tiptap@1`; export RST/MyST deterministic; DB tree `nodes` → `toctree`; `conf.py` generated (allowlisted extensions only). Paragraph/heading alignment (0047, applied across all selected nested blocks in 0051) and indentation/spacing/line-height (0050, refined with mutually exclusive `lineHeightAtLeast`/`lineHeightExact` in 0051; toolbar/menu corrections in 0052 are UI-only) live only in canonical JSON and map to bounded static `sd-*` `rst-class` utility classes (187 formatting classes) rendered by scoped published/editor CSS; invalid, conflicting, off-grid, or wrong-node values fail loudly with `ConversionError`/`422`. V1 media is images/GIF only: uploads are sniffed, stored under `SC_MEDIA_ROOT`, referenced as `/_static/media/{uuid}.{ext}`, validated against the owning grimoire on save, and copied into each build artifact. Video/audio/attachments and bulk import are later.
 - **Backup/restore (0039):** owners export one Athenaeum as a self-contained
   ZIP or `.tar.gz` in **Editorial** (content, media, names, every
   ever-published successful build + artifact) or **Full** (adds failed

@@ -1,13 +1,13 @@
 # PROJECT-SUMMARY (brain map, not a copy)
 
-Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paused
+Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052); M5 paused
 
 - **What:** Scriptorium — self-hosted docs platform. Browser WYSIWYG (TipTap) → valid
   Sphinx source (RST default, MyST opt-in) → sandboxed background build → served HTML.
 - **Vision:** `docs/vision.md` records the owner's Microsoft Word-native
   authoring vision with Sphinx as the engine, the editor → canonical TipTap
   JSON → RST/MyST → Sphinx `-W` → published-site translation contract,
-  capabilities through 0051, the living owner-governed defaults principle
+  capabilities through 0052, the living owner-governed defaults principle
   (existing default metrics preserved; new controls opt-in), and all
   owner-approved editorial batches implemented while M5 remains paused.
 - **Stack (frozen, Rule 5; 0037/0040):** Python 3.14.10 bundled (PBS 20261026),
@@ -70,12 +70,19 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paus
   documented `At least` `max(<value>rem, 1.2em)` approximation, and
   additive explicit spacing (zero base margin + block padding; explicit 0
   clears side; unset keeps theme defaults). UI: dynamic Add/Remove spacing
-  toggles, Special Indent quick menu, toolbar order Decrease → Special
-  indent → Increase → Line/paragraph spacing (no standalone dialog button;
-  dialog via `Line Spacing Options…`), Word-style line-spacing dialog
-  modes with `At`, and living owner-governed defaults preserving existing
-  metrics (0051). See `docs/technology/conversion.md` +
-  0017/0045/0046/0047/0050/0051.
+  toggles, Special Indent quick menu, toolbar order Decrease paragraph
+  indent → Increase paragraph indent → Special indent → Line and
+  paragraph spacing (no standalone dialog button; dialog via `Line
+  Spacing Options…`), Word-style line-spacing dialog modes with `At`,
+  living owner-governed defaults preserving existing metrics (0051), and
+  toolbar/menu corrections: custom Tabler-style first-line-indent Special
+  Indent glyph (`tabler-icon-special-indent`), Special Indent active
+  styling matching other active controls and uniform selection state,
+  menu surface parity with the spacing menu, and non-modal toolbar
+  dropdowns (page wheel/touchpad scrolling stays available while open;
+  outside click closes retaining clicked-target focus; Escape/item/
+  trigger close restores editor focus) (0052). See
+  `docs/technology/conversion.md` + 0017/0045/0046/0047/0050/0051/0052.
 - **M4 status (as of this sync):** M3 C1–C6 complete, green ×3
   (0021–0025 landed). **M4-C1 + C2 + C3 + C3.5 complete:** 0026
   per-Athenaeum numbered builds, `sourcegen.py` deterministic staging,
@@ -282,7 +289,20 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paus
   workflows green on `9e2afa9` (lint-type-test `51742524169`, security
   `51742524173`, packaging `51742524199`); brain closeout committed and
   `main` fast-forwarded (ff-only) to the final `dev` closeout commit.
-  M5 paused under 0042.
+  Paragraph formatting toolbar corrections (0052, 2026-12-26) are
+  implemented: custom Tabler-style first-line-indent Special Indent
+  glyph, toolbar order Decrease paragraph indent → Increase paragraph
+  indent → Special indent → Line and paragraph spacing, Special Indent
+  active styling matching other active controls and uniform selection
+  state, Special Indent menu surface matching spacing menu, and all four
+  toolbar dropdowns non-modal (page wheel/touchpad scrolling works while
+  open; outside click closes retaining clicked-target focus; Escape/item/
+  trigger close restores editor focus). Frontend gates 13 files/152 tests
+  pass; docs validator and staging browser verification pass (source
+  styles.css unchanged; stale dev-server CSS explained observed mismatch);
+  UI-only, no schema/backend/migration/dependency/stylesheet/published-
+  theme/Sphinx extension/inline style/CSP change; implementation/CI
+  closeout pending follow-up. M5 paused under 0042.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere

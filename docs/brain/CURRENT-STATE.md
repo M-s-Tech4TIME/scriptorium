@@ -1,6 +1,34 @@
 # CURRENT-STATE
 
-Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paused for editorial-panel review
+Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052); M5 paused for editorial-panel review
+
+- **Paragraph formatting toolbar corrections (0052, 2026-12-26):**
+  owner-approved editorial-panel corrections implemented while M5 remains
+  paused under 0042. Decision 0052 narrowly supersedes only 0051's
+  toolbar-order clause; all other 0051/0050/0047 contracts and preserved
+  default metrics remain in force. Changes: custom Tabler-style
+  first-line-indent Special Indent trigger glyph (local inline SVG paths
+  `M4 7h3`/`M9 7h11`/`M4 12h16`/`M4 17h16`, class
+  `tabler-icon-special-indent`, replacing `IconPilcrowLeft`); Paragraph
+  formatting order `Decrease paragraph indent` → `Increase paragraph
+  indent` → `Special indent` → `Line and paragraph spacing`; Special
+  Indent trigger active treatment matches other active controls
+  (`active`/accent-soft) and actual uniform selection state (`First
+  Line`/`Hanging` active; `None`/unset/invalid/mixed inactive); Special
+  Indent menu surface matches the spacing menu; all four toolbar
+  dropdowns non-modal (no body scroll lock/`pointer-events: none`;
+  wheel/touchpad scrolling over the editorial page works while open;
+  outside click closes retaining clicked-target focus; Escape/item
+  selection/trigger close restore editor focus). CSS parity regression
+  test added; source `styles.css` already matched the approved rules
+  (stale Vite dev-server CSS caused the staging mismatch, resolved by
+  restarting the dev server). Tests: frontend format/lint/typecheck/
+  Vitest **13 files / 152 tests**/build/high audit pass; docs validator
+  and staging browser verification pass (published preview unchanged;
+  only pre-existing `/favicon.ico` 404 noise). UI-only; no schema/
+  backend/conversion/migration/dependency/stylesheet/published-theme/
+  Sphinx extension/inline style/CSP change. Implementation/CI closeout
+  is recorded in the follow-up closeout commit.
 
 - **Paragraph formatting refinements (0051, 2026-12-25):** owner-approved
   refinements from editorial feedback 1–5 implemented while M5 remains

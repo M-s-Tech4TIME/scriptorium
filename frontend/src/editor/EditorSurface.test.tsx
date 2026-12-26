@@ -827,6 +827,11 @@ describe("EditorSurface admonitions", () => {
         ?.textContent,
     ).toBe("Keep this body");
 
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("menu", { name: "Admonition" }),
+      ).not.toBeInTheDocument();
+    });
     await user.click(trigger);
     await user.click(
       await screen.findByRole("menuitemradio", {
@@ -1328,6 +1333,14 @@ describe("EditorSurface paragraph formatting", () => {
     expect(increase).toHaveAttribute("aria-pressed", "false");
     expect(special).toHaveClass("special-indent-trigger");
     expect(special).not.toHaveClass("active");
+    expect(special.querySelector(".tabler-icon-special-indent")).not.toBeNull();
+    expect(special.querySelector(".tabler-icon-pilcrow-left")).toBeNull();
+    expect(special.querySelector("svg")?.innerHTML).not.toBe(
+      decrease.querySelector("svg")?.innerHTML,
+    );
+    expect(special.querySelector("svg")?.innerHTML).not.toBe(
+      increase.querySelector("svg")?.innerHTML,
+    );
     expect(spacing).not.toHaveAttribute("aria-pressed");
     expect(spacing).toHaveClass("line-spacing-trigger");
     expect(spacing).not.toHaveClass("active");
@@ -1338,14 +1351,75 @@ describe("EditorSurface paragraph formatting", () => {
         .map((button) => button.getAttribute("aria-label")),
     ).toEqual([
       "Decrease paragraph indent",
-      "Special indent",
       "Increase paragraph indent",
+      "Special indent",
       "Line and paragraph spacing",
     ]);
     const toolbar = screen.getByRole("toolbar", { name: "Formatting" });
     const toolGroups = toolbar.querySelectorAll(".tool-group");
     expect(toolGroups[1]?.getAttribute("aria-label")).toBe("Text alignment");
     expect(toolGroups[2]).toBe(group);
+  });
+
+  it("keeps page scrolling available and dismisses each toolbar menu on an outside click", async () => {
+    const user = userEvent.setup();
+    renderEditor();
+    const outside = document.createElement("button");
+    outside.type = "button";
+    outside.textContent = "Outside target";
+    const outsideClick = vi.fn();
+    outside.addEventListener("click", outsideClick);
+    document.body.append(outside);
+
+    try {
+      for (const [triggerName, menuName] of [
+        ["Heading level", "Heading level"],
+        ["Admonition", "Admonition"],
+        ["Special indent", "Special indent"],
+        ["Line and paragraph spacing", "Line and paragraph spacing"],
+      ] as const) {
+        await user.click(
+          await screen.findByRole("button", { name: triggerName }),
+        );
+        await screen.findByRole("menu", { name: menuName });
+
+        await waitFor(() => {
+          expect(document.body).not.toHaveAttribute("data-scroll-locked");
+        });
+        expect(document.body.style.pointerEvents).not.toBe("none");
+        expect(document.body.style.overflow).not.toBe("hidden");
+        const scroll = document.querySelector(".editor-scroll");
+        expect(scroll).not.toBeNull();
+        const wheel = new WheelEvent("wheel", {
+          bubbles: true,
+          cancelable: true,
+          deltaY: 320,
+        });
+        scroll?.dispatchEvent(wheel);
+        expect(wheel.defaultPrevented).toBe(false);
+
+        await user.click(outside);
+        await waitFor(() => {
+          expect(
+            screen.queryByRole("menu", { name: menuName }),
+          ).not.toBeInTheDocument();
+        });
+        expect(document.activeElement).toBe(outside);
+      }
+      expect(outsideClick).toHaveBeenCalledTimes(4);
+
+      await user.click(screen.getByRole("button", { name: "Special indent" }));
+      await screen.findByRole("menu", { name: "Special indent" });
+      await user.keyboard("{Escape}");
+      await waitFor(() => {
+        expect(
+          screen.queryByRole("menu", { name: "Special indent" }),
+        ).not.toBeInTheDocument();
+        expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+      });
+    } finally {
+      outside.remove();
+    }
   });
 
   it("applies Special indent None/First Line/Hanging from the quick menu with magnitude preservation and defaults", async () => {

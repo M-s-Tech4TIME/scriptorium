@@ -1,6 +1,6 @@
 # Vision — Microsoft Word-native authoring on Sphinx
 
-Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051)
+Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052)
 
 ## Owner's vision statement
 
@@ -69,7 +69,7 @@ That contract has practical consequences:
   theme-default line spacing; new formatting controls are opt-in
   overrides only.
 
-## Current capability map (through decision 0051)
+## Current capability map (through decision 0052)
 
 - Athenaeum, Grimoire, chapter, and folio management with an ordered
   hierarchy and explicit page tree.
@@ -106,7 +106,8 @@ That contract has practical consequences:
   parity. Explicit spacing uses an additive block-padding workaround
   where margins would collapse; unset sides retain theme defaults.
   Word-like controls provide quick indent buttons, a Special Indent quick
-  menu (`None`, `First Line`, `Hanging`), dynamic `Add`/`Remove Space
+  menu (`None`, `First Line`, `Hanging`) with a custom Tabler-style
+  first-line-indent trigger glyph, dynamic `Add`/`Remove Space
   Before/After Paragraph` toggles, a line-and-paragraph spacing menu, and
   a Paragraph formatting dialog reached through `Line Spacing Options…`
   with mixed values, edit-only application, Word-style line modes
@@ -116,7 +117,14 @@ That contract has practical consequences:
   selected rem line-height; `At least` uses the documented
   `max(<value>rem, 1.2em)` approximation. Alignment actions apply across
   all selected nested blocks in one undoable transaction with
-  uniform-only active state. No schema migration, inline style, Sphinx
+  uniform-only active state. The Paragraph formatting column order is
+  `Decrease paragraph indent` → `Increase paragraph indent` → `Special
+  indent` → `Line and paragraph spacing`; the Special Indent trigger uses
+  the same active treatment as other active controls and the Special
+  Indent menu shares the spacing menu surface (0052). All four toolbar
+  dropdowns are non-modal so editorial-page wheel/touchpad scrolling
+  works while open, and outside clicks close them while keeping the
+  clicked target focused. No schema migration, inline style, Sphinx
   extension, CSP change, or new dependency.
 - Scriptorium's own Sphinx theme with first-party code-block chrome,
   language labels, copy buttons, search, navigation, and responsive
@@ -129,7 +137,7 @@ That contract has practical consequences:
 
 ## Editorial scope status
 
-All owner-approved editorial batches through decision 0051 are
+All owner-approved editorial batches through decision 0052 are
 implemented. No further editorial batch is currently approved, and M5
 implementation remains paused under decision 0042 pending owner review.
 The future directions below are aspirational, not commitments.
@@ -152,7 +160,8 @@ view versus a paginated/page-layout view, explicit paper sizes such as
 A4, orientation, page margins, running headers and footers, and
 intentional page breaks, with exact print and PDF output produced from
 the same editorial composition and canonical TipTap content. This is
-vision only. Decisions 0050 and 0051 approve none of it: pagination controls
+vision only. Decisions 0050, 0051, and 0052 approve none of it:
+pagination controls
 (such as keep lines together, page break before, and widow/orphan
 control) and any print/PDF pipeline remain future directions requiring
 their own owner rulings, decision record, Sphinx-native representation,

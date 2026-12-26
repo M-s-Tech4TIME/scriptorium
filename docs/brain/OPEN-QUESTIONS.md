@@ -1,6 +1,6 @@
 # OPEN-QUESTIONS
 
-Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paused
+Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052); M5 paused
 
 | ID | Question | Blocks | Asked |
 |---|---|---|---|
@@ -168,6 +168,22 @@ Paragraph formatting refinements (0051, below) later approved and
 implemented Exactly/At least plus the toolbar/menu/dialog changes; the
 same-style checkbox and page-layout/print/PDF remain unapproved. No open
 question; M5 remains paused under 0042.
+
+**Paragraph formatting toolbar corrections (2026-12-26): RESOLVED and
+implemented as decision 0052 (editorial-panel corrections 1–5).**
+Approves the custom Tabler-style first-line-indent Special Indent trigger
+glyph, toolbar order Decrease paragraph indent → Increase paragraph
+indent → Special indent → Line and paragraph spacing, Special Indent
+active styling matching other active controls and actual uniform
+selection state, Special Indent menu surface matching the spacing menu,
+and non-modal editor toolbar dropdowns (page wheel/touchpad scroll stays
+available while open; outside clicks close retaining clicked-target
+focus; Escape/item selection/trigger close restore editor focus). Narrowly
+supersedes only 0051's toolbar-order clause while preserving all other
+0051/0050/0047 contracts and default metrics. No open question; UI-only,
+no schema/backend/conversion/migration/dependency/stylesheet/published-
+theme/Sphinx extension/inline style/CSP change; M5 remains paused under
+0042.
 
 **Paragraph formatting refinements (2026-12-25): RESOLVED and implemented
 as decision 0051 (editorial feedback 1–5).** Approves dynamic Add/Remove

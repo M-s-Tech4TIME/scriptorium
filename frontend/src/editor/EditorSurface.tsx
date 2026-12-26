@@ -38,7 +38,6 @@ import {
   IconMinus,
   IconPhotoPlus,
   IconPilcrow,
-  IconPilcrowLeft,
   IconSkull,
   IconStrikethrough,
   IconUnderline,
@@ -257,6 +256,29 @@ function nearestTextPosition(doc: Editor["state"]["doc"], pos: number) {
   return best;
 }
 
+function SpecialIndentIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="tabler-icon tabler-icon-special-indent"
+      aria-hidden="true"
+    >
+      <path d="M4 7h3" />
+      <path d="M9 7h11" />
+      <path d="M4 12h16" />
+      <path d="M4 17h16" />
+    </svg>
+  );
+}
+
 function ToolButton({
   label,
   active = false,
@@ -317,6 +339,10 @@ export function EditorSurface({
   >([]);
   const [paragraphDialogSession, setParagraphDialogSession] = useState(0);
   const openingParagraphFromMenuRef = useRef(false);
+  const headingDismissedOutsideRef = useRef(false);
+  const admonitionDismissedOutsideRef = useRef(false);
+  const specialIndentDismissedOutsideRef = useRef(false);
+  const spacingDismissedOutsideRef = useRef(false);
   const [uploading, setUploading] = useState(false);
   const [, forceRender] = useReducer((value: number) => value + 1, 0);
 
@@ -647,7 +673,12 @@ export function EditorSurface({
       {canEdit && editor ? (
         <div className="editor-toolbar" role="toolbar" aria-label="Formatting">
           <div className="tool-group">
-            <DropdownMenu.Root>
+            <DropdownMenu.Root
+              modal={false}
+              onOpenChange={(open) => {
+                if (open) headingDismissedOutsideRef.current = false;
+              }}
+            >
               <DropdownMenu.Trigger asChild>
                 <button
                   type="button"
@@ -664,8 +695,15 @@ export function EditorSurface({
                   align="start"
                   sideOffset={4}
                   aria-label="Heading level"
+                  onPointerDownOutside={() => {
+                    headingDismissedOutsideRef.current = true;
+                  }}
                   onCloseAutoFocus={(event) => {
                     event.preventDefault();
+                    if (headingDismissedOutsideRef.current) {
+                      headingDismissedOutsideRef.current = false;
+                      return;
+                    }
                     if (editor && !editor.isDestroyed) editor.commands.focus();
                   }}
                 >
@@ -699,8 +737,12 @@ export function EditorSurface({
               <IconPilcrow size={17} />
             </ToolButton>
             <DropdownMenu.Root
+              modal={false}
               onOpenChange={(open) => {
-                if (open) focusAdmonitionTitleRef.current = false;
+                if (open) {
+                  focusAdmonitionTitleRef.current = false;
+                  admonitionDismissedOutsideRef.current = false;
+                }
               }}
             >
               <DropdownMenu.Trigger asChild>
@@ -722,8 +764,15 @@ export function EditorSurface({
                   align="start"
                   sideOffset={4}
                   aria-label="Admonition"
+                  onPointerDownOutside={() => {
+                    admonitionDismissedOutsideRef.current = true;
+                  }}
                   onCloseAutoFocus={(event) => {
                     event.preventDefault();
+                    if (admonitionDismissedOutsideRef.current) {
+                      admonitionDismissedOutsideRef.current = false;
+                      return;
+                    }
                     if (!editor || editor.isDestroyed) return;
                     if (focusAdmonitionTitleRef.current) {
                       focusAdmonitionTitleRef.current = false;
@@ -818,7 +867,18 @@ export function EditorSurface({
             >
               <IconIndentDecrease size={17} />
             </ToolButton>
-            <DropdownMenu.Root>
+            <ToolButton
+              label="Increase paragraph indent"
+              onClick={() => applyIndentDelta(PARAGRAPH_INDENT_STEP)}
+            >
+              <IconIndentIncrease size={17} />
+            </ToolButton>
+            <DropdownMenu.Root
+              modal={false}
+              onOpenChange={(open) => {
+                if (open) specialIndentDismissedOutsideRef.current = false;
+              }}
+            >
               <DropdownMenu.Trigger asChild>
                 <button
                   type="button"
@@ -830,7 +890,7 @@ export function EditorSurface({
                   aria-label="Special indent"
                   title="Special indent"
                 >
-                  <IconPilcrowLeft size={18} aria-hidden="true" />
+                  <SpecialIndentIcon size={18} />
                 </button>
               </DropdownMenu.Trigger>
               <DropdownMenu.Portal>
@@ -839,8 +899,15 @@ export function EditorSurface({
                   align="start"
                   sideOffset={4}
                   aria-label="Special indent"
+                  onPointerDownOutside={() => {
+                    specialIndentDismissedOutsideRef.current = true;
+                  }}
                   onCloseAutoFocus={(event) => {
                     event.preventDefault();
+                    if (specialIndentDismissedOutsideRef.current) {
+                      specialIndentDismissedOutsideRef.current = false;
+                      return;
+                    }
                     if (editor && !editor.isDestroyed) editor.commands.focus();
                   }}
                 >
@@ -876,13 +943,12 @@ export function EditorSurface({
                 </DropdownMenu.Content>
               </DropdownMenu.Portal>
             </DropdownMenu.Root>
-            <ToolButton
-              label="Increase paragraph indent"
-              onClick={() => applyIndentDelta(PARAGRAPH_INDENT_STEP)}
+            <DropdownMenu.Root
+              modal={false}
+              onOpenChange={(open) => {
+                if (open) spacingDismissedOutsideRef.current = false;
+              }}
             >
-              <IconIndentIncrease size={17} />
-            </ToolButton>
-            <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
                 <button
                   type="button"
@@ -903,8 +969,15 @@ export function EditorSurface({
                   align="start"
                   sideOffset={4}
                   aria-label="Line and paragraph spacing"
+                  onPointerDownOutside={() => {
+                    spacingDismissedOutsideRef.current = true;
+                  }}
                   onCloseAutoFocus={(event) => {
                     event.preventDefault();
+                    if (spacingDismissedOutsideRef.current) {
+                      spacingDismissedOutsideRef.current = false;
+                      return;
+                    }
                     if (openingParagraphFromMenuRef.current) {
                       openingParagraphFromMenuRef.current = false;
                       return;

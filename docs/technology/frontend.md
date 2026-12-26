@@ -1,6 +1,6 @@
 # Frontend support matrix and dependency policy
 
-Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paused
+Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052); M5 paused
 
 ## Runtime and toolchain
 
@@ -72,13 +72,19 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paus
   all selected nested blocks in one undoable transaction with uniform-only
   active state and none active for mixed selections (0051). A dedicated
   `Paragraph formatting` group follows with icon-only `Decrease paragraph
-  indent` button, a `Special indent` dropdown (`None`, `First Line`,
-  `Hanging`), `Increase paragraph indent` button, and a `Line and
-  paragraph spacing` dropdown (`Theme default`, presets 1/1.15/1.5/2/2.5/3,
-  dynamic `Add`/`Remove Space Before Paragraph` and `Add`/`Remove Space
-  After Paragraph` toggles, `Line Spacing Options…`) (0050/0051); the
-  standalone Paragraph formatting dialog button was removed. All
-  formatting controls are hidden read-only.
+  indent` button, icon-only `Increase paragraph indent` button, a `Special
+  indent` dropdown (`None`, `First Line`, `Hanging`) with a custom
+  Tabler-style first-line-indent trigger glyph and active treatment
+  matching other active controls, and a `Line and paragraph spacing`
+  dropdown (`Theme default`, presets 1/1.15/1.5/2/2.5/3, dynamic
+  `Add`/`Remove Space Before Paragraph` and `Add`/`Remove Space After
+  Paragraph` toggles, `Line Spacing Options…`) (0050/0051/0052); the
+  standalone Paragraph formatting dialog button was removed. All four
+  toolbar dropdowns (Heading level, Admonition, Special indent, Line and
+  paragraph spacing) are non-modal so page wheel/touchpad scrolling stays
+  available while open; outside clicks close them keeping the clicked
+  target focused, while Escape/item selection/trigger close restore
+  editor focus (0052). All formatting controls are hidden read-only.
 - `src/editor/paragraphFormat.ts` + `paragraphFormatExtension.ts` +
   `selectedBlocks.ts` — eight-attribute paragraph/heading formatting
   model (grids/ranges, validation, 187-class table/encoding, recursive
@@ -143,7 +149,12 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paus
   alignment parity plus all 187 `.sd-indent-*`/`.sd-text-indent-*`/
   `.sd-space-*`/`.sd-line-height-*` rules mirroring the published theme
   (0050/0051; including `Exactly` rem line-height and `At least`
-  `max(<value>rem, 1.2em)` approximation); zero runtime network except the authenticated
+  `max(<value>rem, 1.2em)` approximation). `src/styles.css` also holds the
+  shared Special Indent/line-spacing trigger and menu rules pinned by CSS
+  parity tests: active/hover/open trigger states match `.tool-button.active`
+  and the spacing trigger/menu, while the Special Indent menu keeps its
+  narrower `160px` minimum width (0052; source CSS unchanged by 0052).
+  Zero runtime network except the authenticated
   highlighting API used by the editor (published artifacts remain static
   and zero-network).
 - `src/editor/TreePanel.tsx` — tree CRUD plus dnd-kit pointer/touch drag
@@ -179,8 +190,10 @@ toolbar/menu/dialog/validation/focus/read-only behavior, published
 typography/callout/code-chrome/alignment/formatting/CSS parity including
 all 56 Pygments token classes and 187 formatting rules, and grimoire
 back/loading copy, Special Indent quick menu and dynamic Add/Remove
-spacing toggles, Word-style line-spacing dialog modes, and multi-block
-nested alignment (13 files / 150 tests).
+spacing toggles, Word-style line-spacing dialog modes, multi-block
+nested alignment, and Special Indent/line-spacing trigger/menu CSS
+parity plus non-modal toolbar dropdown scrolling/outside-click behavior
+(13 files / 152 tests).
 
 ## Browser support
 
@@ -208,7 +221,8 @@ nested alignment (13 files / 150 tests).
   Decision 0050 adds no dependency or package change (local editor model/
   extension/dialog and CSS only). Decision 0051 also adds no dependency or
   package change (local model/extension/dialog/toolbar/CSS refinements
-  only).
+  only). Decision 0052 is UI-only (`EditorSurface.tsx` + tests; no package,
+  lockfile, stylesheet, schema, or backend change).
 - `npm audit --audit-level=high` is blocking in CI and the security workflow.
   A dev-only moderate `minimatch` advisory remains through ESLint 10.13.0;
   its fix requires ESLint 10.17.0, which is outside the approved pins.

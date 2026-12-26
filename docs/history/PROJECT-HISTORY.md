@@ -1,6 +1,6 @@
-# Project history — Scriptorium from bootstrap to 2026-12-25
+# Project history — Scriptorium from bootstrap to 2026-12-26
 
-Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paused
+Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052); M5 paused
 
 This is the long-form, project-wide record. It complements, and never
 replaces, the numbered decisions, changelogs, and the brain. When this
@@ -109,11 +109,22 @@ zero default indentation/text-indent, left alignment, Special Indent
 None, and theme-default line spacing. Decision 0051 supersedes only
 0050's deferred Exactly/At least clauses and toolbar/menu/dialog clauses;
 all other 0047/0050 contracts remain preserved. No migration, new
-dependency, Sphinx extension, inline style, or CSP change.
+dependency, Sphinx extension, inline style, or CSP change. Paragraph
+formatting toolbar corrections (0052) are also implemented: custom
+Tabler-style first-line-indent Special Indent glyph, toolbar order
+Decrease → Increase → Special indent → Line and paragraph spacing,
+Special Indent trigger active styling matching other active controls and
+uniform selection state, Special Indent menu surface parity with the
+spacing menu, and non-modal toolbar dropdowns so editorial-page
+wheel/touchpad scrolling works while open with outside clicks closing
+and retaining clicked-target focus (Escape/item selection/trigger close
+restore editor focus). Decision 0052 narrowly supersedes only 0051's
+toolbar-order clause and is UI-only; no schema, backend, migration,
+dependency, stylesheet, Sphinx extension, inline style, or CSP change.
 
 ## 2. Source-of-truth hierarchy
 
-1. `docs/decisions/0001-*.md` … `0051-*.md` — binding owner rulings.
+1. `docs/decisions/0001-*.md` … `0052-*.md` — binding owner rulings.
 2. `docs/brain/DECISIONS-INDEX.md` — one-line index and status.
 3. `docs/changelog/*.md` — what each tranche changed.
 4. `docs/brain/CURRENT-STATE.md` + `HANDOFF.md` — live resume state.
@@ -152,12 +163,13 @@ dependency, Sphinx extension, inline style, or CSP change.
 | 2026-12-24 | Live code-block highlighting | 0049 | `4baa28f` | Owner-approved server-side pinned Pygments 2.21.0 + `ScriptoriumStyle` behind authenticated no-DB `POST /api/v1/highlight` returning inert JSON `{text, class}` segments (canonical 41 languages, 100k cap, 422 rejects, no detection) and frontend ProseMirror decorations with 120 ms debounce/stale-response ignore/plain-text fallback/meta-only transactions; direct exact Pygments backend pin; 56 published token selectors mirrored under `.tiptap .sd-cb`; published artifacts stay static with no API dependency; supersedes only 0046's no-live-coloring clause; no migration/new frontend package; M5 remains paused |
 | 2026-12-24 | Paragraph formatting | 0050 | `25f86b5` | Owner-approved CSS-native relative paragraph/heading indentation, spacing, and line-height attrs on bounded grids/ranges with fail-loud `ConversionError`/`422`; 155 static `rst-class` utility classes; deterministic combined RST/MyST directives; scoped published/editor CSS parity with additive explicit-spacing padding workaround; Word-like toolbar/menu/dialog controls (quick indent, line/paragraph spacing menu, Indentation/Spacing dialog with mixed/edit-only/reset/validation/focus/read-only); aspirational page-layout/print/PDF vision only; no migration/new dependency/Sphinx extension/CSP change; M5 remains paused |
 | 2026-12-25 | Paragraph formatting refinements | 0051 | `9e2afa9` | Owner-approved dynamic Add/Remove spacing toggles; toolbar order Decrease → Special indent quick menu → Increase → Line and paragraph spacing menu with standalone dialog button removed (dialog via `Line Spacing Options…`); Word-style line-spacing modes with `At` defaults/enable/clearing; mutually exclusive `lineHeightAtLeast`/`lineHeightExact` rem attrs (0.25–4 rem, 0.25 steps; 155 → 187 static classes), `Exactly` rem CSS and `At least` `max(<value>rem, 1.2em)` approximation; multi-block nested alignment in one undoable transaction with uniform-only active state; living owner-governed defaults recorded in 0051/vision while preserving existing defaults/metrics; supersedes only 0050's deferred Exactly/At least and toolbar/menu/dialog clauses; no migration/new dependency/Sphinx extension/inline style/CSP change; M5 remains paused |
+| 2026-12-26 | Paragraph formatting toolbar corrections | 0052 | pending closeout | Owner-approved corrections: custom Tabler-style first-line-indent Special Indent glyph; toolbar order Decrease → Increase → Special indent → Line and paragraph spacing; Special Indent active styling matching other active controls and actual uniform selection state; Special Indent menu surface matching spacing menu; all four toolbar dropdowns non-modal with page scrolling available while open, outside click close retaining clicked-target focus, and Escape/item/trigger close restoring editor focus; CSS parity regression tests; UI-only, no schema/backend/migration/package/stylesheet/Sphinx extension/inline style/CSP change; M5 remains paused |
 
 Every tranche above was committed with docs/brain updates and, from
 Rule 7 onward, verified green in all three CI workflows before the next
 tranche stacked on it.
 
-## 4. Decision ledger (0001–0051)
+## 4. Decision ledger (0001–0052)
 
 | ID | Binding content |
 |---|---|
@@ -212,6 +224,7 @@ tranche stacked on it.
 | 0049 | Live code-block syntax highlighting: server-side pinned Pygments 2.21.0 + `ScriptoriumStyle` behind authenticated no-DB `POST /api/v1/highlight` returning inert JSON `{text, class}` segments (exact canonical 41-language allowlist, 100,000-character cap, 422 rejects, no HTML/detection); Pygments promoted to direct exact backend pin; frontend ProseMirror decorations (120 ms debounce, stale/out-of-order ignore, plain-text fallback, response language/text/class validation, no request for Code/empty/oversize, load/typing/language-change/read-only highlighting, meta-only transactions preserving canonical plain-text JSON/selection/copy/undo-redo/dirty/save, cleanup on destroy); all 56 published Pygments token selectors mirrored under `.tiptap .sd-cb`; published artifacts stay static with build-time Pygments and no API dependency; supersedes only 0046's no-live-editor-coloring clause; no migration/new frontend package; M5 remains paused under 0042 |
 | 0050 | Paragraph formatting (text indentation, paragraph spacing, line spacing): CSS-native relative attrs `indentStart`/`indentEnd` 0–6 rem, `textIndent` ±0.25–4 rem (0.25 steps; 0 omitted), `spaceBefore`/`spaceAfter` 0–4 rem (explicit 0 retained), `lineHeight` 1–3 (0.05 steps; explicit 1 retained) on `paragraph`/`heading` only incl. nested blocks; null/absent normalizes unset, invalid/off-grid/wrong-node values fail loudly (`ConversionError`→422) while editor preserves invalid values for rejection; 155 bounded static `rst-class` classes with `p`/`h` encoding and one deterministic combined directive (alignment → indentStart → indentEnd → textIndent → spaceBefore → spaceAfter → lineHeight), order-independent import, fail-loud unknown/conflicting/malformed classes, section heading classes heading-only, line-block first-line text-indent; published/editor CSS parity with logical inline margins, unitless line-height, and explicit-spacing padding workaround vs theme defaults; quick indent ±0.5/clamp 0–6, line/spacing presets/menu, Indentation/Spacing dialog (mixed/edit-only/reset/OK/Cancel/Escape/inline validation/focus, no alignment duplication); no migration/new dependency/Sphinx extension/inline style/CSP change; aspirational pagination/page-layout/A4/margins/headers-footers/page-breaks/print/PDF vision only, not implemented; M5 remains paused under 0042 (several toolbar/menu/dialog and deferred Exactly/At least clauses superseded by 0051) |
 | 0051 | Paragraph formatting refinements (editorial feedback 1–5): dynamic `Add`/`Remove Space Before/After Paragraph` toggles (Remove only when every selected block has explicit positive spacing; Add = 1rem, Remove = explicit 0; mixed normalizes Add then Remove); toolbar order Decrease paragraph indent → Special indent quick menu (`None`/`First Line`/`Hanging`; None clears, First↔Hanging flips sign preserving per-block valid magnitude, absent/invalid defaults 0.5rem; By still in dialog) → Increase paragraph indent → Line and paragraph spacing menu; standalone Paragraph formatting dialog button removed (dialog via `Line Spacing Options…`); ribbon quick line menu keeps Theme default + presets 1/1.15/1.5/2/2.5/3 and clears all three line attrs; Word-style dialog line modes Theme default/Single/1.5 lines/Double/At least/Exactly/Multiple with At enabled for At least/Exactly/Multiple (defaults 1.5rem/1.5rem/1) and disabled/implied for fixed presets; canonical `lineHeight` 1–3 (0.05) plus mutually exclusive `lineHeightAtLeast`/`lineHeightExact` 0.25–4 rem (0.25 steps, 16 classes each; 187 total static classes) with fail-loud conflicts/off-grid/wrong-node `ConversionError`/422 across canonicalize/import/export/tree validation; CSS `Exactly` rem line-height and documented `At least` `max(<value>rem, 1.2em)` approximation; alignment applies to all selected nested paragraphs/headings in one undoable transaction with uniform-only active state/none for mixed; living owner-governed defaults principle recorded in 0051 and `vision.md` preserving body 17px/1.65, headings 1.25/existing margins, existing paragraph/list/quote margins, zero default indent/text-indent, left alignment, Special Indent None, theme-default line spacing, and opt-in override semantics with owner-approved default changes only; supersedes only 0050's deferred Exactly/At least and toolbar/menu/dialog clauses while preserving all other 0047/0050 contracts; no migration/new dependency/Sphinx extension/inline style/CSP change; M5 remains paused under 0042 |
+| 0052 | Paragraph formatting toolbar corrections: custom Tabler-style first-line-indent glyph for Special Indent trigger (three lines, first offset right, remainder flush left, indent marker; local inline SVG, paths `M4 7h3`/`M9 7h11`/`M4 12h16`/`M4 17h16`, class `tabler-icon-special-indent`, no new package); toolbar order Decrease paragraph indent → Increase paragraph indent → Special indent → Line and paragraph spacing; Special Indent trigger active styling matching other active controls and actual uniform selection state (`First Line`/`Hanging` active, `None`/unset/invalid/mixed inactive); Special Indent menu background/border/radius/shadow matching spacing menu; all four editor toolbar dropdowns non-modal (page wheel/touchpad scrolling stays available; outside click closes and retains clicked-target focus; Escape/item selection/trigger close restore editor focus); CSS parity tests added (source `styles.css` already matched; stale dev-server CSS explained observed mismatch); narrowly supersedes only 0051's toolbar-order clause, UI-only, no schema/conversion/migration/dependency/published-theme/Sphinx extension/inline style/CSP change; M5 remains paused under 0042 |
 
 ## 5. Capability ledger
 
@@ -686,7 +699,20 @@ plus the lockfiles.
   `51742524173`, packaging `51742524199`); brain closeout committed and
   `main` fast-forwarded (ff-only) to the final `dev` closeout commit. M5
   implementation remains paused pending owner editorial-panel review.
-- Before this tranche: `dev` `3f6da16`, `main` `3f6da16`.
+- After `9ff54ee` (0051 closeout), paragraph formatting toolbar
+  corrections (0052) are implemented on `dev`: custom Tabler-style
+  first-line-indent Special Indent glyph, toolbar order Decrease paragraph
+  indent → Increase paragraph indent → Special indent → Line and
+  paragraph spacing, Special Indent active styling matching other active
+  controls and uniform selection state, Special Indent menu surface parity
+  with the spacing menu, non-modal toolbar dropdowns with page scrolling
+  available while open, outside-click close retaining clicked-target
+  focus, and Escape/item/trigger close restoring editor focus. UI-only;
+  no schema, backend, migration, dependency, stylesheet, published-theme,
+  Sphinx extension, inline style, or CSP change. Implementation/CI
+  closeout pending follow-up. M5 implementation remains paused pending
+  owner editorial-panel review.
+- Before this tranche: `dev` `9ff54ee`, `main` `9ff54ee`.
 - Release promotion is ff-only; never rewrite `main`. Feature work lands
   on `dev` first and must be CI-green before promotion.
 

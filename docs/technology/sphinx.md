@@ -1,6 +1,6 @@
 # Technology — Sphinx 9.2.0 + docutils 0.23.2 + MyST-Parser 5.2.1
 
-Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paused
+Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052); M5 paused
 
 - Versions (locked): Sphinx 9.2.0, docutils 0.23.2 (0048 security bump;
   manual probe gate retained, decision 0003/0017/0048), MyST-Parser 5.2.1
@@ -179,7 +179,8 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paus
   heading class aligns only the heading child and never the section body.
   `test_theme_build.py` builds both RST and MyST aligned pages and asserts
   the published classes, scoped CSS, and unaffected section body.
-- **Paragraph formatting (0050, refined by 0051):** paragraphs/headings
+- **Paragraph formatting (0050, refined by 0051; 0052 is UI-only):**
+  paragraphs/headings
   export the same native `.. rst-class::` (RST) / fenced `{rst-class}`
   (MyST) mechanism with bounded static utilities (`sd-indent-start-*`,
   `sd-indent-end-*`, `sd-text-indent-*`/`sd-text-indent-h*`,
@@ -242,7 +243,11 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paus
   docutils 0.23.2 / MyST-Parser 5.2.1 was owner-approved on 2026-12-22
   after the advisories CVE-2026-144963 / CVE-2026-144966; probe run
   2026-12-22 green with Sphinx 9.2.0.
-- Verified: 2026-12-25 (paragraph formatting refinements 0051: targeted
+- Verified: 2026-12-26 (paragraph formatting toolbar corrections 0052:
+  UI-only frontend fix; no backend/converter/theme change, frontend
+  gates/Vitest **13 files / 152 tests** and staging browser pass; only
+  pre-existing `/favicon.ico` 404 noise; existing 187-rule published/
+  editor parity and `-W error` results unchanged); 2026-12-25 (paragraph formatting refinements 0051: targeted
   backend **350 passed, 6 skipped** with `-W error`, full local pytest
   only pre-existing TLS config failures; published/editor 187
   formatting selector/declaration parity incl. At least/Exactly); 2026-12-24

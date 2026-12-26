@@ -1,8 +1,35 @@
 # TASKS
 
-Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paused
+Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052); M5 paused
 
 ## In progress (max 1–2)
+- [x] Paragraph formatting toolbar corrections (0052, 2026-12-26):
+      owner-approved editorial-panel corrections while M5 remains paused
+      under 0042. Narrowly supersedes only 0051's toolbar-order clause and
+      preserves all other 0051/0050/0047 contracts and default metrics.
+      Custom Tabler-style first-line-indent Special Indent trigger glyph
+      (local inline SVG paths `M4 7h3`/`M9 7h11`/`M4 12h16`/`M4 17h16`,
+      class `tabler-icon-special-indent`, replacing `IconPilcrowLeft`);
+      Paragraph formatting order `Decrease paragraph indent` → `Increase
+      paragraph indent` → `Special indent` → `Line and paragraph
+      spacing`; Special Indent trigger active styling matches other active
+      controls and actual uniform selection state (`First Line`/`Hanging`
+      active; `None`/unset/invalid/mixed inactive); Special Indent menu
+      surface matches spacing menu (background/border/radius/shadow;
+      narrower 160px width retained); all four toolbar dropdowns non-modal
+      (no body scroll lock/`pointer-events: none`; page wheel/touchpad
+      scrolling works while open; outside click closes retaining
+      clicked-target focus; Escape/item selection/trigger close restore
+      editor focus). CSS parity regression test added; source `styles.css`
+      already matched (stale Vite dev-server CSS resolved by restart).
+      Local gates: frontend format/lint/typecheck/Vitest **13 files / 152
+      tests**/build/high audit pass; docs validator and `git diff --check`
+      pass; staging browser verification and published preview pass with
+      only pre-existing `/favicon.ico` 404 noise. UI-only; no schema/
+      backend/conversion/migration/dependency/stylesheet/published-theme/
+      Sphinx extension/inline style/CSP change. Decision 0052, changelog,
+      session log, living docs, and brain updated; implementation/CI
+      closeout pending follow-up.
 - [x] Paragraph formatting refinements (0051, 2026-12-25): owner-approved
       editorial feedback 1–5 while M5 remains paused under 0042. Supersedes
       only 0050's deferred Exactly/At least clauses and toolbar/menu/dialog
@@ -252,8 +279,9 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paus
       paused to review the already-built editorial panel; feedback
       batches 1–3 (0043–0045), code-block selection (0046), security
       update (0048), text alignment (0047), live code-block highlighting
-      (0049), paragraph formatting (0050), and paragraph formatting
-      refinements (0051) are complete; await explicit
+      (0049), paragraph formatting (0050), paragraph formatting
+      refinements (0051), and paragraph formatting toolbar corrections
+      (0052) are complete; await explicit
       owner resume). Resume
       from `docs/roadmap/m5-packaging-plan.md` + decision 0042 after
       owner-side GitHub `release` Environment, signing subkey, public
@@ -294,8 +322,9 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paus
 ## Todo (next phases)
 - [ ] No further editorial feedback batch is currently approved (batches
       0043–0047, security update 0048, live code-block highlighting 0049,
-      paragraph formatting 0050, and paragraph formatting refinements 0051
-      implemented); await owner direction.
+      paragraph formatting 0050, paragraph formatting refinements 0051,
+      and paragraph formatting toolbar corrections 0052 implemented); await
+      owner direction.
       Keep M5 paused until the owner explicitly resumes it.
 - [ ] M5 implementation (approved 0042; paused pending editorial-panel
       review): signed package pipeline + hardening + admin guide per

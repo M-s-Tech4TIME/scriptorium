@@ -1,6 +1,6 @@
 # MODULE-NOTES — frontend (V1 app)
 
-Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paused
+Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052); M5 paused
 
 - Purpose: React 19.3.1 + TypeScript 7.0.2 + TipTap 3.32.1 WYSIWYG,
   tree/TOC management, publishing controls, and media upload UX.
@@ -16,7 +16,8 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paus
     admonition nodes + image; toolbar order is icon-only `Heading level`
     H1–H6 dropdown → standalone `Paragraph` (Pilcrow) button →
     icon-only `Admonition` dropdown; distinct `IconCode`/`IconCodeblock`
-    glyphs;
+    glyphs; all four toolbar dropdowns non-modal with outside-click
+    clicked-target focus retention (0052);
   - `frontend/src/editor/admonitions.ts` + `admonitionExtension.ts` —
     11-kind callout metadata/fixed titles/canonical serializer and custom
     TipTap node + DOM NodeView (generic inline title input/validation,
@@ -51,7 +52,8 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paus
     typography parity + 11-kind callout palette/structure parity +
     code-block chrome/picker styles + all 56 published Pygments token
     selectors under `.tiptap .sd-cb` + `.tiptap .sd-align-*` alignment
-    parity + all 187 paragraph-formatting rules + dialog/menu styles;
+    parity + all 187 paragraph-formatting rules + dialog/menu styles +
+    pinned Special Indent/line-spacing trigger and menu CSS parity;
     back/drag/drop/overlay/keyboard/focus/admonition-menu styles;
     `frontend/public/fonts/` — byte-identical theme Inter woff2 + OFL copies;
   - `frontend/src/pages/GrimoirePage.tsx` — editor page, icon-only
@@ -127,13 +129,17 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paus
   `.tiptap .sd-cb` and `typography.test.ts` pins palette/declaration parity
   (replaces the 0046 no-live-coloring assertion). Published artifacts stay
   static; no new frontend package.
-- Paragraph formatting (0050, refined by 0051): `Paragraph formatting`
+- Paragraph formatting (0050, refined by 0051; toolbar/menu corrections
+  0052): `Paragraph formatting`
   toolbar group follows `Text alignment` in order: icon-only decrease
-  indent (`indentStart` ±0.5 rem, clamp 0–6), `Special indent` dropdown
-  (`None` clears `textIndent`; `First Line`/`Hanging` flips sign preserving
-  valid per-block magnitude, absent/invalid defaults to 0.5 rem; mixed
-  inactive; `By` editable only in dialog), icon-only increase indent, and
-  `Line and paragraph spacing` dropdown (`Theme default`, presets
+  indent (`indentStart` ±0.5 rem, clamp 0–6), icon-only increase indent,
+  `Special indent` dropdown (`None` clears `textIndent`; `First Line`/
+  `Hanging` flips sign preserving valid per-block magnitude, absent/invalid
+  defaults to 0.5 rem; mixed inactive; `By` editable only in dialog;
+  trigger uses local `SpecialIndentIcon` paths `M4 7h3`, `M9 7h11`,
+  `M4 12h16`, `M4 17h16` with class `tabler-icon-special-indent` and the
+  same active treatment as other active controls), and `Line and paragraph
+  spacing` dropdown (`Theme default`, presets
   1/1.15/1.5/2/2.5/3 clearing all three line attrs; dynamic `Add`/`Remove
   Space Before Paragraph` and `Add`/`Remove Space After Paragraph` — Remove
   only when every selected block has explicit positive spacing on that
@@ -162,7 +168,14 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paus
   mirrors all 187 published rules under `.tiptap` (`Exactly` rem
   line-height; documented `At least` `max(<value>rem, 1.2em)`
   approximation); `typography.test.ts` pins selector/declaration parity
-  including section heading-child and line-block first-line rules. Living
+  including section heading-child and line-block first-line rules, plus
+  Special Indent trigger active/base/hover/open and menu-surface parity
+  with the spacing trigger/menu and `.tool-button.active` (0052; source
+  `styles.css` unchanged by 0052). All four toolbar dropdowns use Radix
+  `modal={false}` with outside-pointer-down/close-auto-focus guards: page
+  wheel/touchpad scrolling stays available while open, outside clicks
+  close retaining clicked-target focus, and Escape/item selection/trigger
+  close restore editor focus (0052). Living
   owner-governed defaults preserve existing metrics; no new dependency.
 - Text alignment (0047, refined by 0051): a dedicated `Text alignment`
   group follows Paragraph/Admonition with four icon-only buttons (`Left

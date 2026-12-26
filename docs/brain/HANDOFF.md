@@ -1,8 +1,8 @@
 # HANDOFF
 
-Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paused
+Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052); M5 paused
 
-## Paused state (2026-12-25): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045), code-block language selection (0046), security dependency update (0048), text alignment (0047), live code-block highlighting (0049), paragraph formatting (0050), and paragraph formatting refinements (0051) implemented; no further editorial batch approved
+## Paused state (2026-12-26): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045), code-block language selection (0046), security dependency update (0048), text alignment (0047), live code-block highlighting (0049), paragraph formatting (0050), paragraph formatting refinements (0051), and paragraph formatting toolbar corrections (0052) implemented; no further editorial batch approved
 
 Owner selected M5 packaging/hardening as the next tranche and approved
 all **Q-M5-A…M** rulings as recommended on 2026-12-18. The binding record
@@ -84,6 +84,57 @@ clean-install matrix, admin guide, tests/docs); extend
 `backend/tests/test_packaging.py` and keep existing assertions; update
 docs/brain/changelog same commit; local gates; push `dev`; verify CI ×3
 green; closeout brain; ff-only `main` (0013).
+
+## Current tranche (2026-12-26): paragraph formatting toolbar corrections (0052)
+
+Owner-approved corrections from editorial-panel review implemented while
+M5 remains paused under 0042. Decision 0052 narrowly supersedes only
+0051's toolbar-order clause; all other 0051/0050/0047 contracts and
+preserved default metrics remain in force. UI-only: no schema, backend,
+conversion, migration, dependency, stylesheet, published-theme, Sphinx
+extension, inline style, or CSP change.
+
+- **Toolbar/icon/order:** local inline `SpecialIndentIcon` replaces
+  `IconPilcrowLeft` in the Special Indent trigger with three text lines
+  (first line offset right, remaining lines flush left) and an indent
+  marker (`M4 7h3`, `M9 7h11`, `M4 12h16`, `M4 17h16`;
+  `tabler-icon-special-indent`); Paragraph formatting order is
+  `Decrease paragraph indent` → `Increase paragraph indent` → `Special
+  indent` → `Line and paragraph spacing`.
+- **Active state/menu surface:** Special Indent trigger uses the same
+  active treatment as other active controls (`active`/`--accent-soft`/
+  `--accent-strong` border) and reflects actual uniform selection state
+  (active for shared `First Line`/`Hanging`; inactive for `None`/unset/
+  invalid/mixed); Special Indent menu surface (background/border/radius/
+  shadow/layering/padding) matches the Line and paragraph spacing menu
+  while retaining its narrower `160px` minimum width. Source
+  `frontend/src/styles.css` already matched; stale Vite dev-server CSS
+  caused the observed staging mismatch and was resolved by restarting
+  the dev server.
+- **Dropdown behavior:** all four editor toolbar dropdowns (`Heading
+  level`, `Admonition`, `Special indent`, `Line and paragraph spacing`)
+  use Radix `modal={false}` plus scoped outside-pointer-down and
+  close-auto-focus guards. Opening a dropdown does not lock body scroll
+  or block page wheel/touchpad scrolling; clicking outside closes the
+  menu and keeps the clicked target focused; Escape, item selection, and
+  open-trigger re-click close and restore editor focus.
+- **Tests/gates:** frontend format:check, lint, typecheck, Vitest
+  **13 files / 152 tests**, production build, and high audit pass (same
+  two pre-existing dev-only moderate `minimatch` advisories; no new
+  package; build only the pre-existing >500 kB chunk advisory); docs
+  validator and `git diff --check` pass. Staging browser verification
+  covered toolbar order/icon, inactive→active→inactive styles, menu
+  surface parity, wheel scroll with menus open, outside-click dismissal
+  with clicked-target focus, and Escape/trigger focus restoration.
+- **Records:** decision `0052`,
+  `docs/changelog/2026-12-26-paragraph-formatting-toolbar-corrections.md`,
+  session log, living README/vision/architecture/technology/security/
+  structure/onboarding/roadmap/history docs, and brain updates.
+- **CI and closeout:** pending follow-up after implementation push (Rule
+  7). M5 remains paused under 0042.
+- **Next:** no further editorial batch is currently approved; M5
+  implementation remains paused under 0042 pending explicit owner
+  resumption.
 
 ## Current tranche (2026-12-25): paragraph formatting refinements (0051)
 
@@ -1113,7 +1164,7 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
 
 ## Next steps (in order)
 1. **Editorial-panel review:** all owner-approved editorial batches
-   through 0051 plus security update 0048 are implemented and closed out;
+   through 0052 plus security update 0048 are implemented and closed out;
    no further batch is currently approved. M5 remains paused until the
    owner explicitly resumes it.
 2. **M5 (when resumed):** signed package pipeline (lintian/rpmlint,
@@ -1170,7 +1221,8 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
   from there. Import disables file insertion/raw, rejects `{eval-rst}`,
   fails on docutils `level >= 2`, and scopes directive registry
   overrides. Version-change/collapsible admonitions are excluded.
-- **Paragraph formatting (0050, refined by 0051):** eight attrs only on
+- **Paragraph formatting (0050, refined by 0051; toolbar/menu
+  corrections 0052):** eight attrs only on
   `paragraph`/`heading` with exact grids/ranges (`0.25` rem for
   indent/space/lineHeightAtLeast/lineHeightExact; `0.05` for `lineHeight`);
   `lineHeight`, `lineHeightAtLeast`, and `lineHeightExact` are mutually
@@ -1192,10 +1244,18 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
   logical inline margins; `textIndent` on line blocks targets
   `.line-block > .line:first-child`. `Exactly` renders rem line-height;
   `At least` uses documented `max(<value>rem, 1.2em)`. Toolbar order is
-  Decrease indent → Special indent quick menu (`None`/`First Line`/
-  `Hanging`; flips sign preserving per-block valid magnitude, default
-  0.5rem) → Increase indent → Line and paragraph spacing menu; no
-  standalone dialog button (dialog via `Line Spacing Options…`). Dynamic
+  Decrease paragraph indent → Increase paragraph indent → Special indent
+  dropdown (custom `tabler-icon-special-indent` first-line-indent glyph,
+  `None`/`First Line`/`Hanging`; flips sign preserving per-block valid
+  magnitude, default 0.5rem; active styling matches other active controls
+  and uniform selection state) → Line and paragraph spacing dropdown; no
+  standalone dialog button (dialog via `Line Spacing Options…`). All four
+  toolbar dropdowns (`Heading level`, `Admonition`, `Special indent`,
+  `Line and paragraph spacing`) are non-modal (no body scroll lock/
+  `pointer-events: none`; page wheel/touchpad scrolling works while open;
+  outside click closes retaining clicked-target focus; Escape/item
+  selection/trigger close restore editor focus); Special Indent menu
+  surface matches the spacing menu (0052). Dynamic
   Add/Remove Space Before/After labels show Remove only when every
   selected block has explicit positive spacing on that side; Add sets
   1rem, Remove sets explicit 0. Dialog: blank spacing = theme/explicit 0

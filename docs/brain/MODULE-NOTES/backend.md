@@ -1,6 +1,6 @@
 # MODULE-NOTES — backend (planned, M1)
 
-Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paused
+Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052); M5 paused
 - Purpose: FastAPI API + SQLA models + convert/sphinx adapters + Celery worker.
 - Key files: `backend/app/{routers,schemas,models,convert,sphinx,serving,worker,backup,tls}/`, `backend/alembic/`, `backend/app/config.py`, `backend/app/cli.py`, `backend/app/page_aliases.py`.
 - Interfaces: REST `/api/v1/*` (RBAC per request); browser `/a/{public_slug}/...` serving; `convert.export(tiptap,format)`; `sphinx.build(snapshot)`; backup export/restore routes; CLI `setup`/`migrate`/`user`/`backup export`/`restore`/`verify`/`tls`.
@@ -87,7 +87,8 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paus
   Published Sphinx build output is unchanged/static; `test_theme_build.py`
   asserts per-character class parity with `highlight_segments` after
   normalizing unspanned published newlines. No migration.
-- Paragraph formatting (0050, refined by 0051): `app/conversion/tiptap.py`
+- Paragraph formatting (0050, refined by 0051; 0052 is UI-only and adds no
+  backend change): `app/conversion/tiptap.py`
   adds `FORMAT_ATTRS` (`indentStart`, `indentEnd`, `textIndent`,
   `spaceBefore`, `spaceAfter`, `lineHeight`, `lineHeightAtLeast`,
   `lineHeightExact`), `canonical_format_attr` grid/range checks (wrong

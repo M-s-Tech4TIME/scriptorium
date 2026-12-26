@@ -1,6 +1,6 @@
 # Technology — TipTap 3.32.1 (+ Vite, ESLint, Vitest)
 
-Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paused
+Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052); M5 paused
 
 - Versions (locked): `@tiptap/core` + `starter-kit` + `extension-image` +
   `extension-code-block` **3.32.1**; Vite
@@ -14,7 +14,9 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paus
   `@tiptap/pm` modules with no new frontend package (Pygments 2.21.0 is
   promoted to a direct exact pin on the backend only); decisions 0050 and
   0051 add the local paragraph-formatting extension, model, and dialog
-  with no new package.
+  with no new package; decision 0052 is UI-only (custom inline SVG glyph,
+  toolbar order, non-modal dropdown behavior) with no new package or
+  stylesheet change.
 - Why: v3 stable headless editor; custom nodes map to Sphinx directives (M2);
   JSON canonical `tiptap@1` is Yjs-compatible for Phase B (decision 0010).
 - Used: `frontend/src/editor/`; extensions allowlisted per directive (Rule 4).
@@ -65,7 +67,8 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paus
   Toolbar active state is uniform-only and none is active for mixed
   selections. There is no new dependency; alignment never attaches to block
   containers or code blocks.
-- **Paragraph formatting (0050, refined by 0051):** the local
+- **Paragraph formatting (0050, refined by 0051; toolbar/menu corrections
+  0052):** the local
   `ParagraphFormatExtension` adds eight global attributes on
   `paragraph`/`heading` only (`indentStart`, `indentEnd`, `textIndent`,
   `spaceBefore`, `spaceAfter`, `lineHeight`, `lineHeightAtLeast`,
@@ -86,17 +89,27 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paus
   `Center align`, `Right align`, `Justify` (Tabler icons, `aria-pressed`
   uniform-only active state, keyboard/focus restore; left clears the
   attribute across all selected nested blocks). A dedicated `Paragraph
-  formatting` group follows alignment in order: `Decrease paragraph
-  indent`, a `Special indent` dropdown (`None`, `First Line`, `Hanging`),
-  `Increase paragraph indent`, and a `Line and paragraph spacing`
-  dropdown (`Theme default`, presets 1/1.15/1.5/2/2.5/3, dynamic
+  formatting` group follows alignment in order: icon-only `Decrease
+  paragraph indent`, icon-only `Increase paragraph indent`, a `Special
+  indent` dropdown (`None`, `First Line`, `Hanging`) whose trigger uses
+  the local `SpecialIndentIcon` custom Tabler-style first-line-indent
+  path set (`M4 7h3`, `M9 7h11`, `M4 12h16`, `M4 17h16`; class
+  `tabler-icon-special-indent`) and the same active treatment as other
+  active controls (uniform-only: active for shared First Line/Hanging,
+  inactive for None/unset/invalid/mixed), and a `Line and paragraph
+  spacing` dropdown (`Theme default`, presets 1/1.15/1.5/2/2.5/3, dynamic
   `Add`/`Remove Space Before Paragraph` and `Add`/`Remove Space After
-  Paragraph`, `Line Spacing Options…`). The standalone `Paragraph
-  formatting` dialog button is gone; `Line Spacing Options…` opens the
-  dialog. Inside a callout the menu reflects the active kind, converts in
-  place preserving the body, and offers `Remove admonition` (unwrapping
-  the body, including nested/sole callouts). The code-block language
-  picker lives in each code block's header, not the main toolbar.
+  Paragraph`, `Line Spacing Options…`) (0052). All four toolbar dropdowns
+  are Radix `modal={false}` with outside-pointer-down/close-auto-focus
+  guards: editing-page wheel/touchpad scrolling stays available while
+  open, outside clicks close and retain the clicked target's focus, and
+  Escape/item selection/trigger close restore editor focus. The
+  standalone `Paragraph formatting` dialog button is gone; `Line Spacing
+  Options…` opens the dialog. Inside a callout the menu reflects the
+  active kind, converts in place preserving the body, and offers `Remove
+  admonition` (unwrapping the body, including nested/sole callouts). The
+  code-block language picker lives in each code block's header, not the
+  main toolbar.
 - **Theme parity:** `.tiptap` callout CSS mirrors the current published
   `scriptorium.css` for all 11 kinds and structure, code-block chrome CSS
   mirrors `.sd-cb`/head/language/icon/copy rules, all 56 published Pygments
@@ -107,7 +120,10 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paus
   declarations (0050/0051, including `Exactly` rem values and `At least`
   `max(<value>rem, 1.2em)`); `typography.test.ts` parses both stylesheets
   and pins parity including heading-child-only section selectors and
-  line-block first-line rules.
+  line-block first-line rules, plus Special Indent trigger active/base/
+  hover/open and menu-surface parity with the spacing trigger/menu and
+  `.tool-button.active` (0052; source `styles.css` already matched and
+  was unchanged).
 - Verified: 2026-12-18 (npm/tiptap.dev; lock resolved 2026-12-18); 2026-12-20
   batch 3: ESLint, Prettier check, `tsc --noEmit`, Vitest **9 files / 69
   tests**, production build, and `npm audit --audit-level=high` pass;
@@ -125,4 +141,8 @@ Last updated: 2026-12-25 / Ref: paragraph formatting refinements (0051); M5 paus
   extension/model/dialog, no new package); 2026-12-25 batch 0051:
   format:check, lint, typecheck, Vitest **13 files / 150 tests**,
   production build, and `npm audit --audit-level=high` pass (local
-  paragraph-formatting refinements, no new package).
+  paragraph-formatting refinements, no new package); 2026-12-26 batch
+  0052: format:check, lint, typecheck, Vitest **13 files / 152 tests**,
+  production build, and `npm audit --audit-level=high` pass (custom
+  Special Indent glyph, toolbar order, non-modal dropdown behavior, CSS
+  parity tests; no new package or stylesheet change).
