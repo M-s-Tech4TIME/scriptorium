@@ -303,9 +303,12 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
   UI-only, no schema/backend/migration/dependency/stylesheet/published-
   theme/Sphinx extension/inline style/CSP change. Implementation
   sequence `f1c2193` (feature) + `db802f6`/`4c56fb3` (test-only async
-  toolbar-menu close race fixes; no product behavior change) on `dev`;
-  all three workflows green on `4c56fb3` (lint-type-test `51883879959`,
-  security `51883879973`, packaging `51883880014`); brain closeout
+  toolbar-menu close race fixes) + `de14766` (test-only code-block
+  language popover wait fix after post-promotion `main` CI run
+  `51885547699` frontend job `160414758118` exposed the same
+  close-auto-focus race; no product behavior change) on `dev`; all
+  three workflows green on `de14766` (lint-type-test `51886254008`,
+  security `51886253976`, packaging `51886254011`); brain closeout
   committed and `main` fast-forwarded (ff-only) to the final `dev`
   closeout commit. M5 paused under 0042.
   Owner ruled the artifact

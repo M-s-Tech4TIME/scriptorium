@@ -131,12 +131,14 @@ extension, inline style, or CSP change.
   session log, living README/vision/architecture/technology/security/
   structure/onboarding/roadmap/history docs, and brain updates.
 - **CI and closeout:** implementation sequence `f1c2193` (feature) +
-  `db802f6`/`4c56fb3` (test-only async toolbar-menu close race fixes;
-  no product behavior change) pushed to `dev`; all three workflows green
-  on `4c56fb3` (lint-type-test `51883879959`, security `51883879973`,
-  packaging `51883880014`); brain closeout committed and `main`
-  fast-forwarded (ff-only) to the final `dev` closeout commit. M5 remains
-  paused under 0042.
+  `db802f6`/`4c56fb3` (test-only async toolbar-menu close race fixes) +
+  `de14766` (test-only code-block language popover wait fix after
+  post-promotion `main` CI run `51885547699` frontend job `160414758118`
+  exposed the race; no product behavior change) pushed to `dev`; all
+  three workflows green on `de14766` (lint-type-test `51886254008`,
+  security `51886253976`, packaging `51886254011`); brain closeout
+  committed and `main` fast-forwarded (ff-only) to the final `dev`
+  closeout commit. M5 remains paused under 0042.
 - **Next:** no further editorial batch is currently approved; M5
   implementation remains paused under 0042 pending explicit owner
   resumption.

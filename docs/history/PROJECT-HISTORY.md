@@ -163,7 +163,7 @@ dependency, stylesheet, Sphinx extension, inline style, or CSP change.
 | 2026-12-24 | Live code-block highlighting | 0049 | `4baa28f` | Owner-approved server-side pinned Pygments 2.21.0 + `ScriptoriumStyle` behind authenticated no-DB `POST /api/v1/highlight` returning inert JSON `{text, class}` segments (canonical 41 languages, 100k cap, 422 rejects, no detection) and frontend ProseMirror decorations with 120 ms debounce/stale-response ignore/plain-text fallback/meta-only transactions; direct exact Pygments backend pin; 56 published token selectors mirrored under `.tiptap .sd-cb`; published artifacts stay static with no API dependency; supersedes only 0046's no-live-coloring clause; no migration/new frontend package; M5 remains paused |
 | 2026-12-24 | Paragraph formatting | 0050 | `25f86b5` | Owner-approved CSS-native relative paragraph/heading indentation, spacing, and line-height attrs on bounded grids/ranges with fail-loud `ConversionError`/`422`; 155 static `rst-class` utility classes; deterministic combined RST/MyST directives; scoped published/editor CSS parity with additive explicit-spacing padding workaround; Word-like toolbar/menu/dialog controls (quick indent, line/paragraph spacing menu, Indentation/Spacing dialog with mixed/edit-only/reset/validation/focus/read-only); aspirational page-layout/print/PDF vision only; no migration/new dependency/Sphinx extension/CSP change; M5 remains paused |
 | 2026-12-25 | Paragraph formatting refinements | 0051 | `9e2afa9` | Owner-approved dynamic Add/Remove spacing toggles; toolbar order Decrease → Special indent quick menu → Increase → Line and paragraph spacing menu with standalone dialog button removed (dialog via `Line Spacing Options…`); Word-style line-spacing modes with `At` defaults/enable/clearing; mutually exclusive `lineHeightAtLeast`/`lineHeightExact` rem attrs (0.25–4 rem, 0.25 steps; 155 → 187 static classes), `Exactly` rem CSS and `At least` `max(<value>rem, 1.2em)` approximation; multi-block nested alignment in one undoable transaction with uniform-only active state; living owner-governed defaults recorded in 0051/vision while preserving existing defaults/metrics; supersedes only 0050's deferred Exactly/At least and toolbar/menu/dialog clauses; no migration/new dependency/Sphinx extension/inline style/CSP change; M5 remains paused |
-| 2026-12-26 | Paragraph formatting toolbar corrections | 0052 | `f1c2193` + `db802f6`, `4c56fb3` | Owner-approved corrections: custom Tabler-style first-line-indent Special Indent glyph; toolbar order Decrease → Increase → Special indent → Line and paragraph spacing; Special Indent active styling matching other active controls and actual uniform selection state; Special Indent menu surface matching spacing menu; all four toolbar dropdowns non-modal with page scrolling available while open, outside click close retaining clicked-target focus, and Escape/item/trigger close restoring editor focus; CSS parity regression tests; test-only async menu-close race fixes after CI exposed the timing race; UI-only, no schema/backend/migration/package/stylesheet/Sphinx extension/inline style/CSP change; M5 remains paused |
+| 2026-12-26 | Paragraph formatting toolbar corrections | 0052 | `f1c2193` + `db802f6`, `4c56fb3`, `de14766` | Owner-approved corrections: custom Tabler-style first-line-indent Special Indent glyph; toolbar order Decrease → Increase → Special indent → Line and paragraph spacing; Special Indent active styling matching other active controls and actual uniform selection state; Special Indent menu surface matching spacing menu; all four toolbar dropdowns non-modal with page scrolling available while open, outside click close retaining clicked-target focus, and Escape/item/trigger close restoring editor focus; CSS parity regression tests; test-only async menu-close race fixes after CI exposed the timing race and a test-only code-block language popover wait fix after post-promotion main CI exposed the same close-auto-focus race; UI-only, no schema/backend/migration/package/stylesheet/Sphinx extension/inline style/CSP change; M5 remains paused |
 
 Every tranche above was committed with docs/brain updates and, from
 Rule 7 onward, verified green in all three CI workflows before the next
@@ -711,11 +711,14 @@ plus the lockfiles.
   no schema, backend, migration, dependency, stylesheet, published-theme,
   Sphinx extension, inline style, or CSP change. Implementation sequence
   `f1c2193` (feature) + `db802f6`/`4c56fb3` (test-only async toolbar-menu
-  close race fixes; no product behavior change); all three workflows
-  green on `4c56fb3` (lint-type-test `51883879959`, security
-  `51883879973`, packaging `51883880014`); brain closeout committed and
-  `main` fast-forwarded (ff-only) to the final `dev` closeout commit. M5
-  implementation remains paused pending owner editorial-panel review.
+  close race fixes) + `de14766` (test-only code-block language popover
+  wait fix after post-promotion `main` CI run `51885547699` frontend job
+  `160414758118` exposed the same close-auto-focus race; no product
+  behavior change); all three workflows green on `de14766` (lint-type-test
+  `51886254008`, security `51886253976`, packaging `51886254011`); brain
+  closeout committed and `main` fast-forwarded (ff-only) to the final
+  `dev` closeout commit. M5 implementation remains paused pending owner
+  editorial-panel review.
 - Before this tranche: `dev` `9ff54ee`, `main` `9ff54ee`.
 - Release promotion is ff-only; never rewrite `main`. Feature work lands
   on `dev` first and must be CI-green before promotion.

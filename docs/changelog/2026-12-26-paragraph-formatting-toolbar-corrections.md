@@ -102,16 +102,16 @@ or CSP change; M5 remains paused under 0042.
   its CSSOM rules present; only pre-existing `/favicon.ico` 404 console
   noise. No backend/theme change required a rebuild.
 - Implementation sequence on `dev`: `f1c2193` (feature) plus
-  `db802f6` and `4c56fb3` (test-only async toolbar-menu close race fixes
+  `db802f6`/`4c56fb3` (test-only async toolbar-menu close race fixes
   after CI exposed the timing race, including focus-restoration waits
-  before reopening triggers; no product behavior change). Final
-  implementation `4c56fb3`; all three workflows green on `4c56fb3`
-  (lint-type-test `51883879959`, security `51883879973`, packaging
-  `51883880014`); brain closeout committed and `main` fast-forwarded
-  (ff-only) to the final `dev` closeout commit. Post-promotion `main` CI
-  exposed the same close-auto-focus race in the code-block language
-  keyboard test; test-only waits added on `dev`, with no product behavior
-  change. No schema, backend,
+  before reopening triggers) and `de14766` (test-only code-block language
+  popover wait fix after post-promotion `main` CI run `51885547699`
+  frontend job `160414758118` exposed the same deferred FocusScope
+  close-auto-focus race; no product behavior change). Final
+  implementation `de14766`; all three workflows green on `de14766`
+  (lint-type-test `51886254008`, security `51886253976`, packaging
+  `51886254011`); brain closeout committed and `main` fast-forwarded
+  (ff-only) to the final `dev` closeout commit. No schema, backend,
   migration, new dependency, published-theme, Sphinx extension, inline
   style, or CSP change; existing theme defaults and prior approved
   behavior preserved; M5 remains paused under 0042.

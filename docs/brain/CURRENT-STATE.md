@@ -29,11 +29,14 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
   backend/conversion/migration/dependency/stylesheet/published-theme/
   Sphinx extension/inline style/CSP change. Implementation sequence on
   `dev`: `f1c2193` (feature) + `db802f6`/`4c56fb3` (test-only async
-  toolbar-menu close race fixes after CI exposed the timing race; no
-  product behavior change); all three workflows green on `4c56fb3`
-  (lint-type-test `51883879959`, security `51883879973`, packaging
-  `51883880014`); brain closeout committed and `main` fast-forwarded
-  (ff-only) to the final `dev` closeout commit.
+  toolbar-menu close race fixes) + `de14766` (test-only code-block
+  language popover wait fix after post-promotion `main` CI run
+  `51885547699` frontend job `160414758118` exposed the same deferred
+  FocusScope close-auto-focus race; no product behavior change); all
+  three workflows green on `de14766` (lint-type-test `51886254008`,
+  security `51886253976`, packaging `51886254011`); brain closeout
+  committed and `main` fast-forwarded (ff-only) to the final `dev`
+  closeout commit.
 
 - **Paragraph formatting refinements (0051, 2026-12-25):** owner-approved
   refinements from editorial feedback 1–5 implemented while M5 remains
@@ -901,9 +904,11 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
   canonical page and loaded its assets.
 - **Last pushed:** paragraph formatting toolbar corrections (0052)
   implementation sequence `f1c2193` (feature) + `db802f6`/`4c56fb3`
-  (test-only async toolbar-menu close race fixes) on `dev`; all three
-  workflows green on `4c56fb3` (lint-type-test `51883879959`, security
-  `51883879973`, packaging `51883880014`); brain closeout committed and
+  (test-only async toolbar-menu close race fixes) + `de14766` (test-only
+  code-block language popover wait fix after post-promotion `main` CI
+  exposed the same close-auto-focus race) on `dev`; all three workflows
+  green on `de14766` (lint-type-test `51886254008`, security
+  `51886253976`, packaging `51886254011`); brain closeout committed and
   `main` fast-forwarded (ff-only) to the final `dev` closeout commit. It
   sits on paragraph formatting refinements (0051) implementation
   `9e2afa9` + closeout `9ff54ee`, paragraph formatting (0050)
