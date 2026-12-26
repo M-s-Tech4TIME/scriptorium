@@ -1155,6 +1155,12 @@ describe("EditorSurface code blocks", () => {
         language: "javascript",
       });
     });
+    expect(
+      screen.queryByRole("combobox", { name: "Search languages" }),
+    ).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
+    });
 
     await user.click(
       await screen.findByRole("button", {
@@ -1177,6 +1183,12 @@ describe("EditorSurface code blocks", () => {
       expect(collectNodes(json, "codeBlock")[0]?.attrs).toEqual({
         language: "cpp",
       });
+    });
+    expect(
+      screen.queryByRole("combobox", { name: "Search languages" }),
+    ).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(document.activeElement).toBe(document.querySelector(".tiptap"));
     });
 
     await user.click(

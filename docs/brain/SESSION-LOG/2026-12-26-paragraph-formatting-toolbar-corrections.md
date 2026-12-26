@@ -40,7 +40,12 @@ metrics remain in force. M5 remains paused under 0042.
   special-indent, and spacing tests after CI exposed the timing race by
   waiting for menu removal and editor focus restoration before reopening
   triggers (the deferred FocusScope unmount auto-focus can otherwise
-  dismiss a newly reopened menu; test-only, no product behavior change).
+  dismiss a newly reopened menu; test-only, no product behavior change);
+  stabilized the code-block language keyboard test after post-promotion
+  `main` CI exposed the same close-auto-focus race in the language
+  popover by waiting for combobox removal and editor focus restoration
+  before reopening the language trigger after JavaScript/C++ selection
+  (test-only, no product behavior change).
 - `frontend/src/editor/typography.test.ts`: added parity regression test
   for Special Indent active/base/hover/open trigger rules against
   `.tool-button.active` and spacing trigger, and Special Indent menu
@@ -82,8 +87,10 @@ metrics remain in force. M5 remains paused under 0042.
 
 - Implementation sequence `f1c2193` (feature) + `db802f6`/`4c56fb3`
   (test-only async toolbar-menu close race fixes; no product behavior
-  change) pushed to `dev`; all three workflows green on `4c56fb3`
-  (lint-type-test `51883879959`, security `51883879973`, packaging
-  `51883880014`); brain closeout committed and `main` fast-forwarded
-  (ff-only) to the final `dev` closeout commit. M5 remains paused under
-  0042.
+  change) plus a test-only code-block language popover focus-restoration
+  wait fix after post-promotion `main` CI exposed the race (no product
+  behavior change) pushed to `dev`; all three workflows green on
+  `4c56fb3` (lint-type-test `51883879959`, security `51883879973`,
+  packaging `51883880014`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. M5
+  remains paused under 0042.

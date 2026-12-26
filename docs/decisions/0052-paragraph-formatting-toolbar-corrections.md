@@ -133,7 +133,12 @@ owner-governed defaults principle all remain unchanged.
     otherwise move focus into the editor and dismiss a newly reopened
     menu); applied to the admonition, special-indent, and spacing menu
     tests after CI exposed the spacing race; no product behavior was
-    weakened.
+    weakened;
+  - stabilized the code-block language keyboard test after post-promotion
+    `main` CI exposed the same deferred FocusScope close-auto-focus race
+    in the language popover: wait for combobox removal and editor focus
+    restoration before reopening the language trigger after selecting
+    JavaScript and C++ (test-only; no product behavior change).
 - `frontend/src/editor/typography.test.ts`:
   - added a CSS parity regression test pinning Special Indent trigger
     base/hover/open/active declarations to the spacing trigger and
@@ -183,8 +188,11 @@ owner-governed defaults principle all remain unchanged.
   implementation `4c56fb3`; all three workflows green on `4c56fb3`
   (lint-type-test `51883879959`, security `51883879973`, packaging
   `51883880014`); brain closeout committed and `main` fast-forwarded
-  (ff-only) to the final `dev` closeout commit. M5 remains paused under
-  0042.
+  (ff-only) to the final `dev` closeout commit. Post-promotion `main` CI
+  (`51885547699` frontend job `160414758118`) then exposed the deferred
+  FocusScope close-auto-focus race in the pre-existing code-block
+  language keyboard test; test-only waits added on `dev`, with no product
+  behavior change. M5 remains paused under 0042.
 
 ## Disclosures and limits
 

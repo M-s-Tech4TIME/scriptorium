@@ -59,7 +59,12 @@ or CSP change; M5 remains paused under 0042.
   triggers (the deferred FocusScope unmount auto-focus can otherwise move
   focus into the editor and dismiss a newly reopened menu), applying the
   wait to warning conversion, special-indent, and spacing menu tests
-  after CI exposed the spacing race (no product behavior change).
+  after CI exposed the spacing race (no product behavior change);
+  stabilized the code-block language keyboard test after post-promotion
+  `main` CI exposed the same close-auto-focus race in the language
+  popover by waiting for combobox removal and editor focus restoration
+  before reopening the trigger after JavaScript/C++ selection (test-only;
+  no product behavior change).
 - `frontend/src/editor/typography.test.ts`: added CSS parity regression
   coverage for Special Indent trigger base/hover/open/active
   declarations against the spacing trigger and `.tool-button.active`, and
@@ -103,7 +108,10 @@ or CSP change; M5 remains paused under 0042.
   implementation `4c56fb3`; all three workflows green on `4c56fb3`
   (lint-type-test `51883879959`, security `51883879973`, packaging
   `51883880014`); brain closeout committed and `main` fast-forwarded
-  (ff-only) to the final `dev` closeout commit. No schema, backend,
+  (ff-only) to the final `dev` closeout commit. Post-promotion `main` CI
+  exposed the same close-auto-focus race in the code-block language
+  keyboard test; test-only waits added on `dev`, with no product behavior
+  change. No schema, backend,
   migration, new dependency, published-theme, Sphinx extension, inline
   style, or CSP change; existing theme defaults and prior approved
   behavior preserved; M5 remains paused under 0042.
