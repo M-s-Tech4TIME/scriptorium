@@ -130,8 +130,13 @@ extension, inline style, or CSP change.
   `docs/changelog/2026-12-26-paragraph-formatting-toolbar-corrections.md`,
   session log, living README/vision/architecture/technology/security/
   structure/onboarding/roadmap/history docs, and brain updates.
-- **CI and closeout:** pending follow-up after implementation push (Rule
-  7). M5 remains paused under 0042.
+- **CI and closeout:** implementation sequence `f1c2193` (feature) +
+  `db802f6`/`4c56fb3` (test-only async toolbar-menu close race fixes;
+  no product behavior change) pushed to `dev`; all three workflows green
+  on `4c56fb3` (lint-type-test `51883879959`, security `51883879973`,
+  packaging `51883880014`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. M5 remains
+  paused under 0042.
 - **Next:** no further editorial batch is currently approved; M5
   implementation remains paused under 0042 pending explicit owner
   resumption.

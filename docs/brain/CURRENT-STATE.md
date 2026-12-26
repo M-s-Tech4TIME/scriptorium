@@ -27,8 +27,13 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
   and staging browser verification pass (published preview unchanged;
   only pre-existing `/favicon.ico` 404 noise). UI-only; no schema/
   backend/conversion/migration/dependency/stylesheet/published-theme/
-  Sphinx extension/inline style/CSP change. Implementation/CI closeout
-  is recorded in the follow-up closeout commit.
+  Sphinx extension/inline style/CSP change. Implementation sequence on
+  `dev`: `f1c2193` (feature) + `db802f6`/`4c56fb3` (test-only async
+  toolbar-menu close race fixes after CI exposed the timing race; no
+  product behavior change); all three workflows green on `4c56fb3`
+  (lint-type-test `51883879959`, security `51883879973`, packaging
+  `51883880014`); brain closeout committed and `main` fast-forwarded
+  (ff-only) to the final `dev` closeout commit.
 
 - **Paragraph formatting refinements (0051, 2026-12-25):** owner-approved
   refinements from editorial feedback 1–5 implemented while M5 remains
@@ -894,12 +899,15 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
   ratelimit tests (PG18 version test excluded locally); ruff/format/mypy/
   compileall clean. Headless Chrome followed an alias `308` to the
   canonical page and loaded its assets.
-- **Last pushed:** paragraph formatting refinements (0051) implementation
-  `9e2afa9` on `dev`; all three workflows green on `9e2afa9`
-  (lint-type-test `51742524169`, security `51742524173`, packaging
-  `51742524199`); brain closeout committed and `main` fast-forwarded
-  (ff-only) to the final `dev` closeout commit. It sits on paragraph
-  formatting (0050) implementation `25f86b5` + closeout `3f6da16`, live
+- **Last pushed:** paragraph formatting toolbar corrections (0052)
+  implementation sequence `f1c2193` (feature) + `db802f6`/`4c56fb3`
+  (test-only async toolbar-menu close race fixes) on `dev`; all three
+  workflows green on `4c56fb3` (lint-type-test `51883879959`, security
+  `51883879973`, packaging `51883880014`); brain closeout committed and
+  `main` fast-forwarded (ff-only) to the final `dev` closeout commit. It
+  sits on paragraph formatting refinements (0051) implementation
+  `9e2afa9` + closeout `9ff54ee`, paragraph formatting (0050)
+  implementation `25f86b5` + closeout `3f6da16`, live
   code-block highlighting (0049) implementation `4baa28f` + closeout
   `d69e32c`, text alignment (0047) implementation commits `b47a107`,
   `39c866e`, `abf8ef5` + closeout
@@ -931,8 +939,8 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
   backup/restore + server move/TLS + page-level path aliases + editorial
   batches 0043–0047 + live code-block highlighting 0049 + paragraph
   formatting 0050 + security update 0048 + paragraph formatting
-  refinements 0051; `main` is fast-forwarded to the same commit at each
-  closeout (0013).
+  refinements 0051 + paragraph formatting toolbar corrections 0052;
+  `main` is fast-forwarded to the same commit at each closeout (0013).
 - **Known/limitations (documented, not bugs):** docutils 0.23.2 inline
   markup does not nest — 0017 fail-loud matrix in
   `docs/technology/conversion.md`; RST writer rejects mark-run edge spaces,

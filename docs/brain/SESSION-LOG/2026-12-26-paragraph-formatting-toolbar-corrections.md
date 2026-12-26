@@ -78,7 +78,12 @@ metrics remain in force. M5 remains paused under 0042.
   extension, inline-style, or CSP change; existing defaults preserved.
   M5 remains paused under 0042.
 
-## Next
+## Closeout
 
-- Commit/push on `dev`, verify all three CI workflows green, record
-  closeout/hashes/branch alignment, and fast-forward `main` (ff-only).
+- Implementation sequence `f1c2193` (feature) + `db802f6`/`4c56fb3`
+  (test-only async toolbar-menu close race fixes; no product behavior
+  change) pushed to `dev`; all three workflows green on `4c56fb3`
+  (lint-type-test `51883879959`, security `51883879973`, packaging
+  `51883880014`); brain closeout committed and `main` fast-forwarded
+  (ff-only) to the final `dev` closeout commit. M5 remains paused under
+  0042.

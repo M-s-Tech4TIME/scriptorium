@@ -28,8 +28,13 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
       only pre-existing `/favicon.ico` 404 noise. UI-only; no schema/
       backend/conversion/migration/dependency/stylesheet/published-theme/
       Sphinx extension/inline style/CSP change. Decision 0052, changelog,
-      session log, living docs, and brain updated; implementation/CI
-      closeout pending follow-up.
+      session log, living docs, and brain updated. Implementation
+      sequence `f1c2193` (feature) + `db802f6`/`4c56fb3` (test-only async
+      toolbar-menu close race fixes; no product behavior change) on
+      `dev`; all three workflows green on `4c56fb3` (lint-type-test
+      `51883879959`, security `51883879973`, packaging `51883880014`);
+      brain closeout committed and `main` fast-forwarded (ff-only) to the
+      final `dev` closeout commit.
 - [x] Paragraph formatting refinements (0051, 2026-12-25): owner-approved
       editorial feedback 1–5 while M5 remains paused under 0042. Supersedes
       only 0050's deferred Exactly/At least clauses and toolbar/menu/dialog

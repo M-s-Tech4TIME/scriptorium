@@ -96,7 +96,14 @@ or CSP change; M5 remains paused under 0042.
 - Published preview at `http://localhost:8010/` still loads cleanly with
   its CSSOM rules present; only pre-existing `/favicon.ico` 404 console
   noise. No backend/theme change required a rebuild.
-- Implementation commit and CI/closeout record are appended during the
-  commit/push closeout (Rule 7). No schema, backend, migration, new
-  dependency, published-theme, Sphinx extension, inline style, or CSP
-  change; existing theme defaults and prior approved behavior preserved.
+- Implementation sequence on `dev`: `f1c2193` (feature) plus
+  `db802f6` and `4c56fb3` (test-only async toolbar-menu close race fixes
+  after CI exposed the timing race, including focus-restoration waits
+  before reopening triggers; no product behavior change). Final
+  implementation `4c56fb3`; all three workflows green on `4c56fb3`
+  (lint-type-test `51883879959`, security `51883879973`, packaging
+  `51883880014`); brain closeout committed and `main` fast-forwarded
+  (ff-only) to the final `dev` closeout commit. No schema, backend,
+  migration, new dependency, published-theme, Sphinx extension, inline
+  style, or CSP change; existing theme defaults and prior approved
+  behavior preserved; M5 remains paused under 0042.

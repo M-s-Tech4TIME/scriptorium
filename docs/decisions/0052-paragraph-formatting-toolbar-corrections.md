@@ -176,8 +176,15 @@ owner-governed defaults principle all remain unchanged.
 - No backend, schema, conversion, migration, published-theme,
   dependency, Sphinx-extension, inline-style, or CSP change; existing
   defaults/contracts remain preserved.
-- Implementation commit and CI/closeout record are appended during the
-  commit/push closeout (Rule 7).
+- Implementation sequence on `dev`: `f1c2193` (feature) plus
+  `db802f6` and `4c56fb3` (test-only async toolbar-menu close race fixes
+  after CI exposed the timing race, including focus-restoration waits
+  before reopening triggers; no product behavior change). Final
+  implementation `4c56fb3`; all three workflows green on `4c56fb3`
+  (lint-type-test `51883879959`, security `51883879973`, packaging
+  `51883880014`); brain closeout committed and `main` fast-forwarded
+  (ff-only) to the final `dev` closeout commit. M5 remains paused under
+  0042.
 
 ## Disclosures and limits
 
