@@ -1,6 +1,6 @@
 # Frontend support matrix and dependency policy
 
-Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052); M5 paused
+Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
 
 ## Runtime and toolchain
 
@@ -73,18 +73,21 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
   active state and none active for mixed selections (0051). A dedicated
   `Paragraph formatting` group follows with icon-only `Decrease paragraph
   indent` button, icon-only `Increase paragraph indent` button, a `Special
-  indent` dropdown (`None`, `First Line`, `Hanging`) with a custom
-  Tabler-style first-line-indent trigger glyph and active treatment
-  matching other active controls, and a `Line and paragraph spacing`
-  dropdown (`Theme default`, presets 1/1.15/1.5/2/2.5/3, dynamic
-  `Add`/`Remove Space Before Paragraph` and `Add`/`Remove Space After
-  Paragraph` toggles, `Line Spacing Options…`) (0050/0051/0052); the
-  standalone Paragraph formatting dialog button was removed. All four
-  toolbar dropdowns (Heading level, Admonition, Special indent, Line and
-  paragraph spacing) are non-modal so page wheel/touchpad scrolling stays
-  available while open; outside clicks close them keeping the clicked
-  target focused, while Escape/item selection/trigger close restore
-  editor focus (0052). All formatting controls are hidden read-only.
+  indent` dropdown (`None`, `First Line`, `Hanging`) with the official
+  Tabler `IconMenuDeep` trigger icon and active treatment matching other
+  active controls, and a `Line and paragraph spacing` dropdown (`Theme
+  default`, presets 1/1.15/1.5/2/2.5/3, dynamic `Add`/`Remove Space Before
+  Paragraph` and `Add`/`Remove Space After Paragraph` toggles, `Line
+  Spacing Options…`) (0050/0051/0052/0053); the standalone Paragraph
+  formatting dialog button was removed. All four toolbar dropdowns
+  (Heading level, Admonition, Special indent, Line and paragraph
+  spacing) are non-modal so page wheel/touchpad scrolling stays available
+  while open; outside clicks close them keeping the clicked target
+  focused, while Escape/item selection/trigger close restore editor
+  focus (0052). `EditorSurface` also wraps the scroll area in
+  `.editor-viewport` and renders the optional `floatingPanelControl`
+  overlay before `.editor-scroll` (0053). All formatting controls are
+  hidden read-only.
 - `src/editor/paragraphFormat.ts` + `paragraphFormatExtension.ts` +
   `selectedBlocks.ts` — eight-attribute paragraph/heading formatting
   model (grids/ranges, validation, 187-class table/encoding, recursive
@@ -105,8 +108,15 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
   handling, `Reset` clears formatting but not alignment, atomic `OK`,
   `Cancel`/Escape discard, inline validation, special-indent `By`
   defaults, and focus restoration; alignment is not duplicated
-  (0050/0051). `src/components/ui.tsx` supplies ref-capable `Input` and
-  `Modal` focus callbacks for it.
+  (0050/0051). The 0053 layout widens the modal to ~720px with two equal
+  columns on desktop and one column at `≤720px`; every field has an
+  explicit label/control id and a fixed-height `.paragraph-dialog-message`
+  slot (one line desktop, two lines narrow) referenced by
+  `aria-describedby`, showing concise persistent range/step hints or the
+  exact existing validation message as red `role="alert"` without moving
+  fields, and the Indentation/Spacing divider carries symmetric `1rem`
+  spacing above and below. `src/components/ui.tsx` supplies ref-capable
+  `Input`, `Modal` focus callbacks, and optional modal `className` for it.
 - `src/editor/admonitions.ts` — kind metadata/order, fixed Sphinx titles,
   generic default `Admonition`, canonical JSON serializer (typed titles
   stripped; generic blank titles defaulted).
@@ -154,9 +164,19 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
   parity tests: active/hover/open trigger states match `.tool-button.active`
   and the spacing trigger/menu, while the Special Indent menu keeps its
   narrower `160px` minimum width (0052; source CSS unchanged by 0052).
-  Zero runtime network except the authenticated
+  Decision 0053 adds `.tree-head`/`.tree-body` layout, collapse grid
+  transition/visibility rules, floating expand overlay, `.editor-viewport`/
+  `.editor-state` wrappers, wider Paragraph dialog, fixed message-slot
+  heights, symmetric section-divider spacing, and narrow stacked/responsive
+  rules, pinned by CSS contract regressions. Zero runtime network except
+  the authenticated
   highlighting API used by the editor (published artifacts remain static
   and zero-network).
+- `src/editor/PanelToggle.tsx` — shared `CONTENTS_PANEL_ID`
+  (`editor-contents-panel`) plus `PanelCollapseButton` and
+  `PanelExpandButton` using official Tabler sidebar collapse/expand icons
+  with `aria-label`/`title`, `aria-expanded`, `aria-controls`, and refs
+  (0053).
 - `src/editor/TreePanel.tsx` — tree CRUD plus dnd-kit pointer/touch drag
   organization (visible grip handles when editing, overlay, three drop zones
   per row, root-end drop area, collapsed-target auto-expand), custom keyboard
@@ -164,7 +184,10 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
   drop, Escape cancel, focus return, live-region announcements), and
   optimistic move mutation with rollback/error banner; `src/editor/treeMove.ts`
   holds the pure tree move/visible-flatten helpers. Tree heading is
-  `"Contents"`; chapter/folio copy is kind-aware.
+  `"Contents"`; chapter/folio copy is kind-aware. Since 0053 the panel is
+  `id="editor-contents-panel"` with fixed `.tree-head` (Contents, Add,
+  collapse control) and scrollable `.tree-body` (tree/errors/empty/root
+  drop) so the header stays stationary while the tree scrolls.
 - `src/editor/HistoryPanel.tsx` — history detail + restore;
   `src/editor/media.ts` — canonical media URL ↔ blob URL mapping so the
   editor never sends blob URLs to the API.
@@ -174,6 +197,13 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
   icon-only `.back-link` back to the parent athenaeum (`"Back to
   athenaeum"`), dynamic chapter/folio loading/discard/error copy, and
   editorial vocabulary across dashboard/Athenaeum/backup/auth screens.
+  Since 0053 it also owns Contents-panel collapse state persisted
+  synchronously in editor-scoped `localStorage` key
+  `scriptorium-editor-panel-open` (`"open"`/`"closed"`, fail-open
+  `try/catch`), focus handoff between the collapse and floating expand
+  toggles, and the floating expand overlay passed into `EditorSurface`
+  and loading/empty/document-error state wrappers (error takes precedence
+  over loading/empty; History drawer behavior unchanged).
 
 ## Gates
 
@@ -191,9 +221,11 @@ typography/callout/code-chrome/alignment/formatting/CSS parity including
 all 56 Pygments token classes and 187 formatting rules, and grimoire
 back/loading copy, Special Indent quick menu and dynamic Add/Remove
 spacing toggles, Word-style line-spacing dialog modes, multi-block
-nested alignment, and Special Indent/line-spacing trigger/menu CSS
-parity plus non-modal toolbar dropdown scrolling/outside-click behavior
-(13 files / 152 tests).
+nested alignment, Special Indent/line-spacing trigger/menu CSS parity,
+non-modal toolbar dropdown behavior, Contents-panel head/body/collapse/
+persistence/focus/state availability, official `IconMenuDeep`, and
+Paragraph dialog layout/hints/validation-slot/divider CSS contracts
+(13 files / 167 tests).
 
 ## Browser support
 
@@ -222,7 +254,11 @@ parity plus non-modal toolbar dropdown scrolling/outside-click behavior
   extension/dialog and CSS only). Decision 0051 also adds no dependency or
   package change (local model/extension/dialog/toolbar/CSS refinements
   only). Decision 0052 is UI-only (`EditorSurface.tsx` + tests; no package,
-  lockfile, stylesheet, schema, or backend change).
+  lockfile, stylesheet, schema, or backend change). Decision 0053 is also
+  UI-only (`PanelToggle.tsx`, `TreePanel.tsx`, `EditorSurface.tsx`,
+  `GrimoirePage.tsx`, `paragraphFormatDialog.tsx`, `ui.tsx`, `styles.css`,
+  tests); it uses the already-pinned `@tabler/icons-react` 3.50.0 and adds
+  no package, lockfile, schema, or backend change.
 - `npm audit --audit-level=high` is blocking in CI and the security workflow.
   A dev-only moderate `minimatch` advisory remains through ESLint 10.13.0;
   its fix requires ESLint 10.17.0, which is outside the approved pins.

@@ -1,6 +1,6 @@
 # API surface — auth, athenaeums, categories, grimoires, documents, highlighting, media, serving, backups
 
-Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052); M5 paused
+Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
 
 ## Conventions
 
@@ -106,7 +106,7 @@ node addressing → uniform `404` (IDOR). Image nodes must reference an
 uploaded asset owned by the same grimoire (`/_static/media/{uuid}.{ext}`);
 external/inline sources and foreign assets → `422`.
 
-Paragraph formatting validation (0050, refined by 0051; 0052 is
+Paragraph formatting validation (0050, refined by 0051; 0052 and 0053 are
 UI-only, no new route):
 eight relative attrs (`indentStart`/`indentEnd` 0–6 rem; `textIndent`
 ±0.25–4 rem; `spaceBefore`/`spaceAfter` 0–4 rem; `lineHeight` 1–3;

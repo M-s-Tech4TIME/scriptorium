@@ -842,3 +842,156 @@ describe("editor typography parity with the published theme", () => {
     expect(spacingMenu.get("min-width")).toBe("240px");
   });
 });
+
+describe("editorial panel and paragraph dialog CSS contracts (0053)", () => {
+  const editorBlockDeclarations = (selector: string) =>
+    declarations(blocksIn(rules, selector, "editor")[0] ?? "");
+
+  function mediaBlock(maxWidth: number): string {
+    const marker = `@media (max-width: ${maxWidth}px)`;
+    const start = css.indexOf(marker);
+    expect(start, marker).toBeGreaterThanOrEqual(0);
+    const open = css.indexOf("{", start);
+    let depth = 0;
+    for (let index = open; index < css.length; index += 1) {
+      const char = css[index];
+      if (char === "{") depth += 1;
+      if (char === "}") {
+        depth -= 1;
+        if (depth === 0) return css.slice(open + 1, index);
+      }
+    }
+    throw new Error(`unterminated ${marker} block`);
+  }
+
+  it("keeps the panel header fixed, the body scrollable, and animates collapse like the published sidebar", () => {
+    const layout = editorBlockDeclarations(".editor-layout");
+    expect(layout.get("display")).toBe("grid");
+    expect(layout.get("transition")).toBe("grid-template-columns 0.22s ease");
+    expect(
+      declaration(
+        rules,
+        ".editor-layout.panel-collapsed",
+        "grid-template-columns",
+        "editor",
+      ),
+    ).toBe("0 minmax(0, 1fr)");
+    expect(
+      declaration(
+        rules,
+        ".editor-layout.panel-collapsed.with-history",
+        "grid-template-columns",
+        "editor",
+      ),
+    ).toBe("0 minmax(0, 1fr) 320px");
+
+    const panel = editorBlockDeclarations(".tree-panel");
+    expect(panel.get("display")).toBe("flex");
+    expect(panel.get("flex-direction")).toBe("column");
+    expect(panel.get("overflow")).toBe("hidden");
+    expect(panel.get("min-width")).toBe("0");
+    expect(panel.get("min-height")).toBe("0");
+
+    const head = editorBlockDeclarations(".tree-panel .tree-head");
+    expect(head.get("flex")).toBe("0 0 auto");
+    const body = editorBlockDeclarations(".tree-body");
+    expect(body.get("flex")).toBe("1");
+    expect(body.get("min-width")).toBe("0");
+    expect(body.get("min-height")).toBe("0");
+    expect(body.get("overflow")).toBe("auto");
+
+    const collapsed = editorBlockDeclarations(
+      ".editor-layout.panel-collapsed .tree-panel",
+    );
+    expect(collapsed.get("border-right-width")).toBe("0");
+    expect(collapsed.get("visibility")).toBe("hidden");
+    expect(collapsed.get("transition")).toBe("visibility 0s linear 0.22s");
+  });
+
+  it("styles the floating expand control as an inset elevated 34px overlay below dialogs", () => {
+    const viewport = editorBlockDeclarations(".editor-viewport");
+    expect(viewport.get("position")).toBe("relative");
+    expect(viewport.get("display")).toBe("flex");
+    expect(viewport.get("min-height")).toBe("0");
+    expect(viewport.get("min-width")).toBe("0");
+    expect(editorBlockDeclarations(".editor-scroll").get("overflow-y")).toBe(
+      "auto",
+    );
+
+    const expand = editorBlockDeclarations(".panel-expand-toggle");
+    expect(expand.get("position")).toBe("absolute");
+    expect(expand.get("top")).toBe("0.65rem");
+    expect(expand.get("left")).toBe("0.65rem");
+    expect(expand.get("width")).toBe("34px");
+    expect(expand.get("height")).toBe("34px");
+    expect(expand.get("background")).toBe("var(--surface)");
+    expect(expand.get("border-color")).toBe("var(--line-strong)");
+    expect(expand.get("border-radius")).toBe("9px");
+    expect(expand.get("box-shadow")).toBe("var(--shadow-sm)");
+    expect(Number(expand.get("z-index"))).toBeLessThan(60);
+
+    const hover = editorBlockDeclarations(".panel-expand-toggle:hover");
+    expect(hover.get("border-color")).toBe("var(--accent)");
+    expect(hover.get("background")).toBe("var(--surface-2)");
+    expect(hover.get("color")).toBe("var(--accent-strong)");
+
+    const focusRule = rules.find((rule) =>
+      rule.selector
+        .split(",")
+        .map((selector) => selector.trim())
+        .includes(".panel-toggle:focus-visible"),
+    );
+    expect(focusRule).toBeDefined();
+    expect(declarations(focusRule?.body ?? "").get("outline")).toBe(
+      "2px solid var(--accent)",
+    );
+  });
+
+  it("hides panel toggles and keeps the stacked panel visible at narrow widths", () => {
+    const mobile = mediaBlock(760);
+    expect(mobile).toMatch(
+      /\.editor-layout\.panel-collapsed,\s*\.editor-layout\.panel-collapsed\.with-history\s*\{[^}]*grid-template-columns:\s*1fr;/,
+    );
+    expect(mobile).toMatch(
+      /\.editor-layout\.panel-collapsed \.tree-panel\s*\{[^}]*visibility:\s*visible;/,
+    );
+    expect(mobile).toMatch(
+      /\.panel-collapse-toggle,\s*\.panel-expand-toggle\s*\{[^}]*display:\s*none;/,
+    );
+  });
+
+  it("styles the wider paragraph dialog with stable message slots, symmetric divider spacing, and a narrow single column", () => {
+    expect(
+      declaration(rules, ".dialog-content.paragraph-dialog", "width", "editor"),
+    ).toBe("min(720px, calc(100vw - 2rem))");
+
+    expect(
+      declaration(rules, ".paragraph-dialog-section", "margin-top", "editor"),
+    ).toBe("0");
+    const divider = editorBlockDeclarations(
+      ".paragraph-dialog-section + .paragraph-dialog-section",
+    );
+    expect(divider.get("margin-top")).toBe("1rem");
+    expect(divider.get("padding-top")).toBe("1rem");
+    expect(divider.get("border-top")).toBe("1px solid var(--line)");
+    expect(divider.get("margin-top")).toBe(divider.get("padding-top"));
+
+    const grid = editorBlockDeclarations(".paragraph-dialog-grid");
+    expect(grid.get("grid-template-columns")).toBe("repeat(2, minmax(0, 1fr))");
+    const message = editorBlockDeclarations(
+      ".paragraph-dialog-field .paragraph-dialog-message",
+    );
+    expect(message.get("display")).toBe("block");
+    expect(message.get("height")).toBe("1.35em");
+    expect(message.get("line-height")).toBe("1.35");
+    expect(message.get("overflow")).toBe("hidden");
+
+    const narrow = mediaBlock(720);
+    expect(narrow).toMatch(
+      /\.paragraph-dialog-grid\s*\{[^}]*grid-template-columns:\s*1fr;/,
+    );
+    expect(narrow).toMatch(
+      /\.paragraph-dialog-field \.paragraph-dialog-message\s*\{[^}]*height:\s*2\.7em;/,
+    );
+  });
+});

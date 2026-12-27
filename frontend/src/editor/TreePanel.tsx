@@ -29,6 +29,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
+  type Ref,
 } from "react";
 
 import { ApiError, api } from "../api/client";
@@ -43,6 +44,7 @@ import {
   Modal,
 } from "../components/ui";
 import { isSlug, slugify } from "../lib/format";
+import { CONTENTS_PANEL_ID, PanelCollapseButton } from "./PanelToggle";
 import {
   applyTreeMove,
   collectSubtreeIds,
@@ -500,6 +502,9 @@ export function TreePanel({
   nodes,
   selectedId,
   canEdit,
+  panelCollapsed,
+  onCollapsePanel,
+  collapseButtonRef,
   onSelect,
   onChanged,
 }: {
@@ -507,6 +512,9 @@ export function TreePanel({
   nodes: TreeNode[];
   selectedId: string | null;
   canEdit: boolean;
+  panelCollapsed: boolean;
+  onCollapsePanel: () => void;
+  collapseButtonRef?: Ref<HTMLButtonElement>;
   onSelect: (node: TreeNode) => void;
   onChanged: () => void;
 }) {
@@ -863,54 +871,65 @@ export function TreePanel({
       }}
     >
       <aside
+        id={CONTENTS_PANEL_ID}
         className={`tree-panel ${activeDragSubtree ? "is-dragging" : ""}`.trim()}
       >
         <div className="tree-head">
           <h2>Contents</h2>
-          {canEdit ? (
-            <IconButton
-              label="Add top-level chapter or folio"
-              onClick={() => setAddParent(null)}
-            >
-              <IconPlus size={17} aria-hidden="true" />
-            </IconButton>
+          <div className="tree-head-actions">
+            {canEdit ? (
+              <IconButton
+                label="Add top-level chapter or folio"
+                onClick={() => setAddParent(null)}
+              >
+                <IconPlus size={17} aria-hidden="true" />
+              </IconButton>
+            ) : null}
+            <PanelCollapseButton
+              expanded={!panelCollapsed}
+              onClick={onCollapsePanel}
+              buttonRef={collapseButtonRef}
+            />
+          </div>
+        </div>
+        <div className="tree-body">
+          <ErrorBanner message={error} />
+          <div className="sr-only" role="status" aria-live="polite">
+            {keyboardAnnouncement}
+          </div>
+          {nodes.length ? (
+            <ul className="tree-list">
+              {nodes.map((node) => (
+                <NodeRow
+                  key={node.id}
+                  node={node}
+                  depth={0}
+                  selectedId={selectedId}
+                  canEdit={canEdit}
+                  collapsedIds={collapsedIds}
+                  activeDragSubtree={activeDragSubtree}
+                  dragDisabled={dragDisabled}
+                  keyboardSourceId={keyboardMove?.sourceId ?? null}
+                  highlight={highlight}
+                  onToggle={toggleNode}
+                  onSelect={onSelect}
+                  onAddChild={(parent) => setAddParent(parent.id)}
+                  onRename={(target) => setRenameNode(target)}
+                  onDelete={(target) => setDeleteNode(target)}
+                  onHandleKeyDown={handleHandleKeyDown}
+                />
+              ))}
+            </ul>
+          ) : (
+            <p className="muted small tree-empty">
+              No chapters or folios yet. Add a chapter or folio to start
+              writing.
+            </p>
+          )}
+          {canEdit && activeDragSubtree ? (
+            <RootDropArea active={rootDropHighlight} />
           ) : null}
         </div>
-        <ErrorBanner message={error} />
-        <div className="sr-only" role="status" aria-live="polite">
-          {keyboardAnnouncement}
-        </div>
-        {nodes.length ? (
-          <ul className="tree-list">
-            {nodes.map((node) => (
-              <NodeRow
-                key={node.id}
-                node={node}
-                depth={0}
-                selectedId={selectedId}
-                canEdit={canEdit}
-                collapsedIds={collapsedIds}
-                activeDragSubtree={activeDragSubtree}
-                dragDisabled={dragDisabled}
-                keyboardSourceId={keyboardMove?.sourceId ?? null}
-                highlight={highlight}
-                onToggle={toggleNode}
-                onSelect={onSelect}
-                onAddChild={(parent) => setAddParent(parent.id)}
-                onRename={(target) => setRenameNode(target)}
-                onDelete={(target) => setDeleteNode(target)}
-                onHandleKeyDown={handleHandleKeyDown}
-              />
-            ))}
-          </ul>
-        ) : (
-          <p className="muted small tree-empty">
-            No chapters or folios yet. Add a chapter or folio to start writing.
-          </p>
-        )}
-        {canEdit && activeDragSubtree ? (
-          <RootDropArea active={rootDropHighlight} />
-        ) : null}
 
         <AddNodeDialog
           key={addParent ?? "root"}

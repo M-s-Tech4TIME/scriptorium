@@ -23,6 +23,7 @@ import {
 } from "../components/ui";
 import { EditorSurface } from "../editor/EditorSurface";
 import { HistoryPanel } from "../editor/HistoryPanel";
+import { PanelExpandButton } from "../editor/PanelToggle";
 import { TreePanel } from "../editor/TreePanel";
 import {
   canonicalizeMedia,
@@ -35,6 +36,27 @@ const EMPTY_DOC: JSONContent = {
   type: "doc",
   content: [{ type: "paragraph" }],
 };
+
+const PANEL_STORAGE_KEY = "scriptorium-editor-panel-open";
+
+function readPanelCollapsed(): boolean {
+  try {
+    return window.localStorage.getItem(PANEL_STORAGE_KEY) === "closed";
+  } catch {
+    return false;
+  }
+}
+
+function storePanelCollapsed(collapsed: boolean) {
+  try {
+    window.localStorage.setItem(
+      PANEL_STORAGE_KEY,
+      collapsed ? "closed" : "open",
+    );
+  } catch {
+    // State remains ephemeral when storage is unavailable.
+  }
+}
 
 function findNode(nodes: TreeNode[], id: string): TreeNode | null {
   for (const node of nodes) {
@@ -67,7 +89,11 @@ export function GrimoirePage() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [conflict, setConflict] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [panelCollapsed, setPanelCollapsed] = useState(readPanelCollapsed);
   const [sourceOpen, setSourceOpen] = useState(false);
+  const collapsePanelButtonRef = useRef<HTMLButtonElement>(null);
+  const expandPanelButtonRef = useRef<HTMLButtonElement>(null);
+  const panelFocusTargetRef = useRef<"collapse" | "expand" | null>(null);
   const [pendingImport, setPendingImport] = useState<{
     name: string;
     text: string;
@@ -159,6 +185,29 @@ export function GrimoirePage() {
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
+
+  useEffect(() => {
+    const target = panelFocusTargetRef.current;
+    if (!target) return;
+    panelFocusTargetRef.current = null;
+    if (target === "expand" && panelCollapsed) {
+      expandPanelButtonRef.current?.focus();
+    } else if (target === "collapse" && !panelCollapsed) {
+      collapsePanelButtonRef.current?.focus();
+    }
+  }, [panelCollapsed]);
+
+  const collapsePanel = () => {
+    panelFocusTargetRef.current = "expand";
+    setPanelCollapsed(true);
+    storePanelCollapsed(true);
+  };
+
+  const expandPanel = () => {
+    panelFocusTargetRef.current = "collapse";
+    setPanelCollapsed(false);
+    storePanelCollapsed(false);
+  };
 
   const applyDocument = async (next: DocumentBody) => {
     const content = await resolveMedia(next.tiptap_json, maps.current);
@@ -311,6 +360,9 @@ export function GrimoirePage() {
   }
 
   const book: Grimoire = grimoire.data;
+  const floatingPanelControl = panelCollapsed ? (
+    <PanelExpandButton onClick={expandPanel} buttonRef={expandPanelButtonRef} />
+  ) : null;
 
   return (
     <div className="editor-shell-page">
@@ -408,13 +460,18 @@ export function GrimoirePage() {
       ) : null}
 
       <div
-        className={`editor-layout ${historyOpen ? "with-history" : ""}`.trim()}
+        className={`editor-layout ${
+          panelCollapsed ? "panel-collapsed" : ""
+        } ${historyOpen ? "with-history" : ""}`.trim()}
       >
         <TreePanel
           grimoireId={grimoireId}
           nodes={tree.data?.nodes ?? []}
           selectedId={nodeId ?? null}
           canEdit={canEdit}
+          panelCollapsed={panelCollapsed}
+          onCollapsePanel={collapsePanel}
+          collapseButtonRef={collapsePanelButtonRef}
           onSelect={(node) => navigate(`/g/${grimoireId}/n/${node.id}`)}
           onChanged={() => {
             void queryClient.invalidateQueries({
@@ -425,19 +482,36 @@ export function GrimoirePage() {
 
         <section className="editor-main">
           {!nodeId ? (
-            <EmptyState title="Choose a chapter or folio">
-              <p>Select a chapter or folio in Contents, or add a new one.</p>
-            </EmptyState>
-          ) : documentLoading || !editorContent ? (
-            <Spinner
-              label={
-                selectedNode
-                  ? `Loading ${selectedNode.kind}…`
-                  : "Loading content…"
-              }
-            />
+            <div className="editor-viewport">
+              {floatingPanelControl}
+              <div className="editor-state">
+                <EmptyState title="Choose a chapter or folio">
+                  <p>
+                    Select a chapter or folio in Contents, or add a new one.
+                  </p>
+                </EmptyState>
+              </div>
+            </div>
           ) : documentError ? (
-            <ErrorBanner message={documentError} />
+            <div className="editor-viewport">
+              {floatingPanelControl}
+              <div className="editor-state">
+                <ErrorBanner message={documentError} />
+              </div>
+            </div>
+          ) : documentLoading || !editorContent ? (
+            <div className="editor-viewport">
+              {floatingPanelControl}
+              <div className="editor-state">
+                <Spinner
+                  label={
+                    selectedNode
+                      ? `Loading ${selectedNode.kind}…`
+                      : "Loading content…"
+                  }
+                />
+              </div>
+            </div>
           ) : (
             <EditorSurface
               key={`${nodeId}:${editorKey}`}
@@ -450,6 +524,7 @@ export function GrimoirePage() {
               }}
               onDirtyChange={setDirty}
               onUploadImage={uploadImage}
+              floatingPanelControl={floatingPanelControl}
             />
           )}
         </section>

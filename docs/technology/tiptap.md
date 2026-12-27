@@ -1,6 +1,6 @@
 # Technology — TipTap 3.32.1 (+ Vite, ESLint, Vitest)
 
-Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052); M5 paused
+Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
 
 - Versions (locked): `@tiptap/core` + `starter-kit` + `extension-image` +
   `extension-code-block` **3.32.1**; Vite
@@ -14,9 +14,10 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
   `@tiptap/pm` modules with no new frontend package (Pygments 2.21.0 is
   promoted to a direct exact pin on the backend only); decisions 0050 and
   0051 add the local paragraph-formatting extension, model, and dialog
-  with no new package; decision 0052 is UI-only (custom inline SVG glyph,
-  toolbar order, non-modal dropdown behavior) with no new package or
-  stylesheet change.
+  with no new package; decisions 0052 and 0053 are UI-only (0052 toolbar
+  order/active/menu/non-modal dropdown behavior; 0053 official
+  `IconMenuDeep` glyph, Contents-panel scroll/collapse, Paragraph dialog
+  presentation) with no new package; 0053 updates `styles.css`.
 - Why: v3 stable headless editor; custom nodes map to Sphinx directives (M2);
   JSON canonical `tiptap@1` is Yjs-compatible for Phase B (decision 0010).
 - Used: `frontend/src/editor/`; extensions allowlisted per directive (Rule 4).
@@ -68,7 +69,7 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
   selections. There is no new dependency; alignment never attaches to block
   containers or code blocks.
 - **Paragraph formatting (0050, refined by 0051; toolbar/menu corrections
-  0052):** the local
+  0052; UI feedback corrections 0053):** the local
   `ParagraphFormatExtension` adds eight global attributes on
   `paragraph`/`heading` only (`indentStart`, `indentEnd`, `textIndent`,
   `spaceBefore`, `spaceAfter`, `lineHeight`, `lineHeightAtLeast`,
@@ -92,14 +93,13 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
   formatting` group follows alignment in order: icon-only `Decrease
   paragraph indent`, icon-only `Increase paragraph indent`, a `Special
   indent` dropdown (`None`, `First Line`, `Hanging`) whose trigger uses
-  the local `SpecialIndentIcon` custom Tabler-style first-line-indent
-  path set (`M4 7h3`, `M9 7h11`, `M4 12h16`, `M4 17h16`; class
-  `tabler-icon-special-indent`) and the same active treatment as other
-  active controls (uniform-only: active for shared First Line/Hanging,
-  inactive for None/unset/invalid/mixed), and a `Line and paragraph
-  spacing` dropdown (`Theme default`, presets 1/1.15/1.5/2/2.5/3, dynamic
-  `Add`/`Remove Space Before Paragraph` and `Add`/`Remove Space After
-  Paragraph`, `Line Spacing Options…`) (0052). All four toolbar dropdowns
+  the official Tabler `IconMenuDeep` at size 18 (`tabler-icon-menu-deep`;
+  paths `M4 6h16`, `M7 12h13`, `M10 18h10`) and the same active treatment
+  as other active controls (uniform-only: active for shared First
+  Line/Hanging, inactive for None/unset/invalid/mixed), and a `Line and
+  paragraph spacing` dropdown (`Theme default`, presets 1/1.15/1.5/2/
+  2.5/3, dynamic `Add`/`Remove Space Before Paragraph` and `Add`/`Remove
+  Space After Paragraph`, `Line Spacing Options…`) (0052/0053). All four toolbar dropdowns
   are Radix `modal={false}` with outside-pointer-down/close-auto-focus
   guards: editing-page wheel/touchpad scrolling stays available while
   open, outside clicks close and retain the clicked target's focus, and
@@ -123,7 +123,9 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
   line-block first-line rules, plus Special Indent trigger active/base/
   hover/open and menu-surface parity with the spacing trigger/menu and
   `.tool-button.active` (0052; source `styles.css` already matched and
-  was unchanged).
+  was unchanged), plus 0053 CSS contract tests for panel scroll/layout,
+  collapse animation/visibility, floating expand overlay, narrow stacked
+  behavior, and Paragraph dialog layout/message-slot/divider rules.
 - Verified: 2026-12-18 (npm/tiptap.dev; lock resolved 2026-12-18); 2026-12-20
   batch 3: ESLint, Prettier check, `tsc --noEmit`, Vitest **9 files / 69
   tests**, production build, and `npm audit --audit-level=high` pass;
@@ -143,6 +145,10 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
   production build, and `npm audit --audit-level=high` pass (local
   paragraph-formatting refinements, no new package); 2026-12-26 batch
   0052: format:check, lint, typecheck, Vitest **13 files / 152 tests**,
-  production build, and `npm audit --audit-level=high` pass (custom
-  Special Indent glyph, toolbar order, non-modal dropdown behavior, CSS
-  parity tests; no new package or stylesheet change).
+  production build, and `npm audit --audit-level=high` pass (toolbar
+  order, non-modal dropdown behavior, CSS parity tests; no new package or
+  stylesheet change); 2026-12-27 batch 0053: format:check, lint,
+  typecheck, Vitest **13 files / 167 tests**, production build, and
+  `npm audit --audit-level=high` pass (official `IconMenuDeep`, Contents
+  panel scroll/collapse/floating control, Paragraph dialog layout/hints/
+  errors, CSS contract tests; no new package; `styles.css` updated).

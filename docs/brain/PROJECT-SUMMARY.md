@@ -1,13 +1,13 @@
 # PROJECT-SUMMARY (brain map, not a copy)
 
-Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052); M5 paused
+Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
 
 - **What:** Scriptorium — self-hosted docs platform. Browser WYSIWYG (TipTap) → valid
   Sphinx source (RST default, MyST opt-in) → sandboxed background build → served HTML.
 - **Vision:** `docs/vision.md` records the owner's Microsoft Word-native
   authoring vision with Sphinx as the engine, the editor → canonical TipTap
   JSON → RST/MyST → Sphinx `-W` → published-site translation contract,
-  capabilities through 0052, the living owner-governed defaults principle
+  capabilities through 0053, the living owner-governed defaults principle
   (existing default metrics preserved; new controls opt-in), and all
   owner-approved editorial batches implemented while M5 remains paused.
 - **Stack (frozen, Rule 5; 0037/0040):** Python 3.14.10 bundled (PBS 20261026),
@@ -74,15 +74,20 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
   indent → Increase paragraph indent → Special indent → Line and
   paragraph spacing (no standalone dialog button; dialog via `Line
   Spacing Options…`), Word-style line-spacing dialog modes with `At`,
-  living owner-governed defaults preserving existing metrics (0051), and
-  toolbar/menu corrections: custom Tabler-style first-line-indent Special
-  Indent glyph (`tabler-icon-special-indent`), Special Indent active
-  styling matching other active controls and uniform selection state,
-  menu surface parity with the spacing menu, and non-modal toolbar
-  dropdowns (page wheel/touchpad scrolling stays available while open;
-  outside click closes retaining clicked-target focus; Escape/item/
-  trigger close restores editor focus) (0052). See
-  `docs/technology/conversion.md` + 0017/0045/0046/0047/0050/0051/0052.
+  living owner-governed defaults preserving existing metrics (0051),
+  toolbar/menu corrections (0052: Special Indent active styling matching
+  other active controls and uniform selection state, menu surface parity
+  with spacing menu, non-modal toolbar dropdowns with page scrolling and
+  outside-click clicked-target focus retention), and editorial UI feedback
+  corrections (0053: official Tabler `IconMenuDeep` Special Indent
+  trigger, fixed `.tree-head`/scrollable `.tree-body` Contents panel with
+  persisted collapse/expand, focus handoff and floating expand overlay
+  available in loading/empty/document-error states while ≤760px keeps the
+  stacked panel expanded with hidden toggles, Paragraph dialog ~720px
+  two-column desktop/single narrow with explicit field ids, fixed
+  hint/error slots switching to exact validation `role="alert"` messages
+  without layout shift, and symmetric divider spacing). See
+  `docs/technology/conversion.md` + 0017/0045/0046/0047/0050/0051/0052/0053.
 - **M4 status (as of this sync):** M3 C1–C6 complete, green ×3
   (0021–0025 landed). **M4-C1 + C2 + C3 + C3.5 complete:** 0026
   per-Athenaeum numbered builds, `sourcegen.py` deterministic staging,
@@ -310,7 +315,15 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
   three workflows green on `de14766` (lint-type-test `51886254008`,
   security `51886253976`, packaging `51886254011`); brain closeout
   committed and `main` fast-forwarded (ff-only) to the final `dev`
-  closeout commit. M5 paused under 0042.
+  closeout commit. M5 paused under 0042. Editorial UI feedback corrections
+  (0053, 2026-12-27) are implemented: official Tabler `IconMenuDeep`
+  Special Indent trigger, fixed Contents panel header/scroll body and
+  persisted collapse/expand with focus handoff/floating overlay, and
+  Paragraph dialog two-column/fixed-hint-slot/exact-alert/symmetric-
+  divider refinements. Frontend gates 13 files/167 tests pass; docs
+  validator and staging browser verification pass; frontend-only/UI-only,
+  no schema/backend/migration/dependency/published-theme/Sphinx extension/
+  inline style/CSP change. Implementation/CI closeout pending follow-up.
   Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere

@@ -1,4 +1,4 @@
-# Compatibility matrix (frozen set, updated 2026-12-26 / 0052)
+# Compatibility matrix (frozen set, updated 2026-12-27 / 0053)
 
 | Component | Pinned | Latest stable seen | Support | Verified source |
 |---|---|---|---|---|
@@ -84,7 +84,10 @@
   the local conversion/editor model and CSS with `lineHeightAtLeast`/
   `lineHeightExact` (187 static classes), with no dependency, lock, or
   version change; decision 0052 is UI-only frontend corrections with no
-  package, lock, dependency, or version change.
+  package, lock, dependency, or version change; decision 0053 is likewise
+  UI-only frontend corrections using the already-pinned
+  `@tabler/icons-react` 3.50.0 with no package, lock, dependency, or
+  version change.
 - Known dev-only moderate advisory: `minimatch <=11.0.7` via ESLint 10.13.0's
   `^10.2.5` dependency. The fix requires ESLint 10.17.0 (not approved);
   `npm audit --audit-level=high` passes and production has no minimatch path.

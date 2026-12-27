@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { api } from "../api/client";
+import { ApiError, api } from "../api/client";
 import type { DocumentBody, Grimoire, TreeResponse } from "../api/types";
 import { GrimoirePage } from "./GrimoirePage";
 
@@ -61,6 +61,10 @@ function renderGrimoire(initialEntry = "/g/g1/n/n1") {
         element: <GrimoirePage />,
       },
       {
+        path: "/g/:grimoireId",
+        element: <GrimoirePage />,
+      },
+      {
         path: "/a/:athenaeumId",
         element: <p>Athenaeum destination</p>,
       },
@@ -77,6 +81,7 @@ function renderGrimoire(initialEntry = "/g/g1/n/n1") {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  window.localStorage.clear();
 });
 
 describe("GrimoirePage back control", () => {
@@ -148,5 +153,146 @@ describe("GrimoirePage back control", () => {
     await waitFor(() => {
       expect(screen.getByText("Loading content…")).toBeInTheDocument();
     });
+  });
+});
+
+describe("GrimoirePage contents panel collapse and expand", () => {
+  const STORAGE_KEY = "scriptorium-editor-panel-open";
+
+  function mockLoadedGrimoire() {
+    vi.spyOn(api, "getGrimoire").mockResolvedValue(grimoire);
+    vi.spyOn(api, "getTree").mockResolvedValue(tree);
+    vi.spyOn(api, "getDocument").mockResolvedValue(document);
+  }
+
+  it("collapses and expands with persisted state, focus handoff, and floating control placement", async () => {
+    mockLoadedGrimoire();
+    const user = userEvent.setup();
+    renderGrimoire();
+
+    const collapse = await screen.findByRole("button", {
+      name: "Collapse the contents panel",
+    });
+    const layout = collapse.closest(".editor-layout");
+    expect(layout).not.toBeNull();
+    expect(layout).not.toHaveClass("panel-collapsed");
+    expect(collapse).toHaveAttribute("aria-expanded", "true");
+    expect(collapse).toHaveAttribute("aria-controls", "editor-contents-panel");
+    expect(
+      collapse.querySelector(".tabler-icon-layout-sidebar-left-collapse"),
+    ).not.toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Expand the contents panel" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(collapse);
+    const expand = await screen.findByRole("button", {
+      name: "Expand the contents panel",
+    });
+    expect(layout).toHaveClass("panel-collapsed");
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBe("closed");
+    await waitFor(() => expect(window.document.activeElement).toBe(expand));
+    expect(expand).toHaveClass("panel-toggle", "panel-expand-toggle");
+    expect(expand).toHaveAttribute("aria-expanded", "false");
+    expect(expand).toHaveAttribute("aria-controls", "editor-contents-panel");
+    expect(
+      expand.querySelector(".tabler-icon-layout-sidebar-left-expand"),
+    ).not.toBeNull();
+    expect(expand.closest(".editor-head")).toBeNull();
+    const viewport = expand.closest(".editor-viewport");
+    expect(viewport).not.toBeNull();
+    expect(viewport?.querySelector(".editor-scroll")).not.toBeNull();
+    expect(viewport?.firstElementChild).toBe(expand);
+
+    await user.click(expand);
+    await waitFor(() => expect(layout).not.toHaveClass("panel-collapsed"));
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBe("open");
+    expect(
+      screen.queryByRole("button", { name: "Expand the contents panel" }),
+    ).not.toBeInTheDocument();
+    await waitFor(() => expect(window.document.activeElement).toBe(collapse));
+  });
+
+  it("restores a persisted closed panel immediately and keeps expand available while loading", async () => {
+    window.localStorage.setItem(STORAGE_KEY, "closed");
+    vi.spyOn(api, "getGrimoire").mockResolvedValue(grimoire);
+    vi.spyOn(api, "getTree").mockResolvedValue(tree);
+    vi.spyOn(api, "getDocument").mockReturnValue(new Promise(() => {}));
+    renderGrimoire();
+
+    const expand = await screen.findByRole("button", {
+      name: "Expand the contents panel",
+    });
+    expect(expand.closest(".editor-layout")).toHaveClass("panel-collapsed");
+    expect(await screen.findByText("Loading folio…")).toBeInTheDocument();
+    const viewport = expand.closest(".editor-viewport");
+    expect(viewport).not.toBeNull();
+    expect(viewport?.querySelector(".editor-state")).not.toBeNull();
+    expect(viewport?.querySelector(".spinner")).not.toBeNull();
+  });
+
+  it("keeps the floating expand control available in the empty state", async () => {
+    window.localStorage.setItem(STORAGE_KEY, "closed");
+    vi.spyOn(api, "getGrimoire").mockResolvedValue(grimoire);
+    vi.spyOn(api, "getTree").mockResolvedValue({
+      grimoire_id: "g1",
+      nodes: [],
+    });
+    renderGrimoire("/g/g1");
+
+    const expand = await screen.findByRole("button", {
+      name: "Expand the contents panel",
+    });
+    expect(
+      await screen.findByRole("heading", { name: "Choose a chapter or folio" }),
+    ).toBeInTheDocument();
+    expect(
+      expand.closest(".editor-viewport")?.querySelector(".editor-state"),
+    ).not.toBeNull();
+  });
+
+  it("keeps the floating expand control available in the document error state", async () => {
+    window.localStorage.setItem(STORAGE_KEY, "closed");
+    vi.spyOn(api, "getGrimoire").mockResolvedValue(grimoire);
+    vi.spyOn(api, "getTree").mockResolvedValue(tree);
+    vi.spyOn(api, "getDocument").mockRejectedValue(
+      new ApiError(500, "Could not load this chapter or folio."),
+    );
+    renderGrimoire();
+
+    const expand = await screen.findByRole("button", {
+      name: "Expand the contents panel",
+    });
+    expect(
+      await screen.findByText("Could not load this chapter or folio."),
+    ).toBeInTheDocument();
+    expect(
+      expand.closest(".editor-viewport")?.querySelector(".editor-state"),
+    ).not.toBeNull();
+    expect(screen.queryByText("Loading folio…")).not.toBeInTheDocument();
+  });
+
+  it("fails open when panel storage is unavailable and still toggles ephemerally", async () => {
+    mockLoadedGrimoire();
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("Storage unavailable");
+    });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("Storage unavailable");
+    });
+    const user = userEvent.setup();
+    renderGrimoire();
+
+    const collapse = await screen.findByRole("button", {
+      name: "Collapse the contents panel",
+    });
+    const layout = collapse.closest(".editor-layout");
+    expect(layout).not.toHaveClass("panel-collapsed");
+    await user.click(collapse);
+    expect(layout).toHaveClass("panel-collapsed");
+    const expand = await screen.findByRole("button", {
+      name: "Expand the contents panel",
+    });
+    expect(expand).toBeInTheDocument();
   });
 });

@@ -1,6 +1,6 @@
 # Layout + naming (monorepo under scriptorium/, decision 0012)
 
-Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052); M5 paused
+Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
 
 Repo root contains only `scriptorium/` (+ `.git`). All work happens under `scriptorium/`.
 
@@ -36,9 +36,11 @@ helpers/extension live in
 formatting model/extension/dialog plus shared selected-block collector live in
 `frontend/src/editor/{paragraphFormat.ts,paragraphFormatExtension.ts,paragraphFormatDialog.tsx,selectedBlocks.ts}`;
 editor toolbar presentation and non-modal dropdown interaction live in
-`frontend/src/editor/EditorSurface.tsx` (0052);
+`frontend/src/editor/EditorSurface.tsx` (0052); Contents-panel collapse/expand
+controls live in `frontend/src/editor/PanelToggle.tsx` with persisted collapse,
+focus, and overlay wiring in `frontend/src/pages/GrimoirePage.tsx` (0053);
 conversion/validation lives in
 `backend/app/conversion/{languages,tiptap,import_doc,export_rst,export_myst}.py`;
 alignment and paragraph-formatting CSS lives in `frontend/src/styles.css`
-and the published theme's `static/scriptorium.css` (0045–0047, 0050–0052;
+and the published theme's `static/scriptorium.css` (0045–0047, 0050–0053;
 editor token parity per 0049).

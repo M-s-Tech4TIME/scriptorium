@@ -34,6 +34,7 @@ import {
   IconLink,
   IconList,
   IconListNumbers,
+  IconMenuDeep,
   IconMessageCircle,
   IconMinus,
   IconPhotoPlus,
@@ -256,29 +257,6 @@ function nearestTextPosition(doc: Editor["state"]["doc"], pos: number) {
   return best;
 }
 
-function SpecialIndentIcon({ size = 18 }: { size?: number }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="tabler-icon tabler-icon-special-indent"
-      aria-hidden="true"
-    >
-      <path d="M4 7h3" />
-      <path d="M9 7h11" />
-      <path d="M4 12h16" />
-      <path d="M4 17h16" />
-    </svg>
-  );
-}
-
 function ToolButton({
   label,
   active = false,
@@ -315,6 +293,7 @@ export function EditorSurface({
   onChange,
   onDirtyChange,
   onUploadImage,
+  floatingPanelControl,
 }: {
   initialContent: unknown;
   canEdit: boolean;
@@ -323,6 +302,7 @@ export function EditorSurface({
   onChange?: (json: unknown) => void;
   onDirtyChange: (dirty: boolean) => void;
   onUploadImage: (file: File) => Promise<string | null>;
+  floatingPanelControl?: ReactNode;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -890,7 +870,7 @@ export function EditorSurface({
                   aria-label="Special indent"
                   title="Special indent"
                 >
-                  <SpecialIndentIcon size={18} />
+                  <IconMenuDeep size={18} aria-hidden="true" />
                 </button>
               </DropdownMenu.Trigger>
               <DropdownMenu.Portal>
@@ -1157,9 +1137,12 @@ export function EditorSurface({
         </div>
       ) : null}
 
-      <div className="editor-scroll">
-        <div className="editor-page">
-          <div ref={hostRef} />
+      <div className="editor-viewport">
+        {floatingPanelControl}
+        <div className="editor-scroll">
+          <div className="editor-page">
+            <div ref={hostRef} />
+          </div>
         </div>
       </div>
 

@@ -1,6 +1,6 @@
 # OPEN-QUESTIONS
 
-Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052); M5 paused
+Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
 
 | ID | Question | Blocks | Asked |
 |---|---|---|---|
@@ -168,6 +168,22 @@ Paragraph formatting refinements (0051, below) later approved and
 implemented Exactly/At least plus the toolbar/menu/dialog changes; the
 same-style checkbox and page-layout/print/PDF remain unapproved. No open
 question; M5 remains paused under 0042.
+
+**Editorial UI feedback corrections (2026-12-27): RESOLVED and
+implemented as decision 0053.** Owner approved the editorial UI feedback
+batch: official Tabler `IconMenuDeep` Special Indent trigger replacing the
+local glyph; Contents panel fixed header + scrollable body and
+published-sidebar-style collapse/expand with persisted editor-scoped
+`localStorage` state, focus handoff, floating expand overlay (loading/
+empty/document-error included), and narrow stacked panel unchanged with
+hidden toggles; Paragraph dialog ~720px two-column desktop/single-column
+narrow with fixed per-field hint/error slots (approved persistent hints,
+exact existing validation messages as `role="alert"` on error), and
+symmetric section-divider spacing. Narrowly supersedes only 0052's custom
+Special Indent glyph clause and refines 0050/0051 dialog presentation.
+No open question; frontend-only/UI-only, no schema/backend/conversion/
+migration/dependency/published-theme/Sphinx extension/inline style/CSP
+change; M5 remains paused under 0042.
 
 **Paragraph formatting toolbar corrections (2026-12-26): RESOLVED and
 implemented as decision 0052 (editorial-panel corrections 1–5).**

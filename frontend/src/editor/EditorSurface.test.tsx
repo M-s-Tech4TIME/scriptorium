@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { ADMONITION_TITLE_REQUIRED, ADMONITION_TYPES } from "./admonitions";
@@ -72,6 +73,7 @@ function renderEditor(
     initialContent?: unknown;
     canEdit?: boolean;
     onSave?: (json: unknown) => void;
+    floatingPanelControl?: ReactNode;
   } = {},
 ) {
   const onSave = options.onSave ?? vi.fn();
@@ -84,6 +86,7 @@ function renderEditor(
       onChange={onChange}
       onDirtyChange={vi.fn()}
       onUploadImage={vi.fn()}
+      floatingPanelControl={options.floatingPanelControl}
     />,
   );
   return { onChange, onSave };
@@ -103,6 +106,35 @@ describe("EditorSurface toolbar", () => {
     expect(inlineCode.querySelector("svg")?.innerHTML).not.toBe(
       codeBlock.querySelector("svg")?.innerHTML,
     );
+  });
+
+  it("renders the floating panel control as a sibling overlay of the scroll region", async () => {
+    renderEditor(vi.fn(), {
+      floatingPanelControl: (
+        <button
+          type="button"
+          className="panel-toggle panel-expand-toggle"
+          aria-label="Expand the contents panel"
+        >
+          Expand
+        </button>
+      ),
+    });
+
+    const control = await screen.findByRole("button", {
+      name: "Expand the contents panel",
+    });
+    const viewport = document.querySelector(".editor-viewport");
+    const scroll = document.querySelector(".editor-scroll");
+    expect(viewport).not.toBeNull();
+    expect(scroll).not.toBeNull();
+    expect(viewport?.firstElementChild).toBe(control);
+    expect(viewport?.contains(scroll as Node)).toBe(true);
+    expect(scroll?.contains(control)).toBe(false);
+    expect(control.closest(".editor-scroll")).toBeNull();
+    expect(control.closest(".editor-toolbar")).toBeNull();
+    expect(control.closest(".editor-head")).toBeNull();
+    expect(control).toHaveClass("panel-toggle", "panel-expand-toggle");
   });
 
   it("renders the icon-only H1–H6 heading menu before the standalone Paragraph button", async () => {
@@ -1346,8 +1378,14 @@ describe("EditorSurface paragraph formatting", () => {
     expect(increase).toHaveAttribute("aria-pressed", "false");
     expect(special).toHaveClass("special-indent-trigger");
     expect(special).not.toHaveClass("active");
-    expect(special.querySelector(".tabler-icon-special-indent")).not.toBeNull();
+    expect(special.querySelector(".tabler-icon-menu-deep")).not.toBeNull();
+    expect(special.querySelector(".tabler-icon-special-indent")).toBeNull();
     expect(special.querySelector(".tabler-icon-pilcrow-left")).toBeNull();
+    expect(
+      [...special.querySelectorAll("svg path")].map((path) =>
+        path.getAttribute("d"),
+      ),
+    ).toEqual(["M4 6h16", "M7 12h13", "M10 18h10"]);
     expect(special.querySelector("svg")?.innerHTML).not.toBe(
       decrease.querySelector("svg")?.innerHTML,
     );
@@ -2222,6 +2260,96 @@ describe("EditorSurface paragraph formatting", () => {
     });
   });
 
+  it("uses stable hint slots that switch to exact validation alerts without layout changes", async () => {
+    const user = userEvent.setup();
+    renderEditor();
+    const dialog = await openParagraphDialog(user);
+
+    expect(dialog).toHaveClass("paragraph-dialog");
+    expect(dialog.querySelectorAll(".paragraph-dialog-section")).toHaveLength(
+      2,
+    );
+    const fields = [
+      ...dialog.querySelectorAll(".paragraph-dialog-field"),
+    ] as HTMLElement[];
+    expect(fields).toHaveLength(8);
+    for (const field of fields) {
+      const message = field.querySelector(".paragraph-dialog-message");
+      expect(message).not.toBeNull();
+      expect(message).not.toHaveAttribute("role");
+    }
+    expect(within(dialog).getAllByText("0–6 rem · 0.25 steps")).toHaveLength(2);
+    expect(within(dialog).getAllByText("0.25–4 rem · 0.25 steps")).toHaveLength(
+      1,
+    );
+    expect(
+      within(dialog).getAllByText("0–4 rem · 0.25 steps · blank = theme"),
+    ).toHaveLength(2);
+    expect(
+      within(dialog).getByText("None, first line, or hanging"),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByText("Theme default, preset, or custom"),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByText("Available for custom line spacing"),
+    ).toBeInTheDocument();
+
+    const beforeText = within(dialog).getByLabelText("Before text");
+    const beforeMessageId = beforeText.getAttribute("aria-describedby");
+    expect(beforeMessageId).toBe("paragraph-before-text-message");
+    const beforeMessage = document.getElementById(beforeMessageId as string);
+    expect(beforeMessage).not.toBeNull();
+    expect(beforeMessage).toHaveClass("paragraph-dialog-message", "field-hint");
+    expect(beforeMessage).toHaveTextContent("0–6 rem · 0.25 steps");
+
+    await user.clear(beforeText);
+    await user.type(beforeText, "0.3");
+    await waitFor(() => {
+      expect(document.getElementById(beforeMessageId as string)).toBe(
+        beforeMessage,
+      );
+      expect(beforeMessage).toHaveClass(
+        "paragraph-dialog-message",
+        "field-error",
+      );
+      expect(beforeMessage).toHaveAttribute("role", "alert");
+      expect(beforeMessage).toHaveTextContent(
+        "Enter a value from 0 to 6 rem in 0.25 rem steps.",
+      );
+    });
+    expect(within(dialog).getAllByRole("alert")).toHaveLength(1);
+
+    await user.clear(beforeText);
+    await user.type(beforeText, "1");
+    await waitFor(() => {
+      expect(beforeMessage).toHaveClass(
+        "paragraph-dialog-message",
+        "field-hint",
+      );
+      expect(beforeMessage).not.toHaveAttribute("role");
+      expect(beforeMessage).toHaveTextContent("0–6 rem · 0.25 steps");
+    });
+    expect(within(dialog).queryByRole("alert")).not.toBeInTheDocument();
+
+    const lineSpacing = within(dialog).getByLabelText("Line spacing");
+    const lineAt = within(dialog).getByLabelText("At");
+    const lineAtMessage = document.getElementById(
+      lineAt.getAttribute("aria-describedby") as string,
+    );
+    expect(lineAtMessage).toHaveTextContent(
+      "Available for custom line spacing",
+    );
+    await user.selectOptions(lineSpacing, "multiple");
+    await waitFor(() => {
+      expect(lineAtMessage).toHaveTextContent("1–3 · 0.05 steps");
+    });
+    await user.selectOptions(lineSpacing, "exact");
+    await waitFor(() => {
+      expect(lineAtMessage).toHaveTextContent("0.25–4 rem · 0.25 steps");
+    });
+  });
+
   it("switches Word-style line-spacing modes with At defaults, preservation, validation, and clearing", async () => {
     const user = userEvent.setup();
     const { onChange } = renderEditor(vi.fn(), {
@@ -2303,7 +2431,9 @@ describe("EditorSurface paragraph formatting", () => {
     await waitFor(() => {
       expect(lineAt).toHaveAttribute("aria-invalid", "true");
       expect(
-        lineAt.closest("label")?.querySelector('[role="alert"]')?.textContent,
+        lineAt
+          .closest(".paragraph-dialog-field")
+          ?.querySelector('[role="alert"]')?.textContent,
       ).toBe("Enter a value from 0.25 to 4 rem in 0.25 rem steps.");
       expect(ok).toBeDisabled();
     });
@@ -2665,7 +2795,9 @@ describe("EditorSurface paragraph formatting", () => {
       await waitFor(() => {
         expect(input).toHaveAttribute("aria-invalid", "true");
         expect(
-          input.closest("label")?.querySelector('[role="alert"]')?.textContent,
+          input
+            .closest(".paragraph-dialog-field")
+            ?.querySelector('[role="alert"]')?.textContent,
         ).toBe(message);
         expect(ok).toBeDisabled();
       });

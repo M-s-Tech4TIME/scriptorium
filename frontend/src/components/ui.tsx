@@ -101,6 +101,7 @@ export function Modal({
   title,
   children,
   wide = false,
+  className = "",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -109,13 +110,16 @@ export function Modal({
   title: string;
   children: ReactNode;
   wide?: boolean;
+  className?: string;
 }) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="dialog-overlay" />
         <Dialog.Content
-          className={`dialog-content ${wide ? "dialog-wide" : ""}`.trim()}
+          className={`dialog-content${wide ? " dialog-wide" : ""}${
+            className ? ` ${className}` : ""
+          }`}
           aria-describedby={undefined}
           onOpenAutoFocus={onOpenAutoFocus}
           onCloseAutoFocus={onCloseAutoFocus}

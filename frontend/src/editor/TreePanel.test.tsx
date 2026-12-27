@@ -48,10 +48,14 @@ function fixtureNodes(): TreeNode[] {
 function renderPanel({
   nodes = [existing],
   canEdit = true,
+  panelCollapsed = false,
+  onCollapsePanel = vi.fn(),
   client,
 }: {
   nodes?: TreeNode[];
   canEdit?: boolean;
+  panelCollapsed?: boolean;
+  onCollapsePanel?: () => void;
   client?: QueryClient;
 } = {}) {
   const queryClient =
@@ -73,6 +77,8 @@ function renderPanel({
         nodes={nodes}
         selectedId={null}
         canEdit={canEdit}
+        panelCollapsed={panelCollapsed}
+        onCollapsePanel={onCollapsePanel}
         onSelect={vi.fn()}
         onChanged={vi.fn()}
       />
@@ -181,6 +187,80 @@ describe("TreePanel vocabulary and dialogs", () => {
         "No chapters or folios yet. Add a chapter or folio to start writing.",
       ),
     ).toBeInTheDocument();
+  });
+});
+
+describe("TreePanel panel structure", () => {
+  it("keeps the Contents header in a fixed head separate from the scrolling body", () => {
+    renderPanel({ nodes: fixtureNodes() });
+
+    const panel = document.getElementById("editor-contents-panel");
+    expect(panel).not.toBeNull();
+    expect(panel).toHaveClass("tree-panel");
+    const head = panel?.querySelector(":scope > .tree-head");
+    const body = panel?.querySelector(":scope > .tree-body");
+    expect(head).not.toBeNull();
+    expect(body).not.toBeNull();
+    expect(
+      within(head as HTMLElement).getByRole("heading", { name: "Contents" }),
+    ).toBeInTheDocument();
+    const actions = head?.querySelector(":scope > .tree-head-actions");
+    expect(actions).not.toBeNull();
+    expect(
+      within(actions as HTMLElement).getByRole("button", {
+        name: "Add top-level chapter or folio",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(actions as HTMLElement).getByRole("button", {
+        name: "Collapse the contents panel",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(body as HTMLElement).getByRole("button", { name: "Part one" }),
+    ).toBeInTheDocument();
+    expect(head?.contains(body ?? null)).toBe(false);
+  });
+
+  it("renders the collapse control with published aria wiring and glyph", () => {
+    const onCollapsePanel = vi.fn();
+    renderPanel({ onCollapsePanel });
+
+    const collapse = screen.getByRole("button", {
+      name: "Collapse the contents panel",
+    });
+    expect(collapse).toHaveClass("panel-toggle", "panel-collapse-toggle");
+    expect(collapse).toHaveAttribute("aria-expanded", "true");
+    expect(collapse).toHaveAttribute("aria-controls", "editor-contents-panel");
+    expect(
+      collapse.querySelector(".tabler-icon-layout-sidebar-left-collapse"),
+    ).not.toBeNull();
+    expect(collapse.querySelector("svg")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+
+    fireEvent.click(collapse);
+    expect(onCollapsePanel).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports collapsed state on the collapse control", () => {
+    renderPanel({ panelCollapsed: true });
+    expect(
+      screen.getByRole("button", { name: "Collapse the contents panel" }),
+    ).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("keeps the collapse control available to read-only viewers", () => {
+    renderPanel({ canEdit: false });
+    expect(
+      screen.getByRole("button", { name: "Collapse the contents panel" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", {
+        name: "Add top-level chapter or folio",
+      }),
+    ).not.toBeInTheDocument();
   });
 });
 

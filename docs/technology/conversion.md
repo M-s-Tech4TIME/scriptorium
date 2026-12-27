@@ -1,6 +1,6 @@
 # Conversion layer (M2, decision 0017)
 
-Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052); M5 paused
+Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
 
 TipTap JSON (`tiptap@1`) ↔ reStructuredText / MyST. Single canonical form for
 storage; the converters are the only place that knows both representations.
@@ -27,7 +27,7 @@ backend/app/conversion/
 - paragraph/heading `textAlign` is validated (`left|center|right|justify`),
   `left`/`null`/absent is omitted, and any other value or `textAlign` on
   another node type raises `ConversionError` (0047),
-- paragraph/heading formatting (0050, refined by 0051; UI-only 0052
+- paragraph/heading formatting (0050, refined by 0051; UI-only 0052/0053
   corrections do not change conversion) is allowed only
   on `paragraph`/`heading` (including nested blocks): `indentStart`/
   `indentEnd` `0–6` rem, `textIndent` `±0.25–4` rem, `spaceBefore`/
@@ -101,8 +101,8 @@ Shape notes (probe-verified, docutils 0.23.2 / myst-parser 5.2.1)
   fail loudly, and unrelated node types retain their existing class
   behavior. Paragraph classes on line-block paragraphs map to `textAlign`
   on the resulting paragraph node.
-- Paragraph formatting classes (0050, extended by 0051; 0052 is UI-only)
-  accept the
+- Paragraph formatting classes (0050, extended by 0051; 0052 and 0053 are
+  UI-only) accept the
   bounded static class set (`sd-indent-start-*`, `sd-indent-end-*`,
   `sd-text-indent-*`/`sd-text-indent-h*`, `sd-space-before-*`,
   `sd-space-after-*`, `sd-line-height-*`, `sd-line-height-at-least-*`,
@@ -173,11 +173,12 @@ lookalikes, parenthesized enumerators).
   recursively pre-validate every `textAlign` in the raw tree (including
   `doc`/`listItem`) and fail loudly on invalid values/node types.
 
-### Paragraph formatting (0050, refined by 0051; 0052 is UI-only)
+### Paragraph formatting (0050, refined by 0051; 0052 and 0053 are UI-only)
 
-Decision 0052 changes only editor toolbar/menu presentation and dropdown
-interaction; the formatting schema, validation grids, 187 static classes,
-and RST/MyST conversion rules below are unchanged.
+Decisions 0052 and 0053 change only editor toolbar/menu presentation,
+panel layout, and Paragraph dialog presentation; the formatting schema,
+validation grids, 187 static classes, and RST/MyST conversion rules below
+are unchanged.
 
 - RST emits one `.. rst-class::` directive before the formatted paragraph/
   heading at the correct indentation; MyST emits one fenced

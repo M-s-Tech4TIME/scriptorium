@@ -1,8 +1,8 @@
 # HANDOFF
 
-Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052); M5 paused
+Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
 
-## Paused state (2026-12-26): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045), code-block language selection (0046), security dependency update (0048), text alignment (0047), live code-block highlighting (0049), paragraph formatting (0050), paragraph formatting refinements (0051), and paragraph formatting toolbar corrections (0052) implemented; no further editorial batch approved
+## Paused state (2026-12-27): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045), code-block language selection (0046), security dependency update (0048), text alignment (0047), live code-block highlighting (0049), paragraph formatting (0050), paragraph formatting refinements (0051), paragraph formatting toolbar corrections (0052), and editorial UI feedback corrections (0053) implemented; no further editorial batch approved
 
 Owner selected M5 packaging/hardening as the next tranche and approved
 all **Q-M5-A…M** rulings as recommended on 2026-12-18. The binding record
@@ -84,6 +84,59 @@ clean-install matrix, admin guide, tests/docs); extend
 `backend/tests/test_packaging.py` and keep existing assertions; update
 docs/brain/changelog same commit; local gates; push `dev`; verify CI ×3
 green; closeout brain; ff-only `main` (0013).
+
+## Current tranche (2026-12-27): editorial UI feedback corrections (0053)
+
+Owner-approved editorial UI feedback implemented while M5 remains paused
+under 0042. Decision 0053 narrowly supersedes only 0052's custom Special
+Indent glyph clause and refines Paragraph dialog presentation; all other
+0052/0051/0050/0047 contracts and preserved default metrics remain in
+force. Frontend-only/UI-only: no schema, backend, conversion, migration,
+dependency (uses already-pinned `@tabler/icons-react` 3.50.0),
+published-theme, Sphinx extension, inline style, or CSP change.
+
+- **Special Indent icon:** removed local `SpecialIndentIcon`; Special
+  Indent trigger uses official `IconMenuDeep` size 18
+  (`.tabler-icon-menu-deep`, paths `M4 6h16`/`M7 12h13`/`M10 18h10`);
+  toolbar order/active/menu-surface/non-modal dropdown behavior unchanged.
+- **Contents panel:** fixed `.tree-head` (`0.8rem 1rem 0.55rem`; heading,
+  Add, collapse control) + scrollable `.tree-body` (`overflow: auto`;
+  `0 0.55rem 0.8rem`; tree/errors/empty/live region/root drop). Collapse
+  control in header (`IconLayoutSidebarLeftCollapse`, `aria-expanded`,
+  `aria-controls="editor-contents-panel"`), `id` on `<aside>`; floating
+  expand overlay (`IconLayoutSidebarLeftExpand`) rendered only while
+  collapsed inside `.editor-viewport` as sibling before `.editor-scroll`
+  at top-left below formatting toolbar (34×34, ~0.65rem inset, surface/
+  border/9px radius/subtle shadow, hover/focus-visible, z-index 5 below
+  menu 70/dialog 61); panel grid column animates `0.22s ease` with
+  delayed `visibility: hidden`; focus handoff collapse→expand and
+  expand→collapse; editor-scoped `localStorage` key
+  `scriptorium-editor-panel-open` (`"open"`/`"closed"`, synchronous read,
+  fail-open `try/catch`, ephemeral toggle if unavailable); loading/empty/
+  document-error branches wrapped in `.editor-viewport`/`.editor-state`
+  with expand available and document error checked before loading/empty;
+  ≤760px preserves stacked panel expanded, hides toggles, ignores stored
+  closed state for layout (does not erase it); History drawer unchanged.
+- **Paragraph dialog:** `DialogField` wrappers with explicit
+  `htmlFor`/control `id`, fixed `.paragraph-dialog-message` slot (one line
+  desktop, two lines ≤720px) with `aria-describedby`, approved persistent
+  hints (`0–6 rem · 0.25 steps`, `0.25–4 rem · 0.25 steps`, `0–4 rem ·
+  0.25 steps · blank = theme`, `None, first line, or hanging`, `Theme
+  default, preset, or custom`, `1–3 · 0.05 steps`, `0.25–4 rem · 0.25
+  steps`, `Available for custom line spacing`) switching on error to
+  exact existing validation messages as red `role="alert"` without layout
+  shift; modal ~720px two equal columns desktop/single ≤720px;
+  symmetric `1rem` divider between Indentation and Spacing; all existing
+  dialog behavior preserved.
+- **Records:** decision `0053`,
+  `docs/changelog/2026-12-27-editor-ui-feedback-corrections.md`, session
+  log, living README/vision/architecture/technology/security/structure/
+  onboarding/roadmap/history docs, and brain updates.
+- **CI and closeout:** pending follow-up after implementation push
+  (Rule 7). M5 remains paused under 0042.
+- **Next:** no further editorial batch is currently approved; M5
+  implementation remains paused under 0042 pending explicit owner
+  resumption.
 
 ## Current tranche (2026-12-26): paragraph formatting toolbar corrections (0052)
 
@@ -1171,7 +1224,7 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
 
 ## Next steps (in order)
 1. **Editorial-panel review:** all owner-approved editorial batches
-   through 0052 plus security update 0048 are implemented and closed out;
+   through 0053 plus security update 0048 are implemented and closed out;
    no further batch is currently approved. M5 remains paused until the
    owner explicitly resumes it.
 2. **M5 (when resumed):** signed package pipeline (lintian/rpmlint,
@@ -1229,7 +1282,7 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
   fails on docutils `level >= 2`, and scopes directive registry
   overrides. Version-change/collapsible admonitions are excluded.
 - **Paragraph formatting (0050, refined by 0051; toolbar/menu
-  corrections 0052):** eight attrs only on
+  corrections 0052; UI feedback corrections 0053):** eight attrs only on
   `paragraph`/`heading` with exact grids/ranges (`0.25` rem for
   indent/space/lineHeightAtLeast/lineHeightExact; `0.05` for `lineHeight`);
   `lineHeight`, `lineHeightAtLeast`, and `lineHeightExact` are mutually
@@ -1252,17 +1305,30 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
   `.line-block > .line:first-child`. `Exactly` renders rem line-height;
   `At least` uses documented `max(<value>rem, 1.2em)`. Toolbar order is
   Decrease paragraph indent → Increase paragraph indent → Special indent
-  dropdown (custom `tabler-icon-special-indent` first-line-indent glyph,
-  `None`/`First Line`/`Hanging`; flips sign preserving per-block valid
-  magnitude, default 0.5rem; active styling matches other active controls
-  and uniform selection state) → Line and paragraph spacing dropdown; no
-  standalone dialog button (dialog via `Line Spacing Options…`). All four
-  toolbar dropdowns (`Heading level`, `Admonition`, `Special indent`,
-  `Line and paragraph spacing`) are non-modal (no body scroll lock/
-  `pointer-events: none`; page wheel/touchpad scrolling works while open;
-  outside click closes retaining clicked-target focus; Escape/item
-  selection/trigger close restore editor focus); Special Indent menu
-  surface matches the spacing menu (0052). Dynamic
+  dropdown (official `IconMenuDeep` at 18px,
+  `.tabler-icon-menu-deep`; `None`/`First Line`/`Hanging`; flips sign
+  preserving per-block valid magnitude, default 0.5rem; active styling
+  matches other active controls and uniform selection state) → Line and
+  paragraph spacing dropdown; no standalone dialog button (dialog via
+  `Line Spacing Options…`). All four toolbar dropdowns (`Heading level`,
+  `Admonition`, `Special indent`, `Line and paragraph spacing`) are
+  non-modal (no body scroll lock/`pointer-events: none`; page wheel/
+  touchpad scrolling works while open; outside click closes retaining
+  clicked-target focus; Escape/item selection/trigger close restore editor
+  focus); Special Indent menu surface matches the spacing menu (0052).
+  Paragraph dialog (0053) uses `DialogField` explicit label/control ids
+  and fixed `.paragraph-dialog-message` slots (one line desktop, two
+  lines ≤720px) with `aria-describedby`, approved persistent hints
+  switching on error to exact existing validation messages as
+  `role="alert"` without moving fields, ~720px width/two columns desktop/
+  one narrow, and symmetric `1rem` section-divider spacing. Contents
+  panel (0053) uses fixed `.tree-head` + scrollable `.tree-body`, collapse
+  control in header, floating expand overlay in `.editor-viewport` before
+  `.editor-scroll` (loading/empty/document-error states included), grid
+  transition `0.22s ease` with delayed visibility, focus handoff, and
+  editor-scoped `localStorage` key `scriptorium-editor-panel-open`
+  (`"open"`/`"closed"`, fail-open); ≤760px keeps stacked panel expanded
+  with toggles hidden; History drawer unchanged. Dynamic
   Add/Remove Space Before/After labels show Remove only when every
   selected block has explicit positive spacing on that side; Add sets
   1rem, Remove sets explicit 0. Dialog: blank spacing = theme/explicit 0

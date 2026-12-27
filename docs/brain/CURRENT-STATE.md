@@ -1,6 +1,40 @@
 # CURRENT-STATE
 
-Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052); M5 paused for editorial-panel review
+Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused for editorial-panel review
+
+- **Editorial UI feedback corrections (0053, 2026-12-27):** owner-approved
+  editorial UI feedback implemented while M5 remains paused under 0042.
+  Decision 0053 narrowly supersedes only 0052's custom Special Indent
+  glyph clause and refines 0050/0051 Paragraph dialog presentation; all
+  other 0052/0051/0050/0047 contracts and preserved default metrics
+  remain in force. Changes: official Tabler `IconMenuDeep` (18px,
+  `.tabler-icon-menu-deep`, paths `M4 6h16`/`M7 12h13`/`M10 18h10`)
+  replaces local `SpecialIndentIcon`/`tabler-icon-special-indent`;
+  Contents panel split into fixed `.tree-head` (Contents/Add/collapse)
+  and scrollable `.tree-body` (tree/errors/empty/root drop);
+  published-sidebar-style collapse/expand with `PanelToggle.tsx`
+  (`IconLayoutSidebarLeftCollapse`/`IconLayoutSidebarLeftExpand`, ARIA
+  wiring, `panel-collapsed` grid transition `0.22s ease`, delayed
+  visibility), focus handoff, editor-scoped `localStorage` key
+  `scriptorium-editor-panel-open` (`"open"`/`"closed"`, fail-open
+  `try/catch`), floating 34×34 expand overlay in `.editor-viewport`
+  before `.editor-scroll` below menu/dialog z-index and available in
+  loading/empty/document-error states, narrow ≤760px keeps stacked panel
+  expanded while hiding toggles, History drawer unchanged; Paragraph
+  dialog ~720px wide with two equal desktop columns/single narrow column,
+  fixed per-field message slots (one line desktop/two narrow) via
+  `DialogField` with `aria-describedby`, approved persistent hints
+  switching to exact validation `role="alert"` errors without layout
+  shift, symmetric `1rem` divider spacing. Tests: frontend format/lint/
+  typecheck/Vitest **13 files / 167 tests**/build/high audit pass; docs
+  validator and `git diff --check` pass; staging browser verification
+  pass (panel scroll/collapse/persistence/focus/overlay/z-index/narrow
+  and dialog layout/hints/errors/divider/narrow; published preview
+  unchanged; only pre-existing `/favicon.ico` 404 noise).
+  Frontend-only/UI-only; no schema/backend/conversion/migration/
+  dependency/published-theme/Sphinx extension/inline style/CSP change.
+  Implementation/CI closeout is recorded in the follow-up closeout
+  commit.
 
 - **Paragraph formatting toolbar corrections (0052, 2026-12-26):**
   owner-approved editorial-panel corrections implemented while M5 remains
@@ -979,7 +1013,14 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
   checkbox is not implemented, defaults are living owner-governed values
   preserving existing metrics when attrs are absent, and
   pagination/page-layout/print/PDF remain aspirational vision only in
-  `docs/vision.md`. Live code-block highlighting (0049)
+  `docs/vision.md`. Editor contents panel (0053) collapses only above
+  760px and persists browser-locally (`scriptorium-editor-panel-open`,
+  failing open when storage is unavailable); at ≤760px the stacked panel
+  remains visible with toggles hidden. Paragraph dialog (0053) fixes
+  desktop message slots to one line and narrow slots to two lines,
+  showing approved concise hints normally and exact existing validation
+  messages as `role="alert"` only on error; validation and canonical
+  contracts are unchanged. Live code-block highlighting (0049)
   applies only to code blocks with a canonical language and ≤100,000
   characters while the editor API is reachable; Code/no-language, empty,
   oversize, failed/mismatched responses remain plain text, and published

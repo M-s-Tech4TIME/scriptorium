@@ -1,6 +1,6 @@
 # MODULE-NOTES — frontend (V1 app)
 
-Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052); M5 paused
+Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
 
 - Purpose: React 19.3.1 + TypeScript 7.0.2 + TipTap 3.32.1 WYSIWYG,
   tree/TOC management, publishing controls, and media upload UX.
@@ -17,7 +17,10 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
     H1–H6 dropdown → standalone `Paragraph` (Pilcrow) button →
     icon-only `Admonition` dropdown; distinct `IconCode`/`IconCodeblock`
     glyphs; all four toolbar dropdowns non-modal with outside-click
-    clicked-target focus retention (0052);
+    clicked-target focus retention (0052); Special Indent uses official
+    `IconMenuDeep`; wraps editor scroll area in `.editor-viewport` with
+    optional `floatingPanelControl` overlay before `.editor-scroll`
+    (0053);
   - `frontend/src/editor/admonitions.ts` + `admonitionExtension.ts` —
     11-kind callout metadata/fixed titles/canonical serializer and custom
     TipTap node + DOM NodeView (generic inline title input/validation,
@@ -44,20 +47,38 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
     explicit-positive spacing detection), local TipTap extension with
     set/reset/adjust-indent/set-special-indent commands, Word-style
     line-spacing Indentation/Spacing dialog with mixed/edit-only/Reset/OK/
-    Cancel/Escape/inline validation/focus/read-only behavior, and shared
-    recursive selected-block collector;
+    Cancel/Escape/inline validation/focus/read-only behavior,
+    `DialogField` explicit label/control ids, fixed hint/error slots,
+    approved persistent hints with exact validation `role="alert"`
+    messages, ~720px two-column/single narrow layout, symmetric divider
+    spacing (0053), and shared recursive selected-block collector;
+  - `frontend/src/editor/PanelToggle.tsx` — `CONTENTS_PANEL_ID`
+    (`editor-contents-panel`), `PanelCollapseButton`, and
+    `PanelExpandButton` with official Tabler sidebar icons,
+    `aria-label`/`title`, `aria-expanded`, `aria-controls`, and refs
+    (0053);
   - `frontend/src/editor/TreePanel.tsx` + `treeMove.ts` — tree CRUD,
     dnd-kit drag organization, keyboard move mode, optimistic moves, copy;
+    panel split into fixed `.tree-head` (Contents/Add/collapse) and
+    scrollable `.tree-body` (tree/errors/empty/root drop) with
+    `id="editor-contents-panel"` (0053);
   - `frontend/src/styles.css` — local Inter faces + `.tiptap` published
     typography parity + 11-kind callout palette/structure parity +
     code-block chrome/picker styles + all 56 published Pygments token
     selectors under `.tiptap .sd-cb` + `.tiptap .sd-align-*` alignment
     parity + all 187 paragraph-formatting rules + dialog/menu styles +
-    pinned Special Indent/line-spacing trigger and menu CSS parity;
+    pinned Special Indent/line-spacing trigger and menu CSS parity; plus
+    0053 panel head/body layout, collapse grid transition/visibility,
+    floating expand overlay styling/layering, `.editor-viewport`/
+    `.editor-state` wrappers, wider Paragraph dialog, fixed message-slot
+    heights, symmetric divider spacing, and narrow responsive rules;
     back/drag/drop/overlay/keyboard/focus/admonition-menu styles;
     `frontend/public/fonts/` — byte-identical theme Inter woff2 + OFL copies;
   - `frontend/src/pages/GrimoirePage.tsx` — editor page, icon-only
-    `.back-link`, copy; `HistoryPanel.tsx`, `media.ts`.
+    `.back-link`, copy; persisted Contents-panel collapse state
+    (`scriptorium-editor-panel-open`, fail-open), focus handoff, floating
+    expand control in normal/loading/empty/document-error `.editor-viewport`
+    states, History drawer unchanged (0053); `HistoryPanel.tsx`, `media.ts`.
 - Toolchain: Node 26.13.0 LTS / npm 11.20.0, Vite 8.4.4, Vitest 5.0.5,
   ESLint 10.13.0, Prettier 3.9.10, Playwright 1.64.1, Testing Library
   16.3.3, axe-core 4.14.0. Frozen stack 0037 with security-baseline
@@ -72,7 +93,7 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
   and `npm audit --audit-level=high`; CI runs all six.
 - Lint caveat: typescript-eslint 8.72.1 excludes TS 7, so ESLint covers
   JS/config only; `tsc --noEmit` is the type gate.
-- Tests (150, 13 files): `src/lib/format.test.ts`, `src/editor/media.test.ts`,
+- Tests (167, 13 files): `src/lib/format.test.ts`, `src/editor/media.test.ts`,
   `src/api/client.test.ts`, `src/editor/TreePanel.test.tsx`,
   `src/editor/treeMove.test.ts`, `src/editor/admonitions.test.ts`,
   `src/editor/codeLanguages.test.ts`, `src/editor/codeHighlight.test.tsx`,
@@ -130,15 +151,15 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
   (replaces the 0046 no-live-coloring assertion). Published artifacts stay
   static; no new frontend package.
 - Paragraph formatting (0050, refined by 0051; toolbar/menu corrections
-  0052): `Paragraph formatting`
+  0052; UI feedback corrections 0053): `Paragraph formatting`
   toolbar group follows `Text alignment` in order: icon-only decrease
   indent (`indentStart` ±0.5 rem, clamp 0–6), icon-only increase indent,
   `Special indent` dropdown (`None` clears `textIndent`; `First Line`/
   `Hanging` flips sign preserving valid per-block magnitude, absent/invalid
   defaults to 0.5 rem; mixed inactive; `By` editable only in dialog;
-  trigger uses local `SpecialIndentIcon` paths `M4 7h3`, `M9 7h11`,
-  `M4 12h16`, `M4 17h16` with class `tabler-icon-special-indent` and the
-  same active treatment as other active controls), and `Line and paragraph
+  trigger uses official Tabler `IconMenuDeep` size 18,
+  `.tabler-icon-menu-deep`, and the same active treatment as other active
+  controls), and `Line and paragraph
   spacing` dropdown (`Theme default`, presets
   1/1.15/1.5/2/2.5/3 clearing all three line attrs; dynamic `Add`/`Remove
   Space Before Paragraph` and `Add`/`Remove Space After Paragraph` — Remove
@@ -163,20 +184,42 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
   choice, blank spacing = theme default while explicit 0 stays, First
   line/Hanging + blank By → 0.5 rem, Special doesn't touch Before text,
   Reset leaves alignment, OK atomic, Cancel/Escape discard, inline
-  validation disables OK, focus restore, no alignment duplication;
-  `ui.tsx` adds ref-capable Input + Modal focus callbacks. `styles.css`
+  validation disables OK, focus restore, no alignment duplication.
+  Since 0053 `DialogField` supplies explicit label/control ids and fixed
+  `.paragraph-dialog-message` slots (one line desktop, two lines ≤720px)
+  with `aria-describedby`; approved persistent hints switch on error to
+  exact existing red validation messages with `role="alert"` only on
+  error, never shifting rows; modal is ~720px wide with two equal desktop
+  columns/single column ≤720px and symmetric `1rem` divider spacing.
+  `ui.tsx` adds ref-capable Input + Modal focus callbacks and optional
+  modal `className`. `styles.css`
   mirrors all 187 published rules under `.tiptap` (`Exactly` rem
   line-height; documented `At least` `max(<value>rem, 1.2em)`
   approximation); `typography.test.ts` pins selector/declaration parity
   including section heading-child and line-block first-line rules, plus
   Special Indent trigger active/base/hover/open and menu-surface parity
-  with the spacing trigger/menu and `.tool-button.active` (0052; source
-  `styles.css` unchanged by 0052). All four toolbar dropdowns use Radix
+  with the spacing trigger/menu and `.tool-button.active` (0052), and
+  panel split/collapse/floating overlay/narrow/dialog CSS contracts
+  (0053). All four toolbar dropdowns use Radix
   `modal={false}` with outside-pointer-down/close-auto-focus guards: page
   wheel/touchpad scrolling stays available while open, outside clicks
   close retaining clicked-target focus, and Escape/item selection/trigger
   close restore editor focus (0052). Living
   owner-governed defaults preserve existing metrics; no new dependency.
+- Contents panel (0053): `TreePanel` renders fixed `.tree-head` (Contents,
+  Add, collapse) and scrollable `.tree-body`; collapse/expand uses
+  `PanelToggle` with official Tabler sidebar icons, `aria-expanded`, and
+  `aria-controls="editor-contents-panel"`. `GrimoirePage` reads
+  `localStorage["scriptorium-editor-panel-open"]` synchronously (`"closed"`
+  collapses, anything else/failure expands), writes fail-open, animates
+  grid column via `.panel-collapsed` over `0.22s ease`, delays
+  `visibility: hidden`, and transfers focus via refs/effect. Floating
+  expand button renders only while collapsed in `.editor-viewport` before
+  `.editor-scroll` (34×34 at ~0.65rem inset, z-index below toolbar menus
+  and dialogs) and is supplied in loading/empty/document-error branches
+  (document error precedence preserved). At ≤760px stored closed state is
+  ignored for layout, stacked panel stays visible, and both toggles are
+  hidden; History drawer behavior unchanged.
 - Text alignment (0047, refined by 0051): a dedicated `Text alignment`
   group follows Paragraph/Admonition with four icon-only buttons (`Left
   align`, `Center align`, `Right align`, `Justify`; Tabler align icons,

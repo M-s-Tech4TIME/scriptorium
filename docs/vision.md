@@ -1,6 +1,6 @@
 # Vision — Microsoft Word-native authoring on Sphinx
 
-Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052)
+Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053)
 
 ## Owner's vision statement
 
@@ -69,10 +69,13 @@ That contract has practical consequences:
   theme-default line spacing; new formatting controls are opt-in
   overrides only.
 
-## Current capability map (through decision 0052)
+## Current capability map (through decision 0053)
 
 - Athenaeum, Grimoire, chapter, and folio management with an ordered
-  hierarchy and explicit page tree.
+  hierarchy and explicit page tree; the editorial Contents panel has a
+  fixed header, scrollable tree body, and published-sidebar-style
+  collapse/expand with persisted state and a floating expand control
+  (0053).
 - TipTap-based WYSIWYG editing with headings 1–6, paragraphs,
   inline emphasis/code/links, lists, blockquotes, images, horizontal
   rules, and deterministic RST/MyST round-trip conversion.
@@ -106,14 +109,17 @@ That contract has practical consequences:
   parity. Explicit spacing uses an additive block-padding workaround
   where margins would collapse; unset sides retain theme defaults.
   Word-like controls provide quick indent buttons, a Special Indent quick
-  menu (`None`, `First Line`, `Hanging`) with a custom Tabler-style
-  first-line-indent trigger glyph, dynamic `Add`/`Remove Space
+  menu (`None`, `First Line`, `Hanging`) with the official Tabler
+  `IconMenuDeep` trigger icon, dynamic `Add`/`Remove Space
   Before/After Paragraph` toggles, a line-and-paragraph spacing menu, and
   a Paragraph formatting dialog reached through `Line Spacing Options…`
   with mixed values, edit-only application, Word-style line modes
   (`Theme default`, `Single`, `1.5 lines`, `Double`, `At least`,
-  `Exactly`, `Multiple`) with an `At` field, inline validation,
-  Reset/OK/Cancel/Escape, and focus restoration. `Exactly` renders the
+  `Exactly`, `Multiple`) with an `At` field, concise persistent hints in
+  fixed per-field slots that switch to exact validation alerts without
+  shifting the layout, a two-column desktop/one-column narrow layout,
+  symmetric section-divider spacing, Reset/OK/Cancel/Escape, and focus
+  restoration (0053). `Exactly` renders the
   selected rem line-height; `At least` uses the documented
   `max(<value>rem, 1.2em)` approximation. Alignment actions apply across
   all selected nested blocks in one undoable transaction with
@@ -137,7 +143,7 @@ That contract has practical consequences:
 
 ## Editorial scope status
 
-All owner-approved editorial batches through decision 0052 are
+All owner-approved editorial batches through decision 0053 are
 implemented. No further editorial batch is currently approved, and M5
 implementation remains paused under decision 0042 pending owner review.
 The future directions below are aspirational, not commitments.
@@ -160,7 +166,7 @@ view versus a paginated/page-layout view, explicit paper sizes such as
 A4, orientation, page margins, running headers and footers, and
 intentional page breaks, with exact print and PDF output produced from
 the same editorial composition and canonical TipTap content. This is
-vision only. Decisions 0050, 0051, and 0052 approve none of it:
+vision only. Decisions 0050, 0051, 0052, and 0053 approve none of it:
 pagination controls
 (such as keep lines together, page break before, and widow/orphan
 control) and any print/PDF pipeline remain future directions requiring

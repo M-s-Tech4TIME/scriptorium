@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
-import { Button, Field, Input, Modal } from "../components/ui";
+import { Button, Input, Modal } from "../components/ui";
 import {
   DEFAULT_LINE_AT_LEAST_REM,
   DEFAULT_LINE_EXACT_REM,
@@ -231,6 +231,48 @@ const SPACE_MESSAGE = "Enter a value from 0 to 4 rem in 0.25 rem steps.";
 const LINE_MESSAGE = "Enter a value from 1 to 3 in 0.05 steps.";
 const LINE_AT_MESSAGE = "Enter a value from 0.25 to 4 rem in 0.25 rem steps.";
 
+const INDENT_HINT = "0–6 rem · 0.25 steps";
+const BY_HINT = "0.25–4 rem · 0.25 steps";
+const SPACE_HINT = "0–4 rem · 0.25 steps · blank = theme";
+const SPECIAL_HINT = "None, first line, or hanging";
+const LINE_MODE_HINT = "Theme default, preset, or custom";
+const LINE_AT_MULTIPLE_HINT = "1–3 · 0.05 steps";
+const LINE_AT_REM_HINT = "0.25–4 rem · 0.25 steps";
+const LINE_AT_DISABLED_HINT = "Available for custom line spacing";
+
+function DialogField({
+  id,
+  label,
+  hint,
+  error,
+  children,
+}: {
+  id: string;
+  label: string;
+  hint: string;
+  error?: string;
+  children: ReactNode;
+}) {
+  const messageId = `${id}-message`;
+  return (
+    <div className="field paragraph-dialog-field">
+      <label className="field-label" htmlFor={id}>
+        {label}
+      </label>
+      {children}
+      <span
+        id={messageId}
+        className={`paragraph-dialog-message ${
+          error ? "field-error" : "field-hint"
+        }`}
+        role={error ? "alert" : undefined}
+      >
+        {error ?? hint}
+      </span>
+    </div>
+  );
+}
+
 type ParsedGrid = { value: number } | { error: string };
 
 function parseGrid(
@@ -415,6 +457,12 @@ export function ParagraphFormatDialog({
         : form.lineMode === "exact"
           ? formatValueText(DEFAULT_LINE_EXACT_REM)
           : undefined;
+  const lineAtHint =
+    form.lineMode === "multiple"
+      ? LINE_AT_MULTIPLE_HINT
+      : form.lineMode === "atLeast" || form.lineMode === "exact"
+        ? LINE_AT_REM_HINT
+        : LINE_AT_DISABLED_HINT;
 
   const handleCancel = () => {
     onCancel();
@@ -530,15 +578,6 @@ export function ParagraphFormatDialog({
     }));
   };
 
-  const errorNode = (field: ErrorField) => {
-    const message = errors[field];
-    return message ? (
-      <span className="field-error" role="alert">
-        {message}
-      </span>
-    ) : null;
-  };
-
   return (
     <Modal
       open={open}
@@ -554,6 +593,7 @@ export function ParagraphFormatDialog({
         onRestoreFocus();
       }}
       title="Paragraph formatting"
+      className="paragraph-dialog"
     >
       <section
         className="paragraph-dialog-section"
@@ -566,33 +606,51 @@ export function ParagraphFormatDialog({
           Indentation
         </h3>
         <div className="paragraph-dialog-grid">
-          <Field label="Before text">
+          <DialogField
+            id="paragraph-before-text"
+            label="Before text"
+            hint={INDENT_HINT}
+            error={errors.beforeText}
+          >
             <Input
+              id="paragraph-before-text"
               ref={beforeTextRef}
               value={form.beforeText.mixed ? "" : form.beforeText.value}
               placeholder={form.beforeText.mixed ? "Mixed" : "0"}
               aria-invalid={Boolean(errors.beforeText)}
+              aria-describedby="paragraph-before-text-message"
               onChange={(event) =>
                 setText("beforeText", "indentStart", event.target.value)
               }
             />
-            {errorNode("beforeText")}
-          </Field>
-          <Field label="After text">
+          </DialogField>
+          <DialogField
+            id="paragraph-after-text"
+            label="After text"
+            hint={INDENT_HINT}
+            error={errors.afterText}
+          >
             <Input
+              id="paragraph-after-text"
               value={form.afterText.mixed ? "" : form.afterText.value}
               placeholder={form.afterText.mixed ? "Mixed" : "0"}
               aria-invalid={Boolean(errors.afterText)}
+              aria-describedby="paragraph-after-text-message"
               onChange={(event) =>
                 setText("afterText", "indentEnd", event.target.value)
               }
             />
-            {errorNode("afterText")}
-          </Field>
-          <Field label="Special">
+          </DialogField>
+          <DialogField
+            id="paragraph-special"
+            label="Special"
+            hint={SPECIAL_HINT}
+          >
             <select
+              id="paragraph-special"
               className="input"
               value={form.special}
+              aria-describedby="paragraph-special-message"
               onChange={(event) =>
                 handleSpecialChange(event.target.value as SpecialKind)
               }
@@ -604,17 +662,23 @@ export function ParagraphFormatDialog({
               <option value="first">First line</option>
               <option value="hanging">Hanging</option>
             </select>
-          </Field>
-          <Field label="By">
+          </DialogField>
+          <DialogField
+            id="paragraph-by"
+            label="By"
+            hint={BY_HINT}
+            error={errors.by}
+          >
             <Input
+              id="paragraph-by"
               value={form.by.mixed ? "" : form.by.value}
               placeholder={form.by.mixed ? "Mixed" : ""}
               disabled={form.special === "none" || form.special === "mixed"}
               aria-invalid={Boolean(errors.by)}
+              aria-describedby="paragraph-by-message"
               onChange={(event) => handleByChange(event.target.value)}
             />
-            {errorNode("by")}
-          </Field>
+          </DialogField>
         </div>
       </section>
 
@@ -629,32 +693,50 @@ export function ParagraphFormatDialog({
           Spacing
         </h3>
         <div className="paragraph-dialog-grid">
-          <Field label="Before">
+          <DialogField
+            id="paragraph-space-before"
+            label="Before"
+            hint={SPACE_HINT}
+            error={errors.spaceBefore}
+          >
             <Input
+              id="paragraph-space-before"
               value={form.spaceBefore.mixed ? "" : form.spaceBefore.value}
               placeholder={form.spaceBefore.mixed ? "Mixed" : "Theme default"}
               aria-invalid={Boolean(errors.spaceBefore)}
+              aria-describedby="paragraph-space-before-message"
               onChange={(event) =>
                 setText("spaceBefore", "spaceBefore", event.target.value)
               }
             />
-            {errorNode("spaceBefore")}
-          </Field>
-          <Field label="After">
+          </DialogField>
+          <DialogField
+            id="paragraph-space-after"
+            label="After"
+            hint={SPACE_HINT}
+            error={errors.spaceAfter}
+          >
             <Input
+              id="paragraph-space-after"
               value={form.spaceAfter.mixed ? "" : form.spaceAfter.value}
               placeholder={form.spaceAfter.mixed ? "Mixed" : "Theme default"}
               aria-invalid={Boolean(errors.spaceAfter)}
+              aria-describedby="paragraph-space-after-message"
               onChange={(event) =>
                 setText("spaceAfter", "spaceAfter", event.target.value)
               }
             />
-            {errorNode("spaceAfter")}
-          </Field>
-          <Field label="Line spacing">
+          </DialogField>
+          <DialogField
+            id="paragraph-line-mode"
+            label="Line spacing"
+            hint={LINE_MODE_HINT}
+          >
             <select
+              id="paragraph-line-mode"
               className="input"
               value={form.lineMode}
+              aria-describedby="paragraph-line-mode-message"
               onChange={(event) => handleLineModeChange(event.target.value)}
             >
               {form.lineMode === "mixed" ? (
@@ -668,17 +750,23 @@ export function ParagraphFormatDialog({
               <option value="exact">Exactly</option>
               <option value="multiple">Multiple</option>
             </select>
-          </Field>
-          <Field label="At">
+          </DialogField>
+          <DialogField
+            id="paragraph-line-at"
+            label="At"
+            hint={lineAtHint}
+            error={errors.lineAt}
+          >
             <Input
+              id="paragraph-line-at"
               value={form.lineAt.mixed ? "" : form.lineAt.value}
               placeholder={lineAtPlaceholder}
               disabled={!lineAtEnabled}
               aria-invalid={Boolean(errors.lineAt)}
+              aria-describedby="paragraph-line-at-message"
               onChange={(event) => handleLineAtChange(event.target.value)}
             />
-            {errorNode("lineAt")}
-          </Field>
+          </DialogField>
         </div>
       </section>
 

@@ -1,8 +1,35 @@
 # TASKS
 
-Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052); M5 paused
+Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
 
 ## In progress (max 1–2)
+- [x] Editorial UI feedback corrections (0053, 2026-12-27): owner-approved
+      editorial UI feedback while M5 remains paused under 0042. Narrowly
+      supersedes only 0052's custom Special Indent glyph clause and refines
+      0050/0051 Paragraph dialog presentation; preserves all other
+      0052/0051/0050/0047 contracts and default metrics. Official Tabler
+      `IconMenuDeep` 18px (`.tabler-icon-menu-deep`, paths
+      `M4 6h16`/`M7 12h13`/`M10 18h10`) replaces local
+      `SpecialIndentIcon`/`tabler-icon-special-indent`; Contents panel
+      fixed `.tree-head` + scrollable `.tree-body`; published-sidebar-style
+      collapse/expand with `PanelToggle.tsx` ARIA/icons, focus handoff,
+      editor-scoped `localStorage` key `scriptorium-editor-panel-open`
+      (fail-open), `0.22s ease` grid transition/delayed visibility,
+      floating 34×34 expand overlay in `.editor-viewport` before
+      `.editor-scroll` below menu/dialog z-index and available in loading/
+      empty/document-error states, ≤760px stacked panel preserved with
+      hidden toggles, History drawer unchanged; Paragraph dialog ~720px
+      two-column desktop/single narrow with fixed hint/message slots
+      (`aria-describedby`) showing approved persistent hints or exact
+      existing validation errors as `role="alert"` without layout shift,
+      symmetric `1rem` divider spacing. Local gates: frontend format/lint/
+      typecheck/Vitest **13 files / 167 tests**/build/high audit pass; docs
+      validator and `git diff --check` pass; staging browser verification
+      pass (published preview unchanged; only pre-existing `/favicon.ico`
+      404 noise). Frontend-only/UI-only; no schema/backend/conversion/
+      migration/dependency/published-theme/Sphinx extension/inline
+      style/CSP change. Decision 0053, changelog, session log, living docs,
+      and brain updated; CI/closeout recorded in follow-up closeout commit.
 - [x] Paragraph formatting toolbar corrections (0052, 2026-12-26):
       owner-approved editorial-panel corrections while M5 remains paused
       under 0042. Narrowly supersedes only 0051's toolbar-order clause and
@@ -287,8 +314,9 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
       batches 1–3 (0043–0045), code-block selection (0046), security
       update (0048), text alignment (0047), live code-block highlighting
       (0049), paragraph formatting (0050), paragraph formatting
-      refinements (0051), and paragraph formatting toolbar corrections
-      (0052) are complete; await explicit
+      refinements (0051), paragraph formatting toolbar corrections
+      (0052), and editorial UI feedback corrections (0053) are complete;
+      await explicit
       owner resume). Resume
       from `docs/roadmap/m5-packaging-plan.md` + decision 0042 after
       owner-side GitHub `release` Environment, signing subkey, public
@@ -330,8 +358,8 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052);
 - [ ] No further editorial feedback batch is currently approved (batches
       0043–0047, security update 0048, live code-block highlighting 0049,
       paragraph formatting 0050, paragraph formatting refinements 0051,
-      and paragraph formatting toolbar corrections 0052 implemented); await
-      owner direction.
+      paragraph formatting toolbar corrections 0052, and editorial UI
+      feedback corrections 0053 implemented); await owner direction.
       Keep M5 paused until the owner explicitly resumes it.
 - [ ] M5 implementation (approved 0042; paused pending editorial-panel
       review): signed package pipeline + hardening + admin guide per

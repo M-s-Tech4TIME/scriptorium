@@ -1,6 +1,6 @@
 # Codebase map — "Where is X? Where do I change Y?"
 
-Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052)
+Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053)
 
 | Want | Edit |
 |---|---|
@@ -10,9 +10,9 @@ Last updated: 2026-12-26 / Ref: paragraph formatting toolbar corrections (0052)
 | Code-block languages/picker/chrome | `frontend/src/editor/{codeLanguages.ts,codeBlockExtension.tsx}`, `frontend/src/editor/EditorSurface.tsx`, `frontend/src/styles.css`; `backend/app/conversion/languages.py`; theme labels `backend/app/sphinx/theme/scriptorium/static/scriptorium.js` (0046) |
 | Live code-block highlighting | `backend/app/highlighting.py`, `backend/app/routers/highlight.py`, `backend/tests/test_highlighting.py`; `frontend/src/editor/codeHighlight.ts`, `frontend/src/editor/codeBlockExtension.tsx`, `frontend/src/api/{client,types}.ts`, `frontend/src/styles.css`, `frontend/src/editor/{codeHighlight,typography}.test.tsx` (0049) |
 | Text alignment/classes | `frontend/src/editor/{textAlign.ts,textAlignExtension.ts}`, `frontend/src/editor/EditorSurface.tsx`, `frontend/src/styles.css`; `backend/app/conversion/{tiptap,import_doc,export_rst,export_myst}.py`; published theme `backend/app/sphinx/theme/scriptorium/static/scriptorium.css` (0047) |
-| Paragraph indentation/spacing/line-height | `frontend/src/editor/{paragraphFormat.ts,paragraphFormatExtension.ts,paragraphFormatDialog.tsx,selectedBlocks.ts,EditorSurface.tsx}`, `frontend/src/components/ui.tsx`, `frontend/src/editor/{typography,paragraphFormat,EditorSurface}.test.*`, `frontend/src/styles.css`; `backend/app/conversion/{tiptap,import_doc,export_rst,export_myst}.py`; published theme `backend/app/sphinx/theme/scriptorium/static/scriptorium.css` (0050/0051; toolbar/menu corrections 0052 are `EditorSurface.tsx` + tests only) |
+| Paragraph indentation/spacing/line-height | `frontend/src/editor/{paragraphFormat.ts,paragraphFormatExtension.ts,paragraphFormatDialog.tsx,selectedBlocks.ts,EditorSurface.tsx}`, `frontend/src/components/ui.tsx`, `frontend/src/editor/{typography,paragraphFormat,EditorSurface}.test.*`, `frontend/src/styles.css`; `backend/app/conversion/{tiptap,import_doc,export_rst,export_myst}.py`; published theme `backend/app/sphinx/theme/scriptorium/static/scriptorium.css` (0050/0051; toolbar/menu corrections 0052 and Paragraph dialog presentation 0053 are editor-side only) |
 | RST/MyST export + round-trip | `backend/app/conversion/` + `backend/tests/test_roundtrip*` (M2, high coverage) |
-| TOC/tree API + UI | `backend/app/routers/nodes.py`, `frontend/src/editor/TreePanel.tsx` + `treeMove.ts` (M3; DnD/keyboard organization 0044) |
+| TOC/tree API + UI | `backend/app/routers/nodes.py`, `frontend/src/editor/TreePanel.tsx` + `treeMove.ts` (M3; DnD/keyboard organization 0044; fixed header, scrollable body, and Contents-panel collapse/expand with `PanelToggle.tsx` and persisted `GrimoirePage.tsx` state 0053) |
 | `conf.py`/`toctree` generation | `backend/app/sphinx/sourcegen.py` (generated only, never hand-edit output) |
 | Build worker + sandbox | `backend/app/worker/` + `backend/app/sphinx/runner.py` + `packaging/systemd/*` (M4) |
 | Published theme | `backend/app/sphinx/theme/scriptorium/` — Scriptorium own theme, engine inherited (0027) |

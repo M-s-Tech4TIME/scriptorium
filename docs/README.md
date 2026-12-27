@@ -18,7 +18,7 @@
 - `roadmap/` — phases, milestones, gates.
 - `vision.md` — living vision: Microsoft Word-native authoring with Sphinx as the engine.
 
-## Status (2026-12-26)
+## Status (2026-12-27)
 M0–M4 implementation, serving (0035), URL durability (0036), backup/restore
 (0039), server move/first-run + built-in TLS (0040), and page-level path
 aliases (0041) are implemented. Decision 0041 adds automatic transactional
@@ -82,7 +82,7 @@ canonical plain-text JSON/selection/undo/dirty/save; all 56 published
 Pygments token selectors are mirrored under `.tiptap .sd-cb`. Published
 artifacts remain static with build-time Pygments and no API dependency.
 Text indentation, paragraph spacing, and line spacing (decision 0050,
-refined by 0051 and corrected by 0052) are implemented: CSS-native
+refined by 0051 and corrected by 0052 and 0053) are implemented: CSS-native
 relative attributes on
 `paragraph`/`heading` only (`indentStart`, `indentEnd`, `textIndent`,
 `spaceBefore`, `spaceAfter`, `lineHeight`, plus mutually exclusive
@@ -97,14 +97,21 @@ margin plus block padding), and Word-like toolbar/menu/dialog controls
 toggles, line-and-paragraph spacing menu, and a Paragraph formatting
 dialog opened via `Line Spacing Options…` with mixed/edit-only/reset/
 validation/focus behavior and Word-style line modes). Decision 0052
-records owner-approved corrections: the Special Indent trigger uses a
-custom Tabler-style first-line-indent glyph and matches other active
-controls, Paragraph formatting order is Decrease paragraph indent →
-Increase paragraph indent → Special indent → Line and paragraph spacing,
-the Special Indent menu matches the spacing menu surface, and all four
-toolbar dropdowns are non-modal so editorial-page wheel/touchpad
+records owner-approved corrections: the Special Indent trigger matches
+other active controls, Paragraph formatting order is Decrease paragraph
+indent → Increase paragraph indent → Special indent → Line and paragraph
+spacing, the Special Indent menu matches the spacing menu surface, and
+all four toolbar dropdowns are non-modal so editorial-page wheel/touchpad
 scrolling remains available while open with outside clicks dismissing
-them and keeping the clicked target focused. Alignment (0047)
+them and keeping the clicked target focused. Decision 0053 records the
+next owner-approved UI corrections: the Special Indent trigger uses the
+official Tabler `IconMenuDeep` icon, the Contents panel has a fixed
+header with a scrollable body and published-sidebar-style collapse/
+expand persisted in editor-scoped `localStorage` with a floating expand
+button (narrow layout keeps the stacked panel visible), and the
+Paragraph formatting dialog is widened to a two-column desktop layout
+(single column narrow) with fixed hint/error slots and symmetric divider
+spacing. Alignment (0047)
 applies across all selected nested blocks in one undoable transaction
 with uniform-only active state. Preserved Scriptorium defaults remain
 body 17px/line-height 1.65, headings 1.25 and existing margins, existing
@@ -117,7 +124,7 @@ paginated/page-layout mode with A4/margins/headers-footers/page-breaks
 and print/PDF from the same editorial composition; none of that is
 approved or implemented. `vision.md` records the owner's living
 Microsoft Word-native authoring vision with Sphinx as the engine, its
-translation contract, current capabilities through 0052, and all
+translation contract, current capabilities through 0053, and all
 owner-approved editorial batches now implemented. Distribution and the
 dedicated SEO phase remain later; SEO still requires its own plan and
 owner rulings. No further editorial batch is currently approved; M5
