@@ -323,8 +323,10 @@ Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 pau
   divider refinements. Frontend gates 13 files/167 tests pass; docs
   validator and staging browser verification pass; frontend-only/UI-only,
   no schema/backend/migration/dependency/published-theme/Sphinx extension/
-  inline style/CSP change. Implementation/CI closeout pending follow-up.
-  Owner ruled the artifact
+  inline style/CSP change. Implementation `308cf7c`; all three workflows
+  green (lint-type-test `52124113801`, security `52124113789`, packaging
+  `52124113779`); brain closeout committed and `main` fast-forwarded
+  (ff-only) to the final `dev` closeout commit. Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere
   (0018). Auth surface = login/refresh/logout + `/auth/me`; serving adds the

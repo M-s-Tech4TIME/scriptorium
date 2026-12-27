@@ -113,5 +113,8 @@ paused under 0042.
 
 ## Closeout
 
-- Implementation/CI closeout pending follow-up after implementation push
-  (Rule 7). M5 remains paused under 0042.
+- Implementation `308cf7c` pushed to `dev`; all three workflows green on
+  `308cf7c` (lint-type-test `52124113801`, security `52124113789`,
+  packaging `52124113779`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. M5 remains
+  paused under 0042.

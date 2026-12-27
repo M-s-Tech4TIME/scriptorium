@@ -29,7 +29,11 @@ Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 pau
       404 noise). Frontend-only/UI-only; no schema/backend/conversion/
       migration/dependency/published-theme/Sphinx extension/inline
       style/CSP change. Decision 0053, changelog, session log, living docs,
-      and brain updated; CI/closeout recorded in follow-up closeout commit.
+      and brain updated. Implementation `308cf7c` on `dev`; all three
+      workflows green on `308cf7c` (lint-type-test `52124113801`, security
+      `52124113789`, packaging `52124113779`); brain closeout committed
+      and `main` fast-forwarded (ff-only) to the final `dev` closeout
+      commit.
 - [x] Paragraph formatting toolbar corrections (0052, 2026-12-26):
       owner-approved editorial-panel corrections while M5 remains paused
       under 0042. Narrowly supersedes only 0051's toolbar-order clause and

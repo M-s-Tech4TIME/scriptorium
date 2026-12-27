@@ -120,8 +120,10 @@ change; M5 remains paused under 0042.
     two-line message slots; only pre-existing `/favicon.ico` 404
     console noise.
 - Published theme unchanged (no rebuild required). Implementation
-  commit and CI/closeout record are appended during the commit/push
-  closeout (Rule 7). No schema, backend, migration, new dependency,
-  published-theme, Sphinx extension, inline style, or CSP change;
-  existing defaults and prior approved behavior preserved; M5 remains
-  paused under 0042.
+  `308cf7c` on `dev`; all three workflows green on `308cf7c`
+  (lint-type-test `52124113801`, security `52124113789`, packaging
+  `52124113779`); brain closeout committed and `main` fast-forwarded
+  (ff-only) to the final `dev` closeout commit. No schema, backend,
+  migration, new dependency, published-theme, Sphinx extension, inline
+  style, or CSP change; existing defaults and prior approved behavior
+  preserved; M5 remains paused under 0042.

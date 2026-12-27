@@ -132,8 +132,11 @@ published-theme, Sphinx extension, inline style, or CSP change.
   `docs/changelog/2026-12-27-editor-ui-feedback-corrections.md`, session
   log, living README/vision/architecture/technology/security/structure/
   onboarding/roadmap/history docs, and brain updates.
-- **CI and closeout:** pending follow-up after implementation push
-  (Rule 7). M5 remains paused under 0042.
+- **CI and closeout:** implementation `308cf7c` pushed to `dev`; all
+  three workflows green on `308cf7c` (lint-type-test `52124113801`,
+  security `52124113789`, packaging `52124113779`); brain closeout
+  committed and `main` fast-forwarded (ff-only) to the final `dev`
+  closeout commit. M5 remains paused under 0042.
 - **Next:** no further editorial batch is currently approved; M5
   implementation remains paused under 0042 pending explicit owner
   resumption.

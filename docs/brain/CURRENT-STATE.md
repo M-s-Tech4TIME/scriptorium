@@ -33,8 +33,10 @@ Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 pau
   unchanged; only pre-existing `/favicon.ico` 404 noise).
   Frontend-only/UI-only; no schema/backend/conversion/migration/
   dependency/published-theme/Sphinx extension/inline style/CSP change.
-  Implementation/CI closeout is recorded in the follow-up closeout
-  commit.
+  Implementation `308cf7c` on `dev`; all three workflows green on
+  `308cf7c` (lint-type-test `52124113801`, security `52124113789`,
+  packaging `52124113779`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit.
 
 - **Paragraph formatting toolbar corrections (0052, 2026-12-26):**
   owner-approved editorial-panel corrections implemented while M5 remains
@@ -936,15 +938,18 @@ Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 pau
   ratelimit tests (PG18 version test excluded locally); ruff/format/mypy/
   compileall clean. Headless Chrome followed an alias `308` to the
   canonical page and loaded its assets.
-- **Last pushed:** paragraph formatting toolbar corrections (0052)
-  implementation sequence `f1c2193` (feature) + `db802f6`/`4c56fb3`
-  (test-only async toolbar-menu close race fixes) + `de14766` (test-only
-  code-block language popover wait fix after post-promotion `main` CI
-  exposed the same close-auto-focus race) on `dev`; all three workflows
-  green on `de14766` (lint-type-test `51886254008`, security
-  `51886253976`, packaging `51886254011`); brain closeout committed and
-  `main` fast-forwarded (ff-only) to the final `dev` closeout commit. It
-  sits on paragraph formatting refinements (0051) implementation
+- **Last pushed:** editorial UI feedback corrections (0053)
+  implementation `308cf7c` on `dev`; all three workflows green on
+  `308cf7c` (lint-type-test `52124113801`, security `52124113789`,
+  packaging `52124113779`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. It sits on
+  paragraph formatting toolbar corrections (0052) implementation sequence
+  `f1c2193` (feature) + `db802f6`/`4c56fb3` (test-only async toolbar-menu
+  close race fixes) + `de14766` (test-only code-block language popover
+  wait fix after post-promotion `main` CI exposed the same close-auto-focus
+  race) + closeout `10d2fd0`, all three workflows green on `de14766`
+  (lint-type-test `51886254008`, security `51886253976`, packaging
+  `51886254011`); paragraph formatting refinements (0051) implementation
   `9e2afa9` + closeout `9ff54ee`, paragraph formatting (0050)
   implementation `25f86b5` + closeout `3f6da16`, live
   code-block highlighting (0049) implementation `4baa28f` + closeout
