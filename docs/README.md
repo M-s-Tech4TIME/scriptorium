@@ -17,8 +17,9 @@
 - `changelog/` — per-push entries.
 - `roadmap/` — phases, milestones, gates.
 - `vision.md` — living vision: Microsoft Word-native authoring with Sphinx as the engine.
+- `ethos.md` — craft ethos: no shortcuts; native, efficient, robust bridges alongside the vision.
 
-## Status (2026-12-27)
+## Status (2026-12-28)
 M0–M4 implementation, serving (0035), URL durability (0036), backup/restore
 (0039), server move/first-run + built-in TLS (0040), and page-level path
 aliases (0041) are implemented. Decision 0041 adds automatic transactional
@@ -125,7 +126,11 @@ and print/PDF from the same editorial composition; none of that is
 approved or implemented. `vision.md` records the owner's living
 Microsoft Word-native authoring vision with Sphinx as the engine, its
 translation contract, current capabilities through 0053, and all
-owner-approved editorial batches now implemented. Distribution and the
+owner-approved editorial batches now implemented. `ethos.md` records the
+owner's companion craft ethos — no shortcuts; unique, niche usability,
+accessibility, and feature enrichment realized as native, efficient,
+robust bridges — as a living compass beside the vision, not a rule or
+principle. Distribution and the
 dedicated SEO phase remain later; SEO still requires its own plan and
 owner rulings. No further editorial batch is currently approved; M5
 implementation remains paused under 0042.

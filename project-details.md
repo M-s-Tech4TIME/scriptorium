@@ -280,6 +280,13 @@ Scriptorium is designed first as a self-hosted, on-premises product that enginee
 > owner brief into the long-term Word-native-on-Sphinx vision, its
 > translation contract, and current/approved capabilities. This section
 > remains the historical owner brief.
+>
+> Companion craft ethos (added 2026-12-28): `docs/ethos.md` records the
+> living disposition beside the vision — unique, niche usability,
+> accessibility, and feature enrichment valued most when it closes a gap
+> or bridges two things that should have been connected, with no
+> shortcuts: perfectly, natively, efficiently, and robustly. It is not a
+> rule, principle, or gate and grants no approvals.
 
 ## 2. Problem Being Solved
 

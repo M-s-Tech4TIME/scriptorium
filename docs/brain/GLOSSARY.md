@@ -1,7 +1,8 @@
 # GLOSSARY
 
-Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
+Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053); M5 paused
 
+- **Craft ethos:** living companion to the vision in `docs/ethos.md` — we value unique, niche usability, accessibility, and feature enrichment most when it closes a real gap or bridges two things that should have been connected; no shortcuts, and any bridge is built perfectly, natively, efficiently, and robustly. Not a Standing Rule, numbered principle, or gate; it grants no approvals and overrides nothing (owner-approved 2026-12-28, docs-only).
 - **Athenaeum:** one user's complete documentation project — the top-level publication layer (`athenaeums`, 0020). Editorial UI vocabulary uses “Athenaeum” (0044); internal `library` CSS/API/type identifiers and `"Librarian"` wording remain valid historical names.
 - **Grimoire-category (Section):** a folder/section inside an Athenaeum grouping Grimoires (`grimoire_categories`, per-Athenaeum, 0020 Q-M3-9=A). **Single membership**: a Grimoire belongs to exactly one Section or Uncategorized; "same book on two shelves" is served by duplication (0022/0023 record), not shared membership.
 - **Grimoire:** one self-contained documentation set — a Sphinx project (`grimoires`, renamed from `projects` by 0018). Editorial UI vocabulary uses “Grimoire” rather than “book” (0044).

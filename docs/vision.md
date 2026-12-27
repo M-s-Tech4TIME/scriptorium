@@ -1,6 +1,6 @@
 # Vision — Microsoft Word-native authoring on Sphinx
 
-Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053)
+Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053)
 
 ## Owner's vision statement
 
@@ -28,6 +28,16 @@ accessible, and zero-network for its artifacts. Sphinx is not hidden as a
 second-class export step; it is the engine that gives the authored
 document its structure, references, highlighting, search, and durable
 HTML output.
+
+## A compass beside the vision
+
+`docs/ethos.md` records the craft ethos that sits beside this vision: we
+value unique, niche, genuinely useful usability, accessibility, and
+feature enrichment most when it closes a gap or bridges two things that
+should have been connected; and we do not take shortcuts to get there. We
+want those bridges perfectly, natively, efficiently, and robustly. This is
+not a rule, principle, or gate, and it grants no approvals; it is the
+disposition we keep close while doing owner-approved work.
 
 ## The Sphinx translation contract
 

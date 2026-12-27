@@ -1,6 +1,6 @@
 # PROJECT-SUMMARY (brain map, not a copy)
 
-Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
+Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053); M5 paused
 
 - **What:** Scriptorium — self-hosted docs platform. Browser WYSIWYG (TipTap) → valid
   Sphinx source (RST default, MyST opt-in) → sandboxed background build → served HTML.
@@ -10,6 +10,12 @@ Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 pau
   capabilities through 0053, the living owner-governed defaults principle
   (existing default metrics preserved; new controls opt-in), and all
   owner-approved editorial batches implemented while M5 remains paused.
+- **Craft ethos:** `docs/ethos.md` records the owner's companion craft
+  ethos beside the vision — unique, niche usability/accessibility/feature
+  enrichment achieved as real bridges, with no shortcuts: perfectly,
+  natively, efficiently, and robustly. It is not a standing rule,
+  principle, or gate; it creates no approvals and is kept as a living
+  compass for owner-approved work.
 - **Stack (frozen, Rule 5; 0037/0040):** Python 3.14.10 bundled (PBS 20261026),
   FastAPI 0.162.0, SQLA 2.1.6, Alembic 1.20.1, asyncpg 0.32.0, Celery 5.6.3 +
   redis-py 6.4.0 + bundled Redis 8.10.2, PG 18.6 exclusive, Node 26.13.0 LTS,

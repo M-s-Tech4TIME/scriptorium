@@ -1,6 +1,6 @@
 # DECISIONS-INDEX
 
-Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
+Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053); M5 paused
 
 | ID | One-line | Status | Date | Approver |
 |---|---|---|---|---|
@@ -61,4 +61,4 @@ Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 pau
 Full records: `docs/decisions/0001-*.md` … `0053-*.md`.
 Pending: none.
 
-Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
+Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053); M5 paused

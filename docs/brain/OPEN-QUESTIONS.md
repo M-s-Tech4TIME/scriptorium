@@ -1,6 +1,6 @@
 # OPEN-QUESTIONS
 
-Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
+Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053); M5 paused
 
 | ID | Question | Blocks | Asked |
 |---|---|---|---|

@@ -1,8 +1,18 @@
 # TASKS
 
-Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
+Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053); M5 paused
 
 ## In progress (max 1–2)
+- [x] Craft ethos documentation (2026-12-28, docs-only): added
+      `docs/ethos.md` recording the owner's companion craft ethos beside
+      `docs/vision.md` — unique, niche usability/accessibility/feature
+      enrichment as real bridges, no shortcuts, built perfectly, natively,
+      efficiently, and robustly. Explicitly not a Standing Rule, numbered
+      principle, or gate and grants no approvals; linked from vision,
+      docs index, `project-details.md`, and roadmap; changelog, session
+      log, history, and brain updated. Docs-only; no code/dependency/
+      schema/migration/workflow/published-theme/Sphinx-extension/M5
+      change; M5 remains paused under 0042.
 - [x] Editorial UI feedback corrections (0053, 2026-12-27): owner-approved
       editorial UI feedback while M5 remains paused under 0042. Narrowly
       supersedes only 0052's custom Special Indent glyph clause and refines

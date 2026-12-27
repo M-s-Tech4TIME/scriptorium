@@ -1,6 +1,19 @@
 # CURRENT-STATE
 
-Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused for editorial-panel review
+Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053); M5 paused for editorial-panel review
+
+- **Craft ethos documentation (2026-12-28, docs-only):** added
+  `docs/ethos.md` recording the owner's companion craft ethos beside
+  `docs/vision.md`: we value unique, niche usability, accessibility, and
+  feature enrichment most when it closes a real gap or bridges two things
+  that should have been connected, and we take no shortcuts — those
+  bridges must be perfect, native, efficient, and robust. It is explicitly
+  not a Standing Rule, numbered principle, or gate, grants no approvals,
+  and is a living compass for owner-approved work. Linked from
+  `docs/vision.md`, `docs/README.md`, `project-details.md`, and
+  `docs/roadmap/phases.md`; changelog and session log recorded. Docs-only;
+  no code, dependency, schema, migration, workflow, published-theme,
+  Sphinx extension, or M5 change. M5 remains paused under 0042.
 
 - **Editorial UI feedback corrections (0053, 2026-12-27):** owner-approved
   editorial UI feedback implemented while M5 remains paused under 0042.

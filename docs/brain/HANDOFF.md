@@ -1,6 +1,6 @@
 # HANDOFF
 
-Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
+Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053); M5 paused
 
 ## Paused state (2026-12-27): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045), code-block language selection (0046), security dependency update (0048), text alignment (0047), live code-block highlighting (0049), paragraph formatting (0050), paragraph formatting refinements (0051), paragraph formatting toolbar corrections (0052), and editorial UI feedback corrections (0053) implemented; no further editorial batch approved
 
@@ -85,7 +85,23 @@ clean-install matrix, admin guide, tests/docs); extend
 docs/brain/changelog same commit; local gates; push `dev`; verify CI ×3
 green; closeout brain; ff-only `main` (0013).
 
-## Current tranche (2026-12-27): editorial UI feedback corrections (0053)
+## Current tranche (2026-12-28): craft ethos documentation (docs-only)
+
+Recorded the owner's companion craft ethos in `docs/ethos.md`, beside
+`docs/vision.md`: unique, niche usability/accessibility/feature
+enrichment matters most when it closes a gap or bridges two things that
+should have been connected; no shortcuts — build those bridges perfectly,
+natively, efficiently, and robustly. Explicitly not a Standing Rule,
+numbered principle, or gate; no approvals or policy created; a living
+compass for owner-approved work. Linked from `docs/vision.md`,
+`docs/README.md`, `project-details.md`, and `docs/roadmap/phases.md`;
+changelog/session log/history/brain updated. Docs-only; M5 remains paused
+under 0042.
+
+- **Next:** continue with the owner's approved work; M5 implementation
+  remains paused under 0042 pending explicit owner resumption.
+
+## Previous tranche (2026-12-27): editorial UI feedback corrections (0053)
 
 Owner-approved editorial UI feedback implemented while M5 remains paused
 under 0042. Decision 0053 narrowly supersedes only 0052's custom Special

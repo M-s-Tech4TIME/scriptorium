@@ -1,6 +1,6 @@
 # Project history — Scriptorium from bootstrap to 2026-12-27
 
-Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
+Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053); M5 paused
 
 This is the long-form, project-wide record. It complements, and never
 replaces, the numbered decisions, changelogs, and the brain. When this
@@ -134,7 +134,13 @@ validation alerts without layout shift, and symmetric section-divider
 spacing. Decision 0053 narrowly supersedes only 0052's custom Special Indent
 glyph clause and is frontend-only/UI-only; no schema, backend, conversion,
 migration, dependency, published-theme, Sphinx extension, inline style, or
-CSP change.
+CSP change. The owner's companion craft ethos is recorded in
+`docs/ethos.md` (2026-12-28, docs-only): Scriptorium values unique, niche
+usability, accessibility, and feature enrichment most when it closes a real
+gap or bridges two things that should have been connected, and takes no
+shortcuts — those bridges are built perfectly, natively, efficiently, and
+robustly. It sits beside the vision and is explicitly not a Standing Rule,
+numbered principle, or gate.
 
 ## 2. Source-of-truth hierarchy
 
@@ -144,7 +150,9 @@ CSP change.
 4. `docs/brain/CURRENT-STATE.md` + `HANDOFF.md` — live resume state.
 5. `docs/technology/` + `docs/architecture/` — current technical contracts.
 6. `docs/operations/` — install, TLS, server-move runbooks.
-7. This history — narrative and migration context.
+7. `docs/vision.md` + `docs/ethos.md` — living product vision and craft
+   ethos (a compass, not binding rules).
+8. This history — narrative and migration context.
 
 ## 3. Timeline
 

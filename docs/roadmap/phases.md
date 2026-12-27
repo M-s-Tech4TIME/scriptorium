@@ -48,5 +48,5 @@ Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 pau
   install/upgrade/uninstall ×4 distros + lint/SBOM/provenance/signature
   verification.
 - **Phase A:** versions/git-tags + picker (no v1 rewrite). **Phase B:** Yjs collab over JSON canonical.
-- **Vision:** `docs/vision.md` records the living Microsoft Word-native authoring vision with Sphinx as the engine, its translation contract, current capabilities through 0053 (including aspirational page-layout/print/PDF direction not implemented), and no further approved editorial batch (M5 implementation remains paused; decisions 0043–0053 implemented).
+- **Vision:** `docs/vision.md` records the living Microsoft Word-native authoring vision with Sphinx as the engine, its translation contract, current capabilities through 0053 (including aspirational page-layout/print/PDF direction not implemented), and no further approved editorial batch (M5 implementation remains paused; decisions 0043–0053 implemented). Beside it, `docs/ethos.md` records the owner's living craft ethos — no shortcuts; unique, niche usability/accessibility/feature enrichment built as native, efficient, robust bridges — explicitly not a rule, principle, or gate.
 - Open design Q (Phase A UX over time) stays owner-decided; v1 stays Git-ready.
