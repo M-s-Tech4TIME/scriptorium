@@ -282,8 +282,11 @@ that plan and its implementation.
   covered by jsdom component/extension tests, CSS contract tests, and the
   Sphinx theme build test; no browser pass is claimed.
 - No database migration, new dependency, CSP change, inline style, or
-  unrelated behavioral change. Implementation commit and CI/closeout
-  record are appended during the commit/push closeout (Rule 7).
+  unrelated behavioral change. Implementation `aa8fef5` pushed to `dev`;
+  all three workflows green on `aa8fef5` (lint-type-test `52546899744`,
+  security `52546899602`, packaging `52546899596`); brain closeout
+  committed and `main` fast-forwarded (ff-only) to the final `dev`
+  closeout commit. M5 remains paused under 0042.
 
 ## Disclosures and limits
 

@@ -137,10 +137,13 @@ rationale are in `docs/decisions/0054-list-style-library.md`.
   files / 202 tests**, production build, and high audit pass
   (pre-existing advisory only); docs validator and `git diff --check`
   pass; browser verification unavailable in this environment (disclosed).
-- **Next:** commit/push implementation on `dev`, verify all three
-  workflows green, record CI in decision 0054 and brain closeout, and
-  ff-only `main`; M5 remains paused under 0042 pending explicit owner
-  resumption.
+- **CI and closeout:** implementation `aa8fef5` pushed to `dev`; all
+  three workflows green on `aa8fef5` (lint-type-test `52546899744`,
+  security `52546899602`, packaging `52546899596`); brain closeout
+  committed and `main` fast-forwarded (ff-only) to the final `dev`
+  closeout commit.
+- **Next:** no editorial batch beyond 0054 is currently approved; M5
+  remains paused under 0042 pending explicit owner resumption.
 
 ## Previous tranche (2026-12-28): craft ethos documentation (docs-only)
 
@@ -1300,10 +1303,9 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
 
 ## Next steps (in order)
 1. **Editorial-panel review:** all owner-approved editorial batches
-   through 0054 plus security update 0048 are implemented; closeout for
-   0054 is the current step (commit/push, verify CI, brain closeout,
-   ff-only `main`). No batch beyond 0054 is currently approved. M5
-   remains paused until the owner explicitly resumes it.
+   through 0054 plus security update 0048 are implemented and closed
+   out; no batch beyond 0054 is currently approved. M5 remains paused
+   until the owner explicitly resumes it.
 2. **M5 (when resumed):** signed package pipeline (lintian/rpmlint,
    SBOM/provenance, clean-install matrix) and fold the first-run/TLS
    runbooks into the admin guide per 0042 + `docs/roadmap/m5-packaging-plan.md`.

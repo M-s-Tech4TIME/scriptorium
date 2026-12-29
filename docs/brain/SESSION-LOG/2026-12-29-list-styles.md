@@ -36,8 +36,10 @@ behavior; M5 remains paused under decision 0042.
   production build and audit pass (pre-existing advisories only).
 - Browser verification could not run (Firefox/Playwright unavailable).
 
-## Next
+## Closeout
 
-- Commit implementation + docs on `dev`, push, verify all CI workflows
-  green, then close out brain and fast-forward `main` (ff-only). M5
-  remains paused under 0042 until explicitly resumed.
+- Implementation `aa8fef5` pushed to `dev`; all three workflows green on
+  `aa8fef5` (lint-type-test `52546899744`, security `52546899602`,
+  packaging `52546899596`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. M5 remains
+  paused under 0042.

@@ -371,7 +371,10 @@ Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054);
   and high audit pass; docs validator and `git diff --check` pass; browser
   verification unavailable in this environment (disclosed). No database
   migration, new dependency, inline style, or CSP change; implementation
-  on `dev`, CI verification/closeout pending. Owner ruled the artifact
+  `aa8fef5` on `dev`, all three workflows green on `aa8fef5`
+  (lint-type-test `52546899744`, security `52546899602`, packaging
+  `52546899596`), brain closeout committed and `main` fast-forwarded
+  (ff-only) to the final `dev` closeout commit. Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere
   (0018). Auth surface = login/refresh/logout + `/auth/me`; serving adds the

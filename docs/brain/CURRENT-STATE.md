@@ -42,8 +42,11 @@ Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054);
   202 tests**/build/audit pass (pre-existing warnings/advisories only);
   docs validator and `git diff --check` pass; browser verification
   unavailable (Firefox/Playwright launch constrained), disclosed.
-  Implementation on `dev`; CI verification pending at commit time
-  (closeout records run IDs and fast-forward).
+  Implementation `aa8fef5` on `dev`; all three workflows green on
+  `aa8fef5` (lint-type-test `52546899744`, security `52546899602`,
+  packaging `52546899596`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. M5
+  remains paused under 0042.
 
 - **Craft ethos documentation (2026-12-28, docs-only):** added
   `docs/ethos.md` recording the owner's companion craft ethos beside
@@ -995,11 +998,12 @@ Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054);
   compileall clean. Headless Chrome followed an alias `308` to the
   canonical page and loaded its assets.
 - **Last pushed:** ordered and unordered list style library (0054)
-  implementation on `dev`; CI verification pending at commit time
-  (closeout records run IDs and fast-forward). It sits on the craft ethos
-  docs commit `21455f4` (not yet pushed before this tranche; 0054
-  includes its brain/docs updates), which sits on editorial UI feedback
-  corrections (0053)
+  implementation `aa8fef5` on `dev`; all three workflows green on
+  `aa8fef5` (lint-type-test `52546899744`, security `52546899602`,
+  packaging `52546899596`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. It sits on
+  the craft ethos docs commit `21455f4` (included in the 0054 push), which
+  sits on editorial UI feedback corrections (0053)
   implementation `308cf7c` on `dev`; all three workflows green on
   `308cf7c` (lint-type-test `52124113801`, security `52124113789`,
   packaging `52124113779`); brain closeout committed and `main`

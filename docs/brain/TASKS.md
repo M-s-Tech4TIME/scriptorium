@@ -37,8 +37,11 @@ Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054);
       verification unavailable in this environment (disclosed). No
       database migration, new dependency, inline style, or CSP change.
       Decision 0054, changelog, session log, living docs, and brain
-      updated. Implementation on `dev`; CI verification and closeout
-      pending at commit time.
+      updated. Implementation `aa8fef5` on `dev`; all three workflows
+      green on `aa8fef5` (lint-type-test `52546899744`, security
+      `52546899602`, packaging `52546899596`); brain closeout committed
+      and `main` fast-forwarded (ff-only) to the final `dev` closeout
+      commit. M5 remains paused under 0042.
 - [x] Craft ethos documentation (2026-12-28, docs-only): added
       `docs/ethos.md` recording the owner's companion craft ethos beside
       `docs/vision.md` — unique, niche usability/accessibility/feature
