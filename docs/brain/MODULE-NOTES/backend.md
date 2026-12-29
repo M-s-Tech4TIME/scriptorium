@@ -1,6 +1,6 @@
 # MODULE-NOTES — backend (planned, M1)
 
-Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
+Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
 - Purpose: FastAPI API + SQLA models + convert/sphinx adapters + Celery worker.
 - Key files: `backend/app/{routers,schemas,models,convert,sphinx,serving,worker,backup,tls}/`, `backend/alembic/`, `backend/app/config.py`, `backend/app/cli.py`, `backend/app/page_aliases.py`.
 - Interfaces: REST `/api/v1/*` (RBAC per request); browser `/a/{public_slug}/...` serving; `convert.export(tiptap,format)`; `sphinx.build(snapshot)`; backup export/restore routes; CLI `setup`/`migrate`/`user`/`backup export`/`restore`/`verify`/`tls`.
@@ -112,11 +112,44 @@ Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 pau
   padding on explicit side; explicit 0 clears; unset keeps theme
   defaults). No migration/new dependency/extension/CSP change; defaults
   are living owner-governed values (0051).
+- List styles (0054): `conversion/tiptap.py` owns 15 bullet tokens +
+  15 ordered `ordered-<family>-<delimiter>` tokens,
+  `canonical_list_style`, `list_style_class`, `list_style_from_classes`,
+  `validate_list_style_tree`, and canonical `listStyle` validation
+  (`bulletList`/`orderedList` only; null/absent omitted; wrong-node,
+  wrong-family, unknown, or non-string `ConversionError`/422).
+  `import_doc.py` maps native RST/MyST ordered markers (all 15 formats;
+  plain `1.` → auto; `1)` → `ordered-decimal-paren`), native bullets
+  (`•` → `bullet-disc`, `+` → `bullet-plus`; `-`/`*`/`‣`/`⁃` auto), with
+  authoritative `sd-list-*` classes, fail-loud class-vs-native conflict/
+  unknown/wrong-type tokens, unrelated non-`sd-list-*` classes ignored per
+  0047, explicit-default vs auto distinction, and starts preserved
+  including `0`. `export_rst.py` emits native ordered markers when
+  docutils represents style+start (decimal `start>=0`; alpha/roman
+  `start>=1`; alpha 1–26 excluding start 9; roman 1–4999 excluding
+  ambiguous starts `{5,10,50,100,500,1000}`) else class + numeric
+  fallback; explicit `ordered-decimal-period` uses class + numeric,
+  auto emits no class; bullets emit `•`/`+` natively for `bullet-disc`/
+  `bullet-plus`, `-` for auto, class + `-` for other 13. `export_myst.py`
+  emits native `1.` auto, native `N)` for `ordered-decimal-paren`, native
+  `+` for `bullet-plus`, and fenced `{rst-class}` for other explicit
+  styles, preserving starts. `app/sphinx/theme/scriptorium/lists.py`
+  (staged as `scriptorium_lists.py`, loaded after `myst_parser` when
+  MyST) is the trusted first-party `scriptorium_lists` extension:
+  on `doctree-read` derives `sd-list-*` from native attrs when absent,
+  `sd-depth-1..3` from overall list ancestors (mixed types count), and
+  `sd-list-marker-bold/italic/underline` for uniformly marked first
+  paragraphs (raw inline HTML tags handled); its `HTML5Translator`
+  subclass restores `role="list"`. Parallel-safe; no dependency/CSP/
+  inline style. `scriptorium.css` renders all 30 styles, depth cycling,
+  and marker formatting.
 - Tests: `backend/tests/` (IDOR, round-trip incl. admonitions/security/
   all 41 code languages/aliases/alignment/paragraph-formatting grids/
   classes/line-block/section-scoping/heading-level fix/line-spacing
-  conflicts/At least+Exactly, live-highlighting segments/API/parity, theme
-  label/build/alignment/187-formatting-rule/API assertions, build-jailed,
-  serving aliases/tombstones, page-alias path/mutation/serving/backup/CLI,
-  media upload/ownership, history restore, backup archive hardening,
-  live-DB backup round-trips).
+  conflicts/At least+Exactly, list styles catalog/classes/validation/
+  conflicts/all 15 ordered markers/starts/fallbacks/bullet mappings,
+  live-highlighting segments/API/parity, theme
+  label/build/alignment/187-formatting-rule/list markers-depth-roles/API
+  assertions, build-jailed, serving aliases/tombstones, page-alias
+  path/mutation/serving/backup/CLI, media upload/ownership, history
+  restore, backup archive hardening, live-DB backup round-trips).

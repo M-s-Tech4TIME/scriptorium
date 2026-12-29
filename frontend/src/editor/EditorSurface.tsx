@@ -32,8 +32,6 @@ import {
   IconItalic,
   IconLineHeight,
   IconLink,
-  IconList,
-  IconListNumbers,
   IconMenuDeep,
   IconMessageCircle,
   IconMinus,
@@ -64,6 +62,22 @@ import {
 } from "./admonitions";
 import { ScriptoriumCodeBlock } from "./codeBlockExtension";
 import { canonicalizeCodeBlocks } from "./codeLanguages";
+import {
+  ListStyleExtension,
+  activeListStyleOf,
+  mainListToggleKind,
+} from "./listStyleExtension";
+import {
+  DEFAULT_BULLET_LIST_STYLE,
+  DEFAULT_ORDERED_LIST_STYLE,
+  canonicalizeListStyles,
+  readRecentListStyles,
+  recordRecentListStyle,
+  type ListFamily,
+  type ListStyle,
+  type RecentListStyles,
+} from "./listStyles";
+import { ListStyleMenu } from "./ListStyleMenu";
 import {
   ADDED_SPACE_AFTER_REM,
   ADDED_SPACE_BEFORE_REM,
@@ -134,7 +148,9 @@ function activeTextAlignOf(blocks: SelectedParagraphBlock[]): TextAlign | null {
 function canonicalizeEditorJson(json: unknown): unknown {
   return canonicalizeParagraphFormat(
     canonicalizeTextAlign(
-      canonicalizeCodeBlocks(canonicalizeAdmonitions(json)),
+      canonicalizeCodeBlocks(
+        canonicalizeAdmonitions(canonicalizeListStyles(json)),
+      ),
     ),
   );
 }
@@ -324,6 +340,9 @@ export function EditorSurface({
   const specialIndentDismissedOutsideRef = useRef(false);
   const spacingDismissedOutsideRef = useRef(false);
   const [uploading, setUploading] = useState(false);
+  const [recentListStyles, setRecentListStyles] = useState<RecentListStyles>(
+    () => readRecentListStyles(),
+  );
   const [, forceRender] = useReducer((value: number) => value + 1, 0);
 
   useEffect(() => {
@@ -351,6 +370,7 @@ export function EditorSurface({
         Admonition,
         TextAlignExtension,
         ParagraphFormatExtension,
+        ListStyleExtension,
         Image.configure({
           inline: false,
           allowBase64: false,
@@ -448,6 +468,22 @@ export function EditorSurface({
   const CurrentAdmonitionIcon = activeAdmonition
     ? ADMONITION_ICONS[activeAdmonition.kind]
     : IconMessageCircle;
+  const activeBulletList = editor?.isActive("bulletList") ?? false;
+  const activeOrderedList = editor?.isActive("orderedList") ?? false;
+  const activeBulletStyle =
+    editor && activeBulletList
+      ? activeListStyleOf(
+          editor.getAttributes("bulletList").listStyle,
+          "bullet",
+        )
+      : null;
+  const activeOrderedStyle =
+    editor && activeOrderedList
+      ? activeListStyleOf(
+          editor.getAttributes("orderedList").listStyle,
+          "ordered",
+        )
+      : null;
   const selectedBlocks = editor ? selectedParagraphBlocks(editor) : [];
   const activeTextAlign = activeTextAlignOf(selectedBlocks);
   const activeLineChoice = lineSpacingChoiceOf(selectedBlocks);
@@ -565,6 +601,34 @@ export function EditorSurface({
     } else {
       editor.chain().focus().setTextAlign(alignment).run();
     }
+  };
+
+  const rememberListStyle = (style: ListStyle) => {
+    setRecentListStyles(recordRecentListStyle(style));
+  };
+
+  const handleToggleListDefault = (family: ListFamily) => {
+    if (!editor) return;
+    const kind = mainListToggleKind(
+      editor.state.doc,
+      editor.state.selection,
+      family,
+    );
+    if (kind === "noop") return;
+    editor.chain().focus().toggleListFamily(family).run();
+    if (kind === "apply") {
+      rememberListStyle(
+        family === "bullet"
+          ? DEFAULT_BULLET_LIST_STYLE
+          : DEFAULT_ORDERED_LIST_STYLE,
+      );
+    }
+  };
+
+  const handleApplyListStyle = (style: ListStyle | null) => {
+    if (!editor) return;
+    const applied = editor.chain().focus().applyListStyle(style).run();
+    if (applied && style !== null) rememberListStyle(style);
   };
 
   const applyHeading = (value: string) => {
@@ -1060,20 +1124,24 @@ export function EditorSurface({
             </ToolButton>
           </div>
           <div className="tool-group">
-            <ToolButton
-              label="Bullet list"
-              active={editor.isActive("bulletList")}
-              onClick={() => editor.chain().focus().toggleBulletList().run()}
-            >
-              <IconList size={17} />
-            </ToolButton>
-            <ToolButton
-              label="Numbered list"
-              active={editor.isActive("orderedList")}
-              onClick={() => editor.chain().focus().toggleOrderedList().run()}
-            >
-              <IconListNumbers size={17} />
-            </ToolButton>
+            <ListStyleMenu
+              family="bullet"
+              active={activeBulletList}
+              activeStyle={activeBulletStyle}
+              recent={recentListStyles.bullet}
+              onToggleDefault={() => handleToggleListDefault("bullet")}
+              onApplyStyle={handleApplyListStyle}
+              onRestoreFocus={restoreEditorFocus}
+            />
+            <ListStyleMenu
+              family="ordered"
+              active={activeOrderedList}
+              activeStyle={activeOrderedStyle}
+              recent={recentListStyles.ordered}
+              onToggleDefault={() => handleToggleListDefault("ordered")}
+              onApplyStyle={handleApplyListStyle}
+              onRestoreFocus={restoreEditorFocus}
+            />
             <ToolButton
               label="Block quote"
               active={editor.isActive("blockquote")}

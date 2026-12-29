@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { BULLET_LIST_STYLES, ORDERED_LIST_STYLES } from "./listStyles";
 import { PARAGRAPH_FORMAT_CLASS_TABLE } from "./paragraphFormat";
 
 const css = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
@@ -993,5 +994,188 @@ describe("editorial panel and paragraph dialog CSS contracts (0053)", () => {
     expect(narrow).toMatch(
       /\.paragraph-dialog-field \.paragraph-dialog-message\s*\{[^}]*height:\s*2\.7em;/,
     );
+  });
+
+  it("pins list marker geometry, depth cycles, explicit styles, and marker formatting to published parity", () => {
+    expect(
+      declaration(rules, ".tiptap ul, .tiptap ol", "list-style", "editor"),
+    ).toBe("none");
+    expect(
+      declaration(themeRules, ".sd-article :is(ul, ol)", "list-style", "theme"),
+    ).toBe("none");
+
+    const geometry = [
+      "position",
+      "left",
+      "top",
+      "width",
+      "text-align",
+      "white-space",
+      "font-variant-numeric",
+      "pointer-events",
+    ] as const;
+    for (const property of geometry) {
+      expect(
+        declaration(rules, ".tiptap li::before", property, "editor"),
+        property,
+      ).toBe(
+        declaration(themeRules, ".sd-article li::before", property, "theme"),
+      );
+    }
+
+    const autoMarkers: Array<[string, string, string]> = [
+      [".tiptap ul > li::before", ".sd-article ul > li::before", '"•"'],
+      [
+        ".tiptap ul.sd-depth-2 > li::before",
+        ".sd-article ul.sd-depth-2 > li::before",
+        '"○"',
+      ],
+      [
+        ".tiptap ul.sd-depth-3 > li::before",
+        ".sd-article ul.sd-depth-3 > li::before",
+        '"■"',
+      ],
+      [
+        ".tiptap ol > li::before",
+        ".sd-article ol > li::before",
+        'counter(list-item, decimal) "."',
+      ],
+      [
+        ".tiptap ol.sd-depth-2 > li::before",
+        ".sd-article ol.sd-depth-2 > li::before",
+        'counter(list-item, lower-alpha) "."',
+      ],
+      [
+        ".tiptap ol.sd-depth-3 > li::before",
+        ".sd-article ol.sd-depth-3 > li::before",
+        'counter(list-item, lower-roman) "."',
+      ],
+    ];
+    for (const [editorSelector, themeSelector, expected] of autoMarkers) {
+      expect(
+        declaration(rules, editorSelector, "content", "editor"),
+        editorSelector,
+      ).toBe(expected);
+      expect(
+        declaration(themeRules, themeSelector, "content", "theme"),
+        themeSelector,
+      ).toBe(expected);
+    }
+
+    const lastRuleFor = (source: Rule[], selectors: string[]): number =>
+      Math.max(
+        ...selectors.map((selector) =>
+          source.findIndex((rule) => rule.selector === selector),
+        ),
+      );
+    const lastDepthRule = {
+      bullet: lastRuleFor(rules, [
+        ".tiptap ul.sd-depth-2 > li::before",
+        ".tiptap ul.sd-depth-3 > li::before",
+      ]),
+      ordered: lastRuleFor(rules, [
+        ".tiptap ol.sd-depth-2 > li::before",
+        ".tiptap ol.sd-depth-3 > li::before",
+      ]),
+    };
+    const lastThemeDepthRule = {
+      bullet: lastRuleFor(themeRules, [
+        ".sd-article ul.sd-depth-2 > li::before",
+        ".sd-article ul.sd-depth-3 > li::before",
+      ]),
+      ordered: lastRuleFor(themeRules, [
+        ".sd-article ol.sd-depth-2 > li::before",
+        ".sd-article ol.sd-depth-3 > li::before",
+      ]),
+    };
+
+    for (const style of BULLET_LIST_STYLES) {
+      const editorSelector = `.tiptap ul.sd-list-${style.token} > li::before`;
+      const themeSelector = `.sd-article ul.sd-list-${style.token} > li::before`;
+      expect(
+        declaration(rules, editorSelector, "content", "editor"),
+        editorSelector,
+      ).toBe(`"${style.glyph}"`);
+      expect(
+        declaration(themeRules, themeSelector, "content", "theme"),
+        themeSelector,
+      ).toBe(`"${style.glyph}"`);
+      expect(
+        rules.findIndex((rule) => rule.selector === editorSelector),
+        editorSelector,
+      ).toBeGreaterThan(lastDepthRule.bullet);
+      expect(
+        themeRules.findIndex((rule) => rule.selector === themeSelector),
+        themeSelector,
+      ).toBeGreaterThan(lastThemeDepthRule.bullet);
+    }
+
+    for (const style of ORDERED_LIST_STYLES) {
+      const editorSelector = `.tiptap ol.sd-list-${style.token} > li::before`;
+      const themeSelector = `.sd-article ol.sd-list-${style.token} > li::before`;
+      const content = declaration(rules, editorSelector, "content", "editor");
+      expect(content, editorSelector).toBe(
+        declaration(themeRules, themeSelector, "content", "theme"),
+      );
+      const counter = `counter(list-item, ${style.family})`;
+      expect(content, editorSelector).toContain(counter);
+      if (style.delimiter === "period") {
+        expect(content, editorSelector).toBe(`${counter} "."`);
+      } else if (style.delimiter === "paren") {
+        expect(content, editorSelector).toBe(`${counter} ")"`);
+      } else {
+        expect(content, editorSelector).toBe(`"(" ${counter} ")"`);
+      }
+      expect(
+        rules.findIndex((rule) => rule.selector === editorSelector),
+        editorSelector,
+      ).toBeGreaterThan(lastDepthRule.ordered);
+      expect(
+        themeRules.findIndex((rule) => rule.selector === themeSelector),
+        themeSelector,
+      ).toBeGreaterThan(lastThemeDepthRule.ordered);
+    }
+
+    for (const [trait, property, value] of [
+      ["bold", "font-weight", "700"],
+      ["italic", "font-style", "italic"],
+      ["underline", "text-decoration", "underline"],
+    ] as const) {
+      const editorSelector = `.tiptap li.sd-list-marker-${trait}::before`;
+      const themeSelector = `.sd-article li.sd-list-marker-${trait}::before`;
+      expect(
+        declaration(rules, editorSelector, property, "editor"),
+        editorSelector,
+      ).toBe(value);
+      expect(
+        declaration(themeRules, themeSelector, property, "theme"),
+        themeSelector,
+      ).toBe(value);
+    }
+
+    expect(
+      declaration(
+        rules,
+        ".list-style-menu-item:focus-visible",
+        "outline",
+        "editor",
+      ),
+    ).toBe("2px solid var(--accent)");
+    expect(
+      declaration(
+        rules,
+        ".list-style-grid-bullet",
+        "grid-template-columns",
+        "editor",
+      ),
+    ).toBe("repeat(5, minmax(34px, 1fr))");
+    expect(
+      declaration(
+        rules,
+        ".list-style-grid-ordered",
+        "grid-template-columns",
+        "editor",
+      ),
+    ).toBe("repeat(3, minmax(56px, 1fr))");
   });
 });

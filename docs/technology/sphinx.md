@@ -1,6 +1,6 @@
 # Technology — Sphinx 9.2.0 + docutils 0.23.2 + MyST-Parser 5.2.1
 
-Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
+Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
 
 - Versions (locked): Sphinx 9.2.0, docutils 0.23.2 (0048 security bump;
   manual probe gate retained, decision 0003/0017/0048), MyST-Parser 5.2.1
@@ -14,8 +14,10 @@ Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 pau
   mangled to `index-p`), folio bodies exported **directly from the stored
   canonical TipTap** (the `source_text` cache is never trusted for
   builds), chapters/folio-parents → `toctree` containers, one `conf.py`
-  per Athenaeum (MyST/`extensions=["myst_parser"]` only when some book is
-  `myst`; master docs are always RST toctree pages). Build sources are
+  per Athenaeum (`extensions=["myst_parser", "scriptorium_lists"]` when
+  some book is `myst`, otherwise `["scriptorium_lists"]`; decision 0054
+  adds the trusted first-party `scriptorium_lists` extension; master docs
+  are always RST toctree pages). Build sources are
   deterministic (`plan_site` → identical bytes for identical input) and
   fail loud (`StagingError` → build failed, never corrected-guess
   output). **The theme is Scriptorium's own, named `scriptorium` —
@@ -62,7 +64,10 @@ Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 pau
   setting; `layout.html` with inline sprite + CSS-only drawer,
   `page.html`, `search.html`, `genindex.html`, `static/scriptorium.css`,
   `static/scriptorium.js`, `style.py`) is staged by the runner
-  (`_materialize`) into each workspace beside `conf.py`
+  (`_materialize`) into each workspace beside `conf.py`; since 0054
+  `theme/scriptorium/lists.py` is also staged as
+  `workspace/scriptorium_lists.py` (dotted module resolution, loaded as
+  the `scriptorium_lists` extension)
   (`html_theme_path=["theme"]`, `pygments_style="scriptorium_style.ScriptoriumStyle"`
   — dotted module resolution, workspace-root style module); the sidebar
   tree rides blanket-page context via `html_context{'sidebar_categories'}`
@@ -200,6 +205,22 @@ Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 pau
   `test_theme_build.py` builds formatted RST/MyST pages and asserts the
   classes, scoped selectors/declarations, and unaffected section body,
   while the editor mirrors all 187 rules under `.tiptap`.
+- **List styles (0054):** `scriptorium_lists`
+  (`theme/scriptorium/lists.py`) is a trusted first-party extension
+  registered through the generated `conf.py` and staged as
+  `scriptorium_lists.py` (no dependency). On `doctree-read` it derives
+  `sd-list-<token>` classes from native bullet/enumerated attrs when no
+  explicit `sd-list-*` class exists, adds `sd-depth-1..3` classes from
+  overall list depth (counting mixed-nesting list ancestors), and adds
+  `sd-list-marker-bold`/`-italic`/`-underline` on list items whose first
+  paragraph is uniformly marked (raw `strong/b/em/i/u` HTML scanned via
+  `node.astext()`). Its `HTML5Translator` subclass restores `role="list"`
+  on `<ul>`/`<ol>` because the custom `::before` markers use
+  `list-style: none`. `scriptorium.css` renders all 30 explicit styles,
+  depth cycling, and marker formatting from shared counters/selectors
+  mirrored under `.tiptap`; `test_theme_build.py` builds styled RST/MyST
+  pages and asserts list classes, depth/marker classes, role attributes,
+  and marker CSS. No inline style or CSP change.
 - **Runner (M4-C3, 0026 P3):** `app/sphinx/runner.py` materializes the
   plan into `/var/lib/scriptorium/builds/{build_id}/` (FHS default;
   `SC_BUILD_ROOT` dev override) and runs `python -m sphinx -W -b html .
@@ -243,7 +264,12 @@ Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 pau
   docutils 0.23.2 / MyST-Parser 5.2.1 was owner-approved on 2026-12-22
   after the advisories CVE-2026-144963 / CVE-2026-144966; probe run
   2026-12-22 green with Sphinx 9.2.0.
-- Verified: 2026-12-27 (editorial UI feedback corrections 0053: UI-only
+- Verified: 2026-12-29 (ordered/unordered list style library 0054:
+  backend pytest **747 passed, 66 skipped**, only two pre-existing
+  environment TLS hostname failures; `test_theme_build.py` list build
+  passes; mypy/ruff/format clean; frontend Vitest **16 files / 202
+  tests**, build/audit pass; browser pass unavailable in this
+  environment); 2026-12-27 (editorial UI feedback corrections 0053: UI-only
   frontend fix; no backend/converter/theme change, frontend gates/Vitest
   **13 files / 167 tests** and staging browser pass; only pre-existing
   `/favicon.ico` 404 noise; existing 187-rule published/editor parity and

@@ -20,9 +20,15 @@ from docutils.utils import column_width
 from .languages import LanguageError, export_language
 from .tiptap import (
     ADMONITION_KINDS,
+    DEFAULT_ORDERED_LIST_STYLE,
+    ORDERED_LIST_DELIMITERS,
+    ORDERED_LIST_FAMILIES,
     ConversionError,
     Node,
+    canonical_list_style,
+    list_style_class,
     paragraph_export_classes,
+    validate_list_style_tree,
     validate_paragraph_format_tree,
     validate_text_align_tree,
 )
@@ -330,19 +336,137 @@ def _code_block(node: Node, indent: str) -> str:
     return f"{head}\n\n{body}"
 
 
+_ROMAN_DIGITS = (
+    (1000, "M"),
+    (900, "CM"),
+    (500, "D"),
+    (400, "CD"),
+    (100, "C"),
+    (90, "XC"),
+    (50, "L"),
+    (40, "XL"),
+    (10, "X"),
+    (9, "IX"),
+    (5, "V"),
+    (4, "IV"),
+    (1, "I"),
+)
+
+
+def _roman(value: int) -> str:
+    out: list[str] = []
+    remaining = value
+    for number, numeral in _ROMAN_DIGITS:
+        while remaining >= number:
+            out.append(numeral)
+            remaining -= number
+    return "".join(out)
+
+
+def _ordered_style_parts(style: str) -> tuple[str, str]:
+    body = style.removeprefix("ordered-")
+    for delimiter in ORDERED_LIST_DELIMITERS:
+        suffix = f"-{delimiter}"
+        if body.endswith(suffix):
+            family = body[: -len(suffix)]
+            if family in ORDERED_LIST_FAMILIES:
+                return family, delimiter
+    raise ConversionError(f"Unsupported ordered list style {style!r}.")
+
+
+def _ordered_marker_value(family: str, value: int) -> str:
+    if family == "decimal":
+        return str(value)
+    if family in ("lower-alpha", "upper-alpha"):
+        char = chr((ord("a") if family == "lower-alpha" else ord("A")) + value - 1)
+        return char
+    numeral = _roman(value)
+    return numeral if family == "upper-roman" else numeral.lower()
+
+
+def _native_ordered_markers(style: str, start: int, count: int) -> list[str] | None:
+    """Return native RST markers when docutils can represent style and start.
+
+    Probe-verified docutils constraints (decision 0054): alpha markers are
+    limited to ordinals 1–26 and a leading ``i``/``I`` parses as roman;
+    roman supports 1–4999 and single-letter ambiguous starts v/x/l/c/d/m
+    parse as alpha. Those cases fall back to class + numeric markers.
+    """
+    family, delimiter = _ordered_style_parts(style)
+    if count == 0:
+        return []
+    if family == "decimal":
+        if start < 0:
+            return None
+    elif start < 1:
+        return None
+    last = start + count - 1
+    if family in ("lower-alpha", "upper-alpha"):
+        if last > 26 or start == 9:
+            return None
+    elif family in ("lower-roman", "upper-roman") and (
+        last > 4999 or start in {5, 10, 50, 100, 500, 1000}
+    ):
+        return None
+    prefix, suffix = {
+        "period": ("", "."),
+        "paren": ("", ")"),
+        "parens": ("(", ")"),
+    }[delimiter]
+    markers: list[str] = []
+    for value in range(start, last + 1):
+        core = _ordered_marker_value(family, value)
+        markers.append(f"{prefix}{core}{suffix} ")
+    return markers
+
+
 def _list(node: Node, indent: str, roles: set[str], *, ordered: bool) -> str:
-    start = int((node.get("attrs") or {}).get("start", 1) or 1)
+    attrs = node.get("attrs") or {}
+    kind = "orderedList" if ordered else "bulletList"
+    style = canonical_list_style(kind, attrs.get("listStyle"))
+    items = node.get("content") or []
+    raw_start = attrs.get("start", 1)
+    start = 1 if raw_start is None else int(raw_start)
+    directive_class: str | None = None
+    if ordered:
+        numeric = [f"{start + offset}. " for offset in range(len(items))]
+        if style is None:
+            markers = numeric
+        elif style == DEFAULT_ORDERED_LIST_STYLE:
+            markers = numeric
+            directive_class = list_style_class(style)
+        else:
+            native = _native_ordered_markers(style, start, len(items))
+            if native is None:
+                markers = numeric
+                directive_class = list_style_class(style)
+            else:
+                markers = native
+    else:
+        if style is None:
+            marker = "- "
+        elif style == "bullet-disc":
+            marker = "\u2022 "
+        elif style == "bullet-plus":
+            marker = "+ "
+        else:
+            marker = "- "
+            directive_class = list_style_class(style)
+        markers = [marker] * len(items)
+
     chunks: list[str] = []
-    for offset, item in enumerate(node.get("content") or []):
+    for marker, item in zip(markers, items, strict=True):
         if item.get("type") != "listItem":
             raise ConversionError(f"Expected listItem, got {item.get('type')!r}.")
-        marker = f"{start + offset}. " if ordered else "- "
         pad = " " * len(marker)
         inner = _blocks_str(item.get("content") or [], indent + pad, roles)
         lines = inner.split("\n") if inner else [""]
         first = indent + marker + lines[0].lstrip()
         chunks.append("\n".join([first, *lines[1:]]))
-    return "\n\n".join(chunks)
+    body = "\n\n".join(chunks)
+    if directive_class is not None:
+        return f"{indent}.. rst-class:: {directive_class}\n\n{body}"
+    return body
 
 
 def _scan_heading_skips(blocks: list[Node], last: list[int]) -> None:
@@ -381,6 +505,7 @@ def export_rst(doc: Node, *, base_level: int = 0) -> str:
         raise ConversionError("Expected a doc node at the root.")
     validate_text_align_tree(doc)
     validate_paragraph_format_tree(doc)
+    validate_list_style_tree(doc)
     roles: set[str] = set()
     last: list[int] = [base_level]
     _scan_heading_skips(doc.get("content") or [], last)

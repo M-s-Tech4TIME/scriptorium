@@ -1,6 +1,49 @@
 # CURRENT-STATE
 
-Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053); M5 paused for editorial-panel review
+Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused for editorial-panel review
+
+- **Ordered and unordered list style library (0054, 2026-12-29):**
+  owner-approved full-stack plan and overall-depth auto-cycling ruling
+  implemented while M5 remains paused under 0042. Canonical optional
+  `listStyle` on `bulletList`/`orderedList` only (absent = automatic
+  cycling; explicit defaults stored); 15 bullet and 15 ordered
+  family/delimiter styles with `sd-list-*` source/theme classes and
+  fail-loud validation. RST/MyST native import/export covers all 15
+  ordered marker formats and starts with documented representability
+  fallbacks (decimal `start>=0`; alpha/roman `start>=1`; alpha 1–26
+  excluding start 9; roman 1–4999 excluding ambiguous single-letter
+  starts), RST `•`/`+` bullets with native export for `bullet-disc`/
+  `bullet-plus` and class+`-` for the other 13, MyST native `+`/
+  decimal-paren and fenced `{rst-class}` for other explicit styles,
+  authoritative classes with conflict/unknown/wrong-type failure and
+  unrelated non-`sd-list-*` classes ignored per 0047. Trusted first-party
+  `scriptorium_lists` Sphinx extension (`theme/scriptorium/lists.py`,
+  staged as `scriptorium_lists.py`, loaded after `myst_parser` for MyST)
+  derives published `sd-list-*` classes when absent, adds overall-depth
+  `sd-depth-1..3` cycle classes, uniform first-paragraph
+  `sd-list-marker-bold/italic/underline` classes (including raw HTML
+  inline tags), and restores `role="list"`; parallel-safe, no inline
+  styles/CSP change/dependency. Editor split-button controls with
+  accessible Word-style gallery (`Recent` when non-empty, 15-item library
+  grids, `None`), default `•`/`1.` main toggle (apply/remove/convert with
+  `listStyle` absent for auto), dropdown exact-style application across
+  touched levels leaving untouched nested levels auto, `None` unwrap
+  re-anchoring selection/caret, Tab/Shift-Tab sink/lift preserved,
+  overall-depth auto cycling (bullets disc→circle→square; ordered
+  decimal→lower-alpha→lower-roman modulo 3), CSS counters/`::before`
+  marker formatting in `.tiptap`/`.sd-article` mirroring bold/italic/
+  underline only for uniformly marked first paragraphs, and browser-local
+  Recent storage (`scriptorium-editor-recent-list-styles`, separate
+  families, max 5, deduped newest-first, invalid values ignored). No
+  database migration, new dependency, inline style, or CSP change.
+  Local gates: backend mypy/ruff/format clean; pytest `-W error`
+  **747 passed, 66 skipped**, only two pre-existing environment TLS
+  hostname failures; frontend format/lint/typecheck/Vitest **16 files /
+  202 tests**/build/audit pass (pre-existing warnings/advisories only);
+  docs validator and `git diff --check` pass; browser verification
+  unavailable (Firefox/Playwright launch constrained), disclosed.
+  Implementation on `dev`; CI verification pending at commit time
+  (closeout records run IDs and fast-forward).
 
 - **Craft ethos documentation (2026-12-28, docs-only):** added
   `docs/ethos.md` recording the owner's companion craft ethos beside
@@ -951,7 +994,12 @@ Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053); M5 paused for editorial-
   ratelimit tests (PG18 version test excluded locally); ruff/format/mypy/
   compileall clean. Headless Chrome followed an alias `308` to the
   canonical page and loaded its assets.
-- **Last pushed:** editorial UI feedback corrections (0053)
+- **Last pushed:** ordered and unordered list style library (0054)
+  implementation on `dev`; CI verification pending at commit time
+  (closeout records run IDs and fast-forward). It sits on the craft ethos
+  docs commit `21455f4` (not yet pushed before this tranche; 0054
+  includes its brain/docs updates), which sits on editorial UI feedback
+  corrections (0053)
   implementation `308cf7c` on `dev`; all three workflows green on
   `308cf7c` (lint-type-test `52124113801`, security `52124113789`,
   packaging `52124113779`); brain closeout committed and `main`
@@ -996,7 +1044,9 @@ Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053); M5 paused for editorial-
   backup/restore + server move/TLS + page-level path aliases + editorial
   batches 0043–0047 + live code-block highlighting 0049 + paragraph
   formatting 0050 + security update 0048 + paragraph formatting
-  refinements 0051 + paragraph formatting toolbar corrections 0052;
+  refinements 0051 + paragraph formatting toolbar corrections 0052 +
+  editorial UI feedback corrections 0053 + craft ethos docs + list style
+  library 0054;
   `main` is fast-forwarded to the same commit at each closeout (0013).
 - **Known/limitations (documented, not bugs):** docutils 0.23.2 inline
   markup does not nest — 0017 fail-loud matrix in
@@ -1038,7 +1088,21 @@ Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053); M5 paused for editorial-
   desktop message slots to one line and narrow slots to two lines,
   showing approved concise hints normally and exact existing validation
   messages as `role="alert"` only on error; validation and canonical
-  contracts are unchanged. Live code-block highlighting (0049)
+  contracts are unchanged. Lists (0054): explicit styles fix markers at
+  all depths while absent `listStyle` cycles by overall list depth
+  (mixed bullet/ordered nesting counts as depth); alpha/roman RST starts
+  outside representable ranges or at ambiguous single-letter values fall
+  back to class + numeric markers (alpha values 1–26 excluding start 9;
+  roman 1–4999 excluding starts {5,10,50,100,500,1000}; decimal supports
+  `start >= 0`); RST bullets only `•`/`+` are native and the other 13
+  styles use class + `-`; MyST uses native `+` and decimal-paren markers
+  while other explicit styles use fenced `{rst-class}`; marker
+  bold/italic/underline mirrors only when the entire first paragraph is
+  uniformly marked (combined inline marks still fail loud on export per
+  0017); Recent styles are browser-local only (not server-synced);
+  `None` unwraps touched list levels while untouched nested levels retain
+  automatic cycling; `Define New Bullet` is intentionally absent; browser
+  automation could not run in this environment. Live code-block highlighting (0049)
   applies only to code blocks with a canonical language and ≤100,000
   characters while the editor API is reachable; Code/no-language, empty,
   oversize, failed/mismatched responses remain plain text, and published

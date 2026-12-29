@@ -1426,6 +1426,8 @@ describe("EditorSurface paragraph formatting", () => {
       for (const [triggerName, menuName] of [
         ["Heading level", "Heading level"],
         ["Admonition", "Admonition"],
+        ["Bullet list styles", "Bullet list styles"],
+        ["Numbered list styles", "Numbered list styles"],
         ["Special indent", "Special indent"],
         ["Line and paragraph spacing", "Line and paragraph spacing"],
       ] as const) {
@@ -1457,7 +1459,7 @@ describe("EditorSurface paragraph formatting", () => {
         });
         expect(document.activeElement).toBe(outside);
       }
-      expect(outsideClick).toHaveBeenCalledTimes(4);
+      expect(outsideClick).toHaveBeenCalledTimes(6);
 
       await user.click(screen.getByRole("button", { name: "Special indent" }));
       await screen.findByRole("menu", { name: "Special indent" });

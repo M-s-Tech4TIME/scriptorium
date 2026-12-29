@@ -1,6 +1,6 @@
 # API surface — auth, athenaeums, categories, grimoires, documents, highlighting, media, serving, backups
 
-Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
+Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
 
 ## Conventions
 
@@ -95,7 +95,7 @@ server-derived (Q-M3-3=A). Optimistic concurrency per Q-M3-2=A.
 | Route | Access | Notes |
 |---|---|---|
 | GET `/grimoires/{gid}/nodes/{nid}/document` | any member | `404` until the first save |
-| PUT `…/document` `{tiptap_json \| source_text, expected_version}` | editor/owner (`403` viewer) | exactly one content field; `expected_version` required (`0` = create assertion); mismatch → `409` with expected/current, nothing written; import mode runs the M2 importer, `ConversionError` → `422`; canonical TipTap is validated on save/restore too (including the `admonition` node shape/title/heading rules, the curated canonical code-block language allowlist, paragraph/heading `textAlign` values with `left` omitted, and the 0050/0051 paragraph/heading formatting attrs with bounded grids/ranges and mutually exclusive line-spacing attrs) and `ConversionError` → `422`; every save: version+1, history append, source re-derived from canonical TipTap via the grimoire's `source_format`; audit `document_saved` |
+| PUT `…/document` `{tiptap_json \| source_text, expected_version}` | editor/owner (`403` viewer) | exactly one content field; `expected_version` required (`0` = create assertion); mismatch → `409` with expected/current, nothing written; import mode runs the M2 importer, `ConversionError` → `422`; canonical TipTap is validated on save/restore too (including the `admonition` node shape/title/heading rules, the curated canonical code-block language allowlist, paragraph/heading `textAlign` values with `left` omitted, the 0050/0051 paragraph/heading formatting attrs with bounded grids/ranges and mutually exclusive line-spacing attrs, and 0054 canonical `listStyle` tokens on `bulletList`/`orderedList` only with `null`/absent omitted and wrong-node/wrong-family/unknown values rejected) and `ConversionError` → `422`; every save: version+1, history append, source re-derived from canonical TipTap via the grimoire's `source_format`; audit `document_saved` |
 | GET `…/document/history` | any member | metadata list `{version, author, at}` — blobs omitted (0024) |
 | GET `…/document/history/{version}` | any member | one history row `{document_id,version,tiptap_json,source_text,author,at}`; unknown version → `404` |
 | POST `…/document/history/{version}/restore` `{expected_version}` | editor/owner (`403` viewer) | appends a **new** version copied from history (history stays immutable); stale `expected_version` → `409`; re-validates media refs → `422`; audit `document_restored` |
@@ -120,6 +120,19 @@ out-of-range values, and wrong node types raise `ConversionError` → `422`
 on save, restore, and export; no database column or migration is
 involved. RST/MyST source uses 187 bounded static `sd-*` `rst-class`
 utilities and combined deterministic directives.
+
+List style validation (0054; no new route, schema, or migration):
+optional `listStyle` is accepted only on `bulletList`/`orderedList`,
+canonical `null`/absent is omitted, and valid tokens must match the node
+family (15 bullet and 15 ordered family/delimiter tokens). Unsupported
+tokens, non-strings, wrong-family tokens, or `listStyle` on other node
+types raise `ConversionError` → `422` on save, restore, import, and
+export. Source `sd-list-<token>` classes are authoritative; conflicting
+class versus native marker styles, unknown `sd-list-*` tokens, and
+wrong-type tokens fail loudly, while unrelated non-`sd-list-*` list
+classes stay ignored per 0047. The editor sends canonical JSON through
+`canonicalizeListStyles` (null/absent omitted; invalid values preserved
+so the server rejects them).
 
 ## Live code-block highlighting (`routers/highlight.py`, 0049)
 

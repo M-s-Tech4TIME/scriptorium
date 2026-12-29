@@ -1,6 +1,6 @@
 # MODULE-NOTES — frontend (V1 app)
 
-Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
+Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
 
 - Purpose: React 19.3.1 + TypeScript 7.0.2 + TipTap 3.32.1 WYSIWYG,
   tree/TOC management, publishing controls, and media upload UX.
@@ -206,6 +206,32 @@ Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 pau
   close retaining clicked-target focus, and Escape/item selection/trigger
   close restore editor focus (0052). Living
   owner-governed defaults preserve existing metrics; no new dependency.
+- List styles (0054): `listStyles.ts` owns the 15 bullet + 15 ordered
+  family/delimiter catalogs, validators, labels/previews, class mapping,
+  `canonicalizeListStyles` (omits null/absent, preserves invalid values
+  for server rejection), and Recent localStorage
+  `scriptorium-editor-recent-list-styles` (separate families, max 5,
+  deduped newest-first, invalid values ignored, failures non-fatal, no
+  server sync). `listStyleExtension.ts` adds global `listStyle` on
+  `bulletList`/`orderedList` with `role="list"`/`sd-list-*` rendering,
+  selection analysis/commands (`toggleListFamily` main default applies/
+  removes/converts with `listStyle` absent for auto; `applyListStyle`
+  exact style to every touched level leaving untouched nested levels
+  auto; `None` unwraps lists and re-anchors selection/caret onto reused
+  textblocks), adjacent-list merging, overall-depth
+  `sd-depth-1..3` decorations (any list ancestor; mixed types count), and
+  uniform first-paragraph `sd-list-marker-bold/italic/underline`
+  decorations (combined marks work; 0017 export fail-loud unchanged).
+  `ListStyleMenu.tsx` + `EditorSurface.tsx` render split buttons
+  (`IconList`/`IconListNumbers` main toggle with `aria-pressed` plus
+  `IconChevronDown` gallery trigger), non-modal accessible Word-style
+  menus with `Recent` when non-empty, 5-column bullet / 3-column ordered
+  library grids, `None`, active style, focus restore, and Recent updates
+  recording main-default and dropdown uses (never `None`/removals).
+  Tab/Shift-Tab sink/lift preserved; `styles.css` mirrors `.sd-article`
+  markers/counters/depth/formatting and adds split-button/menu/focus
+  styles; `typography.test.ts` pins selector parity, marker geometry,
+  and grid columns.
 - Contents panel (0053): `TreePanel` renders fixed `.tree-head` (Contents,
   Add, collapse) and scrollable `.tree-body`; collapse/expand uses
   `PanelToggle` with official Tabler sidebar icons, `aria-expanded`, and

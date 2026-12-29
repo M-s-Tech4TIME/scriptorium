@@ -1,6 +1,6 @@
-# Project history — Scriptorium from bootstrap to 2026-12-27
+# Project history — Scriptorium from bootstrap to 2026-12-29
 
-Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053); M5 paused
+Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
 
 This is the long-form, project-wide record. It complements, and never
 replaces, the numbered decisions, changelogs, and the brain. When this
@@ -140,11 +140,30 @@ usability, accessibility, and feature enrichment most when it closes a real
 gap or bridges two things that should have been connected, and takes no
 shortcuts — those bridges are built perfectly, natively, efficiently, and
 robustly. It sits beside the vision and is explicitly not a Standing Rule,
-numbered principle, or gate.
+numbered principle, or gate. Ordered and unordered list styling (0054) is
+implemented: canonical optional `listStyle` on `bulletList`/`orderedList`
+only (absent means automatic overall-depth cycling; explicit defaults
+stored), 15 bullet and 15 ordered family/delimiter styles with
+`sd-list-*` source/theme classes, native RST/MyST import/export for all 15
+ordered formats and starts with documented class + numeric fallbacks,
+authoritative classes with fail-loud conflicts/unknown/wrong-type
+validation (unrelated non-`sd-list-*` classes ignored per 0047), the
+trusted first-party `scriptorium_lists` Sphinx extension deriving
+published classes/depth/marker-formatting classes and `role="list"`,
+split-button editor controls with an accessible Word-style gallery
+(`Recent`, library grid, and `None`), multi-level exact-style application,
+`None` unwrapping preserving selection/caret, overall-depth automatic
+cycling (bullets disc → circle → square; ordered decimal → lower-alpha →
+lower-roman), marker bold/italic/underline mirroring for uniformly marked
+first paragraphs, browser-local Recent storage
+(`scriptorium-editor-recent-list-styles`), and shared `.tiptap`/
+`.sd-article` CSS parity. No database migration, new dependency, inline
+style, or CSP change; combined-inline-mark fail-loud export behavior
+(0017) remains unchanged.
 
 ## 2. Source-of-truth hierarchy
 
-1. `docs/decisions/0001-*.md` … `0053-*.md` — binding owner rulings.
+1. `docs/decisions/0001-*.md` … `0054-*.md` — binding owner rulings.
 2. `docs/brain/DECISIONS-INDEX.md` — one-line index and status.
 3. `docs/changelog/*.md` — what each tranche changed.
 4. `docs/brain/CURRENT-STATE.md` + `HANDOFF.md` — live resume state.
@@ -187,12 +206,13 @@ numbered principle, or gate.
 | 2026-12-25 | Paragraph formatting refinements | 0051 | `9e2afa9` | Owner-approved dynamic Add/Remove spacing toggles; toolbar order Decrease → Special indent quick menu → Increase → Line and paragraph spacing menu with standalone dialog button removed (dialog via `Line Spacing Options…`); Word-style line-spacing modes with `At` defaults/enable/clearing; mutually exclusive `lineHeightAtLeast`/`lineHeightExact` rem attrs (0.25–4 rem, 0.25 steps; 155 → 187 static classes), `Exactly` rem CSS and `At least` `max(<value>rem, 1.2em)` approximation; multi-block nested alignment in one undoable transaction with uniform-only active state; living owner-governed defaults recorded in 0051/vision while preserving existing defaults/metrics; supersedes only 0050's deferred Exactly/At least and toolbar/menu/dialog clauses; no migration/new dependency/Sphinx extension/inline style/CSP change; M5 remains paused |
 | 2026-12-26 | Paragraph formatting toolbar corrections | 0052 | `f1c2193` + `db802f6`, `4c56fb3`, `de14766` | Owner-approved corrections: custom Tabler-style first-line-indent Special Indent glyph; toolbar order Decrease → Increase → Special indent → Line and paragraph spacing; Special Indent active styling matching other active controls and actual uniform selection state; Special Indent menu surface matching spacing menu; all four toolbar dropdowns non-modal with page scrolling available while open, outside click close retaining clicked-target focus, and Escape/item/trigger close restoring editor focus; CSS parity regression tests; test-only async menu-close race fixes after CI exposed the timing race and a test-only code-block language popover wait fix after post-promotion main CI exposed the same close-auto-focus race; UI-only, no schema/backend/migration/package/stylesheet/Sphinx extension/inline style/CSP change; M5 remains paused |
 | 2026-12-27 | Editorial UI feedback corrections | 0053 | `308cf7c` | Owner-approved corrections: official Tabler `IconMenuDeep` replaces local Special Indent glyph; Contents panel fixed `.tree-head` + scrollable `.tree-body`; published-sidebar-style collapse/expand with persisted editor-scoped `localStorage` state, focus handoff, floating expand overlay in loading/empty/document-error states, and stacked panel preserved with hidden toggles at ≤760px; Paragraph dialog ~720px two-column desktop/single-column narrow, fixed per-field hint/error slots with exact validation alerts, symmetric divider spacing; frontend-only/UI-only, no schema/backend/migration/package/published-theme/Sphinx extension/inline style/CSP change; M5 remains paused |
+| 2026-12-29 | Ordered and unordered list style library | 0054 | (closeout pending) | Owner-approved full-stack plan + overall-depth auto-cycling ruling: canonical `listStyle` on `bulletList`/`orderedList` only (absent = automatic, explicit defaults stored), 15 bullet + 15 ordered family/delimiter tokens with `sd-list-*` classes, native RST/MyST import/export with starts and documented fallbacks, authoritative classes with fail-loud conflicts/unknown/wrong-type validation, trusted first-party `scriptorium_lists` Sphinx extension (derived classes/depth/marker formatting/`role="list"`), split-button editor controls with accessible gallery/Recent/`None`, `None` unwrap preserving selection/caret, overall-depth auto cycling, marker bold/italic/underline mirroring, shared CSS parity; no migration/new dependency/inline style/CSP change; M5 remains paused |
 
 Every tranche above was committed with docs/brain updates and, from
 Rule 7 onward, verified green in all three CI workflows before the next
 tranche stacked on it.
 
-## 4. Decision ledger (0001–0053)
+## 4. Decision ledger (0001–0054)
 
 | ID | Binding content |
 |---|---|
@@ -249,6 +269,7 @@ tranche stacked on it.
 | 0051 | Paragraph formatting refinements (editorial feedback 1–5): dynamic `Add`/`Remove Space Before/After Paragraph` toggles (Remove only when every selected block has explicit positive spacing; Add = 1rem, Remove = explicit 0; mixed normalizes Add then Remove); toolbar order Decrease paragraph indent → Special indent quick menu (`None`/`First Line`/`Hanging`; None clears, First↔Hanging flips sign preserving per-block valid magnitude, absent/invalid defaults 0.5rem; By still in dialog) → Increase paragraph indent → Line and paragraph spacing menu; standalone Paragraph formatting dialog button removed (dialog via `Line Spacing Options…`); ribbon quick line menu keeps Theme default + presets 1/1.15/1.5/2/2.5/3 and clears all three line attrs; Word-style dialog line modes Theme default/Single/1.5 lines/Double/At least/Exactly/Multiple with At enabled for At least/Exactly/Multiple (defaults 1.5rem/1.5rem/1) and disabled/implied for fixed presets; canonical `lineHeight` 1–3 (0.05) plus mutually exclusive `lineHeightAtLeast`/`lineHeightExact` 0.25–4 rem (0.25 steps, 16 classes each; 187 total static classes) with fail-loud conflicts/off-grid/wrong-node `ConversionError`/422 across canonicalize/import/export/tree validation; CSS `Exactly` rem line-height and documented `At least` `max(<value>rem, 1.2em)` approximation; alignment applies to all selected nested paragraphs/headings in one undoable transaction with uniform-only active state/none for mixed; living owner-governed defaults principle recorded in 0051 and `vision.md` preserving body 17px/1.65, headings 1.25/existing margins, existing paragraph/list/quote margins, zero default indent/text-indent, left alignment, Special Indent None, theme-default line spacing, and opt-in override semantics with owner-approved default changes only; supersedes only 0050's deferred Exactly/At least and toolbar/menu/dialog clauses while preserving all other 0047/0050 contracts; no migration/new dependency/Sphinx extension/inline style/CSP change; M5 remains paused under 0042 |
 | 0052 | Paragraph formatting toolbar corrections: custom Tabler-style first-line-indent glyph for Special Indent trigger (three lines, first offset right, remainder flush left, indent marker; local inline SVG, paths `M4 7h3`/`M9 7h11`/`M4 12h16`/`M4 17h16`, class `tabler-icon-special-indent`, no new package); toolbar order Decrease paragraph indent → Increase paragraph indent → Special indent → Line and paragraph spacing; Special Indent trigger active styling matching other active controls and actual uniform selection state (`First Line`/`Hanging` active, `None`/unset/invalid/mixed inactive); Special Indent menu background/border/radius/shadow matching spacing menu; all four editor toolbar dropdowns non-modal (page wheel/touchpad scrolling stays available; outside click closes and retains clicked-target focus; Escape/item selection/trigger close restore editor focus); CSS parity tests added (source `styles.css` already matched; stale dev-server CSS explained observed mismatch); narrowly supersedes only 0051's toolbar-order clause, UI-only, no schema/conversion/migration/dependency/published-theme/Sphinx extension/inline style/CSP change; M5 remains paused under 0042 |
 | 0053 | Editorial UI feedback corrections: official Tabler `IconMenuDeep` (18px) replaces local `SpecialIndentIcon`/`tabler-icon-special-indent` in the Special Indent trigger; Contents panel fixed `.tree-head` (heading/Add/collapse) + scrollable `.tree-body`; published-sidebar-style collapse/expand with `PanelToggle.tsx` (`IconLayoutSidebarLeftCollapse`/`Expand`, ARIA wiring), grid column transition `0.22s ease` with delayed visibility, focus handoff, editor-scoped `localStorage` key `scriptorium-editor-panel-open` fail-open, floating 34×34 overlay in `.editor-viewport` before `.editor-scroll` below menu/dialog z-index available in loading/empty/document-error states, narrow ≤760px keeps stacked panel expanded with hidden toggles, History drawer unchanged; Paragraph dialog ~720px two equal desktop columns/single column ≤720px, fixed one-line/two-line message slots with `aria-describedby` issuing approved persistent hints and exact existing validation errors as `role="alert"` only on error, symmetric `1rem` section-divider spacing; narrowly supersedes only 0052's custom Special Indent glyph clause and refines 0050/0051 dialog presentation; frontend-only/UI-only, no schema/backend/conversion/migration/dependency/published-theme/Sphinx extension/inline style/CSP change; M5 remains paused under 0042 |
+| 0054 | Ordered and unordered list style library: canonical optional `listStyle` on `bulletList`/`orderedList` only (absent = automatic overall-depth cycle; explicit defaults `bullet-disc`/`ordered-decimal-period` stored), 15 bullet tokens and 15 `ordered-<family>-<delimiter>` tokens (5 families × period/paren/parens), `sd-list-<token>` source/theme classes, `None` removes list formatting, no `Define New Bullet`; RST native ordered markers map all 15 formats, plain `1.` maps auto, explicit default uses class directive, export uses native syntax when docutils can represent style/start else class + numeric fallback (decimal `start>=0`; alpha/roman `start>=1`; alpha 1–26 excluding start 9; roman 1–4999 excluding starts {5,10,50,100,500,1000}); RST `•`→`bullet-disc`, `+`→`bullet-plus`, `-`/`*`/`‣`/`⁃` remain default, export native for `•`/`+` else class+`-` for other 13; MyST `1.` auto, `1)`→`ordered-decimal-paren`, `+`→`bullet-plus`, starts preserved, non-native/explicit-default styles use fenced `{rst-class}`; classes authoritative with fail-loud class-vs-native conflicts/unknown/wrong-type tokens while unrelated non-`sd-list-*` classes ignored per 0047, invalid canonical values/wrong node types fail loudly; trusted first-party `scriptorium_lists` Sphinx extension (`theme/scriptorium/lists.py` staged as `scriptorium_lists.py`, loaded after `myst_parser` for MyST) derives `sd-list-*` when absent, adds overall-depth `sd-depth-1..3` (any list ancestor; mixed types count; bullets disc→circle→square, ordered decimal→lower-alpha→lower-roman modulo 3), adds uniform first-paragraph `sd-list-marker-bold/italic/underline` classes (including raw HTML inline tags), restores `role="list"` via `HTML5Translator`, parallel-safe, no inline styles/CSP change/dependency; editor split buttons with default `•`/`1.` main toggle (apply/remove/convert with `listStyle` absent for auto), accessible Word-style gallery with Recent (localStorage `scriptorium-editor-recent-list-styles`, separate families, max 5, deduped newest-first, records main-default + dropdown uses, ignores invalid values/no server sync), 15-item library grids (5 bullet/3 ordered columns) and None, dropdown applies exact style to every touched level leaving untouched nested levels auto, None unwrap re-anchors selection/caret, Tab/Shift-Tab sink/lift preserved; CSS counters/`::before` markers in `.tiptap`/`.sd-article` mirror bold/italic/underline only when entire first paragraph uniformly marked, combined marks work in editor and 0017 combined-inline-mark export fail-loud unchanged; no migration/new dependency/CSP relaxation/inline style; M5 remains paused under 0042 |
 
 ## 5. Capability ledger
 
@@ -319,6 +340,24 @@ tranche stacked on it.
   overrides (0051). No migration, new dependency, Sphinx extension,
   inline style, or CSP change; aspirational page-layout/print/PDF
   direction is recorded in `docs/vision.md` only.
+- List styles (0054): ordered and unordered list styling with a
+  canonical optional `listStyle` on `bulletList`/`orderedList` only
+  (absent means automatic overall-depth cycling; explicit defaults stored
+  fixed), 15 bullet styles and 15 ordered family/delimiter styles, and
+  `sd-list-*` classes. RST/MyST import/export handles all 15 ordered
+  native formats, starts, native bullet `•`/`+`, authoritative classes,
+  fail-loud conflicts/unknown/wrong-type tokens, and documented
+  class+numeric fallbacks where docutils cannot represent a style/start;
+  unrelated non-`sd-list-*` classes stay ignored per 0047. The trusted
+  first-party `scriptorium_lists` Sphinx extension derives published
+  classes, overall-depth cycle classes, uniform first-paragraph
+  bold/italic/underline marker classes, and `role="list"`, with shared
+  `.tiptap`/`.sd-article` CSS rendering via `::before` counters. Editor
+  split buttons provide the default main toggle plus an accessible
+  Word-style gallery (`Recent`, library grids, `None`), multi-level exact
+  application, `None` unwrap preserving caret/selection, and browser-local
+  Recent storage. No database migration, new dependency, inline style, or
+  CSP change; M5 remains paused under 0042.
 - Text alignment (0047, multi-block refinement 0051): paragraphs and
   headings (including nested blocks) align left/center/right/justify
   through four icon-only toolbar buttons with uniform-only active state
@@ -766,7 +805,17 @@ plus the lockfiles.
   packaging `52124113779`); brain closeout committed and `main`
   fast-forwarded (ff-only) to the final `dev` closeout commit. M5
   implementation remains paused pending owner editorial-panel review.
-- Before this tranche: `dev` `10d2fd0`, `main` `10d2fd0`.
+- Ordered and unordered list styling (0054) is implemented on `dev`
+  according to the owner-approved full-stack plan and overall-depth
+  auto-cycling ruling, including conversion/validation, the trusted
+  first-party `scriptorium_lists` extension, shared CSS, and editor
+  split-button/gallery/Recent UX. Local backend/frontend gates passed
+  (two pre-existing environment TLS hostname test failures and
+  unavailable browser launch disclosed). Implementation commit and
+  CI/closeout record are appended during the commit/push closeout
+  (Rule 7). M5 implementation remains paused under 0042 pending owner
+  resumption.
+- Before the 0053 tranche: `dev` `10d2fd0`, `main` `10d2fd0`.
 - Release promotion is ff-only; never rewrite `main`. Feature work lands
   on `dev` first and must be CI-green before promotion.
 

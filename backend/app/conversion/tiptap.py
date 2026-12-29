@@ -64,6 +64,124 @@ ALIGNMENT_CLASSES = {
     "sd-align-justify": "justify",
 }
 
+# List styles (0054): canonical `listStyle` on bulletList/orderedList only.
+# Each token maps 1:1 to a static source class `sd-list-<token>`; absence means
+# automatic depth cycling in the editor and published theme.
+BULLET_LIST_STYLES: dict[str, str] = {
+    "bullet-disc": "\u2022",
+    "bullet-circle": "\u25cb",
+    "bullet-square": "\u25a0",
+    "bullet-square-hollow": "\u25a1",
+    "bullet-star": "\u2605",
+    "bullet-arrow": "\u2192",
+    "bullet-plus": "+",
+    "bullet-dash": "\u2013",
+    "bullet-diamond": "\u25c6",
+    "bullet-diamond-hollow": "\u25c7",
+    "bullet-four-diamonds": "\u2756",
+    "bullet-arrowhead": "\u27a2",
+    "bullet-check": "\u2713",
+    "bullet-cross": "\u2717",
+    "bullet-square-shadow": "\u2751",
+}
+ORDERED_LIST_FAMILIES = (
+    "upper-roman",
+    "upper-alpha",
+    "decimal",
+    "lower-alpha",
+    "lower-roman",
+)
+ORDERED_LIST_DELIMITERS = ("period", "paren", "parens")
+ORDERED_LIST_STYLES: tuple[str, ...] = tuple(
+    f"ordered-{family}-{delimiter}"
+    for family in ORDERED_LIST_FAMILIES
+    for delimiter in ORDERED_LIST_DELIMITERS
+)
+LIST_STYLES = frozenset((*BULLET_LIST_STYLES, *ORDERED_LIST_STYLES))
+LIST_STYLE_CLASSES = {token: f"sd-list-{token}" for token in LIST_STYLES}
+LIST_CLASS_STYLES = {cls: token for token, cls in LIST_STYLE_CLASSES.items()}
+DEFAULT_ORDERED_LIST_STYLE = "ordered-decimal-period"
+DEFAULT_BULLET_LIST_STYLE = "bullet-disc"
+
+
+def canonical_list_style(kind: str, value: object) -> str | None:
+    """Validate/canonicalize one `listStyle` attribute for a list node."""
+    if kind not in ("bulletList", "orderedList"):
+        raise ConversionError(
+            "listStyle is only supported on bulletList and orderedList nodes."
+        )
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ConversionError("listStyle must be a string.")
+    if value not in LIST_STYLES:
+        raise ConversionError(f"Unsupported listStyle {value!r}.")
+    is_bullet = value.startswith("bullet-")
+    if kind == "bulletList" and not is_bullet:
+        raise ConversionError(f"listStyle {value!r} is not valid on a bulletList node.")
+    if kind == "orderedList" and is_bullet:
+        raise ConversionError(
+            f"listStyle {value!r} is not valid on an orderedList node."
+        )
+    return value
+
+
+def list_style_class(value: object) -> str | None:
+    """Return the source/theme class token for a validated listStyle."""
+    if value is None:
+        return None
+    if not isinstance(value, str) or value not in LIST_STYLES:
+        raise ConversionError(f"Unsupported listStyle {value!r}.")
+    return LIST_STYLE_CLASSES[value]
+
+
+def list_style_from_classes(
+    classes: Iterable[object], *, kind: str
+) -> tuple[str | None, list[str]]:
+    """Extract authoritative `sd-list-*` classes and return unrelated classes.
+
+    Source classes in the reserved `sd-list-` namespace must be recognized,
+    match the node type, and not conflict. Unrelated classes are returned so
+    the importer can keep existing ignore behavior for them (0047).
+    """
+    tokens: list[str] = []
+    other: list[str] = []
+    for raw in classes:
+        cls = str(raw)
+        if not cls.startswith("sd-list-"):
+            other.append(cls)
+            continue
+        token = cls[len("sd-list-") :]
+        if token not in LIST_STYLES:
+            raise ConversionError(f"Unknown list style class {cls!r} (fail-loud).")
+        canonical_list_style(kind, token)
+        if token not in tokens:
+            tokens.append(token)
+    if len(tokens) > 1:
+        raise ConversionError(
+            f"Conflicting list style classes {tokens!r} on {kind} (fail-loud)."
+        )
+    return (tokens[0] if tokens else None), other
+
+
+def validate_list_style_tree(node: object) -> None:
+    """Validate every `listStyle` attribute in a raw TipTap tree (0054)."""
+    if not isinstance(node, dict):
+        return
+    attrs = node.get("attrs")
+    kind = node.get("type")
+    if isinstance(attrs, dict) and "listStyle" in attrs:
+        if kind not in ("bulletList", "orderedList"):
+            raise ConversionError(
+                "listStyle is only supported on bulletList and orderedList nodes."
+            )
+        canonical_list_style(str(kind), attrs["listStyle"])
+    content = node.get("content")
+    if isinstance(content, list):
+        for child in content:
+            validate_list_style_tree(child)
+
+
 # Paragraph formatting (0050, extended by 0051): CSS-native relative
 # primitives on paragraph/heading nodes only. Values are bounded finite grids
 # so every canonical value maps to one static sd-* utility class. Unset
@@ -474,6 +592,17 @@ def _canon_node(node: Node, *, in_admonition: bool = False) -> Node | None:
         attrs = raw_attrs or {}
         if kind == "orderedList" and attrs.get("start", 1) == 1:
             attrs = {k: v for k, v in attrs.items() if k != "start"}
+        if kind in ("bulletList", "orderedList"):
+            if "listStyle" in attrs:
+                style = canonical_list_style(kind, attrs["listStyle"])
+                if style is None:
+                    attrs = {k: v for k, v in attrs.items() if k != "listStyle"}
+                else:
+                    attrs = {**attrs, "listStyle": style}
+        elif "listStyle" in attrs:
+            raise ConversionError(
+                "listStyle is only supported on bulletList and orderedList nodes."
+            )
         if kind == "codeBlock" and "language" in attrs:
             raw_language = attrs["language"]
             if raw_language is None or raw_language == "":

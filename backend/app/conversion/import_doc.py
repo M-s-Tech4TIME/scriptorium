@@ -34,10 +34,12 @@ from myst_parser.warnings_ import MystWarnings, create_warning
 
 from .languages import LanguageError, source_language
 from .tiptap import (
+    DEFAULT_ORDERED_LIST_STYLE,
     ConversionError,
     Mark,
     Node,
     canon_doc,
+    list_style_from_classes,
     new_node,
     new_text,
     paragraph_attrs_from_classes,
@@ -425,6 +427,44 @@ def _append_runs(runs: list[_RUN], out: list[Node]) -> None:
                 out.append(new_text(segment, marks=mark_list or None))
 
 
+_ENUM_FAMILIES = {
+    "arabic": "decimal",
+    "loweralpha": "lower-alpha",
+    "upperalpha": "upper-alpha",
+    "lowerroman": "lower-roman",
+    "upperroman": "upper-roman",
+}
+
+
+def _native_bullet_style(lst: DocutilsNode) -> str | None:
+    bullet = str(lst.get("bullet") or "-")
+    if bullet == "\u2022":
+        return "bullet-disc"
+    if bullet == "+":
+        return "bullet-plus"
+    return None
+
+
+def _native_ordered_style(lst: DocutilsNode) -> str:
+    enumtype = str(lst.get("enumtype") or "arabic")
+    prefix = str(lst.get("prefix") or "")
+    suffix = str(lst.get("suffix") or ".")
+    family = _ENUM_FAMILIES.get(enumtype)
+    if family is None:
+        raise ConversionError(f"Unsupported native ordered list type {enumtype!r}.")
+    if prefix == "" and suffix == ".":
+        delimiter = "period"
+    elif prefix == "" and suffix == ")":
+        delimiter = "paren"
+    elif prefix == "(" and suffix == ")":
+        delimiter = "parens"
+    else:
+        raise ConversionError(
+            f"Unsupported native ordered list markers {prefix!r}…{suffix!r}."
+        )
+    return f"ordered-{family}-{delimiter}"
+
+
 class _Importer:
     def blocks(self, parent: DocutilsNode) -> list[Node]:
         out: list[Node] = []
@@ -618,11 +658,47 @@ class _Importer:
         items = [
             new_node("listItem", content=self.blocks(item)) for item in lst.children
         ]
+        classes = lst.get("classes") or []
         if isinstance(lst, nodes.enumerated_list):
-            start = int(lst.get("start", 1) or 1)
-            attrs = {"start": start} if start != 1 else {}
+            style, _ = list_style_from_classes(classes, kind="orderedList")
+            ordered_native = _native_ordered_style(lst)
+            resolved: str | None
+            if style is not None:
+                if (
+                    ordered_native != DEFAULT_ORDERED_LIST_STYLE
+                    and ordered_native != style
+                ):
+                    raise ConversionError(
+                        f"List class {style!r} conflicts with native ordered "
+                        f"marker style {ordered_native!r} (fail-loud)."
+                    )
+                resolved = style
+            else:
+                resolved = (
+                    None
+                    if ordered_native == DEFAULT_ORDERED_LIST_STYLE
+                    else ordered_native
+                )
+            raw_start = lst.get("start", 1)
+            start = 1 if raw_start is None else int(raw_start)
+            attrs: dict[str, Any] = {"start": start} if start != 1 else {}
+            if resolved is not None:
+                attrs["listStyle"] = resolved
             return new_node("orderedList", attrs=attrs, content=items)
-        return new_node("bulletList", content=items)
+        style, _ = list_style_from_classes(classes, kind="bulletList")
+        bullet_native = _native_bullet_style(lst)
+        bullet_resolved: str | None
+        if style is not None:
+            if bullet_native is not None and bullet_native != style:
+                raise ConversionError(
+                    f"List class {style!r} conflicts with native bullet "
+                    f"marker style {bullet_native!r} (fail-loud)."
+                )
+            bullet_resolved = style
+        else:
+            bullet_resolved = bullet_native
+        attrs = {"listStyle": bullet_resolved} if bullet_resolved is not None else {}
+        return new_node("bulletList", attrs=attrs, content=items)
 
     def _line_block(self, block: DocutilsNode) -> Node:
         """line_block → paragraph with hardBreak between lines."""

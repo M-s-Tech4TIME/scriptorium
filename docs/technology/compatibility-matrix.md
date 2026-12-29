@@ -1,4 +1,4 @@
-# Compatibility matrix (frozen set, updated 2026-12-27 / 0053)
+# Compatibility matrix (frozen set, updated 2026-12-29 / 0054)
 
 | Component | Pinned | Latest stable seen | Support | Verified source |
 |---|---|---|---|---|
@@ -87,7 +87,10 @@
   package, lock, dependency, or version change; decision 0053 is likewise
   UI-only frontend corrections using the already-pinned
   `@tabler/icons-react` 3.50.0 with no package, lock, dependency, or
-  version change.
+  version change; decision 0054 adds list conversion/validation, the
+  trusted first-party `scriptorium_lists` Sphinx extension, shared list
+  CSS, and editor modules with no package, lock, dependency, or version
+  change.
 - Known dev-only moderate advisory: `minimatch <=11.0.7` via ESLint 10.13.0's
   `^10.2.5` dependency. The fix requires ESLint 10.17.0 (not approved);
   `npm audit --audit-level=high` passes and production has no minimatch path.

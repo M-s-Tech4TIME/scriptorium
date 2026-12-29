@@ -247,6 +247,11 @@ def test_materialize_stages_theme_style_and_engine_js(tmp_path: Path) -> None:
     assert style.is_file()
     assert "class ScriptoriumStyle" in style.read_text()
 
+    # First-party list extension materialized beside conf.py (0054)
+    lists = ws / "scriptorium_lists.py"
+    assert lists.is_file()
+    assert "def setup" in lists.read_text()
+
     # vendored engine assets: byte-identical to the build interpreter's engine
     engine_static = (
         Path(sphinx.__file__).resolve().parent / "themes" / "basic" / "static"
@@ -1058,6 +1063,339 @@ def test_run_build_renders_paragraph_formatting_and_scoped_theme_css(
             body = f"line-height: {value};"
         assert _css_rule_body(theme_css, selector) == body
         assert f"section.{token} p" not in theme_css
+
+
+def _list_style_doc(fmt: str) -> dict[str, Any]:
+    def text(value: str, *marks: str) -> dict[str, Any]:
+        node: dict[str, Any] = {"type": "text", "text": value}
+        if marks:
+            node["marks"] = [{"type": mark} for mark in marks]
+        return node
+
+    def para(*content: dict[str, Any]) -> dict[str, Any]:
+        return {"type": "paragraph", "content": list(content)}
+
+    def item(*blocks: dict[str, Any]) -> dict[str, Any]:
+        return {"type": "listItem", "content": list(blocks)}
+
+    def bullet(
+        children: list[dict[str, Any]], style: str | None = None
+    ) -> dict[str, Any]:
+        node: dict[str, Any] = {"type": "bulletList", "content": children}
+        if style is not None:
+            node["attrs"] = {"listStyle": style}
+        return node
+
+    def ordered(
+        children: list[dict[str, Any]],
+        style: str | None = None,
+        *,
+        start: int = 1,
+    ) -> dict[str, Any]:
+        attrs: dict[str, Any] = {}
+        if style is not None:
+            attrs["listStyle"] = style
+        if start != 1:
+            attrs["start"] = start
+        node: dict[str, Any] = {"type": "orderedList", "content": children}
+        if attrs:
+            node["attrs"] = attrs
+        return node
+
+    marker_items = [
+        item(para(text("Bold marker", "bold"))),
+        item(para(text("Italic marker", "italic"))),
+        item(para(text("Underline marker", "underline"))),
+        item(
+            para(text("Bold first paragraph", "bold")),
+            para(text("plain second paragraph")),
+        ),
+        item(para(text("Mixed "), text("bold part", "bold"))),
+        item(
+            para(text("Plain first paragraph")),
+            para(text("Bold second paragraph", "bold")),
+        ),
+    ]
+    if fmt == "myst":
+        marker_items.insert(
+            3,
+            item(
+                para(
+                    text(
+                        "Combined marker",
+                        "bold",
+                        "italic",
+                        "underline",
+                    )
+                )
+            ),
+        )
+
+    return {
+        "type": "doc",
+        "content": [
+            bullet(
+                [
+                    item(para(text("auto L1"))),
+                    item(
+                        para(text("auto L1 second")),
+                        ordered(
+                            [
+                                item(para(text("auto L2 ordered"))),
+                                item(
+                                    para(text("auto L2 second")),
+                                    bullet(
+                                        [
+                                            item(para(text("auto L3 bullet"))),
+                                            item(
+                                                para(text("auto L3 second")),
+                                                ordered(
+                                                    [
+                                                        item(
+                                                            para(
+                                                                text("auto L4 ordered")
+                                                            )
+                                                        )
+                                                    ]
+                                                ),
+                                            ),
+                                        ]
+                                    ),
+                                ),
+                            ]
+                        ),
+                    ),
+                ]
+            ),
+            bullet(
+                [
+                    item(
+                        para(text("explicit arrow")),
+                        bullet([item(para(text("nested auto bullet")))]),
+                    )
+                ],
+                "bullet-arrow",
+            ),
+            bullet(
+                [
+                    item(
+                        para(text("explicit disc")),
+                        bullet(
+                            [item(para(text("nested explicit disc")))],
+                            "bullet-disc",
+                        ),
+                    )
+                ],
+                "bullet-disc",
+            ),
+            bullet(
+                [item(para(text("plus bullet")))],
+                "bullet-plus",
+            ),
+            ordered(
+                [item(para(text("explicit default decimal")))],
+                "ordered-decimal-period",
+            ),
+            ordered(
+                [item(para(text("decimal paren ordered")))],
+                "ordered-decimal-paren",
+            ),
+            ordered(
+                [item(para(text("roman parens ordered")))],
+                "ordered-upper-roman-parens",
+                start=3,
+            ),
+            bullet(marker_items),
+        ],
+    }
+
+
+def _list_opening_before(page: str, text: str) -> tuple[str, dict[str, str]]:
+    index = page.index(text)
+    matches = list(re.finditer(r"<(ul|ol)\b([^>]*)>", page[:index]))
+    assert matches, f"no list opening before {text!r}"
+    match = matches[-1]
+    raw = match.group(2)
+    attrs: dict[str, str] = {}
+    for name, value in re.findall(r'([\w-]+)="([^"]*)"', raw):
+        attrs[name] = value
+    if "style" in raw:
+        attrs.setdefault("style", "")
+    return match.group(1), attrs
+
+
+def _li_opening_before(page: str, text: str) -> tuple[dict[str, str], str]:
+    index = page.index(text)
+    matches = list(re.finditer(r"<li\b([^>]*)>", page[:index]))
+    assert matches, f"no li opening before {text!r}"
+    raw = matches[-1].group(1)
+    attrs: dict[str, str] = {}
+    for name, value in re.findall(r'([\w-]+)="([^"]*)"', raw):
+        attrs[name] = value
+    if "style" in raw:
+        attrs.setdefault("style", "")
+    return attrs, raw
+
+
+def test_run_build_renders_list_styles_depth_markers_and_roles(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Published lists derive styles, cycle depth, mirror marks, keep role=list."""
+    monkeypatch.setenv("SC_ARTIFACT_ROOT", str(tmp_path / "artifacts"))
+    monkeypatch.setenv("SC_BUILD_ROOT", str(tmp_path / "builds"))
+    books = [
+        StagedBook(
+            slug=f"{fmt}-lists",
+            title=f"{fmt} lists",
+            source_format=fmt,
+            nodes=(
+                SnapshotNode(
+                    id="one",
+                    kind="folio",
+                    slug="one",
+                    title="One",
+                    tiptap=_list_style_doc(fmt),
+                ),
+            ),
+            category_label=None,
+        )
+        for fmt in ("rst", "myst")
+    ]
+    plan = plan_site("Athos", books, site_id="athos")
+    outcome = run_build(plan, uuid.uuid4(), uuid.uuid4(), 1, site_id="athos")
+    assert outcome.ok, (
+        Path(outcome.log_path).read_text() if outcome.log_path else outcome
+    )
+    artifact = Path(str(outcome.artifact_path)) / "html"
+    for fmt in ("rst", "myst"):
+        page = (artifact / f"{fmt}-lists" / "one.html").read_text()
+
+        # Auto depth cycles on mixed nesting regardless of list type.
+        for text, expected_class in (
+            ("auto L1", "sd-depth-1"),
+            ("auto L2 ordered", "sd-depth-2"),
+            ("auto L3 bullet", "sd-depth-3"),
+            ("auto L4 ordered", "sd-depth-1"),
+        ):
+            tag, attrs = _list_opening_before(page, text)
+            classes = attrs.get("class", "").split()
+            assert expected_class in classes, (fmt, text, attrs)
+            assert not any(cls.startswith("sd-list-") for cls in classes), (
+                fmt,
+                text,
+                attrs,
+            )
+            assert attrs.get("role") == "list"
+            assert "style" not in attrs
+            assert tag in {"ul", "ol"}
+
+        for text, expected in (
+            ("explicit arrow", {"sd-list-bullet-arrow", "sd-depth-1"}),
+            ("explicit disc", {"sd-list-bullet-disc", "sd-depth-1"}),
+            ("nested explicit disc", {"sd-list-bullet-disc", "sd-depth-2"}),
+            ("plus bullet", {"sd-list-bullet-plus", "sd-depth-1"}),
+            (
+                "explicit default decimal",
+                {"sd-list-ordered-decimal-period", "sd-depth-1"},
+            ),
+            (
+                "decimal paren ordered",
+                {"sd-list-ordered-decimal-paren", "sd-depth-1"},
+            ),
+            (
+                "roman parens ordered",
+                {"sd-list-ordered-upper-roman-parens", "sd-depth-1"},
+            ),
+        ):
+            _, attrs = _list_opening_before(page, text)
+            class_set = set(attrs.get("class", "").split())
+            assert expected <= class_set, (fmt, text, attrs)
+            sd_classes = {cls for cls in class_set if cls.startswith("sd-list-")}
+            assert sd_classes == {
+                cls for cls in expected if cls.startswith("sd-list-")
+            }, (
+                fmt,
+                text,
+                attrs,
+            )
+            assert attrs.get("role") == "list"
+
+        _, nested_auto = _list_opening_before(page, "nested auto bullet")
+        assert "sd-depth-2" in nested_auto.get("class", "").split()
+        assert not any(
+            cls.startswith("sd-list-") for cls in nested_auto.get("class", "").split()
+        )
+
+        _, roman_attrs = _list_opening_before(page, "roman parens ordered")
+        assert roman_attrs.get("start") == "3"
+
+        # First-paragraph uniform bold/italic/underline mirrors to the marker.
+        marker_expectations = [
+            ("Bold marker", {"sd-list-marker-bold"}),
+            ("Italic marker", {"sd-list-marker-italic"}),
+            ("Underline marker", {"sd-list-marker-underline"}),
+            ("Bold first paragraph", {"sd-list-marker-bold"}),
+            ("Mixed ", set()),
+            ("Plain first paragraph", set()),
+        ]
+        if fmt == "myst":
+            marker_expectations.append(
+                (
+                    "Combined marker",
+                    {
+                        "sd-list-marker-bold",
+                        "sd-list-marker-italic",
+                        "sd-list-marker-underline",
+                    },
+                )
+            )
+        for text, expected_markers in marker_expectations:
+            attrs, raw = _li_opening_before(page, text)
+            marker_classes = {
+                cls
+                for cls in attrs.get("class", "").split()
+                if cls.startswith("sd-list-marker-")
+            }
+            assert marker_classes == expected_markers, (fmt, text, attrs)
+            assert "style" not in raw
+
+        # Every list tag restores role=list and uses no inline styles.
+        for opening in re.findall(r"<(?:ul|ol)\b([^>]*)>", page):
+            assert 'role="list"' in opening
+            assert "style=" not in opening
+
+    theme_css = (artifact / "_static" / "scriptorium.css").read_text()
+    assert ".sd-article li::before" in theme_css
+    assert "list-style: none" in theme_css
+    assert (
+        _css_rule_body(theme_css, ".sd-article ul.sd-list-bullet-disc > li::before")
+        == 'content: "\u2022";'
+    )
+    assert (
+        _css_rule_body(
+            theme_css,
+            ".sd-article ol.sd-list-ordered-upper-roman-parens > li::before",
+        )
+        == 'content: "(" counter(list-item, upper-roman) ")";'
+    )
+    assert theme_css.index(".sd-article ul.sd-list-bullet-disc") > theme_css.index(
+        ".sd-article ul.sd-depth-2"
+    )
+    assert theme_css.index(
+        ".sd-article ol.sd-list-ordered-decimal-period"
+    ) > theme_css.index(".sd-article ol.sd-depth-2")
+    assert (
+        _css_rule_body(theme_css, ".sd-article li.sd-list-marker-bold::before")
+        == "font-weight: 700;"
+    )
+    assert (
+        _css_rule_body(theme_css, ".sd-article li.sd-list-marker-italic::before")
+        == "font-style: italic;"
+    )
+    assert (
+        _css_rule_body(theme_css, ".sd-article li.sd-list-marker-underline::before")
+        == "text-decoration: underline;"
+    )
 
 
 def test_run_build_custom_css_is_external_and_namespaced(

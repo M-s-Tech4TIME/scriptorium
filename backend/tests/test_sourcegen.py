@@ -125,7 +125,7 @@ def test_myst_conf_and_md_pages() -> None:
     site = plan_site(
         "Mystic", [book("grimoire", (folio("p1", para_doc("myst body")),), fmt="myst")]
     )
-    assert 'extensions = ["myst_parser"]' in site.files["conf.py"]
+    assert 'extensions = ["myst_parser", "scriptorium_lists"]' in site.files["conf.py"]
     assert '".md": "myst"' in site.files["conf.py"]
     assert (
         'source_suffix = {".rst": "restructuredtext", ".md": "myst"}'
@@ -146,6 +146,7 @@ def test_rst_only_conf_has_no_myst() -> None:
     conf = site.files["conf.py"]
     assert "myst_parser" not in conf
     assert '".md"' not in conf
+    assert 'extensions = ["scriptorium_lists"]' in conf
     assert "html_theme = 'scriptorium'" in conf  # own theme, no parent (0027)
     assert 'html_theme_path = ["theme"]' in conf
     assert "pygments_style = 'scriptorium_style.ScriptoriumStyle'" in conf

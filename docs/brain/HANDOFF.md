@@ -1,8 +1,8 @@
 # HANDOFF
 
-Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053); M5 paused
+Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
 
-## Paused state (2026-12-27): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045), code-block language selection (0046), security dependency update (0048), text alignment (0047), live code-block highlighting (0049), paragraph formatting (0050), paragraph formatting refinements (0051), paragraph formatting toolbar corrections (0052), and editorial UI feedback corrections (0053) implemented; no further editorial batch approved
+## Paused state (2026-12-29): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045), code-block language selection (0046), security dependency update (0048), text alignment (0047), live code-block highlighting (0049), paragraph formatting (0050), paragraph formatting refinements (0051), paragraph formatting toolbar corrections (0052), editorial UI feedback corrections (0053), and ordered/unordered list style library (0054) implemented; no further editorial batch approved beyond 0054
 
 Owner selected M5 packaging/hardening as the next tranche and approved
 all **Q-M5-A…M** rulings as recommended on 2026-12-18. The binding record
@@ -85,7 +85,64 @@ clean-install matrix, admin guide, tests/docs); extend
 docs/brain/changelog same commit; local gates; push `dev`; verify CI ×3
 green; closeout brain; ff-only `main` (0013).
 
-## Current tranche (2026-12-28): craft ethos documentation (docs-only)
+## Current tranche (2026-12-29): ordered and unordered list style library (0054)
+
+Owner-approved consolidated full-stack plan and overall-depth auto-cycling
+ruling implemented while M5 remains paused under 0042. Full contract and
+rationale are in `docs/decisions/0054-list-style-library.md`.
+
+- **Canonical model:** optional `listStyle` on `bulletList`/`orderedList`
+  only (absent = automatic; explicit defaults stored fixed); 15 bullet
+  tokens and 15 ordered `ordered-<family>-<delimiter>` tokens (5 families ×
+  period/paren/parens); `sd-list-<token>` source/theme classes; `None`
+  removes list formatting; no `Define New Bullet`; wrong node/type/token
+  values fail loudly (`ConversionError`/`422`).
+- **Conversion:** RST native ordered markers for all 15 formats with plain
+  `1.` mapping auto and explicit-default class directive; native export
+  when docutils can represent style/start else class + numeric fallback
+  (decimal `start>=0`; alpha/roman `start>=1`; alpha 1–26 excluding start
+  9; roman 1–4999 excluding ambiguous starts `{5,10,50,100,500,1000}`);
+  RST bullets map `•`/`+` natively (`bullet-disc`/`bullet-plus`), `-`/`*`/
+  `‣`/`⁃` remain default, other 13 export as class + `-`; MyST maps `1.`
+  auto, `1)`→`ordered-decimal-paren`, `+`→`bullet-plus`, preserves starts,
+  and uses fenced `{rst-class}` for other explicit styles; classes
+  authoritative with fail-loud conflicts/unknown/wrong-type and unrelated
+  non-`sd-list-*` classes ignored per 0047; starts including `0` preserved.
+- **Published extension:** trusted first-party `scriptorium_lists`
+  (`backend/app/sphinx/theme/scriptorium/lists.py`, staged as
+  `scriptorium_lists.py`, loaded after `myst_parser` for MyST) derives
+  `sd-list-*` when absent, adds overall-depth `sd-depth-1..3` (any list
+  ancestor; mixed types count; bullets disc→circle→square, ordered
+  decimal→lower-alpha→lower-roman modulo 3), adds uniform first-paragraph
+  `sd-list-marker-bold/italic/underline` classes (raw inline HTML tags
+  handled), restores `role="list"` via an `HTML5Translator` subclass, and
+  is parallel-safe; no dependency/CSP/inline style. Shared CSS renders
+  counters/`::before` markers in `.sd-article` and `.tiptap`.
+- **Editor:** `listStyles.ts`, `listStyleExtension.ts`,
+  `ListStyleMenu.tsx`, `EditorSurface.tsx` integration: split buttons
+  (main default `•`/`1.` toggle applying/removing/converting with
+  `listStyle` absent for auto; dropdown gallery applying exact styles to
+  every touched level leaving untouched nested levels auto), accessible
+  Word-style gallery (`Recent` when non-empty, 15-item library grids with
+  5 bullet / 3 ordered columns, `None`), `None` unwrap re-anchoring
+  selection/caret, overall-depth decorations, uniform first-paragraph
+  marker-format decorations, Recent localStorage
+  (`scriptorium-editor-recent-list-styles`, separate families, max 5,
+  deduped newest-first, invalid values ignored, main-default + dropdown
+  uses recorded, no server sync), preserved Tab/Shift-Tab sink/lift and
+  prior toolbar contracts.
+- **Verification:** backend mypy (115 files)/ruff/format clean; pytest
+  `-W error` **747 passed, 66 skipped**, only two pre-existing environment
+  TLS hostname failures; frontend format/lint/typecheck, Vitest **16
+  files / 202 tests**, production build, and high audit pass
+  (pre-existing advisory only); docs validator and `git diff --check`
+  pass; browser verification unavailable in this environment (disclosed).
+- **Next:** commit/push implementation on `dev`, verify all three
+  workflows green, record CI in decision 0054 and brain closeout, and
+  ff-only `main`; M5 remains paused under 0042 pending explicit owner
+  resumption.
+
+## Previous tranche (2026-12-28): craft ethos documentation (docs-only)
 
 Recorded the owner's companion craft ethos in `docs/ethos.md`, beside
 `docs/vision.md`: unique, niche usability/accessibility/feature
@@ -1243,9 +1300,10 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
 
 ## Next steps (in order)
 1. **Editorial-panel review:** all owner-approved editorial batches
-   through 0053 plus security update 0048 are implemented and closed out;
-   no further batch is currently approved. M5 remains paused until the
-   owner explicitly resumes it.
+   through 0054 plus security update 0048 are implemented; closeout for
+   0054 is the current step (commit/push, verify CI, brain closeout,
+   ff-only `main`). No batch beyond 0054 is currently approved. M5
+   remains paused until the owner explicitly resumes it.
 2. **M5 (when resumed):** signed package pipeline (lintian/rpmlint,
    SBOM/provenance, clean-install matrix) and fold the first-run/TLS
    runbooks into the admin guide per 0042 + `docs/roadmap/m5-packaging-plan.md`.

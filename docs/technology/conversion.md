@@ -1,6 +1,6 @@
 # Conversion layer (M2, decision 0017)
 
-Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
+Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
 
 TipTap JSON (`tiptap@1`) ↔ reStructuredText / MyST. Single canonical form for
 storage; the converters are the only place that knows both representations.
@@ -41,6 +41,15 @@ backend/app/conversion/
   values raise `ConversionError`; the editor canonicalizer preserves
   invalid/off-grid/conflicting/wrong-node values so the server rejects
   them loudly (0050/0051),
+- optional `listStyle` (0054) is allowed only on `bulletList` and
+  `orderedList`; valid tokens are the 15 `bullet-*` tokens on bullet lists
+  and the 15 `ordered-<family>-<delimiter>` tokens on ordered lists
+  (`upper-roman`/`upper-alpha`/`decimal`/`lower-alpha`/`lower-roman` ×
+  `period`/`paren`/`parens`). `null`/absent is omitted; unsupported tokens,
+  non-strings, wrong-family tokens, and `listStyle` on other node types
+  raise `ConversionError`. Absence means automatic depth-cycle behavior;
+  explicit `bullet-disc`/`ordered-decimal-period` are retained as fixed
+  styles,
 - `hardBreak` is a node (never a `"\n"` text node),
 - one `admonition` node shape (`{type:"admonition", attrs:{kind,title?},
   content:[…]}`) with typed kinds omitting `title` and the generic kind
@@ -113,6 +122,19 @@ Shape notes (probe-verified, docutils 0.23.2 / myst-parser 5.2.1)
   heading classes map to the heading child only (preserving 0047), and
   line-block paragraph classes map to the resulting paragraph node;
   line-block `textIndent` applies to the first line via CSS.
+- List styles (0054): `sd-list-<token>` classes are authoritative and
+  must name a known token matching the list type; conflicting classes,
+  unknown `sd-list-*` tokens, and wrong-type tokens fail loudly, while
+  unrelated non-`sd-list-*` list classes stay ignored per 0047. Native
+  marker styles also map: RST/MyST ordered markers map all 15
+  family/delimiter forms (`a.` → `ordered-lower-alpha-period`, `1)` →
+  `ordered-decimal-paren`, `(1)` → `ordered-decimal-parens`, etc.);
+  plain `1.` maps to automatic (no `listStyle`). RST/MyST
+  bullets map native `•` to `bullet-disc` and `+` to `bullet-plus`;
+  structural `-`, `*`, `‣`, and `⁃` stay automatic bullets. A class
+  conflicting with a non-default native marker style fails loudly; an
+  explicit decimal-period class with plain `1.` stays explicit. Ordered
+  starts are preserved including `0` and `null`/absent normalizes to `1`.
 - Images import as TipTap `image` nodes with `src`/`alt`/`title`. The
   document API accepts only local media URLs owned by the same grimoire
   (`/_static/media/{uuid}.{ext}`); remote/data/inline images are rejected.
@@ -199,6 +221,33 @@ are unchanged.
   every paragraph/heading formatting attribute in the raw tree and fail
   loudly on invalid values, conflicts, or wrong node types, matching the
   canonicalizer.
+
+### List styles (0054)
+
+- Exporters pre-validate `listStyle` across the raw tree and fail loudly
+  on invalid values, wrong-family tokens, or wrong node types.
+- RST ordered lists emit native markers for all 15 formats whenever
+  docutils can represent the style and start: decimal supports any
+  `start >= 0`; alpha/roman require `start >= 1`; alpha is limited to
+  values 1–26 and excludes `start = 9` (`i.`/`I.` parses as roman);
+  roman is limited to 1–4999 and excludes ambiguous single-letter starts
+  `{5, 10, 50, 100, 500, 1000}` (`v/x/l/c/d/m` parse as alpha). Other
+  cases fall back to `.. rst-class:: sd-list-<token>` with numeric
+  markers preserving `start`. Explicit `ordered-decimal-period` always
+  emits numeric markers plus its class directive; automatic lists emit
+  numeric markers without a class.
+- RST bullets emit native `•` for `bullet-disc` and `+` for
+  `bullet-plus`; automatic lists use `-`; the other 13 explicit styles
+  emit `.. rst-class:: sd-list-<token>` with `-`.
+- MyST ordered lists emit native `1.` for automatic lists, native `N)`
+  markers for `ordered-decimal-paren`, and native `N.` markers plus a
+  fenced `` ```{rst-class} sd-list-<token> `` directive for every other
+  explicit style (including explicit `ordered-decimal-period`). MyST
+  bullets emit native `+` for `bullet-plus` and native `-` plus fenced
+  `{rst-class}` for every other explicit style. Starts are preserved.
+- `sd-list-*` classes are authoritative on import; `-`/`*`/`‣`/`⁃`
+  bullets stay automatic, while native `•`/`+` map to `bullet-disc` /
+  `bullet-plus`.
 
 ### Code blocks
 

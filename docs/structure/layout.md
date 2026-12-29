@@ -1,6 +1,6 @@
 # Layout + naming (monorepo under scriptorium/, decision 0012)
 
-Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
+Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
 
 Repo root contains only `scriptorium/` (+ `.git`). All work happens under `scriptorium/`.
 
@@ -39,8 +39,13 @@ editor toolbar presentation and non-modal dropdown interaction live in
 `frontend/src/editor/EditorSurface.tsx` (0052); Contents-panel collapse/expand
 controls live in `frontend/src/editor/PanelToggle.tsx` with persisted collapse,
 focus, and overlay wiring in `frontend/src/pages/GrimoirePage.tsx` (0053);
+list-style catalogs/extension/menu live in
+`frontend/src/editor/{listStyles.ts,listStyleExtension.ts,ListStyleMenu.tsx}`
+with the trusted first-party published extension at
+`backend/app/sphinx/theme/scriptorium/lists.py` (0054);
 conversion/validation lives in
 `backend/app/conversion/{languages,tiptap,import_doc,export_rst,export_myst}.py`;
-alignment and paragraph-formatting CSS lives in `frontend/src/styles.css`
-and the published theme's `static/scriptorium.css` (0045–0047, 0050–0053;
+alignment, paragraph-formatting, and list-marker CSS lives in
+`frontend/src/styles.css`
+and the published theme's `static/scriptorium.css` (0045–0047, 0050–0054;
 editor token parity per 0049).

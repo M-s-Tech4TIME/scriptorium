@@ -1,9 +1,14 @@
 # Threat model (initial, Q22 / §10)
 
-Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053)
+Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054)
 
 ## Primary risk: untrusted content → Sphinx code exec
-- Generated-only `conf.py`; extension allowlist (any addition = Rule 4 + record).
+- Generated-only `conf.py`; extension allowlist (any addition = Rule 4 +
+  record). Decision 0054 approves one trusted first-party extension,
+  `scriptorium_lists` (source `theme/scriptorium/lists.py`, staged as
+  `scriptorium_lists.py`), alongside `myst_parser` for MyST projects;
+  it accepts no user-supplied configuration or source code, adds no
+  dependency, and runs inside the existing sandboxed `-W` build.
 - Isolated build venv (M4-C4: 27-pin engine-only lock, `--no-deps`, app-dep
   absence asserted; `/opt/scriptorium/build-venv`); sandbox:
   `NoNewPrivileges`, `PrivateTmp`, CPU/mem/time limits, per-job temp dir;
@@ -218,7 +223,24 @@ Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053)
   expand overlay in the editor viewport, and Paragraph dialog
   layout/hints/validation slots): no schema, backend, database, network,
   dependency, auth/secret storage, inline-style, or CSP boundary change.
-  The only browser-persisted value is `"open"`/`"closed"` for panel layout.
+  Editor browser-persisted layout preference is `"open"`/`"closed"` for
+  the Contents panel. Decision 0054's list-style boundary is likewise
+  closed and validated: canonical `listStyle` is accepted only on
+  `bulletList`/`orderedList` with exact tokens matching the node family
+  (15 bullet + 15 ordered family/delimiter tokens; `null`/absent omitted;
+  invalid/wrong-node values fail loudly with `ConversionError`/`422`).
+  Source import accepts only the closed `sd-list-<token>` class set with
+  authoritative classes, fails loudly on conflicting class versus native
+  marker style, unknown `sd-list-*` tokens, or wrong-type tokens, and
+  keeps unrelated non-`sd-list-*` classes ignored per 0047. Exporters
+  emit only bounded static classes/native markers and never raw CSS or
+  inline styles. The first-party `scriptorium_lists` extension only
+  derives closed classes, depth/marker-formatting classes, and
+  `role="list"` from the doctree; it reads no files, makes no network or
+  database calls, and injects no script. Recent list styles are an
+  editor-scoped `localStorage` UI preference containing only validated
+  style tokens (separate families, max 5, deduped), with invalid contents
+  ignored and storage failures non-fatal; they are not server state.
 - **Live-highlighting boundary (0049):** `POST /api/v1/highlight` requires
   bearer auth, touches no database, and accepts only exact canonical ids
   from the 0046 41-language allowlist (aliases, uppercase, `text`, unknown,

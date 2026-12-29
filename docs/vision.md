@@ -1,6 +1,6 @@
 # Vision — Microsoft Word-native authoring on Sphinx
 
-Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053)
+Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054)
 
 ## Owner's vision statement
 
@@ -79,7 +79,7 @@ That contract has practical consequences:
   theme-default line spacing; new formatting controls are opt-in
   overrides only.
 
-## Current capability map (through decision 0053)
+## Current capability map (through decision 0054)
 
 - Athenaeum, Grimoire, chapter, and folio management with an ordered
   hierarchy and explicit page tree; the editorial Contents panel has a
@@ -87,8 +87,23 @@ That contract has practical consequences:
   collapse/expand with persisted state and a floating expand control
   (0053).
 - TipTap-based WYSIWYG editing with headings 1–6, paragraphs,
-  inline emphasis/code/links, lists, blockquotes, images, horizontal
-  rules, and deterministic RST/MyST round-trip conversion.
+  inline emphasis/code/links, blockquotes, images, horizontal rules, and
+  deterministic RST/MyST round-trip conversion.
+- Ordered and unordered list style library (0054): canonical `listStyle`
+  on `bulletList`/`orderedList` only (absent means automatic), 15 bullet
+  and 15 ordered styles with `sd-list-*` source/theme classes, split-button
+  toolbar controls with an accessible Word-style gallery (`Recent`,
+  library grid, and `None`), overall-depth automatic marker cycling
+  (bullets disc → circle → square; ordered decimal → lower-alpha →
+  lower-roman), and bold/italic/underline marker mirroring for uniformly
+  marked first paragraphs. Native RST/MyST import/export preserves all
+  15 ordered formats and starts (with class + numeric fallback where
+  docutils cannot represent a style/start); MyST maps `+` and decimal
+  parens natively and uses fenced `{rst-class}` for other explicit styles;
+  the trusted first-party `scriptorium_lists` Sphinx extension derives
+  published classes, depth cycle classes, marker-formatting classes, and
+  `role="list"` with shared CSS parity and no new dependency, migration,
+  inline style, or CSP change.
 - All 11 published callout kinds (`note`, `seealso`, `tip`, `hint`,
   `important`, `attention`, `caution`, `warning`, `danger`, `error`,
   generic titled admonition) with editor controls, read-only rendering,
@@ -137,11 +152,13 @@ That contract has practical consequences:
   `Decrease paragraph indent` → `Increase paragraph indent` → `Special
   indent` → `Line and paragraph spacing`; the Special Indent trigger uses
   the same active treatment as other active controls and the Special
-  Indent menu shares the spacing menu surface (0052). All four toolbar
-  dropdowns are non-modal so editorial-page wheel/touchpad scrolling
-  works while open, and outside clicks close them while keeping the
-  clicked target focused. No schema migration, inline style, Sphinx
-  extension, CSP change, or new dependency.
+  Indent menu shares the spacing menu surface (0052). All four
+  paragraph/heading toolbar dropdowns are non-modal so editorial-page
+  wheel/touchpad scrolling works while open, and outside clicks close
+  them while keeping the clicked target focused. Paragraph formatting
+  adds no schema migration, inline style, Sphinx extension, CSP change,
+  or new dependency (the list-style extension is separately approved by
+  0054).
 - Scriptorium's own Sphinx theme with first-party code-block chrome,
   language labels, copy buttons, search, navigation, and responsive
   reading layout.
@@ -153,10 +170,10 @@ That contract has practical consequences:
 
 ## Editorial scope status
 
-All owner-approved editorial batches through decision 0053 are
-implemented. No further editorial batch is currently approved, and M5
-implementation remains paused under decision 0042 pending owner review.
-The future directions below are aspirational, not commitments.
+All owner-approved editorial batches through decision 0054 are
+implemented. No editorial batch beyond 0054 is currently approved, and
+M5 implementation remains paused under decision 0042 pending owner
+review. The future directions below are aspirational, not commitments.
 
 ## Future Word-native capabilities (aspirational, not yet approved)
 
@@ -176,7 +193,7 @@ view versus a paginated/page-layout view, explicit paper sizes such as
 A4, orientation, page margins, running headers and footers, and
 intentional page breaks, with exact print and PDF output produced from
 the same editorial composition and canonical TipTap content. This is
-vision only. Decisions 0050, 0051, 0052, and 0053 approve none of it:
+vision only. Decisions 0050, 0051, 0052, 0053, and 0054 approve none of it:
 pagination controls
 (such as keep lines together, page break before, and widow/orphan
 control) and any print/PDF pipeline remain future directions requiring

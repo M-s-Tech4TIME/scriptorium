@@ -205,6 +205,7 @@ def _materialize(
     theme_target = workspace / "theme" / "scriptorium"
     shutil.copytree(_THEME_DIR, theme_target)
     shutil.copy(_THEME_DIR / "style.py", workspace / "scriptorium_style.py")
+    shutil.copy(_THEME_DIR / "lists.py", workspace / "scriptorium_lists.py")
 
     static_dir = _sphinx_static_dir(build_python)
     for name in _ENGINE_ASSETS:

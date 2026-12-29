@@ -188,6 +188,7 @@ pre {
 .admonition-trigger:focus-visible,
 .line-spacing-trigger:focus-visible,
 .special-indent-trigger:focus-visible,
+.list-style-trigger:focus-visible,
 .panel-toggle:focus-visible,
 .tree-drag-handle:focus-visible,
 .tree-label:focus-visible,
@@ -1443,6 +1444,149 @@ pre {
   color: var(--danger);
 }
 
+/* List style split buttons and Word-style gallery menu (0054). */
+.list-split-button {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.list-split-button .list-main-button {
+  border-radius: 6px 0 0 6px;
+}
+
+.list-style-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.list-style-trigger:hover,
+.list-style-trigger[data-state="open"] {
+  background: var(--surface-2);
+}
+
+.list-style-menu-content {
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 230px;
+  padding: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.list-style-menu-content.list-style-menu-ordered {
+  min-width: 240px;
+}
+
+.list-style-menu-label {
+  padding: 0.1rem 0.25rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.list-style-grid {
+  display: grid;
+  gap: 4px;
+}
+
+.list-style-grid-bullet {
+  grid-template-columns: repeat(5, minmax(34px, 1fr));
+}
+
+.list-style-grid-ordered {
+  grid-template-columns: repeat(3, minmax(56px, 1fr));
+}
+
+.list-style-menu-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0.25rem 0.35rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+
+.list-style-menu-item-ordered {
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.list-style-preview {
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.list-style-menu-item[data-highlighted] {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.list-style-menu-item[data-state="checked"] {
+  border-color: #c7dccf;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.list-style-menu-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.list-style-menu-separator {
+  height: 1px;
+  margin: 0.15rem 0;
+  background: var(--line);
+}
+
+.list-style-none-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+
+.list-style-none-item[data-highlighted] {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.list-style-none-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
 .editor-viewport {
   position: relative;
   display: flex;
@@ -2304,14 +2448,184 @@ pre {
 .tiptap ol {
   margin: 0 0 16px;
   padding-left: 32px;
+  list-style: none;
 }
 
 .tiptap li {
   margin-bottom: 4px;
+  position: relative;
 }
 
 .tiptap li > p {
   margin-bottom: 4px;
+}
+
+/* List markers (0054) mirror the published .sd-article rules. */
+.tiptap li::before {
+  position: absolute;
+  left: -1.5em;
+  top: 0;
+  width: 1.25em;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.tiptap ul > li::before {
+  content: "•";
+}
+
+.tiptap ul.sd-depth-2 > li::before {
+  content: "○";
+}
+
+.tiptap ul.sd-depth-3 > li::before {
+  content: "■";
+}
+
+.tiptap ul.sd-list-bullet-disc > li::before {
+  content: "•";
+}
+
+.tiptap ul.sd-list-bullet-circle > li::before {
+  content: "○";
+}
+
+.tiptap ul.sd-list-bullet-square > li::before {
+  content: "■";
+}
+
+.tiptap ul.sd-list-bullet-square-hollow > li::before {
+  content: "□";
+}
+
+.tiptap ul.sd-list-bullet-star > li::before {
+  content: "★";
+}
+
+.tiptap ul.sd-list-bullet-arrow > li::before {
+  content: "→";
+}
+
+.tiptap ul.sd-list-bullet-plus > li::before {
+  content: "+";
+}
+
+.tiptap ul.sd-list-bullet-dash > li::before {
+  content: "–";
+}
+
+.tiptap ul.sd-list-bullet-diamond > li::before {
+  content: "◆";
+}
+
+.tiptap ul.sd-list-bullet-diamond-hollow > li::before {
+  content: "◇";
+}
+
+.tiptap ul.sd-list-bullet-four-diamonds > li::before {
+  content: "❖";
+}
+
+.tiptap ul.sd-list-bullet-arrowhead > li::before {
+  content: "➢";
+}
+
+.tiptap ul.sd-list-bullet-check > li::before {
+  content: "✓";
+}
+
+.tiptap ul.sd-list-bullet-cross > li::before {
+  content: "✗";
+}
+
+.tiptap ul.sd-list-bullet-square-shadow > li::before {
+  content: "❑";
+}
+
+.tiptap ol > li::before {
+  content: counter(list-item, decimal) ".";
+}
+
+.tiptap ol.sd-depth-2 > li::before {
+  content: counter(list-item, lower-alpha) ".";
+}
+
+.tiptap ol.sd-depth-3 > li::before {
+  content: counter(list-item, lower-roman) ".";
+}
+
+.tiptap ol.sd-list-ordered-upper-roman-period > li::before {
+  content: counter(list-item, upper-roman) ".";
+}
+
+.tiptap ol.sd-list-ordered-upper-roman-paren > li::before {
+  content: counter(list-item, upper-roman) ")";
+}
+
+.tiptap ol.sd-list-ordered-upper-roman-parens > li::before {
+  content: "(" counter(list-item, upper-roman) ")";
+}
+
+.tiptap ol.sd-list-ordered-upper-alpha-period > li::before {
+  content: counter(list-item, upper-alpha) ".";
+}
+
+.tiptap ol.sd-list-ordered-upper-alpha-paren > li::before {
+  content: counter(list-item, upper-alpha) ")";
+}
+
+.tiptap ol.sd-list-ordered-upper-alpha-parens > li::before {
+  content: "(" counter(list-item, upper-alpha) ")";
+}
+
+.tiptap ol.sd-list-ordered-decimal-period > li::before {
+  content: counter(list-item, decimal) ".";
+}
+
+.tiptap ol.sd-list-ordered-decimal-paren > li::before {
+  content: counter(list-item, decimal) ")";
+}
+
+.tiptap ol.sd-list-ordered-decimal-parens > li::before {
+  content: "(" counter(list-item, decimal) ")";
+}
+
+.tiptap ol.sd-list-ordered-lower-alpha-period > li::before {
+  content: counter(list-item, lower-alpha) ".";
+}
+
+.tiptap ol.sd-list-ordered-lower-alpha-paren > li::before {
+  content: counter(list-item, lower-alpha) ")";
+}
+
+.tiptap ol.sd-list-ordered-lower-alpha-parens > li::before {
+  content: "(" counter(list-item, lower-alpha) ")";
+}
+
+.tiptap ol.sd-list-ordered-lower-roman-period > li::before {
+  content: counter(list-item, lower-roman) ".";
+}
+
+.tiptap ol.sd-list-ordered-lower-roman-paren > li::before {
+  content: counter(list-item, lower-roman) ")";
+}
+
+.tiptap ol.sd-list-ordered-lower-roman-parens > li::before {
+  content: "(" counter(list-item, lower-roman) ")";
+}
+
+.tiptap li.sd-list-marker-bold::before {
+  font-weight: 700;
+}
+
+.tiptap li.sd-list-marker-italic::before {
+  font-style: italic;
+}
+
+.tiptap li.sd-list-marker-underline::before {
+  text-decoration: underline;
 }
 
 .tiptap blockquote {

@@ -213,7 +213,9 @@ def _conf_py(
     site_id: str = "",
     custom_css: bool = False,
 ) -> str:
-    extensions = '["myst_parser"]' if myst else "[]"
+    extensions = (
+        '["myst_parser", "scriptorium_lists"]' if myst else '["scriptorium_lists"]'
+    )
     suffix = (
         '{".rst": "restructuredtext", ".md": "myst"}'
         if myst

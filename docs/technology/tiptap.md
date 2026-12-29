@@ -1,6 +1,6 @@
 # Technology — TipTap 3.32.1 (+ Vite, ESLint, Vitest)
 
-Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
+Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
 
 - Versions (locked): `@tiptap/core` + `starter-kit` + `extension-image` +
   `extension-code-block` **3.32.1**; Vite
@@ -17,7 +17,9 @@ Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 pau
   with no new package; decisions 0052 and 0053 are UI-only (0052 toolbar
   order/active/menu/non-modal dropdown behavior; 0053 official
   `IconMenuDeep` glyph, Contents-panel scroll/collapse, Paragraph dialog
-  presentation) with no new package; 0053 updates `styles.css`.
+  presentation) with no new package; 0053 updates `styles.css`; decision
+  0054 adds the local list-style model/extension/menu and shared marker
+  CSS with no new package.
 - Why: v3 stable headless editor; custom nodes map to Sphinx directives (M2);
   JSON canonical `tiptap@1` is Yjs-compatible for Phase B (decision 0010).
 - Used: `frontend/src/editor/`; extensions allowlisted per directive (Rule 4).
@@ -83,6 +85,25 @@ Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 pau
   invalid/conflicting/off-grid/wrong-node values for fail-loud server
   rejection), special-indent quick semantics, explicit-positive spacing
   detection, and quick-indent clamping. No new package.
+- **List styles (0054):** global `listStyle` attributes on
+  `bulletList`/`orderedList` only (`ListStyleExtension`), parsing/render
+  of `sd-list-*` classes with `role="list"`, and commands
+  `toggleListFamily`/`applyListStyle`. `listStyles.ts` holds the 15
+  bullet and 15 ordered family/delimiter catalogs, validators, labels/
+  previews, class mapping, `canonicalizeListStyles` (omits null/absent;
+  preserves invalid values for fail-loud server rejection), and Recent
+  localStorage (`scriptorium-editor-recent-list-styles`, separate
+  families, max 5, deduped newest-first, invalid values ignored,
+  non-fatal failures). The main toggle applies the default with
+  `listStyle` absent, removes when the selection is entirely that list
+  type in any style, and converts the opposite type to the default;
+  dropdown actions apply one exact style to every touched list level,
+  leave untouched nested levels automatic, and unwrap lists on `None`
+  while re-anchoring selection/caret to the reused textblocks. ProseMirror
+  node decorations add overall-depth `sd-depth-1..3` classes (bullets
+  disc → circle → square; ordered decimal → lower-alpha → lower-roman,
+  modulo 3) and `sd-list-marker-bold/italic/underline` when the entire
+  first paragraph is uniformly marked. There is no new dependency.
 - **Toolbar/menu:** `EditorSurface.tsx` orders the icon-only `Heading
   level` H1–H6 dropdown, standalone `Paragraph` button, then icon-only
   `Admonition` dropdown, followed by a dedicated `role="group"`
@@ -99,7 +120,13 @@ Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 pau
   Line/Hanging, inactive for None/unset/invalid/mixed), and a `Line and
   paragraph spacing` dropdown (`Theme default`, presets 1/1.15/1.5/2/
   2.5/3, dynamic `Add`/`Remove Space Before Paragraph` and `Add`/`Remove
-  Space After Paragraph`, `Line Spacing Options…`) (0052/0053). All four toolbar dropdowns
+  Space After Paragraph`, `Line Spacing Options…`) (0052/0053). The
+  bullet and numbered lists are split buttons (`IconList`/
+  `IconListNumbers` main toggle plus `IconChevronDown` gallery trigger):
+  non-modal Radix menus show `Recent` when non-empty, the 15-item
+  `Bullet Library`/`Numbering Library` grid (5 bullet columns, 3 ordered
+  columns), and `None`, with accessible labels, checked active style,
+  and focus restore (0054). All four paragraph/heading toolbar dropdowns
   are Radix `modal={false}` with outside-pointer-down/close-auto-focus
   guards: editing-page wheel/touchpad scrolling stays available while
   open, outside clicks close and retain the clicked target's focus, and
@@ -125,7 +152,10 @@ Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 pau
   `.tool-button.active` (0052; source `styles.css` already matched and
   was unchanged), plus 0053 CSS contract tests for panel scroll/layout,
   collapse animation/visibility, floating expand overlay, narrow stacked
-  behavior, and Paragraph dialog layout/message-slot/divider rules.
+  behavior, and Paragraph dialog layout/message-slot/divider rules, plus
+  0054 parity for all 30 list marker selectors, depth cycling, marker
+  bold/italic/underline rules, marker geometry, focus outline, and grid
+  columns.
 - Verified: 2026-12-18 (npm/tiptap.dev; lock resolved 2026-12-18); 2026-12-20
   batch 3: ESLint, Prettier check, `tsc --noEmit`, Vitest **9 files / 69
   tests**, production build, and `npm audit --audit-level=high` pass;
@@ -151,4 +181,8 @@ Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 pau
   typecheck, Vitest **13 files / 167 tests**, production build, and
   `npm audit --audit-level=high` pass (official `IconMenuDeep`, Contents
   panel scroll/collapse/floating control, Paragraph dialog layout/hints/
-  errors, CSS contract tests; no new package; `styles.css` updated).
+  errors, CSS contract tests; no new package; `styles.css` updated);
+  2026-12-29 batch 0054: format:check, lint, typecheck, Vitest **16 files
+  / 202 tests**, production build, and `npm audit --audit-level=high` pass
+  (list catalog/extension/menu, Recent, selection/caret unwrap, marker
+  decorations, CSS parity; no new package; `styles.css` updated).

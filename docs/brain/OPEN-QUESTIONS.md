@@ -1,6 +1,6 @@
 # OPEN-QUESTIONS
 
-Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053); M5 paused
+Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
 
 | ID | Question | Blocks | Asked |
 |---|---|---|---|
@@ -150,8 +150,8 @@ toolbar buttons, native `rst-class` RST/MyST round-trip, fail-loud
 unsupported paragraph/heading classes, scoped theme CSS) is
 **implemented**. `docs/vision.md` records the owner's living
 Microsoft Word-native authoring vision with Sphinx as the engine. No new
-question is open; no further editorial batch is approved; M5
-implementation remains paused under 0042 until the owner resumes it.
+question is open; no editorial batch beyond 0054 is currently approved;
+M5 implementation remains paused under 0042 until the owner resumes it.
 
 **Paragraph formatting (2026-12-24): RESOLVED and implemented as decision
 0050.** The owner approved text/paragraph indentation, paragraph spacing,
@@ -168,6 +168,24 @@ Paragraph formatting refinements (0051, below) later approved and
 implemented Exactly/At least plus the toolbar/menu/dialog changes; the
 same-style checkbox and page-layout/print/PDF remain unapproved. No open
 question; M5 remains paused under 0042.
+
+**Ordered and unordered list style library (2026-12-29): RESOLVED and
+implemented as decision 0054.** Owner approved the consolidated full-stack
+plan and ruled that automatic marker cycling follows overall list depth
+(counting any list ancestor including mixed bullet/ordered nesting). The
+approved contract covers canonical optional `listStyle` on
+`bulletList`/`orderedList` only (absent = automatic; explicit defaults
+stored), 15 bullet and 15 ordered family/delimiter tokens with
+`sd-list-*` classes, native RST/MyST import/export with representability
+fallbacks, authoritative class validation, the trusted first-party
+`scriptorium_lists` Sphinx extension (derived classes/depth/marker
+formatting/`role="list"`), split-button editor controls with accessible
+Word-style gallery (`Recent`, library grids, `None`), multi-level
+exact-style application, `None` unwrap caret preservation, marker
+bold/italic/underline mirroring, and shared `.tiptap`/`.sd-article` CSS
+parity. No open question; no database migration, new dependency, inline
+style, CSP change, or unrelated behavior change; M5 remains paused under
+0042.
 
 **Editorial UI feedback corrections (2026-12-27): RESOLVED and
 implemented as decision 0053.** Owner approved the editorial UI feedback

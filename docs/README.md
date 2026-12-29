@@ -19,7 +19,7 @@
 - `vision.md` — living vision: Microsoft Word-native authoring with Sphinx as the engine.
 - `ethos.md` — craft ethos: no shortcuts; native, efficient, robust bridges alongside the vision.
 
-## Status (2026-12-28)
+## Status (2026-12-29)
 M0–M4 implementation, serving (0035), URL durability (0036), backup/restore
 (0039), server move/first-run + built-in TLS (0040), and page-level path
 aliases (0041) are implemented. Decision 0041 adds automatic transactional
@@ -123,15 +123,34 @@ migration, new dependency, Sphinx extension, inline style, or CSP
 change. `vision.md` records the aspirational future of a continuous vs.
 paginated/page-layout mode with A4/margins/headers-footers/page-breaks
 and print/PDF from the same editorial composition; none of that is
-approved or implemented. `vision.md` records the owner's living
+approved or implemented. Ordered and unordered list styling (decision 0054) is implemented: a
+canonical optional `listStyle` on `bulletList`/`orderedList` only (absent
+means automatic overall-depth cycling; explicit defaults are stored),
+15 bullet styles and 15 ordered family/delimiter styles with
+`sd-list-*` source/theme classes, native RST/MyST import/export for all
+15 ordered formats and starts (with class + numeric fallbacks where
+docutils cannot represent the style/start), authoritative class
+directives with fail-loud conflicts/unknown/wrong-type validation while
+unrelated non-`sd-list-*` classes stay ignored per 0047, and a first-party trusted
+Sphinx extension (`scriptorium_lists`, source
+`theme/scriptorium/lists.py`, no new dependency) deriving published
+classes, depth cycle classes, uniform first-paragraph marker
+bold/italic/underline classes, and `role="list"`. The editor provides
+split-button bullet/numbered controls with an accessible Word-style
+gallery (`Recent`, library grid, and `None`), multi-level exact-style
+application, `None` unwrapping, and shared `.tiptap`/`.sd-article` CSS
+parity; Recent styles persist browser-locally in
+`scriptorium-editor-recent-list-styles`. No database migration, CSP
+change, inline style, or new package is involved. `vision.md` records
+the owner's living
 Microsoft Word-native authoring vision with Sphinx as the engine, its
-translation contract, current capabilities through 0053, and all
+translation contract, current capabilities through 0054, and all
 owner-approved editorial batches now implemented. `ethos.md` records the
 owner's companion craft ethos — no shortcuts; unique, niche usability,
 accessibility, and feature enrichment realized as native, efficient,
 robust bridges — as a living compass beside the vision, not a rule or
 principle. Distribution and the
 dedicated SEO phase remain later; SEO still requires its own plan and
-owner rulings. No further editorial batch is currently approved; M5
+owner rulings. No editorial batch beyond 0054 is currently approved; M5
 implementation remains paused under 0042.
 Approved: Q1–Q23, Rules 1–8. See `brain/DECISIONS-INDEX.md`.

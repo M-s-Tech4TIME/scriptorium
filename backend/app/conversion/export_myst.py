@@ -18,7 +18,10 @@ from .tiptap import (
     ADMONITION_KINDS,
     ConversionError,
     Node,
+    canonical_list_style,
+    list_style_class,
     paragraph_export_classes,
+    validate_list_style_tree,
     validate_paragraph_format_tree,
     validate_text_align_tree,
 )
@@ -273,18 +276,42 @@ def _code_block(node: Node, indent: str) -> str:
 
 
 def _list(node: Node, indent: str, *, ordered: bool) -> str:
-    start = int((node.get("attrs") or {}).get("start", 1) or 1)
+    attrs = node.get("attrs") or {}
+    kind = "orderedList" if ordered else "bulletList"
+    style = canonical_list_style(kind, attrs.get("listStyle"))
+    raw_start = attrs.get("start", 1)
+    start = 1 if raw_start is None else int(raw_start)
+    items = node.get("content") or []
+    directive_class: str | None = None
+    if ordered:
+        if style == "ordered-decimal-paren":
+            markers = [f"{start + offset}) " for offset in range(len(items))]
+        else:
+            markers = [f"{start + offset}. " for offset in range(len(items))]
+            if style is not None:
+                directive_class = list_style_class(style)
+    else:
+        if style == "bullet-plus":
+            markers = ["+ "] * len(items)
+        else:
+            markers = ["- "] * len(items)
+            if style is not None:
+                directive_class = list_style_class(style)
+
     chunks: list[str] = []
-    for offset, item in enumerate(node.get("content") or []):
+    for marker, item in zip(markers, items, strict=True):
         if item.get("type") != "listItem":
             raise ConversionError(f"Expected listItem, got {item.get('type')!r}.")
-        marker = f"{start + offset}. " if ordered else "- "
         pad = " " * len(marker)
         inner = _blocks_str(item.get("content") or [], indent + pad)
         lines = inner.split("\n") if inner else [indent + pad]
         first = indent + marker + lines[0].lstrip()
         chunks.append("\n".join([first, *lines[1:]]))
-    return "\n\n".join(chunks)
+    body = "\n\n".join(chunks)
+    if directive_class is not None:
+        directive = f"{indent}```{{rst-class}} {directive_class}\n{indent}```"
+        return f"{directive}\n\n{body}"
+    return body
 
 
 def _scan_heading_skips(blocks: list[Node], last: list[int]) -> None:
@@ -321,6 +348,7 @@ def export_myst(doc: Node, *, base_level: int = 0) -> str:
         raise ConversionError("Expected a doc node at the root.")
     validate_text_align_tree(doc)
     validate_paragraph_format_tree(doc)
+    validate_list_style_tree(doc)
     last: list[int] = [base_level]
     _scan_heading_skips(doc.get("content") or [], last)
     return _blocks_str(doc.get("content") or [], "") + "\n"

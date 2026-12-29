@@ -1687,10 +1687,63 @@ details[open] > summary > .sd-chevron { transform: rotate(90deg); }
   line-height: 4rem;
 }
 
-.sd-article :is(ul, ol) { margin: 0 0 var(--sd-s4); padding-left: var(--sd-s6); }
-.sd-article li { margin: 0 0 var(--sd-s1); }
+.sd-article :is(ul, ol) { margin: 0 0 var(--sd-s4); padding-left: var(--sd-s6); list-style: none; }
+.sd-article li { margin: 0 0 var(--sd-s1); position: relative; }
 .sd-article li > p { margin-bottom: var(--sd-s1); }
 .sd-article :is(dt, dfn) { font-weight: 600; }
+
+/* List markers (0054): custom ::before markers support the full bullet and
+   ordered library, overall-depth auto cycling, starts, and marker
+   bold/italic/underline mirroring. */
+.sd-article li::before {
+  position: absolute;
+  left: -1.5em;
+  top: 0;
+  width: 1.25em;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.sd-article ul > li::before { content: "•"; }
+.sd-article ul.sd-depth-2 > li::before { content: "○"; }
+.sd-article ul.sd-depth-3 > li::before { content: "■"; }
+.sd-article ul.sd-list-bullet-disc > li::before { content: "•"; }
+.sd-article ul.sd-list-bullet-circle > li::before { content: "○"; }
+.sd-article ul.sd-list-bullet-square > li::before { content: "■"; }
+.sd-article ul.sd-list-bullet-square-hollow > li::before { content: "□"; }
+.sd-article ul.sd-list-bullet-star > li::before { content: "★"; }
+.sd-article ul.sd-list-bullet-arrow > li::before { content: "→"; }
+.sd-article ul.sd-list-bullet-plus > li::before { content: "+"; }
+.sd-article ul.sd-list-bullet-dash > li::before { content: "–"; }
+.sd-article ul.sd-list-bullet-diamond > li::before { content: "◆"; }
+.sd-article ul.sd-list-bullet-diamond-hollow > li::before { content: "◇"; }
+.sd-article ul.sd-list-bullet-four-diamonds > li::before { content: "❖"; }
+.sd-article ul.sd-list-bullet-arrowhead > li::before { content: "➢"; }
+.sd-article ul.sd-list-bullet-check > li::before { content: "✓"; }
+.sd-article ul.sd-list-bullet-cross > li::before { content: "✗"; }
+.sd-article ul.sd-list-bullet-square-shadow > li::before { content: "❑"; }
+.sd-article ol > li::before { content: counter(list-item, decimal) "."; }
+.sd-article ol.sd-depth-2 > li::before { content: counter(list-item, lower-alpha) "."; }
+.sd-article ol.sd-depth-3 > li::before { content: counter(list-item, lower-roman) "."; }
+.sd-article ol.sd-list-ordered-upper-roman-period > li::before { content: counter(list-item, upper-roman) "."; }
+.sd-article ol.sd-list-ordered-upper-roman-paren > li::before { content: counter(list-item, upper-roman) ")"; }
+.sd-article ol.sd-list-ordered-upper-roman-parens > li::before { content: "(" counter(list-item, upper-roman) ")"; }
+.sd-article ol.sd-list-ordered-upper-alpha-period > li::before { content: counter(list-item, upper-alpha) "."; }
+.sd-article ol.sd-list-ordered-upper-alpha-paren > li::before { content: counter(list-item, upper-alpha) ")"; }
+.sd-article ol.sd-list-ordered-upper-alpha-parens > li::before { content: "(" counter(list-item, upper-alpha) ")"; }
+.sd-article ol.sd-list-ordered-decimal-period > li::before { content: counter(list-item, decimal) "."; }
+.sd-article ol.sd-list-ordered-decimal-paren > li::before { content: counter(list-item, decimal) ")"; }
+.sd-article ol.sd-list-ordered-decimal-parens > li::before { content: "(" counter(list-item, decimal) ")"; }
+.sd-article ol.sd-list-ordered-lower-alpha-period > li::before { content: counter(list-item, lower-alpha) "."; }
+.sd-article ol.sd-list-ordered-lower-alpha-paren > li::before { content: counter(list-item, lower-alpha) ")"; }
+.sd-article ol.sd-list-ordered-lower-alpha-parens > li::before { content: "(" counter(list-item, lower-alpha) ")"; }
+.sd-article ol.sd-list-ordered-lower-roman-period > li::before { content: counter(list-item, lower-roman) "."; }
+.sd-article ol.sd-list-ordered-lower-roman-paren > li::before { content: counter(list-item, lower-roman) ")"; }
+.sd-article ol.sd-list-ordered-lower-roman-parens > li::before { content: "(" counter(list-item, lower-roman) ")"; }
+.sd-article li.sd-list-marker-bold::before { font-weight: 700; }
+.sd-article li.sd-list-marker-italic::before { font-style: italic; }
+.sd-article li.sd-list-marker-underline::before { text-decoration: underline; }
 
 .sd-article a { color: var(--sd-page-link); text-underline-offset: 2px; }
 .sd-article a:hover { color: var(--sd-accent-strong); }

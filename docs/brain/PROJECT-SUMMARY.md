@@ -1,13 +1,13 @@
 # PROJECT-SUMMARY (brain map, not a copy)
 
-Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053); M5 paused
+Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
 
 - **What:** Scriptorium — self-hosted docs platform. Browser WYSIWYG (TipTap) → valid
   Sphinx source (RST default, MyST opt-in) → sandboxed background build → served HTML.
 - **Vision:** `docs/vision.md` records the owner's Microsoft Word-native
   authoring vision with Sphinx as the engine, the editor → canonical TipTap
   JSON → RST/MyST → Sphinx `-W` → published-site translation contract,
-  capabilities through 0053, the living owner-governed defaults principle
+  capabilities through 0054, the living owner-governed defaults principle
   (existing default metrics preserved; new controls opt-in), and all
   owner-approved editorial batches implemented while M5 remains paused.
 - **Craft ethos:** `docs/ethos.md` records the owner's companion craft
@@ -92,8 +92,30 @@ Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053); M5 paused
   stacked panel expanded with hidden toggles, Paragraph dialog ~720px
   two-column desktop/single narrow with explicit field ids, fixed
   hint/error slots switching to exact validation `role="alert"` messages
-  without layout shift, and symmetric divider spacing). See
-  `docs/technology/conversion.md` + 0017/0045/0046/0047/0050/0051/0052/0053.
+  without layout shift, and symmetric divider spacing). List styles
+  (0054): canonical optional `listStyle` on `bulletList`/`orderedList`
+  only (absent = automatic overall-depth cycling; explicit defaults
+  stored fixed), 15 bullet + 15 ordered family/delimiter tokens with
+  `sd-list-*` source/theme classes; RST native ordered markers for all
+  15 formats with representability fallbacks (decimal `start>=0`;
+  alpha/roman `start>=1`; alpha 1–26 excluding start 9; roman 1–4999
+  excluding ambiguous starts `{5,10,50,100,500,1000}`), RST native
+  `•`/`+` bullets and class+`-` for the other 13, MyST native `+`/
+  decimal-paren and fenced `{rst-class}` for other explicit styles,
+  class directives authoritative with fail-loud conflicts/unknown/wrong
+  type while unrelated non-`sd-list-*` classes stay ignored per 0047,
+  start preservation including `0`; trusted first-party
+  `scriptorium_lists` Sphinx extension (staged as `scriptorium_lists.py`)
+  derives published classes, overall-depth `sd-depth-1..3`, uniform
+  first-paragraph marker-formatting classes, and `role="list"` with
+  shared `.tiptap`/`.sd-article` CSS parity; editor split buttons with
+  accessible Word-style gallery (`Recent` in
+  `scriptorium-editor-recent-list-styles`, library grids, `None`),
+  multi-level exact application, `None` unwrap caret preservation,
+  overall-depth auto markers (bullets disc→circle→square; ordered
+  decimal→lower-alpha→lower-roman), and marker bold/italic/underline
+  mirroring. See `docs/technology/conversion.md` +
+  0017/0045/0046/0047/0050/0051/0052/0053/0054.
 - **M4 status (as of this sync):** M3 C1–C6 complete, green ×3
   (0021–0025 landed). **M4-C1 + C2 + C3 + C3.5 complete:** 0026
   per-Athenaeum numbered builds, `sourcegen.py` deterministic staging,
@@ -332,7 +354,24 @@ Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053); M5 paused
   inline style/CSP change. Implementation `308cf7c`; all three workflows
   green (lint-type-test `52124113801`, security `52124113789`, packaging
   `52124113779`); brain closeout committed and `main` fast-forwarded
-  (ff-only) to the final `dev` closeout commit. Owner ruled the artifact
+  (ff-only) to the final `dev` closeout commit. Ordered and unordered list
+  style library (0054, 2026-12-29) is implemented: canonical optional
+  `listStyle` on `bulletList`/`orderedList` only (absent = automatic
+  overall-depth cycling; explicit defaults stored fixed), 15 bullet + 15
+  ordered family/delimiter tokens with `sd-list-*` classes, native
+  RST/MyST import/export with documented representability fallbacks and
+  start preservation, authoritative class validation, trusted first-party
+  `scriptorium_lists` Sphinx extension, editor split-button/gallery/Recent
+  UX with multi-level exact application and `None` unwrap caret
+  preservation, overall-depth auto markers, marker bold/italic/underline
+  mirroring, and shared `.tiptap`/`.sd-article` CSS parity. Local gates:
+  backend mypy/ruff/format clean, pytest `-W error` **747 passed, 66
+  skipped** with only two pre-existing environment TLS hostname failures;
+  frontend format/lint/typecheck, Vitest **16 files / 202 tests**, build,
+  and high audit pass; docs validator and `git diff --check` pass; browser
+  verification unavailable in this environment (disclosed). No database
+  migration, new dependency, inline style, or CSP change; implementation
+  on `dev`, CI verification/closeout pending. Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere
   (0018). Auth surface = login/refresh/logout + `/auth/me`; serving adds the

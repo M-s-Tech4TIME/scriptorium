@@ -1,8 +1,44 @@
 # TASKS
 
-Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053); M5 paused
+Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
 
 ## In progress (max 1–2)
+- [x] Ordered and unordered list style library (0054, 2026-12-29):
+      owner-approved consolidated full-stack plan and overall-depth
+      auto-cycling ruling implemented while M5 remains paused under 0042.
+      Canonical optional `listStyle` on `bulletList`/`orderedList` only
+      (absent = automatic cycling; explicit defaults stored); 15 bullet
+      and 15 ordered family/delimiter styles with `sd-list-*` source/theme
+      classes and fail-loud wrong-node/wrong-type/unknown validation.
+      RST/MyST conversion covers all 15 ordered native formats,
+      authoritative classes with conflicts failing loud and unrelated
+      non-`sd-list-*` classes ignored per 0047, native RST `•`/`+`
+      bullets and class+`-` fallback for the other 13, MyST native
+      `+`/decimal-paren and fenced `{rst-class}` other styles, start
+      preservation including `0`, documented alpha/roman representability
+      fallbacks. Trusted first-party `scriptorium_lists` Sphinx extension
+      (staged as `scriptorium_lists.py`, loaded after `myst_parser` for
+      MyST) derives published classes, overall-depth cycle classes,
+      uniform first-paragraph marker-formatting classes, and `role="list"`
+      with shared `.tiptap`/`.sd-article` CSS parity. Editor split buttons
+      with accessible Word-style gallery (`Recent`, 5-column bullet /
+      3-column ordered libraries, `None`), multi-level exact application,
+      `None` unwrap preserving caret/selection, Tab depth cycling,
+      overall-depth auto markers (bullets disc→circle→square; ordered
+      decimal→lower-alpha→lower-roman), marker bold/italic/underline
+      mirroring, and browser-local Recent storage
+      (`scriptorium-editor-recent-list-styles`). Tests: backend
+      `test_list_styles.py` + theme/sourcegen builds, frontend list
+      catalog/extension/component/menu/CSS parity suites. Local gates:
+      backend mypy/ruff/format clean; pytest `-W error` **747 passed, 66
+      skipped**, only two pre-existing environment TLS hostname failures;
+      frontend format/lint/typecheck/Vitest **16 files / 202 tests**/build/
+      audit pass; docs validator and `git diff --check` pass; browser
+      verification unavailable in this environment (disclosed). No
+      database migration, new dependency, inline style, or CSP change.
+      Decision 0054, changelog, session log, living docs, and brain
+      updated. Implementation on `dev`; CI verification and closeout
+      pending at commit time.
 - [x] Craft ethos documentation (2026-12-28, docs-only): added
       `docs/ethos.md` recording the owner's companion craft ethos beside
       `docs/vision.md` — unique, niche usability/accessibility/feature
@@ -369,12 +405,13 @@ Last updated: 2026-12-28 / Ref: craft ethos (cf. 0053); M5 paused
   only the per-Athenaeum SEO controls are future.
 
 ## Todo (next phases)
-- [ ] No further editorial feedback batch is currently approved (batches
-      0043–0047, security update 0048, live code-block highlighting 0049,
-      paragraph formatting 0050, paragraph formatting refinements 0051,
-      paragraph formatting toolbar corrections 0052, and editorial UI
-      feedback corrections 0053 implemented); await owner direction.
-      Keep M5 paused until the owner explicitly resumes it.
+- [ ] No editorial feedback batch beyond 0054 is currently approved
+      (batches 0043–0047, security update 0048, live code-block
+      highlighting 0049, paragraph formatting 0050, paragraph formatting
+      refinements 0051, paragraph formatting toolbar corrections 0052,
+      editorial UI feedback corrections 0053, and ordered/unordered list
+      style library 0054 implemented); await owner direction. Keep M5
+      paused until the owner explicitly resumes it.
 - [ ] M5 implementation (approved 0042; paused pending editorial-panel
       review): signed package pipeline + hardening + admin guide per
       `docs/roadmap/m5-packaging-plan.md`.

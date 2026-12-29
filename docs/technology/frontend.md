@@ -1,6 +1,6 @@
 # Frontend support matrix and dependency policy
 
-Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 paused
+Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
 
 ## Runtime and toolchain
 
@@ -86,8 +86,19 @@ Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 pau
   focused, while Escape/item selection/trigger close restore editor
   focus (0052). `EditorSurface` also wraps the scroll area in
   `.editor-viewport` and renders the optional `floatingPanelControl`
-  overlay before `.editor-scroll` (0053). All formatting controls are
-  hidden read-only.
+  overlay before `.editor-scroll` (0053). List editing uses split
+  bullet/numbered buttons (`ListStyleMenu.tsx`: `IconList`/
+  `IconListNumbers` main toggle with `aria-pressed` plus chevron gallery
+  trigger) with non-modal accessible menus showing `Recent` when
+  non-empty, the 15-item bullet (5-column) or ordered (3-column) library
+  grid, and `None`; the main toggle creates/converts with automatic
+  `listStyle` absent so Tab depth cycling works, removes when the
+  selection is entirely that list type in any style, and the dropdown
+  applies exact styles across touched levels (explicit defaults stay
+  fixed) or unwraps on `None` while preserving caret/selection; Recent
+  records main-default and dropdown uses in browser-local
+  `scriptorium-editor-recent-list-styles` (0054). All formatting controls
+  are hidden read-only.
 - `src/editor/paragraphFormat.ts` + `paragraphFormatExtension.ts` +
   `selectedBlocks.ts` — eight-attribute paragraph/heading formatting
   model (grids/ranges, validation, 187-class table/encoding, recursive
@@ -146,6 +157,18 @@ Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 pau
   rejection); local TipTap extension parsing `.sd-align-*` classes/inline
   styles, rendering classes, and providing set/unset commands on
   paragraphs/headings only (0047, no new dependency).
+- `src/editor/listStyles.ts` + `listStyleExtension.ts` +
+  `ListStyleMenu.tsx` — canonical 15 bullet + 15 ordered catalogs,
+  validators, labels/previews, `sd-list-*` mapping, Recent localStorage
+  (`scriptorium-editor-recent-list-styles`, separate families, max 5,
+  deduped newest-first, invalid values ignored, failures non-fatal), and
+  `canonicalizeListStyles`; local TipTap extension adding `listStyle` on
+  `bulletList`/`orderedList` with `role="list"`/`sd-list-*` rendering,
+  `toggleListFamily`/`applyListStyle` commands, adjacent-list merging,
+  overall-depth `sd-depth-1..3` and uniform first-paragraph
+  `sd-list-marker-bold/italic/underline` decorations, and `None` unwrap
+  selection anchoring; split-button gallery menu UI (0054, no new
+  dependency).
 - `public/fonts/` — byte-identical copies of the published theme's Inter
   normal/italic variable woff2 faces + `OFL-Inter.txt`. `src/styles.css`
   declares local `@font-face` rules, `.tiptap` typography mirroring the
@@ -168,7 +191,10 @@ Last updated: 2026-12-27 / Ref: editorial UI feedback corrections (0053); M5 pau
   transition/visibility rules, floating expand overlay, `.editor-viewport`/
   `.editor-state` wrappers, wider Paragraph dialog, fixed message-slot
   heights, symmetric section-divider spacing, and narrow stacked/responsive
-  rules, pinned by CSS contract regressions. Zero runtime network except
+  rules, pinned by CSS contract regressions. Decision 0054 adds split-
+  button/menu/focus styles (5-column bullet, 3-column ordered grids) and
+  `.tiptap` list marker/counter/depth/explicit-style/marker-formatting
+  rules mirroring `.sd-article`. Zero runtime network except
   the authenticated
   highlighting API used by the editor (published artifacts remain static
   and zero-network).
@@ -223,9 +249,12 @@ back/loading copy, Special Indent quick menu and dynamic Add/Remove
 spacing toggles, Word-style line-spacing dialog modes, multi-block
 nested alignment, Special Indent/line-spacing trigger/menu CSS parity,
 non-modal toolbar dropdown behavior, Contents-panel head/body/collapse/
-persistence/focus/state availability, official `IconMenuDeep`, and
-Paragraph dialog layout/hints/validation-slot/divider CSS contracts
-(13 files / 167 tests).
+persistence/focus/state availability, official `IconMenuDeep`,
+Paragraph dialog layout/hints/validation-slot/divider CSS contracts,
+and list style catalog/class/Recent behavior, split-button gallery menu,
+multi-level selection commands, `None` unwrap caret preservation, Tab
+depth behavior, marker decorations, and list marker CSS parity/focus/
+grid contracts (16 files / 202 tests).
 
 ## Browser support
 
@@ -258,7 +287,10 @@ Paragraph dialog layout/hints/validation-slot/divider CSS contracts
   UI-only (`PanelToggle.tsx`, `TreePanel.tsx`, `EditorSurface.tsx`,
   `GrimoirePage.tsx`, `paragraphFormatDialog.tsx`, `ui.tsx`, `styles.css`,
   tests); it uses the already-pinned `@tabler/icons-react` 3.50.0 and adds
-  no package, lockfile, schema, or backend change.
+  no package, lockfile, schema, or backend change. Decision 0054 adds no
+  frontend package (`listStyles.ts`, `listStyleExtension.ts`,
+  `ListStyleMenu.tsx`, `EditorSurface.tsx`, `styles.css`, tests only; no
+  lockfile change).
 - `npm audit --audit-level=high` is blocking in CI and the security workflow.
   A dev-only moderate `minimatch` advisory remains through ESLint 10.13.0;
   its fix requires ESLint 10.17.0, which is outside the approved pins.
