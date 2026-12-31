@@ -1,6 +1,6 @@
 # Technology — TipTap 3.32.1 (+ Vite, ESLint, Vitest)
 
-Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
+Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
 
 - Versions (locked): `@tiptap/core` + `starter-kit` + `extension-image` +
   `extension-code-block` **3.32.1**; Vite
@@ -20,10 +20,11 @@ Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
   presentation) with no new package; 0053 updates `styles.css`; decision
   0054 adds the local list-style model/extension/menu and shared marker
   CSS with no new package; decision 0055 is CSS/UI-only list rendering
-  refinements (SVG bullet masks and masked gallery previews, ordered
-  grid/subgrid marker gutters, spacing, unified split-button shell and
-  root active state) with no new package, lockfile, schema, conversion,
-  or backend change.
+  refinements (SVG bullet masks and masked gallery previews, spacing,
+  unified split-button shell and root active state), and decision 0056 is
+  CSS-only unified per-item list marker layout (flush markers, fixed gap,
+  nested 32px indent, shared spacing), also with no new package, lockfile,
+  schema, conversion, or backend behavior change.
 - Why: v3 stable headless editor; custom nodes map to Sphinx directives (M2);
   JSON canonical `tiptap@1` is Yjs-compatible for Phase B (decision 0010).
 - Used: `frontend/src/editor/`; extensions allowlisted per directive (Rule 4).
@@ -163,11 +164,15 @@ Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
   0054 parity for all 30 list marker selectors, depth cycling, marker
   bold/italic/underline rules, marker geometry, focus outline, and grid
   columns, plus 0055 parity for all 15 SVG bullet masks shared verbatim
-  between editor/theme, masked preview geometry, ordered grid/subgrid
-  markers/counter/trailing spacing, bullet gutter geometry, and split-
-  button shell/divider/active rules. `ListStyleMenu.tsx` renders empty
-  masked preview spans for bullet gallery items and passes `active` to the
-  split-button root (0055).
+  between editor/theme, masked preview geometry, bullet first-line
+  geometry/formatting, trailing spacing, and split-button
+  shell/divider/active rules, plus 0056 parity for the shared per-item list
+  grid, flush root padding, nested 32px indent, in-flow left-aligned marker
+  cells, fixed `0.45em` gap, bullet in-flow geometry/underline `left: 0`,
+  direct-children column/min-width, shared rhythm/trailing rules, and the
+  absence of `subgrid`/list-level `ol` grid. `ListStyleMenu.tsx` renders
+  empty masked preview spans for bullet gallery items and passes `active`
+  to the split-button root (0055).
 - Verified: 2026-12-18 (npm/tiptap.dev; lock resolved 2026-12-18); 2026-12-20
   batch 3: ESLint, Prettier check, `tsc --noEmit`, Vitest **9 files / 69
   tests**, production build, and `npm audit --audit-level=high` pass;
@@ -203,4 +208,9 @@ Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
   (SVG bullet masks, masked gallery previews, ordered grid/subgrid marker
   gutters with explicit `counter-increment: list-item`, collapse-equivalent
   spacing, unified split-button shell/active root, CSS parity tests; no
-  new package; `styles.css` and `ListStyleMenu.tsx` updated).
+  new package; `styles.css` and `ListStyleMenu.tsx` updated);
+  2027-01-01 batch 0056: format:check, lint, typecheck, Vitest **16 files
+  / 203 tests**, production build, and `npm audit --audit-level=high` pass
+  (shared per-item list marker layout, flush markers, nested 32px indent,
+  in-flow bullet geometry, CSS parity tests; no new package; `styles.css`
+  updated).

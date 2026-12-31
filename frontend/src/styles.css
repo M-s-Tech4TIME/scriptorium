@@ -2549,42 +2549,35 @@ pre {
   --sd-list-marker-gap: 0.45em;
   --sd-list-marker-size: 0.72em;
   margin: 0 0 16px;
-  padding-left: 32px;
+  padding-left: 0;
   list-style: none;
 }
 
-/* Ordered lists (0055): the marker and text share an in-flow two-column
-   grid inside the list's editorial inset. The marker column sizes to the
-   widest marker in the list so long markers stay inside the content area
-   and push the text right instead of hanging left past the padding. */
-.tiptap ol {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  column-gap: var(--sd-list-marker-gap);
+/* 0056: both list families share one per-item layout. Each li is its own
+   two-column grid with a max-content marker cell at the editorial margin,
+   a fixed marker gap, and the text column. Nested lists indent from their
+   parent item's text column. */
+.tiptap li > :is(ul, ol) {
+  padding-left: 32px;
 }
 
 .tiptap li {
-  margin-bottom: 4px;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--sd-list-marker-gap);
+  align-items: start;
+  margin-bottom: 0;
   position: relative;
 }
 
-.tiptap ol > li {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: start;
-  margin-bottom: 0;
-  counter-increment: list-item;
-}
-
-.tiptap ol > li > * {
+.tiptap li > * {
   grid-column: 2;
   min-width: 0;
 }
 
 /* Grid formatting contexts do not collapse margins; keep the trailing
    item/list spacing identical to collapsed block-flow lists. */
-.tiptap ol > li:last-child > :last-child {
+.tiptap li:last-child > :last-child {
   margin-bottom: 0;
 }
 
@@ -2592,22 +2585,25 @@ pre {
   margin-bottom: 4px;
 }
 
-/* List markers (0054/0055) mirror the published .sd-article rules. */
+.tiptap ol > li {
+  counter-increment: list-item;
+}
+
+/* List markers (0054/0056) mirror the published .sd-article rules. */
 .tiptap li::before {
-  text-align: right;
+  grid-column: 1;
+  grid-row: 1;
+  text-align: left;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
 
 .tiptap ul > li::before {
-  position: absolute;
-  top: calc((1.65em - var(--sd-list-marker-size)) / 2);
-  right: calc(100% + var(--sd-list-marker-gap));
-  left: auto;
   content: "";
   width: var(--sd-list-marker-size);
   height: var(--sd-list-marker-size);
+  margin-top: calc((1.65em - var(--sd-list-marker-size)) / 2);
   background: currentColor;
   -webkit-mask: var(--sd-list-marker-mask) center / contain no-repeat;
   mask: var(--sd-list-marker-mask) center / contain no-repeat;
@@ -2684,8 +2680,6 @@ pre {
 
 .tiptap ol > li::before {
   content: counter(list-item, decimal) ".";
-  grid-column: 1;
-  grid-row: 1;
 }
 
 .tiptap ol.sd-depth-2 > li::before {
@@ -2781,7 +2775,7 @@ pre {
   content: "";
   position: absolute;
   top: calc((1.65em + var(--sd-list-marker-size)) / 2 + 0.08em);
-  right: calc(100% + var(--sd-list-marker-gap));
+  left: 0;
   width: var(--sd-list-marker-size);
   height: max(1px, 0.075em);
   background: currentColor;

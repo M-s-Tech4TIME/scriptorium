@@ -1,6 +1,6 @@
 # Vision — Microsoft Word-native authoring on Sphinx
 
-Last updated: 2026-12-31 / Ref: list rendering refinements (0055)
+Last updated: 2027-01-01 / Ref: list marker layout (0056)
 
 ## Owner's vision statement
 
@@ -79,7 +79,7 @@ That contract has practical consequences:
   theme-default line spacing; new formatting controls are opt-in
   overrides only.
 
-## Current capability map (through decision 0055)
+## Current capability map (through decision 0056)
 
 - Athenaeum, Grimoire, chapter, and folio management with an ordered
   hierarchy and explicit page tree; the editorial Contents panel has a
@@ -106,13 +106,18 @@ That contract has practical consequences:
   inline style, or CSP change. List rendering refinements (0055) add
   first-party SVG masks for all 15 bullet styles shared by markers and
   gallery previews with uniform optical sizing/centering and vector
-  bold/italic/underline mirroring; ordered markers stay inside the
-  editorial area in an in-flow grid/subgrid column that sizes to the
-  widest marker and pushes text right at every digit count/style/depth/
-  start (`reversed` unsupported/out of scope); collapse-equivalent list
-  spacing is preserved; and the split buttons share one 30px bordered
-  shell with a visible divider and active fill. CSS/UI-only, no schema/
-  conversion/dependency/CSP change.
+  bold/italic/underline mirroring; split buttons share one 30px bordered
+  shell with a visible divider and active fill. List marker layout (0056)
+  unifies both list families on one per-item two-column grid: top-level
+  markers start flush at the editable text margin (no list-root inset),
+  each item owns a `max-content` marker cell followed by a fixed `0.45em`
+  gap and its own text column, ordered markers are left-aligned and grow
+  rightward (explicit `counter-increment: list-item`; `reversed`
+  unsupported/out of scope), bullet masks sit in flow in the matching
+  `0.72em` cell with first-line centering and underline `left: 0`, nested
+  lists of either type indent `32px` from the parent item's text column,
+  and shared trailing/4px paragraph rhythm preserves identical spacing.
+  CSS/UI-only, no schema/conversion/dependency/CSP change.
 - All 11 published callout kinds (`note`, `seealso`, `tip`, `hint`,
   `important`, `attention`, `caution`, `warning`, `danger`, `error`,
   generic titled admonition) with editor controls, read-only rendering,
@@ -179,8 +184,8 @@ That contract has practical consequences:
 
 ## Editorial scope status
 
-All owner-approved editorial batches through decision 0055 are
-implemented. No editorial batch beyond 0055 is currently approved, and
+All owner-approved editorial batches through decision 0056 are
+implemented. No editorial batch beyond 0056 is currently approved, and
 M5 implementation remains paused under decision 0042 pending owner
 review. The future directions below are aspirational, not commitments.
 
@@ -202,7 +207,7 @@ view versus a paginated/page-layout view, explicit paper sizes such as
 A4, orientation, page margins, running headers and footers, and
 intentional page breaks, with exact print and PDF output produced from
 the same editorial composition and canonical TipTap content. This is
-vision only. Decisions 0050, 0051, 0052, 0053, 0054, and 0055 approve none of it:
+vision only. Decisions 0050, 0051, 0052, 0053, 0054, 0055, and 0056 approve none of it:
 pagination controls
 (such as keep lines together, page break before, and widow/orphan
 control) and any print/PDF pipeline remain future directions requiring

@@ -1,6 +1,6 @@
 # Project history — Scriptorium from bootstrap to 2026-12-31
 
-Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
+Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
 
 This is the long-form, project-wide record. It complements, and never
 replaces, the numbered decisions, changelogs, and the brain. When this
@@ -164,18 +164,24 @@ implemented, narrowly superseding only 0054's bullet glyph rendering,
 marker geometry/layout, and split-button styling: all 15 bullet styles
 render from first-party 16×16 SVG data-URI masks shared by editor,
 published markers, and masked gallery previews with uniform optical
-sizing/centering and vector bold/italic/underline mirroring; ordered
-markers sit inside the editorial area in an in-flow grid/subgrid column
-that sizes to the widest marker and pushes text right at every digit
-count/style/depth/start (`reversed` unsupported/out of scope); spacing
+sizing/centering and vector bold/italic/underline mirroring; spacing
 remains collapse-equivalent; split buttons share a unified 30px bordered
-shell with a visible divider and active fill. CSS/UI-only: no schema,
-conversion, database, migration, dependency, Sphinx extension, inline
-style, or CSP change; M5 remains paused under 0042.
+shell with a visible divider and active fill. List marker layout (0056)
+is implemented, narrowly superseding only 0055's marker-layout/gutter
+alignment rules: both unordered and ordered lists share one per-item
+two-column grid with top-level markers flush at the editable text margin,
+each item's own `max-content` marker cell followed by a fixed `0.45em` gap
+and text column, left-aligned ordered markers that grow rightward with
+explicit `counter-increment: list-item` (`reversed` unsupported/out of
+scope), in-flow bullet mask boxes with first-line centering and underline
+`left: 0`, nested lists of either type indenting `32px` from the parent
+item's text column, and shared trailing/4px paragraph rhythm. CSS/UI-only:
+no schema, conversion, database, migration, dependency, Sphinx extension,
+inline style, or CSP change; M5 remains paused under 0042.
 
 ## 2. Source-of-truth hierarchy
 
-1. `docs/decisions/0001-*.md` … `0055-*.md` — binding owner rulings.
+1. `docs/decisions/0001-*.md` … `0056-*.md` — binding owner rulings.
 2. `docs/brain/DECISIONS-INDEX.md` — one-line index and status.
 3. `docs/changelog/*.md` — what each tranche changed.
 4. `docs/brain/CURRENT-STATE.md` + `HANDOFF.md` — live resume state.
@@ -220,12 +226,13 @@ style, or CSP change; M5 remains paused under 0042.
 | 2026-12-27 | Editorial UI feedback corrections | 0053 | `308cf7c` | Owner-approved corrections: official Tabler `IconMenuDeep` replaces local Special Indent glyph; Contents panel fixed `.tree-head` + scrollable `.tree-body`; published-sidebar-style collapse/expand with persisted editor-scoped `localStorage` state, focus handoff, floating expand overlay in loading/empty/document-error states, and stacked panel preserved with hidden toggles at ≤760px; Paragraph dialog ~720px two-column desktop/single-column narrow, fixed per-field hint/error slots with exact validation alerts, symmetric divider spacing; frontend-only/UI-only, no schema/backend/migration/package/published-theme/Sphinx extension/inline style/CSP change; M5 remains paused |
 | 2026-12-29 | Ordered and unordered list style library | 0054 | `aa8fef5` | Owner-approved full-stack plan + overall-depth auto-cycling ruling: canonical `listStyle` on `bulletList`/`orderedList` only (absent = automatic, explicit defaults stored), 15 bullet + 15 ordered family/delimiter tokens with `sd-list-*` classes, native RST/MyST import/export with starts and documented fallbacks, authoritative classes with fail-loud conflicts/unknown/wrong-type validation, trusted first-party `scriptorium_lists` Sphinx extension (derived classes/depth/marker formatting/`role="list"`), split-button editor controls with accessible gallery/Recent/`None`, `None` unwrap preserving selection/caret, overall-depth auto cycling, marker bold/italic/underline mirroring, shared CSS parity; no migration/new dependency/inline style/CSP change; M5 remains paused |
 | 2026-12-31 | List rendering refinements | 0055 | `c8f38af` | Owner-approved rendering refinements narrowly superseding only 0054's bullet glyph rendering, marker geometry/layout, and split-button styling: first-party SVG bullet masks for all 15 styles shared by editor/published markers and masked gallery previews with uniform sizing/centering and vector marker formatting; ordered markers in an in-flow grid/subgrid column inside the editorial area, sized to the widest marker and pushing text right (explicit `counter-increment: list-item`; `reversed` unsupported/out of scope); collapse-equivalent spacing; unified 30px bordered split-button shell with visible divider and active fill; CSS/UI-only, no schema/conversion/migration/dependency/inline style/CSP change; M5 remains paused |
+| 2027-01-01 | Unified list marker layout | 0056 | pending push | Owner-approved unified marker layout narrowly superseding only 0055's marker-layout/gutter alignment rules: both list families share one per-item two-column grid with top-level markers flush at the editable text margin (no list-root inset), each item's own `max-content` marker cell and fixed `0.45em` gap, left-aligned ordered markers growing rightward with explicit `counter-increment: list-item` (`reversed` unsupported/out of scope), in-flow bullet mask `0.72em` box with first-line centering and underline `left: 0`, nested lists of either type indenting `32px` from the parent item's text column, shared trailing/4px paragraph rhythm; CSS-only, no schema/conversion/migration/dependency/Sphinx-extension/inline style/CSP change; M5 remains paused under 0042 |
 
 Every tranche above was committed with docs/brain updates and, from
 Rule 7 onward, verified green in all three CI workflows before the next
 tranche stacked on it.
 
-## 4. Decision ledger (0001–0055)
+## 4. Decision ledger (0001–0056)
 
 | ID | Binding content |
 |---|---|
@@ -284,6 +291,7 @@ tranche stacked on it.
 | 0053 | Editorial UI feedback corrections: official Tabler `IconMenuDeep` (18px) replaces local `SpecialIndentIcon`/`tabler-icon-special-indent` in the Special Indent trigger; Contents panel fixed `.tree-head` (heading/Add/collapse) + scrollable `.tree-body`; published-sidebar-style collapse/expand with `PanelToggle.tsx` (`IconLayoutSidebarLeftCollapse`/`Expand`, ARIA wiring), grid column transition `0.22s ease` with delayed visibility, focus handoff, editor-scoped `localStorage` key `scriptorium-editor-panel-open` fail-open, floating 34×34 overlay in `.editor-viewport` before `.editor-scroll` below menu/dialog z-index available in loading/empty/document-error states, narrow ≤760px keeps stacked panel expanded with hidden toggles, History drawer unchanged; Paragraph dialog ~720px two equal desktop columns/single column ≤720px, fixed one-line/two-line message slots with `aria-describedby` issuing approved persistent hints and exact existing validation errors as `role="alert"` only on error, symmetric `1rem` section-divider spacing; narrowly supersedes only 0052's custom Special Indent glyph clause and refines 0050/0051 dialog presentation; frontend-only/UI-only, no schema/backend/conversion/migration/dependency/published-theme/Sphinx extension/inline style/CSP change; M5 remains paused under 0042 |
 | 0054 | Ordered and unordered list style library: canonical optional `listStyle` on `bulletList`/`orderedList` only (absent = automatic overall-depth cycle; explicit defaults `bullet-disc`/`ordered-decimal-period` stored), 15 bullet tokens and 15 `ordered-<family>-<delimiter>` tokens (5 families × period/paren/parens), `sd-list-<token>` source/theme classes, `None` removes list formatting, no `Define New Bullet`; RST native ordered markers map all 15 formats, plain `1.` maps auto, explicit default uses class directive, export uses native syntax when docutils can represent style/start else class + numeric fallback (decimal `start>=0`; alpha/roman `start>=1`; alpha 1–26 excluding start 9; roman 1–4999 excluding starts {5,10,50,100,500,1000}); RST `•`→`bullet-disc`, `+`→`bullet-plus`, `-`/`*`/`‣`/`⁃` remain default, export native for `•`/`+` else class+`-` for other 13; MyST `1.` auto, `1)`→`ordered-decimal-paren`, `+`→`bullet-plus`, starts preserved, non-native/explicit-default styles use fenced `{rst-class}`; classes authoritative with fail-loud class-vs-native conflicts/unknown/wrong-type tokens while unrelated non-`sd-list-*` classes ignored per 0047, invalid canonical values/wrong node types fail loudly; trusted first-party `scriptorium_lists` Sphinx extension (`theme/scriptorium/lists.py` staged as `scriptorium_lists.py`, loaded after `myst_parser` for MyST) derives `sd-list-*` when absent, adds overall-depth `sd-depth-1..3` (any list ancestor; mixed types count; bullets disc→circle→square, ordered decimal→lower-alpha→lower-roman modulo 3), adds uniform first-paragraph `sd-list-marker-bold/italic/underline` classes (including raw HTML inline tags), restores `role="list"` via `HTML5Translator`, parallel-safe, no inline styles/CSP change/dependency; editor split buttons with default `•`/`1.` main toggle (apply/remove/convert with `listStyle` absent for auto), accessible Word-style gallery with Recent (localStorage `scriptorium-editor-recent-list-styles`, separate families, max 5, deduped newest-first, records main-default + dropdown uses, ignores invalid values/no server sync), 15-item library grids (5 bullet/3 ordered columns) and None, dropdown applies exact style to every touched level leaving untouched nested levels auto, None unwrap re-anchors selection/caret, Tab/Shift-Tab sink/lift preserved; CSS counters/`::before` markers in `.tiptap`/`.sd-article` mirror bold/italic/underline only when entire first paragraph uniformly marked, combined marks work in editor and 0017 combined-inline-mark export fail-loud unchanged; no migration/new dependency/CSP relaxation/inline style; M5 remains paused under 0042 |
 | 0055 | List rendering refinements: first-party SVG bullet masks for all 15 styles shared by `.tiptap`/`.sd-article` markers and masked gallery previews (16×16 data-URI CSS vars, uniform 0.72em box/0.45em gap, right-anchored gutter bullets, first-line centering, vector bold/italic/underline mirroring); ordered markers in-flow two-column grid (`max-content minmax(0,1fr)` gap `--sd-list-marker-gap`, li `subgrid`/`grid-column: 1/-1`, explicit `counter-increment: list-item`, direct children col 2 `min-width:0`) sized to widest marker and pushing text right inside 32px editorial inset at every digit count/style/depth/start (`reversed` unsupported/out of scope); collapse-equivalent spacing (`ol > li` margin 0, child p 4px gaps, trailing `:last-child` margin 0, prior list margins/indent unchanged); unified 30px bordered split-button shell with transparent segments, 1px left divider, active root `#c7dccf`/accent-soft/accent-strong; narrowly supersedes only 0054's bullet glyph rendering, marker geometry/layout, and split-button styling clauses; CSS/UI-only, no schema/conversion/DB/migration/dependency/Sphinx-extension/inline style/CSP change; M5 remains paused under 0042 |
+| 0056 | Unified per-item list marker layout: both unordered and ordered lists share one per-item two-column grid (`grid-template-columns: max-content minmax(0, 1fr)`, `column-gap: var(--sd-list-marker-gap)`, `align-items: start`, `margin: 0`) with list roots `padding-left: 0` so top-level markers start flush at the editable text margin; each item's own `max-content` marker cell at column 1/row 1, left-aligned (`text-align: left`), fixed `0.45em` gap, direct children column 2 `min-width: 0`; ordered markers left-aligned and grow rightward pushing only their item's text (explicit `counter-increment: list-item`; `reversed` unsupported/out of scope); in-flow `0.72em` SVG bullet mask boxes with first-line `margin-top` centering, vector bold/italic/underline mirroring, underline `left: 0`; nested `li > :is(ul, ol)` indent `32px`/`var(--sd-s6)` from the parent item's text column; shared trailing `li:last-child > :last-child` margin reset and `li > p` 4px rhythm with list bottom margin 16px; narrowly supersedes only 0055's marker-layout/gutter alignment rules and 32px list-root inset clause, preserving all other 0054/0055 contracts; CSS-only, no schema/conversion/DB/migration/dependency/Sphinx-extension/inline style/CSP change; M5 remains paused under 0042 |
 
 ## 5. Capability ledger
 
@@ -375,15 +383,24 @@ tranche stacked on it.
 - List rendering refinements (0055): first-party SVG bullet masks for all
   15 bullet styles shared by editor/published markers and masked gallery
   previews (uniform optical sizing/first-line centering and vector
-  bold/italic/underline mirroring); ordered markers in an in-flow
-  grid/subgrid column inside the editorial inset, sized to the widest
-  marker and pushing text right at every digit count/style/depth/start
-  (`counter-increment: list-item`; `reversed` unsupported/out of scope);
-  collapse-equivalent spacing; unified 30px bordered split-button shell
-  with visible divider and active fill. Narrowly supersedes only 0054's
-  bullet glyph rendering, marker geometry/layout, and split-button
-  styling; CSS/UI-only, no schema/conversion/migration/dependency/inline
-  style/CSP change; M5 remains paused under 0042.
+  bold/italic/underline mirroring); collapse-equivalent spacing; unified
+  30px bordered split-button shell with visible divider and active fill.
+  Narrowly supersedes only 0054's bullet glyph rendering, marker
+  geometry/layout, and split-button styling; CSS/UI-only, no schema/
+  conversion/migration/dependency/inline style/CSP change; M5 remains
+  paused under 0042.
+- Unified list marker layout (0056): both unordered and ordered lists share
+  one per-item two-column grid with top-level markers flush at the editable
+  text margin (no list-root inset), each item's own `max-content` marker
+  cell followed by a fixed `0.45em` gap and its own text column, left-aligned
+  ordered markers growing rightward with explicit `counter-increment:
+  list-item` (`reversed` unsupported/out of scope), in-flow bullet mask
+  `0.72em` boxes with first-line centering and underline `left: 0`, nested
+  lists of either type indenting `32px` from the parent item's text column,
+  and shared trailing/4px paragraph rhythm. Narrowly supersedes only 0055's
+  marker-layout/gutter alignment rules; CSS-only, no schema/conversion/
+  migration/dependency/inline style/CSP change; M5 remains paused under
+  0042.
 - Text alignment (0047, multi-block refinement 0051): paragraphs and
   headings (including nested blocks) align left/center/right/justify
   through four icon-only toolbar buttons with uniform-only active state
@@ -859,6 +876,20 @@ plus the lockfiles.
   workflows green on `c8f38af` (lint-type-test `53001867557`, security
   `53001867432`, packaging `53001867437`); brain closeout committed and
   `main` fast-forwarded (ff-only) to the final `dev` closeout commit.
+- Unified list marker layout (0056) is implemented on `dev` as a narrow
+  CSS-only supersession of 0055's marker-layout/gutter alignment rules
+  (shared per-item grid, flush top-level markers, fixed `0.45em` gap,
+  per-item marker cells, nested 32px indent from parent text column, shared
+  rhythm/trailing spacing, in-flow bullet masks with underline `left: 0`);
+  no schema/conversion/migration/dependency/Sphinx-extension/inline-style/
+  CSP change. Local gates: backend ruff/format/mypy clean, pytest
+  `-W error` **747 passed, 66 skipped** with only two pre-existing
+  environment TLS hostname failures and targeted theme test passing;
+  frontend format/lint/typecheck/Vitest **16 files / 203 tests**/build/high
+  audit pass; docs validator and `git diff --check` pass; headless Firefox
+  static fixtures and geckodriver geometry checks pass (staging-app browser
+  pass constrained and disclosed). Implementation commit and CI/closeout
+  record are appended during the push closeout (Rule 7).
 - M5 implementation remains paused under 0042 pending owner resumption.
 - Before the 0053 tranche: `dev` `10d2fd0`, `main` `10d2fd0`.
 - Release promotion is ff-only; never rewrite `main`. Feature work lands

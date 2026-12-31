@@ -1,6 +1,6 @@
 # Frontend support matrix and dependency policy
 
-Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
+Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
 
 ## Runtime and toolchain
 
@@ -102,8 +102,12 @@ Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
   transparent main/dropdown segments, a visible 1px left divider, and an
   active root state (`#c7dccf`/accent-soft/accent-strong) alongside the
   main button `active`/`aria-pressed`; bullet gallery items show masked
-  preview spans instead of text glyphs (0055). All formatting controls
-  are hidden read-only.
+  preview spans instead of text glyphs (0055). List marker layout (0056):
+  both list families share one per-item two-column grid with markers flush
+  at the editable text margin, fixed `0.45em` marker gap, left-aligned
+  ordered markers, in-flow bullet mask cells with first-line centering, and
+  32px nested indentation from the parent item's text column. All formatting
+  controls are hidden read-only.
 - `src/editor/paragraphFormat.ts` + `paragraphFormatExtension.ts` +
   `selectedBlocks.ts` — eight-attribute paragraph/heading formatting
   model (grids/ranges, validation, 187-class table/encoding, recursive
@@ -203,11 +207,17 @@ Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
   `.tiptap` list marker/counter/depth/explicit-style/marker-formatting
   rules mirroring `.sd-article`. Decision 0055 adds the 15 first-party
   SVG bullet mask variables (shared with published CSS and gallery
-  previews), masked bullet geometry/formatting, ordered grid/subgrid
-  marker gutters with explicit `counter-increment: list-item` and
-  collapse-equivalent spacing/trailing-margin rules, and the unified 30px
-  bordered split-button shell/active state. Zero runtime network except
-  the authenticated
+  previews), masked bullet geometry/formatting, collapse-equivalent
+  spacing/trailing-margin rules, and the unified 30px bordered split-button
+  shell/active state. Decision 0056 narrows only the marker layout: list
+  roots `padding-left: 0`, nested `li > :is(ul, ol)` 32px indent, shared
+  per-item `max-content minmax(0, 1fr)` grid with `column-gap:
+  var(--sd-list-marker-gap)`, in-flow left-aligned marker column 1 / row 1,
+  direct children column 2 `min-width: 0`, shared `li > p` 4px and trailing
+  margin reset, in-flow bullet mask box with first-line `margin-top` and
+  underline `left: 0`, explicit `counter-increment: list-item` on `ol > li`,
+  and removal of the list-level `ol` grid and `subgrid` rules. Zero runtime
+  network except the authenticated
   highlighting API used by the editor (published artifacts remain static
   and zero-network).
 - `src/editor/PanelToggle.tsx` — shared `CONTENTS_PANEL_ID`
@@ -267,7 +277,7 @@ and list style catalog/class/Recent behavior, split-button gallery menu,
 multi-level selection commands, `None` unwrap caret preservation, Tab
 depth behavior, marker decorations, masked bullet previews/active shell
 DOM, and list CSS parity/focus/grid/mask/counter/spacing/split-button
-contracts (16 files / 203 tests; 0055).
+contracts (16 files / 203 tests; 0055/0056).
 
 ## Browser support
 
@@ -305,7 +315,10 @@ contracts (16 files / 203 tests; 0055).
   `ListStyleMenu.tsx`, `EditorSurface.tsx`, `styles.css`, tests only; no
   lockfile change). Decision 0055 is likewise CSS/UI-only
   (`ListStyleMenu.tsx`, `styles.css`, tests; no package, lockfile, schema,
-  conversion, or backend change).
+  conversion, or backend change). Decision 0056 is CSS-only
+  (`styles.css`, `typography.test.ts`, published theme CSS and
+  `test_theme_build.py`; no package, lockfile, schema, conversion, or
+  backend behavior change).
 - `npm audit --audit-level=high` is blocking in CI and the security workflow.
   A dev-only moderate `minimatch` advisory remains through ESLint 10.13.0;
   its fix requires ESLint 10.17.0, which is outside the approved pins.

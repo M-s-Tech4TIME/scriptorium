@@ -207,9 +207,12 @@ describe("editor typography parity with the published theme", () => {
       "margin: 0 0 16px;",
     );
     expect(compact(block(".tiptap ul, .tiptap ol"))).toContain(
+      "padding-left: 0;",
+    );
+    expect(compact(block(".tiptap li > :is(ul, ol)"))).toContain(
       "padding-left: 32px;",
     );
-    expect(block(".tiptap li")).toContain("margin-bottom: 4px;");
+    expect(block(".tiptap li")).toContain("margin-bottom: 0;");
     expect(block(".tiptap li > p")).toContain("margin-bottom: 4px;");
 
     const quote = compact(block(".tiptap blockquote"));
@@ -1020,25 +1023,28 @@ describe("editorial panel and paragraph dialog CSS contracts (0053)", () => {
     ).toBe("0 0 16px");
     expect(
       declaration(rules, ".tiptap ul, .tiptap ol", "padding-left", "editor"),
+    ).toBe("0");
+    expect(
+      declaration(
+        themeRules,
+        ".sd-article :is(ul, ol)",
+        "padding-left",
+        "theme",
+      ),
+    ).toBe("0");
+    expect(
+      declaration(rules, ".tiptap li > :is(ul, ol)", "padding-left", "editor"),
     ).toBe("32px");
     expect(
       normalizedCssValue(
         declaration(
           themeRules,
-          ".sd-article :is(ul, ol)",
+          ".sd-article li > :is(ul, ol)",
           "padding-left",
           "theme",
         ),
       ),
     ).toBe("32px");
-    expect(declaration(rules, ".tiptap li", "margin-bottom", "editor")).toBe(
-      "4px",
-    );
-    expect(
-      normalizedCssValue(
-        declaration(themeRules, ".sd-article li", "margin", "theme"),
-      ),
-    ).toBe("0 0 4px");
     for (const property of [
       "--sd-list-marker-gap",
       "--sd-list-marker-size",
@@ -1067,130 +1073,94 @@ describe("editorial panel and paragraph dialog CSS contracts (0053)", () => {
       ),
     ).toBe("0.72em");
 
-    const geometry = [
-      "text-align",
-      "white-space",
-      "font-variant-numeric",
-      "pointer-events",
-    ] as const;
-    for (const property of geometry) {
+    for (const [property, expected] of [
+      ["grid-column", "1"],
+      ["grid-row", "1"],
+      ["text-align", "left"],
+      ["white-space", "nowrap"],
+      ["font-variant-numeric", "tabular-nums"],
+      ["pointer-events", "none"],
+    ] as const) {
       expect(
         declaration(rules, ".tiptap li::before", property, "editor"),
         property,
-      ).toBe(
+      ).toBe(expected);
+      expect(
         declaration(themeRules, ".sd-article li::before", property, "theme"),
+        property,
+      ).toBe(expected);
+    }
+
+    for (const [property, expected] of [
+      ["display", "grid"],
+      ["grid-template-columns", "max-content minmax(0, 1fr)"],
+      ["column-gap", "var(--sd-list-marker-gap)"],
+      ["align-items", "start"],
+      ["position", "relative"],
+    ] as const) {
+      expect(
+        declaration(rules, ".tiptap li", property, "editor"),
+        property,
+      ).toBe(expected);
+      expect(
+        declaration(themeRules, ".sd-article li", property, "theme"),
+        property,
+      ).toBe(expected);
+    }
+    expect(declaration(rules, ".tiptap li", "margin-bottom", "editor")).toBe(
+      "0",
+    );
+    expect(
+      normalizedCssValue(
+        declaration(themeRules, ".sd-article li", "margin", "theme"),
+      ),
+    ).toBe("0");
+    expect(
+      declaration(rules, ".tiptap li > p", "margin-bottom", "editor"),
+    ).toBe("4px");
+    expect(
+      normalizedCssValue(
+        declaration(themeRules, ".sd-article li > p", "margin-bottom", "theme"),
+      ),
+    ).toBe("4px");
+    for (const [source, selector, label] of [
+      [rules, ".tiptap li > *", "editor"],
+      [themeRules, ".sd-article li > *", "theme"],
+    ] as const) {
+      expect(declaration(source, selector, "grid-column", label)).toBe("2");
+      expect(declaration(source, selector, "min-width", label)).toBe("0");
+    }
+    for (const [source, selector, label] of [
+      [rules, ".tiptap ol > li", "editor"],
+      [themeRules, ".sd-article ol > li", "theme"],
+    ] as const) {
+      expect(declaration(source, selector, "counter-increment", label)).toBe(
+        "list-item",
       );
     }
-    expect(
-      declaration(rules, ".tiptap li::before", "text-align", "editor"),
-    ).toBe("right");
-    expect(
-      declaration(rules, ".tiptap li::before", "white-space", "editor"),
-    ).toBe("nowrap");
-
-    const orderedGrid = [
-      {
-        editorList: ".tiptap ol",
-        themeList: ".sd-article ol",
-        editorItem: ".tiptap ol > li",
-        themeItem: ".sd-article ol > li",
-        editorContent: ".tiptap ol > li > *",
-        themeContent: ".sd-article ol > li > *",
-      },
-    ] as const;
-    for (const selectors of orderedGrid) {
-      for (const [property, expected] of [
-        ["display", "grid"],
-        ["grid-template-columns", "max-content minmax(0, 1fr)"],
-        ["column-gap", "var(--sd-list-marker-gap)"],
-      ] as const) {
-        expect(
-          declaration(rules, selectors.editorList, property, "editor"),
-          selectors.editorList,
-        ).toBe(expected);
-        expect(
-          declaration(themeRules, selectors.themeList, property, "theme"),
-          selectors.themeList,
-        ).toBe(expected);
-      }
-      for (const [property, expected] of [
-        ["display", "grid"],
-        ["grid-column", "1 / -1"],
-        ["grid-template-columns", "subgrid"],
-        ["align-items", "start"],
-        ["margin-bottom", "0"],
-        ["counter-increment", "list-item"],
-      ] as const) {
-        expect(
-          declaration(rules, selectors.editorItem, property, "editor"),
-          selectors.editorItem,
-        ).toBe(expected);
-        expect(
-          declaration(themeRules, selectors.themeItem, property, "theme"),
-          selectors.themeItem,
-        ).toBe(expected);
-      }
-      expect(
-        declaration(rules, selectors.editorContent, "grid-column", "editor"),
-      ).toBe("2");
-      expect(
-        declaration(rules, selectors.editorContent, "min-width", "editor"),
-      ).toBe("0");
-      expect(
-        declaration(themeRules, selectors.themeContent, "grid-column", "theme"),
-      ).toBe("2");
-      expect(
-        declaration(themeRules, selectors.themeContent, "min-width", "theme"),
-      ).toBe("0");
+    for (const [source, selector, label] of [
+      [rules, ".tiptap li:last-child > :last-child", "editor"],
+      [themeRules, ".sd-article li:last-child > :last-child", "theme"],
+    ] as const) {
+      expect(declaration(source, selector, "margin-bottom", label)).toBe("0");
     }
-    expect(
-      declaration(
-        rules,
-        ".tiptap ol > li:last-child > :last-child",
-        "margin-bottom",
-        "editor",
-      ),
-    ).toBe("0");
-    expect(
-      declaration(
-        themeRules,
-        ".sd-article ol > li:last-child > :last-child",
-        "margin-bottom",
-        "theme",
-      ),
-    ).toBe("0");
 
-    const editorOrderedMarker = combinedDeclarations(
-      rules,
-      ".tiptap ol > li::before",
-      "editor",
-    );
-    const themeOrderedMarker = combinedDeclarations(
-      themeRules,
-      ".sd-article ol > li::before",
-      "theme",
-    );
-    expect(editorOrderedMarker.get("content")).toBe(
-      'counter(list-item, decimal) "."',
-    );
-    expect(editorOrderedMarker.get("grid-column")).toBe("1");
-    expect(editorOrderedMarker.get("grid-row")).toBe("1");
-    expect(editorOrderedMarker.has("position")).toBe(false);
-    expect(editorOrderedMarker.has("right")).toBe(false);
-    expect(themeOrderedMarker.get("content")).toBe(
-      'counter(list-item, decimal) "."',
-    );
-    expect(themeOrderedMarker.get("grid-column")).toBe("1");
-    expect(themeOrderedMarker.get("grid-row")).toBe("1");
-    expect(themeOrderedMarker.has("position")).toBe(false);
-    expect(themeOrderedMarker.has("right")).toBe(false);
+    for (const [source, selector, label] of [
+      [rules, ".tiptap ol > li::before", "editor"],
+      [themeRules, ".sd-article ol > li::before", "theme"],
+    ] as const) {
+      const orderedMarker = combinedDeclarations(source, selector, label);
+      expect(orderedMarker.get("content")).toBe(
+        'counter(list-item, decimal) "."',
+      );
+      for (const property of ["position", "right", "left", "top"] as const) {
+        expect(orderedMarker.has(property), property).toBe(false);
+      }
+    }
 
     const bulletGeometry = [
-      "position",
       "content",
-      "top",
-      "right",
-      "left",
+      "margin-top",
       "width",
       "height",
       "background",
@@ -1211,21 +1181,21 @@ describe("editorial panel and paragraph dialog CSS contracts (0053)", () => {
         ),
       );
     }
-    expect(
-      declaration(rules, ".tiptap ul > li::before", "position", "editor"),
-    ).toBe("absolute");
+    for (const [source, selector, label] of [
+      [rules, ".tiptap ul > li::before", "editor"],
+      [themeRules, ".sd-article ul > li::before", "theme"],
+    ] as const) {
+      const bulletMarker = combinedDeclarations(source, selector, label);
+      for (const property of ["position", "top", "right", "left"] as const) {
+        expect(bulletMarker.has(property), property).toBe(false);
+      }
+    }
     expect(
       declaration(rules, ".tiptap ul > li::before", "content", "editor"),
     ).toBe('""');
-    expect(declaration(rules, ".tiptap ul > li::before", "top", "editor")).toBe(
-      "calc((1.65em - var(--sd-list-marker-size)) / 2)",
-    );
     expect(
-      declaration(rules, ".tiptap ul > li::before", "right", "editor"),
-    ).toBe("calc(100% + var(--sd-list-marker-gap))");
-    expect(
-      declaration(rules, ".tiptap ul > li::before", "left", "editor"),
-    ).toBe("auto");
+      declaration(rules, ".tiptap ul > li::before", "margin-top", "editor"),
+    ).toBe("calc((1.65em - var(--sd-list-marker-size)) / 2)");
     expect(
       declaration(rules, ".tiptap ul > li::before", "width", "editor"),
     ).toBe("var(--sd-list-marker-size)");
@@ -1451,7 +1421,7 @@ describe("editorial panel and paragraph dialog CSS contracts (0053)", () => {
       "content",
       "position",
       "top",
-      "right",
+      "left",
       "width",
       "height",
       "background",
@@ -1482,6 +1452,14 @@ describe("editorial panel and paragraph dialog CSS contracts (0053)", () => {
         "editor",
       ),
     ).toBe("calc((1.65em + var(--sd-list-marker-size)) / 2 + 0.08em)");
+    expect(
+      declaration(
+        rules,
+        ".tiptap ul > li.sd-list-marker-underline::after",
+        "left",
+        "editor",
+      ),
+    ).toBe("0");
 
     expect(
       declaration(
@@ -1605,64 +1583,108 @@ describe("editorial panel and paragraph dialog CSS contracts (0053)", () => {
     expect(dropdownSegment.get("color")).toBe("inherit");
   });
 
-  it("keeps bullet markers right-anchored and ordered markers in an in-flow editorial gutter", () => {
+  it("keeps both list families in a flush per-item grid with fixed marker gap and nested indentation", () => {
     for (const [
       source,
-      bulletSelector,
+      rootListSelector,
+      orderedRootListSelector,
+      nestedListSelector,
+      itemSelector,
+      contentSelector,
       markerSelector,
-      orderedListSelector,
       orderedItemSelector,
+      orderedMarkerSelector,
+      bulletSelector,
       label,
     ] of [
       [
         rules,
-        ".tiptap ul > li::before",
-        ".tiptap li::before",
+        ".tiptap ul, .tiptap ol",
         ".tiptap ol",
+        ".tiptap li > :is(ul, ol)",
+        ".tiptap li",
+        ".tiptap li > *",
+        ".tiptap li::before",
         ".tiptap ol > li",
+        ".tiptap ol > li::before",
+        ".tiptap ul > li::before",
         "editor",
       ],
       [
         themeRules,
-        ".sd-article ul > li::before",
-        ".sd-article li::before",
+        ".sd-article :is(ul, ol)",
         ".sd-article ol",
+        ".sd-article li > :is(ul, ol)",
+        ".sd-article li",
+        ".sd-article li > *",
+        ".sd-article li::before",
         ".sd-article ol > li",
+        ".sd-article ol > li::before",
+        ".sd-article ul > li::before",
         "theme",
       ],
     ] as const) {
-      expect(declaration(source, bulletSelector, "position", label)).toBe(
-        "absolute",
+      expect(declaration(source, rootListSelector, "padding-left", label)).toBe(
+        "0",
       );
-      expect(declaration(source, bulletSelector, "right", label)).toBe(
-        "calc(100% + var(--sd-list-marker-gap))",
+      expect(
+        normalizedCssValue(
+          declaration(source, nestedListSelector, "padding-left", label),
+        ),
+      ).toBe("32px");
+      expect(
+        combinedDeclarations(source, rootListSelector, label).has("display"),
+      ).toBe(false);
+      expect(
+        source.some((rule) => rule.selector === orderedRootListSelector),
+      ).toBe(false);
+      expect(source.some((rule) => rule.body.includes("subgrid"))).toBe(false);
+      for (const [property, expected] of [
+        ["display", "grid"],
+        ["grid-template-columns", "max-content minmax(0, 1fr)"],
+        ["column-gap", "var(--sd-list-marker-gap)"],
+        ["align-items", "start"],
+      ] as const) {
+        expect(
+          declaration(source, itemSelector, property, label),
+          property,
+        ).toBe(expected);
+      }
+      expect(declaration(source, contentSelector, "grid-column", label)).toBe(
+        "2",
       );
-      expect(declaration(source, bulletSelector, "left", label)).toBe("auto");
+      expect(declaration(source, contentSelector, "min-width", label)).toBe(
+        "0",
+      );
+      expect(declaration(source, markerSelector, "grid-column", label)).toBe(
+        "1",
+      );
+      expect(declaration(source, markerSelector, "grid-row", label)).toBe("1");
+      expect(declaration(source, markerSelector, "text-align", label)).toBe(
+        "left",
+      );
       expect(declaration(source, markerSelector, "white-space", label)).toBe(
         "nowrap",
       );
       expect(
-        declaration(
-          source,
-          orderedListSelector,
-          "grid-template-columns",
-          label,
-        ),
-      ).toBe("max-content minmax(0, 1fr)");
-      expect(
-        declaration(source, orderedListSelector, "column-gap", label),
-      ).toBe("var(--sd-list-marker-gap)");
-      expect(
-        declaration(
-          source,
-          orderedItemSelector,
-          "grid-template-columns",
-          label,
-        ),
-      ).toBe("subgrid");
-      expect(
         declaration(source, orderedItemSelector, "counter-increment", label),
       ).toBe("list-item");
+      const orderedMarker = combinedDeclarations(
+        source,
+        orderedMarkerSelector,
+        label,
+      );
+      expect(orderedMarker.has("position")).toBe(false);
+      expect(orderedMarker.has("right")).toBe(false);
+      const bulletMarker = combinedDeclarations(source, bulletSelector, label);
+      for (const property of ["position", "top", "right", "left"] as const) {
+        expect(bulletMarker.has(property), property).toBe(false);
+      }
+      expect(bulletMarker.get("width")).toBe("var(--sd-list-marker-size)");
+      expect(bulletMarker.get("height")).toBe("var(--sd-list-marker-size)");
+      expect(bulletMarker.get("margin-top")).toBe(
+        "calc((1.65em - var(--sd-list-marker-size)) / 2)",
+      );
     }
   });
 });

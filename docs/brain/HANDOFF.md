@@ -1,8 +1,8 @@
 # HANDOFF
 
-Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
+Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
 
-## Paused state (2026-12-31): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045), code-block language selection (0046), security dependency update (0048), text alignment (0047), live code-block highlighting (0049), paragraph formatting (0050), paragraph formatting refinements (0051), paragraph formatting toolbar corrections (0052), editorial UI feedback corrections (0053), ordered/unordered list style library (0054), and list rendering refinements (0055) implemented; no further editorial batch approved beyond 0055
+## Paused state (2027-01-01): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045), code-block language selection (0046), security dependency update (0048), text alignment (0047), live code-block highlighting (0049), paragraph formatting (0050), paragraph formatting refinements (0051), paragraph formatting toolbar corrections (0052), editorial UI feedback corrections (0053), ordered/unordered list style library (0054), list rendering refinements (0055), and unified list marker layout (0056) implemented; no further editorial batch approved beyond 0056
 
 Owner selected M5 packaging/hardening as the next tranche and approved
 all **Q-M5-A…M** rulings as recommended on 2026-12-18. The binding record
@@ -85,57 +85,87 @@ clean-install matrix, admin guide, tests/docs); extend
 docs/brain/changelog same commit; local gates; push `dev`; verify CI ×3
 green; closeout brain; ff-only `main` (0013).
 
-## Current tranche (2026-12-31): list rendering refinements (0055)
+## Current tranche (2027-01-01): unified list marker layout (0056)
 
-Owner-approved rendering refinements layered on decision 0054,
-implemented while M5 remains paused under 0042. Full contract and
-rationale are in `docs/decisions/0055-list-rendering-refinements.md`.
+Owner-approved unified marker layout for ordered and unordered lists,
+implemented while M5 remains paused under 0042. Full contract and rationale
+are in `docs/decisions/0056-list-marker-layout.md`.
 
-- **Vector bullets and previews:** all 15 bullet styles use first-party
-  16×16 SVG data-URI masks (`--sd-bullet-mask-*`) shared byte-for-byte
-  between `.tiptap`, `.sd-article`, and gallery preview spans; uniform
-  `0.72em` optical box and `0.45em` gap, right-anchored gutter geometry,
-  first-line vertical centering, and vector bold/italic/underline
-  mirroring (`drop-shadow`, `skewX(-12deg)`, positioned `::after`
-  underline). Gallery bullet items render masked preview spans.
-- **Ordered marker gutter:** `ol` is an in-flow two-column grid
-  (`max-content minmax(0, 1fr)`, gap `--sd-list-marker-gap`) with
-  spanning `subgrid` items, explicit `counter-increment: list-item`
-  (grid display suppresses automatic counters), marker in column 1,
-  direct children in column 2 with `min-width: 0`; widest marker sizes
-  the column and pushes text right inside the 32px editorial inset at
-  every digit count/style/depth/start. `reversed` remains unsupported and
-  out of scope.
-- **Spacing:** `ol > li` margin 0 to avoid grid non-collapse, child
-  paragraph 4px gaps preserved, `ol > li:last-child > :last-child`
-  margin-bottom 0 for collapsed-equivalent trailing spacing; prior list
-  bottom margin 16px and padding-left 32px unchanged and pinned by CSS
-  parity tests.
-- **Split-button shell:** unified 30px bordered shell matching sibling
-  toolbar controls, transparent main/dropdown segments joined by a
-  visible 1px left divider, active root fill/border/color
-  (`#c7dccf`/accent-soft/accent-strong); main button keeps `active` and
-  `aria-pressed`.
-- **Scope:** narrowly supersedes only 0054's bullet glyph rendering,
-  marker geometry/layout, and split-button styling; 0054 canonical/
-  conversion/extension/gallery/Recent contracts unchanged. No schema,
-  conversion, database, migration, dependency, inline style, or CSP
-  change (existing `img-src 'self' data:` covers SVG masks).
+- **Shared per-item layout:** both `ul` and `ol` use the same list-item
+  attributes: roots `padding-left: 0`; each `li` is its own two-column grid
+  (`grid-template-columns: max-content minmax(0, 1fr)`, `column-gap:
+  var(--sd-list-marker-gap)` = `0.45em`, `align-items: start`, `margin: 0`,
+  `position: relative`); `::before` marker in flow at column 1 / row 1 with
+  `text-align: left`; direct children in column 2 with `min-width: 0`.
+- **Flush top-level markers and ordered growth:** top-level markers start
+  at the editable text margin with no 32px inset; each item's marker cell
+  is `max-content`, so ordered markers grow rightward and push only that
+  item's text. Explicit `counter-increment: list-item` remains on
+  `ol > li` (grid suppresses automatic counters); `reversed` remains
+  unsupported/out of scope.
+- **Bullet masks in flow:** keep the 0055 first-party SVG data-URI masks,
+  `0.72em` box, first-line vertical centering via `margin-top`, and vector
+  bold/italic/underline mirroring; the underline `::after` now anchors at
+  `left: 0`.
+- **Nested indent:** `li > :is(ul, ol)` indents `32px`
+  (`var(--sd-s6)` in `.sd-article`) from the parent item's text column for
+  both list types and mixed nesting.
+- **Spacing:** `li` margin 0; shared `li > p` 4px rhythm; shared
+  `li:last-child > :last-child { margin-bottom: 0 }`; 16px list bottom
+  margin. Both families have identical item rhythm and trailing spacing.
+- **Scope:** narrowly supersedes only 0055's marker-layout/gutter alignment
+  rules and 32px list-root inset clause; all other 0054/0055 contracts
+  (masks, gallery previews, split-button shell, canonical/conversion/
+  extension/Recent/CSP) unchanged. CSS-only: no schema, conversion,
+  database, migration, dependency, Sphinx extension, inline style, or CSP
+  change.
 - **Verification:** backend mypy (115 files)/ruff/format clean; pytest
   `-W error` **747 passed, 66 skipped**, only two pre-existing
   environment TLS hostname failures, targeted theme list test passes;
   frontend format/lint/typecheck, Vitest **16 files / 203 tests**,
   production build, high audit pass; docs validator and `git diff
-  --check` pass. Headless Firefox static fixtures + geckodriver
-  geometry/counter/old-vs-new spacing checks pass (staging-app browser
-  pass constrained and disclosed; `reversed` out of scope).
+  --check` pass. Headless Firefox static fixtures + geckodriver geometry
+  checks confirm flush margins, constant 7.65px gap, per-item ordered
+  growth, nested 32px indent from parent text column, in-flow bullet
+  centering/mirroring/underline, shared 4px/16px rhythm, editor/theme
+  parity, and no overflow (staging-app browser pass constrained and
+  disclosed; `reversed` out of scope).
+- **Next:** implementation commit and CI/closeout record are appended
+  during the push closeout (Rule 7). No editorial batch beyond 0056 is
+  currently approved; M5 remains paused under 0042 pending explicit owner
+  resumption.
+
+## Previous tranche (2026-12-31): list rendering refinements (0055)
+
+Owner-approved rendering refinements layered on decision 0054, implemented
+while M5 remained paused under 0042. Full contract and rationale are in
+`docs/decisions/0055-list-rendering-refinements.md`. **Marker-layout/gutter
+clauses (right-anchored bullet gutter, shared ordered grid/subgrid column,
+and 32px list-root inset) were narrowly superseded by 0056**; the remaining
+contracts stay in force:
+
+- **Vector bullets and previews:** all 15 bullet styles use first-party
+  16×16 SVG data-URI masks (`--sd-bullet-mask-*`) shared byte-for-byte
+  between `.tiptap`, `.sd-article`, and gallery preview spans; uniform
+  `0.72em` optical box and `0.45em` gap, first-line vertical centering,
+  and vector bold/italic/underline mirroring (`drop-shadow`,
+  `skewX(-12deg)`, positioned `::after` underline). Gallery bullet items
+  render masked preview spans.
+- **Split-button shell:** unified 30px bordered shell matching sibling
+  toolbar controls, transparent main/dropdown segments joined by a
+  visible 1px left divider, active root fill/border/color
+  (`#c7dccf`/accent-soft/accent-strong); main button keeps `active` and
+  `aria-pressed`.
+- **Scope:** narrowly superseded only 0054's bullet glyph rendering,
+  marker geometry/layout, and split-button styling; 0054 canonical/
+  conversion/extension/gallery/Recent contracts unchanged. CSS/UI-only,
+  no schema/conversion/database/migration/dependency/inline-style/CSP
+  change.
 - **CI and closeout:** implementation `c8f38af` pushed to `dev`; all
   three workflows green on `c8f38af` (lint-type-test `53001867557`,
   security `53001867432`, packaging `53001867437`); brain closeout
   committed and `main` fast-forwarded (ff-only) to the final `dev`
-  closeout commit. M5 remains paused under 0042.
-- **Next:** no editorial batch beyond 0055 is currently approved; M5
-  remains paused under 0042 pending explicit owner resumption.
+  closeout commit.
 
 ## Previous tranche (2026-12-29): ordered and unordered list style library (0054)
 
@@ -1357,8 +1387,8 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
 
 ## Next steps (in order)
 1. **Editorial-panel review:** all owner-approved editorial batches
-   through 0055 plus security update 0048 are implemented and closed
-   out; no batch beyond 0055 is currently approved. M5 remains paused
+   through 0056 plus security update 0048 are implemented and closed
+   out; no batch beyond 0056 is currently approved. M5 remains paused
    until the owner explicitly resumes it.
 2. **M5 (when resumed):** signed package pipeline (lintian/rpmlint,
    SBOM/provenance, clean-install matrix) and fold the first-run/TLS
@@ -1374,12 +1404,19 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
    standing junk markers before committing.
 
 ## Gotchas (carried)
-- **List CSS (0054/0055):** ordered `li` uses explicit
-  `counter-increment: list-item` because `display: grid` suppresses
-  automatic list counters; keep the `ol > li:last-child > :last-child`
-  margin reset and `.tiptap`/`.sd-article` parity tests in lockstep.
-  Bullet masks are first-party data-URI SVG variables shared with gallery
-  previews; the existing CSP `img-src 'self' data:` covers them.
+- **List CSS (0054/0055/0056):** every `li` in both families is a
+  two-column grid (`max-content minmax(0, 1fr)`, gap
+  `--sd-list-marker-gap`), so ordered `li` keeps explicit
+  `counter-increment: list-item` (display grid suppresses automatic
+  counters). Keep list roots `padding-left: 0`, nested
+  `li > :is(ul, ol)` indent `32px`/`var(--sd-s6)`, the in-flow
+  left-aligned `::before` column 1 / row 1 marker cell, direct children
+  column 2 `min-width: 0`, bullet mask first-line `margin-top` and
+  underline `left: 0`, and the shared `li > p` 4px plus
+  `li:last-child > :last-child` margin reset in `.tiptap`/`.sd-article`
+  lockstep. Bullet masks are first-party data-URI SVG variables shared
+  with gallery previews; the existing CSP `img-src 'self' data:` covers
+  them.
 - **Editor tree DnD/keyboard (0044):** dnd-kit pins are exactly
   `@dnd-kit/core@6.3.1`, `@dnd-kit/sortable@10.0.0`,
   `@dnd-kit/utilities@3.2.2` (MIT). Any chapter/folio can contain

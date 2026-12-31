@@ -1,4 +1,4 @@
-# Compatibility matrix (frozen set, updated 2026-12-31 / 0055)
+# Compatibility matrix (frozen set, updated 2027-01-01 / 0056)
 
 | Component | Pinned | Latest stable seen | Support | Verified source |
 |---|---|---|---|---|
@@ -91,9 +91,10 @@
   trusted first-party `scriptorium_lists` Sphinx extension, shared list
   CSS, and editor modules with no package, lock, dependency, or version
   change; decision 0055 is likewise CSS/UI-only list rendering
-  refinements (SVG bullet masks, ordered grid/subgrid markers, spacing,
-  split-button shell) with no package, lock, dependency, or version
-  change.
+  refinements (SVG bullet masks, spacing, split-button shell), and decision
+  0056 is CSS-only shared per-item list marker layout (flush markers, fixed
+  `0.45em` gap, nested 32px indent, shared spacing) with no package, lock,
+  dependency, or version change.
 - Known dev-only moderate advisory: `minimatch <=11.0.7` via ESLint 10.13.0's
   `^10.2.5` dependency. The fix requires ESLint 10.17.0 (not approved);
   `npm audit --audit-level=high` passes and production has no minimatch path.

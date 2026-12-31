@@ -146,26 +146,30 @@ refinements (decision 0055) are implemented, narrowly superseding only
 0054's bullet glyph rendering, marker geometry/layout, and split-button
 styling: all 15 bullet styles render from first-party 16×16 SVG data-URI
 masks shared by editor/published markers and masked gallery previews
-(uniform `0.72em` optical box/`0.45em` gap, right-anchored gutter
-geometry, first-line centering, vector bold/italic/underline mirroring);
-ordered lists use an in-flow two-column grid/subgrid marker column inside
-the 32px editorial inset with explicit `counter-increment: list-item`, so
-the widest marker sizes the column and pushes text right at every digit
-count/style/depth/start (`reversed` unsupported/out of scope), with
-collapse-equivalent spacing preserved; split buttons render as a unified
-30px bordered shell with a visible 1px divider and active root fill
-(`#c7dccf`/`accent-soft`/`accent-strong`). CSS/UI-only: no schema,
-conversion, database, migration, dependency, Sphinx extension, inline
-style, or CSP change (existing `img-src 'self' data:` covers the SVG
-masks). `vision.md` records the owner's living
-Microsoft Word-native authoring vision with Sphinx as the engine, its
-translation contract, current capabilities through 0055, and all
-owner-approved editorial batches now implemented. `ethos.md` records the
-owner's companion craft ethos — no shortcuts; unique, niche usability,
-accessibility, and feature enrichment realized as native, efficient,
-robust bridges — as a living compass beside the vision, not a rule or
-principle. Distribution and the
-dedicated SEO phase remain later; SEO still requires its own plan and
-owner rulings. No editorial batch beyond 0055 is currently approved; M5
-implementation remains paused under 0042.
+(uniform `0.72em` optical box/`0.45em` gap, first-line centering, vector
+bold/italic/underline mirroring), and split buttons render as a unified 30px
+bordered shell with a visible 1px divider and active root fill
+(`#c7dccf`/`accent-soft`/`accent-strong`). List marker layout (decision
+0056) is implemented, narrowly superseding only 0055's marker-layout/gutter
+alignment rules: both unordered and ordered lists share one per-item
+two-column grid (flush top-level markers at the editable text margin, no
+list-root inset, each item's own `max-content` marker cell followed by a
+fixed `0.45em` gap and its own text column, direct children `min-width: 0`),
+ordered markers are left-aligned and grow rightward with explicit
+`counter-increment: list-item` (`reversed` unsupported/out of scope), bullet
+masks sit in flow in the matching `0.72em` cell with an underline anchored
+at `left: 0`, nested lists of either type indent `32px` from the parent
+item's text column, and shared trailing/4px paragraph rhythm preserves
+identical spacing for both families. CSS/UI-only: no schema, conversion,
+database, migration, dependency, Sphinx extension, inline style, or CSP
+change (existing `img-src 'self' data:` covers the SVG masks). `vision.md`
+records the owner's living Microsoft Word-native authoring vision with
+Sphinx as the engine, its translation contract, current capabilities through
+0056, and all owner-approved editorial batches now implemented. `ethos.md`
+records the owner's companion craft ethos — no shortcuts; unique, niche
+usability, accessibility, and feature enrichment realized as native,
+efficient, robust bridges — as a living compass beside the vision, not a
+rule or principle. Distribution and the dedicated SEO phase remain later;
+SEO still requires its own plan and owner rulings. No editorial batch beyond
+0056 is currently approved; M5 implementation remains paused under 0042.
 Approved: Q1–Q23, Rules 1–8. See `brain/DECISIONS-INDEX.md`.

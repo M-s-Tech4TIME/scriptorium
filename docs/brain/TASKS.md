@@ -1,23 +1,44 @@
 # TASKS
 
-Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
+Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
 
 ## In progress (max 1–2)
+- [x] Unified list marker layout (0056, 2027-01-01): owner-approved
+      unification implemented while M5 remains paused under 0042;
+      narrowly supersedes only 0055's marker-layout/gutter alignment
+      rules and 32px list-root inset clause. Both unordered and ordered
+      lists share one per-item two-column grid with roots
+      `padding-left: 0`, top-level markers flush at the editable text
+      margin, each item's own `max-content` marker cell followed by a
+      fixed `0.45em` gap and text column, direct children column 2 with
+      `min-width: 0`, and ordered markers left-aligned growing rightward
+      with explicit `counter-increment: list-item` (`reversed`
+      unsupported/out of scope). In-flow `0.72em` SVG bullet masks with
+      first-line centering, vector bold/italic/underline mirroring, and
+      underline `left: 0`; nested `li > :is(ul, ol)` indent `32px` from
+      the parent item's text column; shared trailing reset and 4px
+      paragraph rhythm with 16px list bottom margin. CSS-only: no schema,
+      conversion, database, migration, dependency, Sphinx extension,
+      inline style, or CSP change. Tests: frontend format/lint/typecheck/
+      Vitest **16 files / 203 tests**/build/audit pass; backend
+      ruff/format/mypy clean, pytest `-W error` **747 passed, 66 skipped**
+      with only two pre-existing environment TLS hostname failures,
+      targeted theme list-style test passes; docs validator and
+      `git diff --check` pass; headless Firefox static fixtures and
+      geckodriver geometry checks pass (staging-app browser pass
+      constrained and disclosed). Decision 0056, changelog, session log,
+      living docs, and brain updated. Implementation commit and
+      CI/closeout record appended during the push closeout (Rule 7). M5
+      remains paused under 0042.
 - [x] List rendering refinements (0055, 2026-12-31): owner-approved
-      refinements on top of 0054 implemented while M5 remains paused
-      under 0042; narrowly supersedes only 0054's bullet glyph rendering,
-      marker geometry/layout, and split-button styling. All 15 bullet
-      styles render from first-party 16×16 SVG data-URI masks shared by
-      `.tiptap`, `.sd-article`, and masked gallery previews; uniform
-      `0.72em` optical box/`0.45em` gap, right-anchored gutter geometry,
-      first-line centering, and vector bold/italic/underline mirroring.
-      Ordered lists use an in-flow two-column grid/subgrid with explicit
-      `counter-increment: list-item` (grid suppresses automatic
-      counters), marker column sized to the widest marker, and text
-      pushed right inside the 32px editorial inset at every digit count/
-      style/depth/start (`reversed` unsupported and out of scope);
-      collapse-equivalent spacing (`ol > li` margin 0, child 4px gaps,
-      trailing `:last-child` margin 0) with prior list margin/padding
+      rendering refinements on top of 0054 implemented while M5 remains
+      paused under 0042; narrowly supersedes only 0054's bullet glyph
+      rendering, marker geometry/layout, and split-button styling. All 15
+      bullet styles render from first-party 16×16 SVG data-URI masks
+      shared by `.tiptap`, `.sd-article`, and masked gallery previews;
+      uniform `0.72em` optical box/`0.45em` gap, first-line centering, and
+      vector bold/italic/underline mirroring; marker layout/gutter
+      alignment later superseded by 0056. Collapse-equivalent spacing is
       preserved. Split buttons render as a unified 30px bordered shell
       with transparent segments, visible 1px left divider, active root
       fill/border/color, root `active` class, and masked preview spans.
@@ -29,14 +50,13 @@ Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
       with only two pre-existing environment TLS hostname failures,
       targeted theme list-style test passes; docs validator and
       `git diff --check` pass; headless Firefox static fixtures and
-      geckodriver geometry/counter/old-vs-new spacing checks pass
-      (staging-app browser pass constrained and disclosed). Decision
-      0055, changelog, session log, living docs, and brain updated.
-      Implementation `c8f38af` on `dev`; all three workflows green on
-      `c8f38af` (lint-type-test `53001867557`, security `53001867432`,
-      packaging `53001867437`); brain closeout committed and `main`
-      fast-forwarded (ff-only) to the final `dev` closeout commit. M5
-      remains paused under 0042.
+      geckodriver checks pass (staging-app browser pass constrained and
+      disclosed). Decision 0055, changelog, session log, living docs, and
+      brain updated. Implementation `c8f38af` on `dev`; all three
+      workflows green on `c8f38af` (lint-type-test `53001867557`, security
+      `53001867432`, packaging `53001867437`); brain closeout committed
+      and `main` fast-forwarded (ff-only) to the final `dev` closeout
+      commit. M5 remains paused under 0042.
 - [x] Ordered and unordered list style library (0054, 2026-12-29):
       owner-approved consolidated full-stack plan and overall-depth
       auto-cycling ruling implemented while M5 remains paused under 0042.
@@ -442,14 +462,14 @@ Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
   only the per-Athenaeum SEO controls are future.
 
 ## Todo (next phases)
-- [ ] No editorial feedback batch beyond 0055 is currently approved
+- [ ] No editorial feedback batch beyond 0056 is currently approved
       (batches 0043–0047, security update 0048, live code-block
       highlighting 0049, paragraph formatting 0050, paragraph formatting
       refinements 0051, paragraph formatting toolbar corrections 0052,
       editorial UI feedback corrections 0053, ordered/unordered list
-      style library 0054, and list rendering refinements 0055
-      implemented); await owner direction. Keep M5 paused until the owner
-      explicitly resumes it.
+      style library 0054, list rendering refinements 0055, and unified
+      list marker layout 0056 implemented); await owner direction. Keep M5
+      paused until the owner explicitly resumes it.
 - [ ] M5 implementation (approved 0042; paused pending editorial-panel
       review): signed package pipeline + hardening + admin guide per
       `docs/roadmap/m5-packaging-plan.md`.

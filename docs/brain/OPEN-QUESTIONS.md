@@ -1,6 +1,6 @@
 # OPEN-QUESTIONS
 
-Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
+Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
 
 | ID | Question | Blocks | Asked |
 |---|---|---|---|
@@ -150,8 +150,24 @@ toolbar buttons, native `rst-class` RST/MyST round-trip, fail-loud
 unsupported paragraph/heading classes, scoped theme CSS) is
 **implemented**. `docs/vision.md` records the owner's living
 Microsoft Word-native authoring vision with Sphinx as the engine. No new
-question is open; no editorial batch beyond 0055 is currently approved;
+question is open; no editorial batch beyond 0056 is currently approved;
 M5 implementation remains paused under 0042 until the owner resumes it.
+
+**Unified list marker layout (2027-01-01): RESOLVED and implemented as
+decision 0056.** Owner approved the unified marker model for both ordered
+and unordered lists: Option B top-level markers flush at the editable text
+margin, Option 1 nested lists indent `32px` from the parent item's content
+column, and a fixed `0.45em` marker-to-text gap. Both families share one
+per-item two-column grid and attributes; ordered markers are left-aligned
+and grow rightward pushing only their item's text; in-flow bullet masks use
+matching `0.72em` boxes with first-line centering and vector mirroring
+(underline `left: 0`); shared trailing/4px paragraph rhythm preserves
+spacing. Narrowly supersedes only 0055's marker-layout/gutter alignment
+rules and 32px list-root inset clause, preserving all other 0054/0055
+contracts. CSS-only: no schema, conversion, database, migration,
+dependency, Sphinx extension, inline style, or CSP change; `reversed`
+ordered lists unsupported/out of scope. No open question; M5 remains paused
+under 0042.
 
 **Paragraph formatting (2026-12-24): RESOLVED and implemented as decision
 0050.** The owner approved text/paragraph indentation, paragraph spacing,
@@ -170,16 +186,15 @@ same-style checkbox and page-layout/print/PDF remain unapproved. No open
 question; M5 remains paused under 0042.
 
 **List rendering refinements (2026-12-31): RESOLVED and implemented as
-decision 0055.** Owner approved the list rendering refinements and ruled
-that ordered markers must remain inside the editorial area and push text
-right for the entire ordered-list feature (left overflow and padding
-widening rejected). First-party SVG masks for all 15 bullet styles shared
-with gallery previews; uniform optical sizing/first-line centering;
-vector bold/italic/underline marker mirroring; ordered two-column
-grid/subgrid with explicit `counter-increment: list-item` and widest
-marker sizing the column; collapse-equivalent list spacing; unified 30px
-bordered split-button shell with visible divider and active fill.
-Narrowly supersedes only 0054's bullet glyph rendering, marker
+decision 0055 (marker-layout/gutter clauses later superseded by 0056).**
+Owner approved the list rendering refinements and ruled that ordered
+markers must remain inside the editorial area and push text right for the
+entire ordered-list feature (left overflow and padding widening rejected).
+First-party SVG masks for all 15 bullet styles shared with gallery
+previews; uniform optical sizing/first-line centering; vector
+bold/italic/underline marker mirroring; collapse-equivalent list spacing;
+unified 30px bordered split-button shell with visible divider and active
+fill. Narrowly supersedes only 0054's bullet glyph rendering, marker
 geometry/layout, and split-button styling clauses, preserving all other
 0054 contracts. No schema, conversion, database, migration, dependency,
 inline style, or CSP change (existing `img-src 'self' data:` covers SVG

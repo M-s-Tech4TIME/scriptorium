@@ -1707,56 +1707,44 @@ details[open] > summary > .sd-chevron { transform: rotate(90deg); }
   --sd-list-marker-gap: 0.45em;
   --sd-list-marker-size: 0.72em;
   margin: 0 0 var(--sd-s4);
-  padding-left: var(--sd-s6);
+  padding-left: 0;
   list-style: none;
 }
-.sd-article li { margin: 0 0 var(--sd-s1); position: relative; }
-.sd-article li > p { margin-bottom: var(--sd-s1); }
-.sd-article :is(dt, dfn) { font-weight: 600; }
-
-/* Ordered lists (0055): in-flow marker column inside the list's editorial
-   inset; the widest marker sizes the column and pushes text right. */
-.sd-article ol {
+/* 0056: both list families share one per-item two-column grid; nested
+   lists indent from their parent item's text column. */
+.sd-article li > :is(ul, ol) { padding-left: var(--sd-s6); }
+.sd-article li {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   column-gap: var(--sd-list-marker-gap);
-}
-.sd-article ol > li {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
   align-items: start;
-  margin-bottom: 0;
-  counter-increment: list-item;
+  margin: 0;
+  position: relative;
 }
-.sd-article ol > li > * {
-  grid-column: 2;
-  min-width: 0;
-}
+.sd-article li > * { grid-column: 2; min-width: 0; }
 /* Grid formatting contexts do not collapse margins; keep the trailing
    item/list spacing identical to collapsed block-flow lists. */
-.sd-article ol > li:last-child > :last-child {
-  margin-bottom: 0;
-}
+.sd-article li:last-child > :last-child { margin-bottom: 0; }
+.sd-article li > p { margin-bottom: var(--sd-s1); }
+.sd-article ol > li { counter-increment: list-item; }
+.sd-article :is(dt, dfn) { font-weight: 600; }
 
-/* List markers (0054/0055): custom ::before markers support the full bullet
+/* List markers (0054/0056): custom ::before markers support the full bullet
    and ordered library, overall-depth auto cycling, starts, vector bullet
-   masks, in-flow ordered gutters, and marker bold/italic/underline
-   mirroring. */
+   masks, per-item marker cells, and marker bold/italic/underline mirroring. */
 .sd-article li::before {
-  text-align: right;
+  grid-column: 1;
+  grid-row: 1;
+  text-align: left;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
 .sd-article ul > li::before {
-  position: absolute;
-  top: calc((1.65em - var(--sd-list-marker-size)) / 2);
-  right: calc(100% + var(--sd-list-marker-gap));
-  left: auto;
   content: "";
   width: var(--sd-list-marker-size);
   height: var(--sd-list-marker-size);
+  margin-top: calc((1.65em - var(--sd-list-marker-size)) / 2);
   background: currentColor;
   -webkit-mask: var(--sd-list-marker-mask) center / contain no-repeat;
   mask: var(--sd-list-marker-mask) center / contain no-repeat;
@@ -1781,8 +1769,6 @@ details[open] > summary > .sd-chevron { transform: rotate(90deg); }
 .sd-article ul.sd-list-bullet-square-shadow > li::before { --sd-list-marker-mask: var(--sd-bullet-mask-square-shadow); }
 .sd-article ol > li::before {
   content: counter(list-item, decimal) ".";
-  grid-column: 1;
-  grid-row: 1;
 }
 .sd-article ol.sd-depth-2 > li::before { content: counter(list-item, lower-alpha) "."; }
 .sd-article ol.sd-depth-3 > li::before { content: counter(list-item, lower-roman) "."; }
@@ -1812,7 +1798,7 @@ details[open] > summary > .sd-chevron { transform: rotate(90deg); }
   content: "";
   position: absolute;
   top: calc((1.65em + var(--sd-list-marker-size)) / 2 + 0.08em);
-  right: calc(100% + var(--sd-list-marker-gap));
+  left: 0;
   width: var(--sd-list-marker-size);
   height: max(1px, 0.075em);
   background: currentColor;

@@ -1,6 +1,6 @@
 # Technology — Sphinx 9.2.0 + docutils 0.23.2 + MyST-Parser 5.2.1
 
-Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
+Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
 
 - Versions (locked): Sphinx 9.2.0, docutils 0.23.2 (0048 security bump;
   manual probe gate retained, decision 0003/0017/0048), MyST-Parser 5.2.1
@@ -222,13 +222,19 @@ Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
   pages and asserts list classes, depth/marker classes, role attributes,
   and marker CSS. Rendering refinements (0055): the theme mirrors all 15
   first-party SVG bullet mask variables, masked bullet geometry and
-  vector marker formatting, the ordered in-flow two-column
-  grid/subgrid marker gutter with explicit `counter-increment:
-  list-item`, collapse-equivalent ordered spacing/trailing margin, and
-  the shared marker gap/size variables; `test_theme_build.py` pins these
-  selectors/declarations and the editor parity tests compare masks
-  verbatim. `scriptorium_lists` is unchanged and no inline style or CSP
-  change is added (existing `img-src 'self' data:` covers SVG masks).
+  vector marker formatting, collapse-equivalent spacing/trailing margin,
+  and the shared marker gap/size variables. List marker layout (0056):
+  both list families share the same `.sd-article` per-item layout with
+  root `padding-left: 0`, nested `li > :is(ul, ol)` `var(--sd-s6)` indent,
+  `li` grid `max-content minmax(0, 1fr)` with `column-gap:
+  var(--sd-list-marker-gap)`, in-flow left-aligned marker column 1 / row 1,
+  direct children column 2 / `min-width: 0`, shared trailing and paragraph
+  rhythm rules, in-flow bullet mask box with first-line `margin-top` and
+  underline `left: 0`, and explicit `counter-increment: list-item` on
+  ordered `li` only; `test_theme_build.py` pins these
+  selectors/declarations and the editor parity tests compare masks and
+  layout verbatim. `scriptorium_lists` is unchanged and no inline style or
+  CSP change is added (existing `img-src 'self' data:` covers SVG masks).
 - **Runner (M4-C3, 0026 P3):** `app/sphinx/runner.py` materializes the
   plan into `/var/lib/scriptorium/builds/{build_id}/` (FHS default;
   `SC_BUILD_ROOT` dev override) and runs `python -m sphinx -W -b html .
@@ -272,15 +278,23 @@ Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
   docutils 0.23.2 / MyST-Parser 5.2.1 was owner-approved on 2026-12-22
   after the advisories CVE-2026-144963 / CVE-2026-144966; probe run
   2026-12-22 green with Sphinx 9.2.0.
-- Verified: 2026-12-31 (list rendering refinements 0055: backend
+- Verified: 2027-01-01 (list marker layout 0056: backend
   mypy/ruff/format clean, pytest `-W error` **747 passed, 66 skipped**
   with only two pre-existing environment TLS hostname failures, targeted
-  theme list-style test passes; published CSS parity for masks, ordered
-  grid/subgrid/counter, spacing, and split-button shell verified by tests;
-  frontend format/lint/typecheck/Vitest **16 files / 203 tests**/build/
-  audit pass; headless Firefox static fixtures and geckodriver
-  geometry/counter/spacing checks pass; staging-app browser pass
-  constrained and disclosed); 2026-12-29 (ordered/unordered list style library 0054:
+  theme list-style test passes; published CSS parity for shared per-item
+  layout, flush markers, nested 32px indent, in-flow marker/bullet
+  geometry, counter increment, and spacing verified by tests; frontend
+  format/lint/typecheck/Vitest **16 files / 203 tests**/build/audit pass;
+  headless Firefox static fixtures and geckodriver geometry checks pass;
+  staging-app browser pass constrained and disclosed); 2026-12-31 (list
+  rendering refinements 0055: backend mypy/ruff/format clean, pytest
+  `-W error` **747 passed, 66 skipped** with only two pre-existing
+  environment TLS hostname failures, targeted theme list-style test
+  passes; published CSS parity for masks, spacing, and split-button shell
+  verified by tests; frontend format/lint/typecheck/Vitest **16 files / 203
+  tests**/build/audit pass; headless Firefox static fixtures and
+  geckodriver geometry/counter/spacing checks pass; staging-app browser
+  pass constrained and disclosed); 2026-12-29 (ordered/unordered list style library 0054:
   backend pytest **747 passed, 66 skipped**, only two pre-existing
   environment TLS hostname failures; `test_theme_build.py` list build
   passes; mypy/ruff/format clean; frontend Vitest **16 files / 202

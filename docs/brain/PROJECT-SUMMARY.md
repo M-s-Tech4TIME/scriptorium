@@ -1,13 +1,13 @@
 # PROJECT-SUMMARY (brain map, not a copy)
 
-Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
+Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
 
 - **What:** Scriptorium — self-hosted docs platform. Browser WYSIWYG (TipTap) → valid
   Sphinx source (RST default, MyST opt-in) → sandboxed background build → served HTML.
 - **Vision:** `docs/vision.md` records the owner's Microsoft Word-native
   authoring vision with Sphinx as the engine, the editor → canonical TipTap
   JSON → RST/MyST → Sphinx `-W` → published-site translation contract,
-  capabilities through 0055, the living owner-governed defaults principle
+  capabilities through 0056, the living owner-governed defaults principle
   (existing default metrics preserved; new controls opt-in), and all
   owner-approved editorial batches implemented while M5 remains paused.
 - **Craft ethos:** `docs/ethos.md` records the owner's companion craft
@@ -117,17 +117,22 @@ Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
   mirroring. List rendering refinements (0055): all 15 bullet styles use
   first-party SVG data-URI masks shared with gallery previews, with
   uniform optical sizing/first-line centering and vector marker-format
-  mirroring; ordered markers sit in an in-flow two-column grid/subgrid
-  inside the 32px editorial inset, sized by the widest marker, pushing
-  text right at every digit count/style/depth/start with explicit
-  `counter-increment: list-item` (`reversed` unsupported/out of scope);
-  collapse-equivalent list spacing preserved; split buttons unified as a
-  30px bordered shell with a visible 1px divider and active fill.
-  Narrowly supersedes only 0054's bullet glyph rendering, marker
-  geometry/layout, and split-button styling; CSS/UI-only, no schema/
-  conversion/database/migration/dependency/inline style/CSP change.
+  mirroring; collapse-equivalent list spacing preserved; split buttons
+  unified as a 30px bordered shell with a visible 1px divider and active
+  fill. List marker layout (0056): both unordered and ordered lists share
+  one per-item two-column grid with top-level markers flush at the editable
+  text margin (no list-root inset), each item's own `max-content` marker
+  cell followed by a fixed `0.45em` gap and its own text column, ordered
+  markers left-aligned and growing rightward (explicit `counter-increment:
+  list-item`; `reversed` unsupported/out of scope), in-flow `0.72em` bullet
+  mask boxes with first-line centering and underline `left: 0`, nested
+  lists of either type indenting `32px` from the parent item's text column,
+  and shared trailing/4px paragraph rhythm. 0056 narrowly supersedes only
+  0055's marker-layout/gutter alignment rules and 32px list-root inset
+  clause; CSS/UI-only, no schema/conversion/database/migration/dependency/
+  Sphinx-extension/inline style/CSP change.
   See `docs/technology/conversion.md` +
-  0017/0045/0046/0047/0050/0051/0052/0053/0054/0055.
+  0017/0045/0046/0047/0050/0051/0052/0053/0054/0055/0056.
 - **M4 status (as of this sync):** M3 C1–C6 complete, green ×3
   (0021–0025 landed). **M4-C1 + C2 + C3 + C3.5 complete:** 0026
   per-Athenaeum numbered builds, `sourcegen.py` deterministic staging,
@@ -390,23 +395,30 @@ Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
   rendering refinements (0055, 2026-12-31) are implemented: first-party
   SVG masks for all 15 bullet styles shared with gallery previews,
   uniform sizing/centering and vector marker-format mirroring,
-  in-flow ordered grid/subgrid markers kept inside the editorial area
-  and pushing text right, collapse-equivalent list spacing, and a
-  unified 30px bordered split-button shell with divider and active fill.
-  Narrowly supersedes only 0054's bullet glyph rendering, marker
-  geometry/layout, and split-button styling; CSS/UI-only, no schema/
-  conversion/database/migration/dependency/Sphinx-extension/inline
-  style/CSP change. Local gates: backend ruff/format/mypy clean, pytest
-  `-W error` **747 passed, 66 skipped** with only two pre-existing
+  collapse-equivalent list spacing, and a unified 30px bordered
+  split-button shell with divider and active fill; narrowly supersedes
+  only 0054's bullet glyph rendering, marker geometry/layout, and
+  split-button styling. Uniform list marker layout (0056, 2027-01-01) is
+  implemented: both list families share one per-item grid with top-level
+  markers flush at the editable text margin, per-item marker cells and
+  fixed `0.45em` gap, left-aligned growing ordered markers with explicit
+  `counter-increment: list-item`, in-flow bullet masks with underline
+  `left: 0`, nested 32px indentation from the parent text column, and
+  shared rhythm/trailing spacing; narrowly supersedes only 0055's
+  marker-layout/gutter alignment rules. Both are CSS/UI-only with no
+  schema/conversion/database/migration/dependency/Sphinx-extension/inline
+  style/CSP change. Local gates for 0056: backend ruff/format/mypy clean,
+  pytest `-W error` **747 passed, 66 skipped** with only two pre-existing
   environment TLS hostname failures, targeted theme test passes; frontend
   format/lint/typecheck/Vitest **16 files / 203 tests**/build/high audit
   pass; docs validator and `git diff --check` pass; headless Firefox
-  fixture/geckodriver geometry/counter/spacing checks pass (staging-app
-  browser pass constrained and disclosed). Implementation `c8f38af` on
-  `dev`; all three workflows green on `c8f38af` (lint-type-test
-  `53001867557`, security `53001867432`, packaging `53001867437`); brain
-  closeout committed and `main` fast-forwarded (ff-only) to the final
-  `dev` closeout commit. M5 remains paused under 0042. Owner ruled the
+  fixture/geckodriver geometry checks pass (staging-app browser pass
+  constrained and disclosed). Implementation commit and CI/closeout record
+  for 0056 are appended during the push closeout (Rule 7). 0055
+  implementation `c8f38af` on `dev` was green in all three workflows
+  (lint-type-test `53001867557`, security `53001867432`, packaging
+  `53001867437`) with brain closeout and `main` fast-forwarded (ff-only).
+  M5 remains paused under 0042. Owner ruled the
   artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere

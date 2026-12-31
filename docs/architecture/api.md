@@ -1,6 +1,6 @@
 # API surface — auth, athenaeums, categories, grimoires, documents, highlighting, media, serving, backups
 
-Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
+Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
 
 ## Conventions
 
@@ -122,7 +122,7 @@ involved. RST/MyST source uses 187 bounded static `sd-*` `rst-class`
 utilities and combined deterministic directives.
 
 List style validation (0054; no new route, schema, or migration; unchanged
-by 0055, which is CSS/UI rendering-only):
+by 0055/0056, which are CSS/UI rendering-only):
 optional `listStyle` is accepted only on `bulletList`/`orderedList`,
 canonical `null`/absent is omitted, and valid tokens must match the node
 family (15 bullet and 15 ordered family/delimiter tokens). Unsupported

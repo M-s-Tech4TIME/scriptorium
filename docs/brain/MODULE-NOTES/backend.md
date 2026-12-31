@@ -1,6 +1,6 @@
 # MODULE-NOTES — backend (planned, M1)
 
-Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
+Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
 - Purpose: FastAPI API + SQLA models + convert/sphinx adapters + Celery worker.
 - Key files: `backend/app/{routers,schemas,models,convert,sphinx,serving,worker,backup,tls}/`, `backend/alembic/`, `backend/app/config.py`, `backend/app/cli.py`, `backend/app/page_aliases.py`.
 - Interfaces: REST `/api/v1/*` (RBAC per request); browser `/a/{public_slug}/...` serving; `convert.export(tiptap,format)`; `sphinx.build(snapshot)`; backup export/restore routes; CLI `setup`/`migrate`/`user`/`backup export`/`restore`/`verify`/`tls`.
@@ -142,10 +142,14 @@ Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
   paragraphs (raw inline HTML tags handled); its `HTML5Translator`
   subclass restores `role="list"`. Parallel-safe; no dependency/CSP/
   inline style. `scriptorium.css` renders all 30 styles, depth cycling,
-  marker formatting, first-party SVG bullet masks, in-flow ordered
-  grid/subgrid marker gutters with explicit `counter-increment:
-  list-item` and collapse-equivalent spacing (0054/0055); tests cover
-  published styles/classes/roles and the 0055 mask/grid/spacing CSS
+  marker formatting, first-party SVG bullet masks, and collapse-equivalent
+  spacing (0054/0055); 0056 replaces the marker layout with one shared
+  per-item grid (flush roots, fixed `0.45em` gap, left-aligned in-flow
+  markers, nested 32px indent, shared trailing/4px rhythm, explicit
+  `counter-increment: list-item` on ordered `li`, underline `left: 0`, no
+  `subgrid`/list-level `ol` grid). Tests cover published
+  styles/classes/roles, the 0055 mask/spacing/split-button CSS contract,
+  and the 0056 shared per-item layout/nested-indent/marker-geometry
   contract.
 - Tests: `backend/tests/` (IDOR, round-trip incl. admonitions/security/
   all 41 code languages/aliases/alignment/paragraph-formatting grids/
@@ -154,7 +158,8 @@ Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
   conflicts/all 15 ordered markers/starts/fallbacks/bullet mappings,
   live-highlighting segments/API/parity, theme
   label/build/alignment/187-formatting-rule/list markers-depth-roles/
-  0055 bullet-mask/ordered-grid/spacing/API assertions, build-jailed,
+  0055 bullet-mask/spacing/API and 0056 shared-layout assertions,
+  build-jailed,
   serving aliases/tombstones, page-alias
   path/mutation/serving/backup/CLI, media upload/ownership, history
   restore, backup archive hardening, live-DB backup round-trips).

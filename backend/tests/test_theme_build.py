@@ -1364,46 +1364,49 @@ def test_run_build_renders_list_styles_depth_markers_and_roles(
             assert 'role="list"' in opening
             assert "style=" not in opening
 
-    # 0055: vector bullet masks with right-anchored bullets, in-flow
-    # ordered-marker grids, and vector bold/italic/underline fallbacks.
+    # 0056: shared per-item two-column list grid with flush markers, vector
+    # bullet masks, fixed gap, and independent nested indentation.
     theme_css = (artifact / "_static" / "scriptorium.css").read_text()
     assert ".sd-article li::before" in theme_css
     list_rule = _css_rule_body(theme_css, ".sd-article :is(ul, ol)")
     assert "list-style: none;" in list_rule
     assert "--sd-list-marker-gap: 0.45em;" in list_rule
     assert "--sd-list-marker-size: 0.72em;" in list_rule
-    assert "padding-left: var(--sd-s6);" in list_rule
-    ordered_list_rule = _css_rule_body(theme_css, ".sd-article ol")
-    assert "display: grid;" in ordered_list_rule
-    assert "grid-template-columns: max-content minmax(0, 1fr);" in ordered_list_rule
-    assert "column-gap: var(--sd-list-marker-gap);" in ordered_list_rule
+    assert "padding-left: 0;" in list_rule
+    nested_list_rule = _css_rule_body(theme_css, ".sd-article li > :is(ul, ol)")
+    assert nested_list_rule == "padding-left: var(--sd-s6);"
+    item_rule = _css_rule_body(theme_css, ".sd-article li")
+    assert "display: grid;" in item_rule
+    assert "grid-template-columns: max-content minmax(0, 1fr);" in item_rule
+    assert "column-gap: var(--sd-list-marker-gap);" in item_rule
+    assert "align-items: start;" in item_rule
+    assert "margin: 0;" in item_rule
+    assert "position: relative;" in item_rule
+    content_rule = _css_rule_body(theme_css, ".sd-article li > *")
+    assert "grid-column: 2;" in content_rule
+    assert "min-width: 0;" in content_rule
+    trailing_rule = _css_rule_body(theme_css, ".sd-article li:last-child > :last-child")
+    assert "margin-bottom: 0;" in trailing_rule
+    paragraph_rule = _css_rule_body(theme_css, ".sd-article li > p")
+    assert "margin-bottom: var(--sd-s1);" in paragraph_rule
     ordered_item_rule = _css_rule_body(theme_css, ".sd-article ol > li")
-    assert "display: grid;" in ordered_item_rule
-    assert "grid-column: 1 / -1;" in ordered_item_rule
-    assert "grid-template-columns: subgrid;" in ordered_item_rule
-    assert "align-items: start;" in ordered_item_rule
-    assert "margin-bottom: 0;" in ordered_item_rule
-    assert "counter-increment: list-item;" in ordered_item_rule
-    ordered_content_rule = _css_rule_body(theme_css, ".sd-article ol > li > *")
-    assert "grid-column: 2;" in ordered_content_rule
-    assert "min-width: 0;" in ordered_content_rule
-    ordered_trailing_rule = _css_rule_body(
-        theme_css, ".sd-article ol > li:last-child > :last-child"
-    )
-    assert "margin-bottom: 0;" in ordered_trailing_rule
+    assert ordered_item_rule == "counter-increment: list-item;"
+    assert ".sd-article ol {" not in theme_css
+    assert "subgrid" not in theme_css
     marker_rule = _css_rule_body(theme_css, ".sd-article li::before")
+    assert "grid-column: 1;" in marker_rule
+    assert "grid-row: 1;" in marker_rule
     assert "white-space: nowrap;" in marker_rule
-    assert "text-align: right;" in marker_rule
+    assert "text-align: left;" in marker_rule
     assert "pointer-events: none;" in marker_rule
     assert "position: absolute;" not in marker_rule
     bullet_marker = _css_rule_body(theme_css, ".sd-article ul > li::before")
     assert 'content: "";' in bullet_marker
-    assert "position: absolute;" in bullet_marker
-    assert "top: calc((1.65em - var(--sd-list-marker-size)) / 2);" in bullet_marker
-    assert "right: calc(100% + var(--sd-list-marker-gap));" in bullet_marker
-    assert "left: auto;" in bullet_marker
     assert "width: var(--sd-list-marker-size);" in bullet_marker
     assert "height: var(--sd-list-marker-size);" in bullet_marker
+    assert (
+        "margin-top: calc((1.65em - var(--sd-list-marker-size)) / 2);" in bullet_marker
+    )
     assert "background: currentColor;" in bullet_marker
     assert (
         "-webkit-mask: var(--sd-list-marker-mask) center / contain no-repeat;"
@@ -1412,12 +1415,11 @@ def test_run_build_renders_list_styles_depth_markers_and_roles(
     assert (
         "mask: var(--sd-list-marker-mask) center / contain no-repeat;" in bullet_marker
     )
+    for forbidden in ("position:", "right:", "left:"):
+        assert forbidden not in bullet_marker
+    assert re.search(r"(?<![-\w])top\s*:", bullet_marker) is None
     ordered_marker = _css_rule_body(theme_css, ".sd-article ol > li::before")
-    assert 'content: counter(list-item, decimal) ".";' in ordered_marker
-    assert "grid-column: 1;" in ordered_marker
-    assert "grid-row: 1;" in ordered_marker
-    assert "position: absolute;" not in ordered_marker
-    assert "right:" not in ordered_marker
+    assert ordered_marker == 'content: counter(list-item, decimal) ".";'
     for token in BULLET_LIST_STYLES:
         suffix = token.removeprefix("bullet-")
         assert f'--sd-bullet-mask-{suffix}: url("data:image/svg+xml,' in theme_css
@@ -1468,7 +1470,7 @@ def test_run_build_renders_list_styles_depth_markers_and_roles(
         _css_rule_body(theme_css, ".sd-article ul > li.sd-list-marker-underline::after")
         == 'content: ""; position: absolute; '
         "top: calc((1.65em + var(--sd-list-marker-size)) / 2 + 0.08em); "
-        "right: calc(100% + var(--sd-list-marker-gap)); "
+        "left: 0; "
         "width: var(--sd-list-marker-size); height: max(1px, 0.075em); "
         "background: currentColor; pointer-events: none;"
     )

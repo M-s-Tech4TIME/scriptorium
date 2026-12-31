@@ -1,6 +1,38 @@
 # CURRENT-STATE
 
-Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused for editorial-panel review
+Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused for editorial-panel review
+
+- **Unified list marker layout (0056, 2027-01-01):** owner-approved layout
+  refinement on top of decisions 0054/0055 implemented while M5 remains
+  paused under 0042; narrowly supersedes only 0055's marker-layout/gutter
+  alignment rules and 32px list-root inset clause, preserving all other
+  0054/0055 contracts. Both unordered and ordered lists share one per-item
+  two-column grid (`grid-template-columns: max-content minmax(0, 1fr)`,
+  `column-gap: var(--sd-list-marker-gap)`, `align-items: start`, `margin:
+  0`, `position: relative`) with list roots `padding-left: 0` so top-level
+  markers start flush at the editable text margin. Each item's own
+  `max-content` marker cell sits at column 1/row 1, left-aligned, with
+  direct children in column 2 (`min-width: 0`) and a fixed `0.45em`
+  marker-to-text gap. Ordered markers grow rightward pushing only their
+  item's text, with explicit `counter-increment: list-item` (`reversed`
+  unsupported/out of scope); in-flow `0.72em` SVG bullet mask boxes use
+  first-line `margin-top` centering, vector bold/italic/underline
+  mirroring (`drop-shadow`, `skewX(-12deg)`), and underline `left: 0`.
+  Nested `li > :is(ul, ol)` indents `32px` (`var(--sd-s6)` in the theme)
+  from the parent item's text column; shared `li > p` 4px rhythm,
+  `li:last-child > :last-child` margin reset, and 16px list bottom margin
+  keep identical spacing across both families. CSS-only: no schema,
+  conversion, database, migration, dependency, Sphinx extension, inline
+  style, or CSP change. Tests: frontend format/lint/typecheck/Vitest
+  **16 files / 203 tests**/build/audit pass (pre-existing advisories only);
+  backend mypy/ruff/format clean, pytest `-W error` **747 passed, 66
+  skipped**, only two pre-existing environment TLS hostname failures,
+  targeted theme list-style test passes; docs validator and `git diff
+  --check` pass; headless Firefox static fixtures + geckodriver geometry
+  checks pass (staging-app browser pass constrained and disclosed).
+  Decision 0056, changelog, session log, and living docs/brain updated.
+  Implementation commit and CI/closeout record are appended during the
+  push closeout (Rule 7). M5 remains paused under 0042.
 
 - **List rendering refinements (0055, 2026-12-31):** owner-approved
   rendering refinements on top of decision 0054 implemented while M5
@@ -9,19 +41,12 @@ Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused for
   preserving all other 0054 contracts. All 15 bullet styles now render
   from first-party 16×16 SVG data-URI CSS masks (`--sd-bullet-mask-*`)
   shared byte-for-byte by `.tiptap`, `.sd-article`, and masked gallery
-  previews, with uniform `0.72em` optical box, `0.45em` gap, right-anchored
-  gutter geometry, first-line vertical centering, and vector
-  bold/italic/underline mirroring (`drop-shadow`, `skewX(-12deg)`,
-  positioned underline bar). Ordered lists use an in-flow two-column grid
-  (`max-content minmax(0, 1fr)`, gap `--sd-list-marker-gap`) with spanning
-  `subgrid` items, explicit `counter-increment: list-item` (grid display
-  suppresses automatic counters), markers in column 1, direct children in
-  column 2 with `min-width: 0`, so the widest marker sizes the column and
-  pushes text right while staying inside the 32px editorial inset at every
-  digit count/style/depth/start (`reversed` unsupported/out of scope).
-  Collapse-equivalent spacing is preserved (`ol > li` margin 0, child
-  paragraph 4px gaps, trailing `:last-child` margin 0; prior 16px list
-  bottom margin and 32px padding unchanged). Split buttons render as a
+  previews, with uniform `0.72em` optical box, `0.45em` gap, first-line
+  vertical centering, and vector bold/italic/underline mirroring
+  (`drop-shadow`, `skewX(-12deg)`, positioned underline bar); marker
+  layout/gutter geometry was later superseded by 0056. Collapse-equivalent
+  spacing is preserved (4px child paragraph gaps, trailing `:last-child`
+  margin reset, 16px list bottom margin). Split buttons render as a
   unified 30px bordered shell with transparent segments, visible 1px left
   divider, and active root fill/border/color (`#c7dccf`/`accent-soft`/
   `accent-strong`); `ListStyleMenu.tsx` adds the root `active` class and
@@ -1037,6 +1062,9 @@ Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused for
   ratelimit tests (PG18 version test excluded locally); ruff/format/mypy/
   compileall clean. Headless Chrome followed an alias `308` to the
   canonical page and loaded its assets.
+- **Pending push:** unified list marker layout (0056) implementation on
+  `dev`; local gates pass; commit hash, CI runs, brain closeout, and
+  `main` fast-forward are recorded in the closeout commit below.
 - **Last pushed:** list rendering refinements (0055) implementation
   `c8f38af` on `dev`; all three workflows green on `c8f38af`
   (lint-type-test `53001867557`, security `53001867432`, packaging
@@ -1095,7 +1123,8 @@ Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused for
   formatting 0050 + security update 0048 + paragraph formatting
   refinements 0051 + paragraph formatting toolbar corrections 0052 +
   editorial UI feedback corrections 0053 + craft ethos docs + list style
-  library 0054 + list rendering refinements 0055;
+  library 0054 + list rendering refinements 0055 + unified list marker
+  layout 0056;
   `main` is fast-forwarded to the same commit at each closeout (0013).
 - **Known/limitations (documented, not bugs):** docutils 0.23.2 inline
   markup does not nest — 0017 fail-loud matrix in
@@ -1152,12 +1181,15 @@ Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused for
   `None` unwraps touched list levels while untouched nested levels retain
   automatic cycling; `Define New Bullet` is intentionally absent; browser
   automation could not run in this environment. Rendering refinements
-  (0055): bullet masks stay right-anchored in the editorial gutter while
-  ordered markers sit in an in-flow grid column inside the 32px inset and
-  push text right; `reversed` ordered lists are unsupported/out of scope;
-  staged-app browser verification remains constrained (headless Firefox
-  static-fixture/geckodriver verification completed and recorded in
-  decision 0055). Live code-block highlighting (0049)
+  (0055/0056): both list families share one per-item grid with top-level
+  markers flush at the editable text margin, per-item marker cells and a
+  fixed `0.45em` gap, left-aligned growing ordered markers, in-flow bullet
+  masks with underline `left: 0`, nested 32px indentation from the parent
+  text column, and shared rhythm/trailing spacing; `reversed` ordered lists
+  are unsupported/out of scope; staged-app browser verification remains
+  constrained (headless Firefox static-fixture/geckodriver verification
+  completed and recorded in decisions 0055/0056). Live code-block
+  highlighting (0049)
   applies only to code blocks with a canonical language and ≤100,000
   characters while the editor API is reachable; Code/no-language, empty,
   oversize, failed/mismatched responses remain plain text, and published
