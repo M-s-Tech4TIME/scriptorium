@@ -402,9 +402,12 @@ Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
   format/lint/typecheck/Vitest **16 files / 203 tests**/build/high audit
   pass; docs validator and `git diff --check` pass; headless Firefox
   fixture/geckodriver geometry/counter/spacing checks pass (staging-app
-  browser pass constrained and disclosed). Implementation on `dev`; CI
-  verification pending at commit time (closeout records run IDs and
-  fast-forward). Owner ruled the artifact
+  browser pass constrained and disclosed). Implementation `c8f38af` on
+  `dev`; all three workflows green on `c8f38af` (lint-type-test
+  `53001867557`, security `53001867432`, packaging `53001867437`); brain
+  closeout committed and `main` fast-forwarded (ff-only) to the final
+  `dev` closeout commit. M5 remains paused under 0042. Owner ruled the
+  artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere
   (0018). Auth surface = login/refresh/logout + `/auth/me`; serving adds the

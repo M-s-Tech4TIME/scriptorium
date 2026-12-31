@@ -129,8 +129,11 @@ rationale are in `docs/decisions/0055-list-rendering-refinements.md`.
   --check` pass. Headless Firefox static fixtures + geckodriver
   geometry/counter/old-vs-new spacing checks pass (staging-app browser
   pass constrained and disclosed; `reversed` out of scope).
-- **CI and closeout:** implementation on `dev`; CI verification pending
-  at commit time (closeout records run IDs and fast-forward).
+- **CI and closeout:** implementation `c8f38af` pushed to `dev`; all
+  three workflows green on `c8f38af` (lint-type-test `53001867557`,
+  security `53001867432`, packaging `53001867437`); brain closeout
+  committed and `main` fast-forwarded (ff-only) to the final `dev`
+  closeout commit. M5 remains paused under 0042.
 - **Next:** no editorial batch beyond 0055 is currently approved; M5
   remains paused under 0042 pending explicit owner resumption.
 
@@ -1354,10 +1357,9 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
 
 ## Next steps (in order)
 1. **Editorial-panel review:** all owner-approved editorial batches
-   through 0055 plus security update 0048 are implemented; 0055
-   closeout (commit/push, verify CI ×3 green, brain closeout, ff-only
-   `main`) is the current step. No batch beyond 0055 is currently
-   approved. M5 remains paused until the owner explicitly resumes it.
+   through 0055 plus security update 0048 are implemented and closed
+   out; no batch beyond 0055 is currently approved. M5 remains paused
+   until the owner explicitly resumes it.
 2. **M5 (when resumed):** signed package pipeline (lintian/rpmlint,
    SBOM/provenance, clean-install matrix) and fold the first-run/TLS
    runbooks into the admin guide per 0042 + `docs/roadmap/m5-packaging-plan.md`.

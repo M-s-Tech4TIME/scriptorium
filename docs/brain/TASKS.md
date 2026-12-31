@@ -32,8 +32,11 @@ Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
       geckodriver geometry/counter/old-vs-new spacing checks pass
       (staging-app browser pass constrained and disclosed). Decision
       0055, changelog, session log, living docs, and brain updated.
-      Implementation on `dev`; CI verification pending at commit time
-      (closeout records run IDs and fast-forward).
+      Implementation `c8f38af` on `dev`; all three workflows green on
+      `c8f38af` (lint-type-test `53001867557`, security `53001867432`,
+      packaging `53001867437`); brain closeout committed and `main`
+      fast-forwarded (ff-only) to the final `dev` closeout commit. M5
+      remains paused under 0042.
 - [x] Ordered and unordered list style library (0054, 2026-12-29):
       owner-approved consolidated full-stack plan and overall-depth
       auto-cycling ruling implemented while M5 remains paused under 0042.

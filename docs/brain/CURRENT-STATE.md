@@ -36,8 +36,11 @@ Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused for
   headless Firefox static fixtures + geckodriver geometry/counter/old-vs-new
   spacing checks pass (staging-app browser pass constrained and
   disclosed). Decision 0055, changelog, session log, and living docs/brain
-  updated. Implementation on `dev`; CI verification pending at commit time
-  (closeout records run IDs and fast-forward).
+  updated. Implementation `c8f38af` on `dev`; all three workflows green on
+  `c8f38af` (lint-type-test `53001867557`, security `53001867432`,
+  packaging `53001867437`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. M5
+  remains paused under 0042.
 
 - **Ordered and unordered list style library (0054, 2026-12-29):**
   owner-approved full-stack plan and overall-depth auto-cycling ruling
@@ -1034,12 +1037,15 @@ Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused for
   ratelimit tests (PG18 version test excluded locally); ruff/format/mypy/
   compileall clean. Headless Chrome followed an alias `308` to the
   canonical page and loaded its assets.
-- **Last pushed:** list rendering refinements (0055) implementation on
-  `dev`; CI verification pending at commit time (closeout records run IDs
-  and fast-forward). It sits on ordered and unordered list style library
-  (0054) implementation `aa8fef5` + closeout `07aa4f9`; all three
-  workflows green on `aa8fef5` (lint-type-test `52546899744`, security
-  `52546899602`, packaging `52546899596`); `main` was fast-forwarded
+- **Last pushed:** list rendering refinements (0055) implementation
+  `c8f38af` on `dev`; all three workflows green on `c8f38af`
+  (lint-type-test `53001867557`, security `53001867432`, packaging
+  `53001867437`); brain closeout committed and `main` fast-forwarded
+  (ff-only) to the final `dev` closeout commit. It sits on ordered and
+  unordered list style library (0054) implementation `aa8fef5` + closeout
+  `07aa4f9`; all three workflows green on `aa8fef5` (lint-type-test
+  `52546899744`, security `52546899602`, packaging `52546899596`);
+  `main` was fast-forwarded
   (ff-only) after the 0054 closeout. The 0054 tranche sits on the craft
   ethos docs commit `21455f4` (included in the 0054 push), which
   sits on editorial UI feedback corrections (0053)

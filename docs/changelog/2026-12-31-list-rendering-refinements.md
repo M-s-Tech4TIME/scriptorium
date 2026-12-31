@@ -71,3 +71,8 @@ conversion, extension, gallery, and Recent behavior is unchanged.
   session log, and brain updated. No schema, conversion, database,
   migration, dependency, inline-style, or CSP change; M5 remains paused
   under 0042.
+- Implementation `c8f38af` pushed to `dev`; all three workflows green on
+  `c8f38af` (lint-type-test `53001867557`, security `53001867432`,
+  packaging `53001867437`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. M5 remains
+  paused under 0042.
