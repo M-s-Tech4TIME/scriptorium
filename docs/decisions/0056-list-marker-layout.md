@@ -160,8 +160,11 @@ item's text column.
   verification used built static `.tiptap`/`.sd-article` fixtures in headless
   Firefox with geckodriver.
 - No database migration, new dependency, CSP change, inline style, or
-  unrelated behavioral change. Implementation commit and CI/closeout record
-  are appended during the commit/push closeout (Rule 7).
+  unrelated behavioral change. Implementation `82e283e` pushed to `dev`;
+  all three workflows green on `82e283e` (lint-type-test `53025624224`,
+  security `53025624101`, packaging `53025624233`); brain closeout
+  committed and `main` fast-forwarded (ff-only) to the final `dev` closeout
+  commit. M5 remains paused under 0042.
 
 ## Disclosures and limits
 

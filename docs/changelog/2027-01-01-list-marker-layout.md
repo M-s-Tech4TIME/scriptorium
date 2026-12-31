@@ -64,5 +64,8 @@ conversion, canonical model, extension, and CSP contracts remain unchanged.
   brain updated. No schema, conversion, database, migration, dependency,
   Sphinx extension, inline style, or CSP change; M5 remains paused under
   0042.
-- Implementation commit and CI/closeout record are appended during the
-  commit/push closeout (Rule 7).
+- Implementation `82e283e` pushed to `dev`; all three workflows green on
+  `82e283e` (lint-type-test `53025624224`, security `53025624101`,
+  packaging `53025624233`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. M5 remains
+  paused under 0042.

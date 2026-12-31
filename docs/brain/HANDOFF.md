@@ -130,10 +130,13 @@ are in `docs/decisions/0056-list-marker-layout.md`.
   centering/mirroring/underline, shared 4px/16px rhythm, editor/theme
   parity, and no overflow (staging-app browser pass constrained and
   disclosed; `reversed` out of scope).
-- **Next:** implementation commit and CI/closeout record are appended
-  during the push closeout (Rule 7). No editorial batch beyond 0056 is
-  currently approved; M5 remains paused under 0042 pending explicit owner
-  resumption.
+- **CI and closeout:** implementation `82e283e` pushed to `dev`; all
+  three workflows green on `82e283e` (lint-type-test `53025624224`,
+  security `53025624101`, packaging `53025624233`); brain closeout
+  committed and `main` fast-forwarded (ff-only) to the final `dev`
+  closeout commit. M5 remains paused under 0042.
+- **Next:** no editorial batch beyond 0056 is currently approved; M5
+  remains paused under 0042 pending explicit owner resumption.
 
 ## Previous tranche (2026-12-31): list rendering refinements (0055)
 

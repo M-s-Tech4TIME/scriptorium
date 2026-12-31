@@ -27,9 +27,11 @@ Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
       `git diff --check` pass; headless Firefox static fixtures and
       geckodriver geometry checks pass (staging-app browser pass
       constrained and disclosed). Decision 0056, changelog, session log,
-      living docs, and brain updated. Implementation commit and
-      CI/closeout record appended during the push closeout (Rule 7). M5
-      remains paused under 0042.
+      living docs, and brain updated. Implementation `82e283e` on `dev`;
+      all three workflows green on `82e283e` (lint-type-test
+      `53025624224`, security `53025624101`, packaging `53025624233`);
+      brain closeout committed and `main` fast-forwarded (ff-only) to the
+      final `dev` closeout commit. M5 remains paused under 0042.
 - [x] List rendering refinements (0055, 2026-12-31): owner-approved
       rendering refinements on top of 0054 implemented while M5 remains
       paused under 0042; narrowly supersedes only 0054's bullet glyph
