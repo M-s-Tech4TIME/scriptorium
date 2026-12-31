@@ -1,6 +1,43 @@
 # CURRENT-STATE
 
-Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused for editorial-panel review
+Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused for editorial-panel review
+
+- **List rendering refinements (0055, 2026-12-31):** owner-approved
+  rendering refinements on top of decision 0054 implemented while M5
+  remains paused under 0042; narrowly supersedes only 0054's bullet glyph
+  rendering, marker geometry/layout, and split-button styling clauses,
+  preserving all other 0054 contracts. All 15 bullet styles now render
+  from first-party 16×16 SVG data-URI CSS masks (`--sd-bullet-mask-*`)
+  shared byte-for-byte by `.tiptap`, `.sd-article`, and masked gallery
+  previews, with uniform `0.72em` optical box, `0.45em` gap, right-anchored
+  gutter geometry, first-line vertical centering, and vector
+  bold/italic/underline mirroring (`drop-shadow`, `skewX(-12deg)`,
+  positioned underline bar). Ordered lists use an in-flow two-column grid
+  (`max-content minmax(0, 1fr)`, gap `--sd-list-marker-gap`) with spanning
+  `subgrid` items, explicit `counter-increment: list-item` (grid display
+  suppresses automatic counters), markers in column 1, direct children in
+  column 2 with `min-width: 0`, so the widest marker sizes the column and
+  pushes text right while staying inside the 32px editorial inset at every
+  digit count/style/depth/start (`reversed` unsupported/out of scope).
+  Collapse-equivalent spacing is preserved (`ol > li` margin 0, child
+  paragraph 4px gaps, trailing `:last-child` margin 0; prior 16px list
+  bottom margin and 32px padding unchanged). Split buttons render as a
+  unified 30px bordered shell with transparent segments, visible 1px left
+  divider, and active root fill/border/color (`#c7dccf`/`accent-soft`/
+  `accent-strong`); `ListStyleMenu.tsx` adds the root `active` class and
+  masked bullet preview spans. CSS/UI-only: no schema, conversion,
+  database, migration, dependency, Sphinx extension, inline style, or CSP
+  change (existing `img-src 'self' data:` permits SVG data-URI masks).
+  Tests: frontend format/lint/typecheck/Vitest **16 files / 203 tests**/
+  build/audit pass (pre-existing advisories only); backend
+  mypy/ruff/format clean, pytest `-W error` **747 passed, 66 skipped**, only
+  two pre-existing environment TLS hostname failures, targeted theme
+  list-style test passes; docs validator and `git diff --check` pass;
+  headless Firefox static fixtures + geckodriver geometry/counter/old-vs-new
+  spacing checks pass (staging-app browser pass constrained and
+  disclosed). Decision 0055, changelog, session log, and living docs/brain
+  updated. Implementation on `dev`; CI verification pending at commit time
+  (closeout records run IDs and fast-forward).
 
 - **Ordered and unordered list style library (0054, 2026-12-29):**
   owner-approved full-stack plan and overall-depth auto-cycling ruling
@@ -997,12 +1034,14 @@ Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054);
   ratelimit tests (PG18 version test excluded locally); ruff/format/mypy/
   compileall clean. Headless Chrome followed an alias `308` to the
   canonical page and loaded its assets.
-- **Last pushed:** ordered and unordered list style library (0054)
-  implementation `aa8fef5` on `dev`; all three workflows green on
-  `aa8fef5` (lint-type-test `52546899744`, security `52546899602`,
-  packaging `52546899596`); brain closeout committed and `main`
-  fast-forwarded (ff-only) to the final `dev` closeout commit. It sits on
-  the craft ethos docs commit `21455f4` (included in the 0054 push), which
+- **Last pushed:** list rendering refinements (0055) implementation on
+  `dev`; CI verification pending at commit time (closeout records run IDs
+  and fast-forward). It sits on ordered and unordered list style library
+  (0054) implementation `aa8fef5` + closeout `07aa4f9`; all three
+  workflows green on `aa8fef5` (lint-type-test `52546899744`, security
+  `52546899602`, packaging `52546899596`); `main` was fast-forwarded
+  (ff-only) after the 0054 closeout. The 0054 tranche sits on the craft
+  ethos docs commit `21455f4` (included in the 0054 push), which
   sits on editorial UI feedback corrections (0053)
   implementation `308cf7c` on `dev`; all three workflows green on
   `308cf7c` (lint-type-test `52124113801`, security `52124113789`,
@@ -1050,7 +1089,7 @@ Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054);
   formatting 0050 + security update 0048 + paragraph formatting
   refinements 0051 + paragraph formatting toolbar corrections 0052 +
   editorial UI feedback corrections 0053 + craft ethos docs + list style
-  library 0054;
+  library 0054 + list rendering refinements 0055;
   `main` is fast-forwarded to the same commit at each closeout (0013).
 - **Known/limitations (documented, not bugs):** docutils 0.23.2 inline
   markup does not nest — 0017 fail-loud matrix in
@@ -1106,7 +1145,13 @@ Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054);
   0017); Recent styles are browser-local only (not server-synced);
   `None` unwraps touched list levels while untouched nested levels retain
   automatic cycling; `Define New Bullet` is intentionally absent; browser
-  automation could not run in this environment. Live code-block highlighting (0049)
+  automation could not run in this environment. Rendering refinements
+  (0055): bullet masks stay right-anchored in the editorial gutter while
+  ordered markers sit in an in-flow grid column inside the 32px inset and
+  push text right; `reversed` ordered lists are unsupported/out of scope;
+  staged-app browser verification remains constrained (headless Firefox
+  static-fixture/geckodriver verification completed and recorded in
+  decision 0055). Live code-block highlighting (0049)
   applies only to code blocks with a canonical language and ≤100,000
   characters while the editor API is reachable; Code/no-language, empty,
   oversize, failed/mismatched responses remain plain text, and published

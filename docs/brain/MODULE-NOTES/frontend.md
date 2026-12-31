@@ -1,6 +1,6 @@
 # MODULE-NOTES — frontend (V1 app)
 
-Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
+Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
 
 - Purpose: React 19.3.1 + TypeScript 7.0.2 + TipTap 3.32.1 WYSIWYG,
   tree/TOC management, publishing controls, and media upload UX.
@@ -228,10 +228,19 @@ Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054);
   menus with `Recent` when non-empty, 5-column bullet / 3-column ordered
   library grids, `None`, active style, focus restore, and Recent updates
   recording main-default and dropdown uses (never `None`/removals).
-  Tab/Shift-Tab sink/lift preserved; `styles.css` mirrors `.sd-article`
-  markers/counters/depth/formatting and adds split-button/menu/focus
-  styles; `typography.test.ts` pins selector parity, marker geometry,
-  and grid columns.
+  Tab/Shift-Tab sink/lift preserved (0054). Rendering refinements (0055):
+  all 15 bullet styles use first-party SVG mask variables shared with
+  masked gallery preview spans (bullet items render empty preview spans);
+  bullets stay right-anchored in the gutter with uniform `0.72em` box/
+  `0.45em` gap and vector bold/italic/underline mirroring; ordered lists
+  use an in-flow grid/subgrid marker column inside the 32px editorial
+  inset with explicit `counter-increment: list-item` and
+  collapse-equivalent spacing; split buttons use a unified 30px bordered
+  shell with a 1px left divider and active root fill/border/color (root
+  receives `active`). `styles.css` mirrors `.sd-article` masks/markers/
+  counters/depth/formatting and split-button/menu/focus styles;
+  `typography.test.ts` pins selector/declaration/mask parity, marker
+  geometry, grid/counter/spacing rules, and split-button chrome.
 - Contents panel (0053): `TreePanel` renders fixed `.tree-head` (Contents,
   Add, collapse) and scrollable `.tree-body`; collapse/expand uses
   `PanelToggle` with official Tabler sidebar icons, `aria-expanded`, and

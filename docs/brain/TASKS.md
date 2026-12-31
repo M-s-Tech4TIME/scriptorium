@@ -1,8 +1,39 @@
 # TASKS
 
-Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
+Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
 
 ## In progress (max 1–2)
+- [x] List rendering refinements (0055, 2026-12-31): owner-approved
+      refinements on top of 0054 implemented while M5 remains paused
+      under 0042; narrowly supersedes only 0054's bullet glyph rendering,
+      marker geometry/layout, and split-button styling. All 15 bullet
+      styles render from first-party 16×16 SVG data-URI masks shared by
+      `.tiptap`, `.sd-article`, and masked gallery previews; uniform
+      `0.72em` optical box/`0.45em` gap, right-anchored gutter geometry,
+      first-line centering, and vector bold/italic/underline mirroring.
+      Ordered lists use an in-flow two-column grid/subgrid with explicit
+      `counter-increment: list-item` (grid suppresses automatic
+      counters), marker column sized to the widest marker, and text
+      pushed right inside the 32px editorial inset at every digit count/
+      style/depth/start (`reversed` unsupported and out of scope);
+      collapse-equivalent spacing (`ol > li` margin 0, child 4px gaps,
+      trailing `:last-child` margin 0) with prior list margin/padding
+      preserved. Split buttons render as a unified 30px bordered shell
+      with transparent segments, visible 1px left divider, active root
+      fill/border/color, root `active` class, and masked preview spans.
+      CSS/UI-only: no schema, conversion, database, migration, dependency,
+      Sphinx extension, inline style, or CSP change (existing `img-src
+      'self' data:` covers SVG masks). Tests: frontend format/lint/
+      typecheck/Vitest **16 files / 203 tests**/build/audit pass; backend
+      ruff/format/mypy clean, pytest `-W error` **747 passed, 66 skipped**
+      with only two pre-existing environment TLS hostname failures,
+      targeted theme list-style test passes; docs validator and
+      `git diff --check` pass; headless Firefox static fixtures and
+      geckodriver geometry/counter/old-vs-new spacing checks pass
+      (staging-app browser pass constrained and disclosed). Decision
+      0055, changelog, session log, living docs, and brain updated.
+      Implementation on `dev`; CI verification pending at commit time
+      (closeout records run IDs and fast-forward).
 - [x] Ordered and unordered list style library (0054, 2026-12-29):
       owner-approved consolidated full-stack plan and overall-depth
       auto-cycling ruling implemented while M5 remains paused under 0042.
@@ -408,13 +439,14 @@ Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054);
   only the per-Athenaeum SEO controls are future.
 
 ## Todo (next phases)
-- [ ] No editorial feedback batch beyond 0054 is currently approved
+- [ ] No editorial feedback batch beyond 0055 is currently approved
       (batches 0043–0047, security update 0048, live code-block
       highlighting 0049, paragraph formatting 0050, paragraph formatting
       refinements 0051, paragraph formatting toolbar corrections 0052,
-      editorial UI feedback corrections 0053, and ordered/unordered list
-      style library 0054 implemented); await owner direction. Keep M5
-      paused until the owner explicitly resumes it.
+      editorial UI feedback corrections 0053, ordered/unordered list
+      style library 0054, and list rendering refinements 0055
+      implemented); await owner direction. Keep M5 paused until the owner
+      explicitly resumes it.
 - [ ] M5 implementation (approved 0042; paused pending editorial-panel
       review): signed package pipeline + hardening + admin guide per
       `docs/roadmap/m5-packaging-plan.md`.

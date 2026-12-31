@@ -1,6 +1,6 @@
 # Threat model (initial, Q22 / §10)
 
-Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054)
+Last updated: 2026-12-31 / Ref: list rendering refinements (0055)
 
 ## Primary risk: untrusted content → Sphinx code exec
 - Generated-only `conf.py`; extension allowlist (any addition = Rule 4 +
@@ -232,7 +232,11 @@ Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054)
   Source import accepts only the closed `sd-list-<token>` class set with
   authoritative classes, fails loudly on conflicting class versus native
   marker style, unknown `sd-list-*` tokens, or wrong-type tokens, and
-  keeps unrelated non-`sd-list-*` classes ignored per 0047. Exporters
+  keeps unrelated non-`sd-list-*` classes ignored per 0047. Decision
+  0055's list rendering refinements are CSS/UI-only: bullet masks are
+  static first-party data-URI SVGs already permitted by the existing CSP
+  `img-src 'self' data:`, with no inline style, script, dependency,
+  network, or CSP boundary change. Exporters
   emit only bounded static classes/native markers and never raw CSS or
   inline styles. The first-party `scriptorium_lists` extension only
   derives closed classes, depth/marker-formatting classes, and

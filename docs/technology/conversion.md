@@ -1,6 +1,6 @@
 # Conversion layer (M2, decision 0017)
 
-Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
+Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
 
 TipTap JSON (`tiptap@1`) ↔ reStructuredText / MyST. Single canonical form for
 storage; the converters are the only place that knows both representations.
@@ -223,6 +223,11 @@ are unchanged.
   canonicalizer.
 
 ### List styles (0054)
+
+Decision 0055 refines only rendering/presentation CSS and split-button UI
+(SVG bullet masks, ordered grid/subgrid marker gutters, spacing, shell);
+conversion, validation, native marker mapping, fallbacks, and round-trip
+contracts in this section are unchanged.
 
 - Exporters pre-validate `listStyle` across the raw tree and fail loudly
   on invalid values, wrong-family tokens, or wrong node types.

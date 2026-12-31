@@ -1,6 +1,6 @@
 # Codebase map — "Where is X? Where do I change Y?"
 
-Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054)
+Last updated: 2026-12-31 / Ref: list rendering refinements (0055)
 
 | Want | Edit |
 |---|---|
@@ -11,7 +11,7 @@ Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054)
 | Live code-block highlighting | `backend/app/highlighting.py`, `backend/app/routers/highlight.py`, `backend/tests/test_highlighting.py`; `frontend/src/editor/codeHighlight.ts`, `frontend/src/editor/codeBlockExtension.tsx`, `frontend/src/api/{client,types}.ts`, `frontend/src/styles.css`, `frontend/src/editor/{codeHighlight,typography}.test.tsx` (0049) |
 | Text alignment/classes | `frontend/src/editor/{textAlign.ts,textAlignExtension.ts}`, `frontend/src/editor/EditorSurface.tsx`, `frontend/src/styles.css`; `backend/app/conversion/{tiptap,import_doc,export_rst,export_myst}.py`; published theme `backend/app/sphinx/theme/scriptorium/static/scriptorium.css` (0047) |
 | Paragraph indentation/spacing/line-height | `frontend/src/editor/{paragraphFormat.ts,paragraphFormatExtension.ts,paragraphFormatDialog.tsx,selectedBlocks.ts,EditorSurface.tsx}`, `frontend/src/components/ui.tsx`, `frontend/src/editor/{typography,paragraphFormat,EditorSurface}.test.*`, `frontend/src/styles.css`; `backend/app/conversion/{tiptap,import_doc,export_rst,export_myst}.py`; published theme `backend/app/sphinx/theme/scriptorium/static/scriptorium.css` (0050/0051; toolbar/menu corrections 0052 and Paragraph dialog presentation 0053 are editor-side only) |
-| List styles (bullets/numbering/depth/markers) | `frontend/src/editor/{listStyles.ts,listStyleExtension.ts,ListStyleMenu.tsx,EditorSurface.tsx}`, `frontend/src/styles.css`; `backend/app/conversion/{tiptap,import_doc,export_rst,export_myst}.py`; `backend/app/sphinx/theme/scriptorium/lists.py` (staged as `scriptorium_lists.py`); published theme `static/scriptorium.css`; `backend/tests/test_list_styles.py` (0054) |
+| List styles (bullets/numbering/depth/markers) | `frontend/src/editor/{listStyles.ts,listStyleExtension.ts,ListStyleMenu.tsx,EditorSurface.tsx}`, `frontend/src/styles.css`; `backend/app/conversion/{tiptap,import_doc,export_rst,export_myst}.py`; `backend/app/sphinx/theme/scriptorium/lists.py` (staged as `scriptorium_lists.py`); published theme `static/scriptorium.css`; `backend/tests/test_list_styles.py` and `backend/tests/test_theme_build.py` (0054); list rendering refinements (0055) live in both stylesheets, `ListStyleMenu.tsx` (masked previews/active shell), `typography.test.ts`, and `EditorSurface.lists.test.tsx` |
 | RST/MyST export + round-trip | `backend/app/conversion/` + `backend/tests/test_roundtrip*` (M2, high coverage) |
 | TOC/tree API + UI | `backend/app/routers/nodes.py`, `frontend/src/editor/TreePanel.tsx` + `treeMove.ts` (M3; DnD/keyboard organization 0044; fixed header, scrollable body, and Contents-panel collapse/expand with `PanelToggle.tsx` and persisted `GrimoirePage.tsx` state 0053) |
 | `conf.py`/`toctree` generation | `backend/app/sphinx/sourcegen.py` (generated only, never hand-edit output) |

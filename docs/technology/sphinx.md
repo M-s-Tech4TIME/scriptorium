@@ -1,6 +1,6 @@
 # Technology — Sphinx 9.2.0 + docutils 0.23.2 + MyST-Parser 5.2.1
 
-Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
+Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
 
 - Versions (locked): Sphinx 9.2.0, docutils 0.23.2 (0048 security bump;
   manual probe gate retained, decision 0003/0017/0048), MyST-Parser 5.2.1
@@ -220,7 +220,15 @@ Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054);
   depth cycling, and marker formatting from shared counters/selectors
   mirrored under `.tiptap`; `test_theme_build.py` builds styled RST/MyST
   pages and asserts list classes, depth/marker classes, role attributes,
-  and marker CSS. No inline style or CSP change.
+  and marker CSS. Rendering refinements (0055): the theme mirrors all 15
+  first-party SVG bullet mask variables, masked bullet geometry and
+  vector marker formatting, the ordered in-flow two-column
+  grid/subgrid marker gutter with explicit `counter-increment:
+  list-item`, collapse-equivalent ordered spacing/trailing margin, and
+  the shared marker gap/size variables; `test_theme_build.py` pins these
+  selectors/declarations and the editor parity tests compare masks
+  verbatim. `scriptorium_lists` is unchanged and no inline style or CSP
+  change is added (existing `img-src 'self' data:` covers SVG masks).
 - **Runner (M4-C3, 0026 P3):** `app/sphinx/runner.py` materializes the
   plan into `/var/lib/scriptorium/builds/{build_id}/` (FHS default;
   `SC_BUILD_ROOT` dev override) and runs `python -m sphinx -W -b html .
@@ -264,7 +272,15 @@ Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054);
   docutils 0.23.2 / MyST-Parser 5.2.1 was owner-approved on 2026-12-22
   after the advisories CVE-2026-144963 / CVE-2026-144966; probe run
   2026-12-22 green with Sphinx 9.2.0.
-- Verified: 2026-12-29 (ordered/unordered list style library 0054:
+- Verified: 2026-12-31 (list rendering refinements 0055: backend
+  mypy/ruff/format clean, pytest `-W error` **747 passed, 66 skipped**
+  with only two pre-existing environment TLS hostname failures, targeted
+  theme list-style test passes; published CSS parity for masks, ordered
+  grid/subgrid/counter, spacing, and split-button shell verified by tests;
+  frontend format/lint/typecheck/Vitest **16 files / 203 tests**/build/
+  audit pass; headless Firefox static fixtures and geckodriver
+  geometry/counter/spacing checks pass; staging-app browser pass
+  constrained and disclosed); 2026-12-29 (ordered/unordered list style library 0054:
   backend pytest **747 passed, 66 skipped**, only two pre-existing
   environment TLS hostname failures; `test_theme_build.py` list build
   passes; mypy/ruff/format clean; frontend Vitest **16 files / 202

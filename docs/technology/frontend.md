@@ -1,6 +1,6 @@
 # Frontend support matrix and dependency policy
 
-Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
+Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
 
 ## Runtime and toolchain
 
@@ -97,7 +97,12 @@ Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054);
   applies exact styles across touched levels (explicit defaults stay
   fixed) or unwraps on `None` while preserving caret/selection; Recent
   records main-default and dropdown uses in browser-local
-  `scriptorium-editor-recent-list-styles` (0054). All formatting controls
+  `scriptorium-editor-recent-list-styles` (0054). Split buttons render as
+  a unified 30px bordered shell matching sibling controls, with
+  transparent main/dropdown segments, a visible 1px left divider, and an
+  active root state (`#c7dccf`/accent-soft/accent-strong) alongside the
+  main button `active`/`aria-pressed`; bullet gallery items show masked
+  preview spans instead of text glyphs (0055). All formatting controls
   are hidden read-only.
 - `src/editor/paragraphFormat.ts` + `paragraphFormatExtension.ts` +
   `selectedBlocks.ts` — eight-attribute paragraph/heading formatting
@@ -168,6 +173,8 @@ Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054);
   overall-depth `sd-depth-1..3` and uniform first-paragraph
   `sd-list-marker-bold/italic/underline` decorations, and `None` unwrap
   selection anchoring; split-button gallery menu UI (0054, no new
+  dependency). Decision 0055 adds masked bullet gallery previews and the
+  split-button root `active` state in `ListStyleMenu.tsx` (no new
   dependency).
 - `public/fonts/` — byte-identical copies of the published theme's Inter
   normal/italic variable woff2 faces + `OFL-Inter.txt`. `src/styles.css`
@@ -194,7 +201,12 @@ Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054);
   rules, pinned by CSS contract regressions. Decision 0054 adds split-
   button/menu/focus styles (5-column bullet, 3-column ordered grids) and
   `.tiptap` list marker/counter/depth/explicit-style/marker-formatting
-  rules mirroring `.sd-article`. Zero runtime network except
+  rules mirroring `.sd-article`. Decision 0055 adds the 15 first-party
+  SVG bullet mask variables (shared with published CSS and gallery
+  previews), masked bullet geometry/formatting, ordered grid/subgrid
+  marker gutters with explicit `counter-increment: list-item` and
+  collapse-equivalent spacing/trailing-margin rules, and the unified 30px
+  bordered split-button shell/active state. Zero runtime network except
   the authenticated
   highlighting API used by the editor (published artifacts remain static
   and zero-network).
@@ -253,8 +265,9 @@ persistence/focus/state availability, official `IconMenuDeep`,
 Paragraph dialog layout/hints/validation-slot/divider CSS contracts,
 and list style catalog/class/Recent behavior, split-button gallery menu,
 multi-level selection commands, `None` unwrap caret preservation, Tab
-depth behavior, marker decorations, and list marker CSS parity/focus/
-grid contracts (16 files / 202 tests).
+depth behavior, marker decorations, masked bullet previews/active shell
+DOM, and list CSS parity/focus/grid/mask/counter/spacing/split-button
+contracts (16 files / 203 tests; 0055).
 
 ## Browser support
 
@@ -290,7 +303,9 @@ grid contracts (16 files / 202 tests).
   no package, lockfile, schema, or backend change. Decision 0054 adds no
   frontend package (`listStyles.ts`, `listStyleExtension.ts`,
   `ListStyleMenu.tsx`, `EditorSurface.tsx`, `styles.css`, tests only; no
-  lockfile change).
+  lockfile change). Decision 0055 is likewise CSS/UI-only
+  (`ListStyleMenu.tsx`, `styles.css`, tests; no package, lockfile, schema,
+  conversion, or backend change).
 - `npm audit --audit-level=high` is blocking in CI and the security workflow.
   A dev-only moderate `minimatch` advisory remains through ESLint 10.13.0;
   its fix requires ESLint 10.17.0, which is outside the approved pins.

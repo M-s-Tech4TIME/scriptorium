@@ -1,6 +1,6 @@
 # Vision — Microsoft Word-native authoring on Sphinx
 
-Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054)
+Last updated: 2026-12-31 / Ref: list rendering refinements (0055)
 
 ## Owner's vision statement
 
@@ -79,7 +79,7 @@ That contract has practical consequences:
   theme-default line spacing; new formatting controls are opt-in
   overrides only.
 
-## Current capability map (through decision 0054)
+## Current capability map (through decision 0055)
 
 - Athenaeum, Grimoire, chapter, and folio management with an ordered
   hierarchy and explicit page tree; the editorial Contents panel has a
@@ -103,7 +103,16 @@ That contract has practical consequences:
   the trusted first-party `scriptorium_lists` Sphinx extension derives
   published classes, depth cycle classes, marker-formatting classes, and
   `role="list"` with shared CSS parity and no new dependency, migration,
-  inline style, or CSP change.
+  inline style, or CSP change. List rendering refinements (0055) add
+  first-party SVG masks for all 15 bullet styles shared by markers and
+  gallery previews with uniform optical sizing/centering and vector
+  bold/italic/underline mirroring; ordered markers stay inside the
+  editorial area in an in-flow grid/subgrid column that sizes to the
+  widest marker and pushes text right at every digit count/style/depth/
+  start (`reversed` unsupported/out of scope); collapse-equivalent list
+  spacing is preserved; and the split buttons share one 30px bordered
+  shell with a visible divider and active fill. CSS/UI-only, no schema/
+  conversion/dependency/CSP change.
 - All 11 published callout kinds (`note`, `seealso`, `tip`, `hint`,
   `important`, `attention`, `caution`, `warning`, `danger`, `error`,
   generic titled admonition) with editor controls, read-only rendering,
@@ -170,8 +179,8 @@ That contract has practical consequences:
 
 ## Editorial scope status
 
-All owner-approved editorial batches through decision 0054 are
-implemented. No editorial batch beyond 0054 is currently approved, and
+All owner-approved editorial batches through decision 0055 are
+implemented. No editorial batch beyond 0055 is currently approved, and
 M5 implementation remains paused under decision 0042 pending owner
 review. The future directions below are aspirational, not commitments.
 
@@ -193,7 +202,7 @@ view versus a paginated/page-layout view, explicit paper sizes such as
 A4, orientation, page margins, running headers and footers, and
 intentional page breaks, with exact print and PDF output produced from
 the same editorial composition and canonical TipTap content. This is
-vision only. Decisions 0050, 0051, 0052, 0053, and 0054 approve none of it:
+vision only. Decisions 0050, 0051, 0052, 0053, 0054, and 0055 approve none of it:
 pagination controls
 (such as keep lines together, page break before, and widow/orphan
 control) and any print/PDF pipeline remain future directions requiring

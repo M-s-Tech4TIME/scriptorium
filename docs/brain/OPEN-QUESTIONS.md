@@ -1,6 +1,6 @@
 # OPEN-QUESTIONS
 
-Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
+Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
 
 | ID | Question | Blocks | Asked |
 |---|---|---|---|
@@ -150,7 +150,7 @@ toolbar buttons, native `rst-class` RST/MyST round-trip, fail-loud
 unsupported paragraph/heading classes, scoped theme CSS) is
 **implemented**. `docs/vision.md` records the owner's living
 Microsoft Word-native authoring vision with Sphinx as the engine. No new
-question is open; no editorial batch beyond 0054 is currently approved;
+question is open; no editorial batch beyond 0055 is currently approved;
 M5 implementation remains paused under 0042 until the owner resumes it.
 
 **Paragraph formatting (2026-12-24): RESOLVED and implemented as decision
@@ -169,6 +169,23 @@ implemented Exactly/At least plus the toolbar/menu/dialog changes; the
 same-style checkbox and page-layout/print/PDF remain unapproved. No open
 question; M5 remains paused under 0042.
 
+**List rendering refinements (2026-12-31): RESOLVED and implemented as
+decision 0055.** Owner approved the list rendering refinements and ruled
+that ordered markers must remain inside the editorial area and push text
+right for the entire ordered-list feature (left overflow and padding
+widening rejected). First-party SVG masks for all 15 bullet styles shared
+with gallery previews; uniform optical sizing/first-line centering;
+vector bold/italic/underline marker mirroring; ordered two-column
+grid/subgrid with explicit `counter-increment: list-item` and widest
+marker sizing the column; collapse-equivalent list spacing; unified 30px
+bordered split-button shell with visible divider and active fill.
+Narrowly supersedes only 0054's bullet glyph rendering, marker
+geometry/layout, and split-button styling clauses, preserving all other
+0054 contracts. No schema, conversion, database, migration, dependency,
+inline style, or CSP change (existing `img-src 'self' data:` covers SVG
+data-URI masks); `reversed` ordered lists unsupported/out of scope. No
+open question; M5 remains paused under 0042.
+
 **Ordered and unordered list style library (2026-12-29): RESOLVED and
 implemented as decision 0054.** Owner approved the consolidated full-stack
 plan and ruled that automatic marker cycling follows overall list depth
@@ -185,7 +202,8 @@ exact-style application, `None` unwrap caret preservation, marker
 bold/italic/underline mirroring, and shared `.tiptap`/`.sd-article` CSS
 parity. No open question; no database migration, new dependency, inline
 style, CSP change, or unrelated behavior change; M5 remains paused under
-0042.
+0042. (Rendering refinements to these clauses are recorded separately as
+decision 0055.)
 
 **Editorial UI feedback corrections (2026-12-27): RESOLVED and
 implemented as decision 0053.** Owner approved the editorial UI feedback

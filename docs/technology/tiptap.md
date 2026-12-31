@@ -1,6 +1,6 @@
 # Technology — TipTap 3.32.1 (+ Vite, ESLint, Vitest)
 
-Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
+Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
 
 - Versions (locked): `@tiptap/core` + `starter-kit` + `extension-image` +
   `extension-code-block` **3.32.1**; Vite
@@ -19,7 +19,11 @@ Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054);
   `IconMenuDeep` glyph, Contents-panel scroll/collapse, Paragraph dialog
   presentation) with no new package; 0053 updates `styles.css`; decision
   0054 adds the local list-style model/extension/menu and shared marker
-  CSS with no new package.
+  CSS with no new package; decision 0055 is CSS/UI-only list rendering
+  refinements (SVG bullet masks and masked gallery previews, ordered
+  grid/subgrid marker gutters, spacing, unified split-button shell and
+  root active state) with no new package, lockfile, schema, conversion,
+  or backend change.
 - Why: v3 stable headless editor; custom nodes map to Sphinx directives (M2);
   JSON canonical `tiptap@1` is Yjs-compatible for Phase B (decision 0010).
 - Used: `frontend/src/editor/`; extensions allowlisted per directive (Rule 4).
@@ -126,7 +130,10 @@ Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054);
   non-modal Radix menus show `Recent` when non-empty, the 15-item
   `Bullet Library`/`Numbering Library` grid (5 bullet columns, 3 ordered
   columns), and `None`, with accessible labels, checked active style,
-  and focus restore (0054). All four paragraph/heading toolbar dropdowns
+  and focus restore (0054). Split buttons share one 30px bordered shell
+  matching sibling controls with transparent main/dropdown segments joined
+  by a visible 1px left divider and active root fill/border/color
+  (`#c7dccf`/accent-soft/accent-strong) (0055). All four paragraph/heading toolbar dropdowns
   are Radix `modal={false}` with outside-pointer-down/close-auto-focus
   guards: editing-page wheel/touchpad scrolling stays available while
   open, outside clicks close and retain the clicked target's focus, and
@@ -155,7 +162,12 @@ Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054);
   behavior, and Paragraph dialog layout/message-slot/divider rules, plus
   0054 parity for all 30 list marker selectors, depth cycling, marker
   bold/italic/underline rules, marker geometry, focus outline, and grid
-  columns.
+  columns, plus 0055 parity for all 15 SVG bullet masks shared verbatim
+  between editor/theme, masked preview geometry, ordered grid/subgrid
+  markers/counter/trailing spacing, bullet gutter geometry, and split-
+  button shell/divider/active rules. `ListStyleMenu.tsx` renders empty
+  masked preview spans for bullet gallery items and passes `active` to the
+  split-button root (0055).
 - Verified: 2026-12-18 (npm/tiptap.dev; lock resolved 2026-12-18); 2026-12-20
   batch 3: ESLint, Prettier check, `tsc --noEmit`, Vitest **9 files / 69
   tests**, production build, and `npm audit --audit-level=high` pass;
@@ -185,4 +197,10 @@ Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054);
   2026-12-29 batch 0054: format:check, lint, typecheck, Vitest **16 files
   / 202 tests**, production build, and `npm audit --audit-level=high` pass
   (list catalog/extension/menu, Recent, selection/caret unwrap, marker
-  decorations, CSS parity; no new package; `styles.css` updated).
+  decorations, CSS parity; no new package; `styles.css` updated);
+  2026-12-31 batch 0055: format:check, lint, typecheck, Vitest **16 files
+  / 203 tests**, production build, and `npm audit --audit-level=high` pass
+  (SVG bullet masks, masked gallery previews, ordered grid/subgrid marker
+  gutters with explicit `counter-increment: list-item`, collapse-equivalent
+  spacing, unified split-button shell/active root, CSS parity tests; no
+  new package; `styles.css` and `ListStyleMenu.tsx` updated).

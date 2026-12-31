@@ -1,6 +1,6 @@
 # Layout + naming (monorepo under scriptorium/, decision 0012)
 
-Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
+Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
 
 Repo root contains only `scriptorium/` (+ `.git`). All work happens under `scriptorium/`.
 
@@ -47,5 +47,7 @@ conversion/validation lives in
 `backend/app/conversion/{languages,tiptap,import_doc,export_rst,export_myst}.py`;
 alignment, paragraph-formatting, and list-marker CSS lives in
 `frontend/src/styles.css`
-and the published theme's `static/scriptorium.css` (0045–0047, 0050–0054;
-editor token parity per 0049).
+and the published theme's `static/scriptorium.css` (0045–0047, 0050–0055;
+list rendering refinements 0055 cover SVG bullet masks, ordered
+grid/subgrid marker gutters, collapse-equivalent spacing, and split-button
+shell CSS; editor token parity per 0049).

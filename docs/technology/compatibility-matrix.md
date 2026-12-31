@@ -1,4 +1,4 @@
-# Compatibility matrix (frozen set, updated 2026-12-29 / 0054)
+# Compatibility matrix (frozen set, updated 2026-12-31 / 0055)
 
 | Component | Pinned | Latest stable seen | Support | Verified source |
 |---|---|---|---|---|
@@ -90,6 +90,9 @@
   version change; decision 0054 adds list conversion/validation, the
   trusted first-party `scriptorium_lists` Sphinx extension, shared list
   CSS, and editor modules with no package, lock, dependency, or version
+  change; decision 0055 is likewise CSS/UI-only list rendering
+  refinements (SVG bullet masks, ordered grid/subgrid markers, spacing,
+  split-button shell) with no package, lock, dependency, or version
   change.
 - Known dev-only moderate advisory: `minimatch <=11.0.7` via ESLint 10.13.0's
   `^10.2.5` dependency. The fix requires ESLint 10.17.0 (not approved);

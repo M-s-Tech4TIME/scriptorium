@@ -107,6 +107,7 @@ describe("EditorSurface list style split buttons", () => {
       expect(trigger).toHaveTextContent("");
       expect(trigger.querySelector(".tabler-icon-chevron-down")).not.toBeNull();
       expect(trigger.parentElement).toHaveClass("list-split-button");
+      expect(trigger.parentElement).not.toHaveClass("active");
     }
     expect(bullet.parentElement).toBe(bulletTrigger.parentElement);
 
@@ -124,8 +125,20 @@ describe("EditorSurface list style split buttons", () => {
     expect(bulletItems.map((item) => item.getAttribute("aria-label"))).toEqual(
       BULLET_LIST_STYLES.map((style) => style.label),
     );
-    expect(bulletItems.map((item) => item.textContent)).toEqual(
-      BULLET_LIST_STYLES.map((style) => style.glyph),
+    expect(
+      bulletItems.map((item) => ({
+        text: item.textContent,
+        preview: item.querySelector(".list-style-preview")?.className,
+        hidden: item
+          .querySelector(".list-style-preview")
+          ?.getAttribute("aria-hidden"),
+      })),
+    ).toEqual(
+      BULLET_LIST_STYLES.map((style) => ({
+        text: "",
+        preview: `list-style-preview list-style-preview-bullet list-style-preview-${style.token}`,
+        hidden: "true",
+      })),
     );
     for (const item of bulletItems) {
       expect(item).toHaveAttribute("aria-checked", "false");
@@ -189,6 +202,8 @@ describe("EditorSurface list style split buttons", () => {
     });
     expect(bullet).toHaveAttribute("aria-pressed", "true");
     expect(ordered).toHaveAttribute("aria-pressed", "false");
+    expect(bullet.parentElement).toHaveClass("list-split-button", "active");
+    expect(ordered.parentElement).not.toHaveClass("active");
     expect(recentStorage()).toEqual({ bullet: ["bullet-disc"], ordered: [] });
     await waitFor(() => {
       expect(document.activeElement).toBe(document.querySelector(".tiptap"));
@@ -208,6 +223,8 @@ describe("EditorSurface list style split buttons", () => {
     });
     expect(ordered).toHaveAttribute("aria-pressed", "true");
     expect(bullet).toHaveAttribute("aria-pressed", "false");
+    expect(ordered.parentElement).toHaveClass("list-split-button", "active");
+    expect(bullet.parentElement).not.toHaveClass("active");
     expect(recentStorage()).toEqual({
       bullet: ["bullet-disc"],
       ordered: ["ordered-decimal-period"],
@@ -223,6 +240,7 @@ describe("EditorSurface list style split buttons", () => {
     });
     expect(document.querySelector(".tiptap > ul, .tiptap > ol")).toBeNull();
     expect(ordered).toHaveAttribute("aria-pressed", "false");
+    expect(ordered.parentElement).not.toHaveClass("active");
     expect(recentStorage()).toEqual({
       bullet: ["bullet-disc"],
       ordered: ["ordered-decimal-period"],
@@ -498,8 +516,22 @@ describe("EditorSurface list style split buttons", () => {
     expect(
       within(recent)
         .getAllByRole("menuitemradio")
-        .map((item) => item.textContent),
-    ).toEqual(["★", "○"]);
+        .map((item) => ({
+          text: item.textContent,
+          preview: item.querySelector(".list-style-preview")?.className,
+        })),
+    ).toEqual([
+      {
+        text: "",
+        preview:
+          "list-style-preview list-style-preview-bullet list-style-preview-bullet-star",
+      },
+      {
+        text: "",
+        preview:
+          "list-style-preview list-style-preview-bullet list-style-preview-bullet-circle",
+      },
+    ]);
     expect(
       within(
         within(menu).getByRole("group", { name: "Bullet Library" }),

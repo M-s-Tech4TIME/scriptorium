@@ -19,7 +19,7 @@
 - `vision.md` — living vision: Microsoft Word-native authoring with Sphinx as the engine.
 - `ethos.md` — craft ethos: no shortcuts; native, efficient, robust bridges alongside the vision.
 
-## Status (2026-12-29)
+## Status (2026-12-31)
 M0–M4 implementation, serving (0035), URL durability (0036), backup/restore
 (0039), server move/first-run + built-in TLS (0040), and page-level path
 aliases (0041) are implemented. Decision 0041 adds automatic transactional
@@ -141,16 +141,31 @@ gallery (`Recent`, library grid, and `None`), multi-level exact-style
 application, `None` unwrapping, and shared `.tiptap`/`.sd-article` CSS
 parity; Recent styles persist browser-locally in
 `scriptorium-editor-recent-list-styles`. No database migration, CSP
-change, inline style, or new package is involved. `vision.md` records
-the owner's living
+change, inline style, or new package is involved. List rendering
+refinements (decision 0055) are implemented, narrowly superseding only
+0054's bullet glyph rendering, marker geometry/layout, and split-button
+styling: all 15 bullet styles render from first-party 16×16 SVG data-URI
+masks shared by editor/published markers and masked gallery previews
+(uniform `0.72em` optical box/`0.45em` gap, right-anchored gutter
+geometry, first-line centering, vector bold/italic/underline mirroring);
+ordered lists use an in-flow two-column grid/subgrid marker column inside
+the 32px editorial inset with explicit `counter-increment: list-item`, so
+the widest marker sizes the column and pushes text right at every digit
+count/style/depth/start (`reversed` unsupported/out of scope), with
+collapse-equivalent spacing preserved; split buttons render as a unified
+30px bordered shell with a visible 1px divider and active root fill
+(`#c7dccf`/`accent-soft`/`accent-strong`). CSS/UI-only: no schema,
+conversion, database, migration, dependency, Sphinx extension, inline
+style, or CSP change (existing `img-src 'self' data:` covers the SVG
+masks). `vision.md` records the owner's living
 Microsoft Word-native authoring vision with Sphinx as the engine, its
-translation contract, current capabilities through 0054, and all
+translation contract, current capabilities through 0055, and all
 owner-approved editorial batches now implemented. `ethos.md` records the
 owner's companion craft ethos — no shortcuts; unique, niche usability,
 accessibility, and feature enrichment realized as native, efficient,
 robust bridges — as a living compass beside the vision, not a rule or
 principle. Distribution and the
 dedicated SEO phase remain later; SEO still requires its own plan and
-owner rulings. No editorial batch beyond 0054 is currently approved; M5
+owner rulings. No editorial batch beyond 0055 is currently approved; M5
 implementation remains paused under 0042.
 Approved: Q1–Q23, Rules 1–8. See `brain/DECISIONS-INDEX.md`.

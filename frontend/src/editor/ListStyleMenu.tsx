@@ -26,6 +26,7 @@ const ORDERED_TOKENS: readonly ListStyle[] = ORDERED_LIST_STYLES.map(
 
 function StyleMenuItem({ style }: { style: ListStyle }) {
   const label = listStyleLabel(style);
+  const isBullet = listStyleFamily(style) === "bullet";
   return (
     <DropdownMenu.RadioItem
       value={style}
@@ -33,8 +34,15 @@ function StyleMenuItem({ style }: { style: ListStyle }) {
       aria-label={label}
       title={label}
     >
-      <span aria-hidden="true" className="list-style-preview">
-        {listStylePreview(style)}
+      <span
+        aria-hidden="true"
+        className={`list-style-preview${
+          isBullet
+            ? ` list-style-preview-bullet list-style-preview-${style}`
+            : ""
+        }`}
+      >
+        {isBullet ? null : listStylePreview(style)}
       </span>
     </DropdownMenu.RadioItem>
   );
@@ -80,7 +88,7 @@ export function ListStyleMenu({
         if (open) dismissedOutsideRef.current = false;
       }}
     >
-      <div className="list-split-button">
+      <div className={`list-split-button${active ? " active" : ""}`}>
         <button
           type="button"
           className={`tool-button list-main-button ${active ? "active" : ""}`.trim()}

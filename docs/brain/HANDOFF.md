@@ -1,8 +1,8 @@
 # HANDOFF
 
-Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
+Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
 
-## Paused state (2026-12-29): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045), code-block language selection (0046), security dependency update (0048), text alignment (0047), live code-block highlighting (0049), paragraph formatting (0050), paragraph formatting refinements (0051), paragraph formatting toolbar corrections (0052), editorial UI feedback corrections (0053), and ordered/unordered list style library (0054) implemented; no further editorial batch approved beyond 0054
+## Paused state (2026-12-31): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045), code-block language selection (0046), security dependency update (0048), text alignment (0047), live code-block highlighting (0049), paragraph formatting (0050), paragraph formatting refinements (0051), paragraph formatting toolbar corrections (0052), editorial UI feedback corrections (0053), ordered/unordered list style library (0054), and list rendering refinements (0055) implemented; no further editorial batch approved beyond 0055
 
 Owner selected M5 packaging/hardening as the next tranche and approved
 all **Q-M5-A…M** rulings as recommended on 2026-12-18. The binding record
@@ -85,7 +85,56 @@ clean-install matrix, admin guide, tests/docs); extend
 docs/brain/changelog same commit; local gates; push `dev`; verify CI ×3
 green; closeout brain; ff-only `main` (0013).
 
-## Current tranche (2026-12-29): ordered and unordered list style library (0054)
+## Current tranche (2026-12-31): list rendering refinements (0055)
+
+Owner-approved rendering refinements layered on decision 0054,
+implemented while M5 remains paused under 0042. Full contract and
+rationale are in `docs/decisions/0055-list-rendering-refinements.md`.
+
+- **Vector bullets and previews:** all 15 bullet styles use first-party
+  16×16 SVG data-URI masks (`--sd-bullet-mask-*`) shared byte-for-byte
+  between `.tiptap`, `.sd-article`, and gallery preview spans; uniform
+  `0.72em` optical box and `0.45em` gap, right-anchored gutter geometry,
+  first-line vertical centering, and vector bold/italic/underline
+  mirroring (`drop-shadow`, `skewX(-12deg)`, positioned `::after`
+  underline). Gallery bullet items render masked preview spans.
+- **Ordered marker gutter:** `ol` is an in-flow two-column grid
+  (`max-content minmax(0, 1fr)`, gap `--sd-list-marker-gap`) with
+  spanning `subgrid` items, explicit `counter-increment: list-item`
+  (grid display suppresses automatic counters), marker in column 1,
+  direct children in column 2 with `min-width: 0`; widest marker sizes
+  the column and pushes text right inside the 32px editorial inset at
+  every digit count/style/depth/start. `reversed` remains unsupported and
+  out of scope.
+- **Spacing:** `ol > li` margin 0 to avoid grid non-collapse, child
+  paragraph 4px gaps preserved, `ol > li:last-child > :last-child`
+  margin-bottom 0 for collapsed-equivalent trailing spacing; prior list
+  bottom margin 16px and padding-left 32px unchanged and pinned by CSS
+  parity tests.
+- **Split-button shell:** unified 30px bordered shell matching sibling
+  toolbar controls, transparent main/dropdown segments joined by a
+  visible 1px left divider, active root fill/border/color
+  (`#c7dccf`/accent-soft/accent-strong); main button keeps `active` and
+  `aria-pressed`.
+- **Scope:** narrowly supersedes only 0054's bullet glyph rendering,
+  marker geometry/layout, and split-button styling; 0054 canonical/
+  conversion/extension/gallery/Recent contracts unchanged. No schema,
+  conversion, database, migration, dependency, inline style, or CSP
+  change (existing `img-src 'self' data:` covers SVG masks).
+- **Verification:** backend mypy (115 files)/ruff/format clean; pytest
+  `-W error` **747 passed, 66 skipped**, only two pre-existing
+  environment TLS hostname failures, targeted theme list test passes;
+  frontend format/lint/typecheck, Vitest **16 files / 203 tests**,
+  production build, high audit pass; docs validator and `git diff
+  --check` pass. Headless Firefox static fixtures + geckodriver
+  geometry/counter/old-vs-new spacing checks pass (staging-app browser
+  pass constrained and disclosed; `reversed` out of scope).
+- **CI and closeout:** implementation on `dev`; CI verification pending
+  at commit time (closeout records run IDs and fast-forward).
+- **Next:** no editorial batch beyond 0055 is currently approved; M5
+  remains paused under 0042 pending explicit owner resumption.
+
+## Previous tranche (2026-12-29): ordered and unordered list style library (0054)
 
 Owner-approved consolidated full-stack plan and overall-depth auto-cycling
 ruling implemented while M5 remains paused under 0042. Full contract and
@@ -142,8 +191,10 @@ rationale are in `docs/decisions/0054-list-style-library.md`.
   security `52546899602`, packaging `52546899596`); brain closeout
   committed and `main` fast-forwarded (ff-only) to the final `dev`
   closeout commit.
-- **Next:** no editorial batch beyond 0054 is currently approved; M5
-  remains paused under 0042 pending explicit owner resumption.
+- **Next at 0054 closeout:** no editorial batch beyond 0054 was then
+  approved; subsequent owner review approved the rendering refinements
+  recorded as decision 0055 (above). M5 remains paused under 0042 pending
+  explicit owner resumption.
 
 ## Previous tranche (2026-12-28): craft ethos documentation (docs-only)
 
@@ -1303,9 +1354,10 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
 
 ## Next steps (in order)
 1. **Editorial-panel review:** all owner-approved editorial batches
-   through 0054 plus security update 0048 are implemented and closed
-   out; no batch beyond 0054 is currently approved. M5 remains paused
-   until the owner explicitly resumes it.
+   through 0055 plus security update 0048 are implemented; 0055
+   closeout (commit/push, verify CI ×3 green, brain closeout, ff-only
+   `main`) is the current step. No batch beyond 0055 is currently
+   approved. M5 remains paused until the owner explicitly resumes it.
 2. **M5 (when resumed):** signed package pipeline (lintian/rpmlint,
    SBOM/provenance, clean-install matrix) and fold the first-run/TLS
    runbooks into the admin guide per 0042 + `docs/roadmap/m5-packaging-plan.md`.
@@ -1320,6 +1372,12 @@ approval; M4-C4 is pushed as `1add6c8` with CI green ×3.
    standing junk markers before committing.
 
 ## Gotchas (carried)
+- **List CSS (0054/0055):** ordered `li` uses explicit
+  `counter-increment: list-item` because `display: grid` suppresses
+  automatic list counters; keep the `ol > li:last-child > :last-child`
+  margin reset and `.tiptap`/`.sd-article` parity tests in lockstep.
+  Bullet masks are first-party data-URI SVG variables shared with gallery
+  previews; the existing CSP `img-src 'self' data:` covers them.
 - **Editor tree DnD/keyboard (0044):** dnd-kit pins are exactly
   `@dnd-kit/core@6.3.1`, `@dnd-kit/sortable@10.0.0`,
   `@dnd-kit/utilities@3.2.2` (MIT). Any chapter/folio can contain

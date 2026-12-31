@@ -1,13 +1,13 @@
 # PROJECT-SUMMARY (brain map, not a copy)
 
-Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054); M5 paused
+Last updated: 2026-12-31 / Ref: list rendering refinements (0055); M5 paused
 
 - **What:** Scriptorium — self-hosted docs platform. Browser WYSIWYG (TipTap) → valid
   Sphinx source (RST default, MyST opt-in) → sandboxed background build → served HTML.
 - **Vision:** `docs/vision.md` records the owner's Microsoft Word-native
   authoring vision with Sphinx as the engine, the editor → canonical TipTap
   JSON → RST/MyST → Sphinx `-W` → published-site translation contract,
-  capabilities through 0054, the living owner-governed defaults principle
+  capabilities through 0055, the living owner-governed defaults principle
   (existing default metrics preserved; new controls opt-in), and all
   owner-approved editorial batches implemented while M5 remains paused.
 - **Craft ethos:** `docs/ethos.md` records the owner's companion craft
@@ -114,8 +114,20 @@ Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054);
   multi-level exact application, `None` unwrap caret preservation,
   overall-depth auto markers (bullets disc→circle→square; ordered
   decimal→lower-alpha→lower-roman), and marker bold/italic/underline
-  mirroring. See `docs/technology/conversion.md` +
-  0017/0045/0046/0047/0050/0051/0052/0053/0054.
+  mirroring. List rendering refinements (0055): all 15 bullet styles use
+  first-party SVG data-URI masks shared with gallery previews, with
+  uniform optical sizing/first-line centering and vector marker-format
+  mirroring; ordered markers sit in an in-flow two-column grid/subgrid
+  inside the 32px editorial inset, sized by the widest marker, pushing
+  text right at every digit count/style/depth/start with explicit
+  `counter-increment: list-item` (`reversed` unsupported/out of scope);
+  collapse-equivalent list spacing preserved; split buttons unified as a
+  30px bordered shell with a visible 1px divider and active fill.
+  Narrowly supersedes only 0054's bullet glyph rendering, marker
+  geometry/layout, and split-button styling; CSS/UI-only, no schema/
+  conversion/database/migration/dependency/inline style/CSP change.
+  See `docs/technology/conversion.md` +
+  0017/0045/0046/0047/0050/0051/0052/0053/0054/0055.
 - **M4 status (as of this sync):** M3 C1–C6 complete, green ×3
   (0021–0025 landed). **M4-C1 + C2 + C3 + C3.5 complete:** 0026
   per-Athenaeum numbered builds, `sourcegen.py` deterministic staging,
@@ -373,8 +385,26 @@ Last updated: 2026-12-29 / Ref: ordered and unordered list style library (0054);
   migration, new dependency, inline style, or CSP change; implementation
   `aa8fef5` on `dev`, all three workflows green on `aa8fef5`
   (lint-type-test `52546899744`, security `52546899602`, packaging
-  `52546899596`), brain closeout committed and `main` fast-forwarded
-  (ff-only) to the final `dev` closeout commit. Owner ruled the artifact
+  `52546899596`), brain closeout committed (`07aa4f9`) and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. List
+  rendering refinements (0055, 2026-12-31) are implemented: first-party
+  SVG masks for all 15 bullet styles shared with gallery previews,
+  uniform sizing/centering and vector marker-format mirroring,
+  in-flow ordered grid/subgrid markers kept inside the editorial area
+  and pushing text right, collapse-equivalent list spacing, and a
+  unified 30px bordered split-button shell with divider and active fill.
+  Narrowly supersedes only 0054's bullet glyph rendering, marker
+  geometry/layout, and split-button styling; CSS/UI-only, no schema/
+  conversion/database/migration/dependency/Sphinx-extension/inline
+  style/CSP change. Local gates: backend ruff/format/mypy clean, pytest
+  `-W error` **747 passed, 66 skipped** with only two pre-existing
+  environment TLS hostname failures, targeted theme test passes; frontend
+  format/lint/typecheck/Vitest **16 files / 203 tests**/build/high audit
+  pass; docs validator and `git diff --check` pass; headless Firefox
+  fixture/geckodriver geometry/counter/spacing checks pass (staging-app
+  browser pass constrained and disclosed). Implementation on `dev`; CI
+  verification pending at commit time (closeout records run IDs and
+  fast-forward). Owner ruled the artifact
   to be a portable static website + design mandates (security parity;
   structure locked, skin open). Terminology: "grimoire" everywhere
   (0018). Auth surface = login/refresh/logout + `/auth/me`; serving adds the

@@ -65,6 +65,22 @@
   --sd-chip-ink: #2E5C43;
   /* 0032 ⑧: expanded-panel control hover fill on paper/chrome */
   --sd-res-paper-hover: #E7ECE4;
+  /* 0055: first-party SVG bullet masks for markers (same geometry as editor). */
+  --sd-bullet-mask-disc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='4.2' fill='%23000'/%3E%3C/svg%3E");
+  --sd-bullet-mask-circle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='4' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E");
+  --sd-bullet-mask-square: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='4' y='4' width='8' height='8' rx='0.6' fill='%23000'/%3E%3C/svg%3E");
+  --sd-bullet-mask-square-hollow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3.7' y='3.7' width='8.6' height='8.6' rx='0.8' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E");
+  --sd-bullet-mask-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpolygon points='8 1.5 9.7 5.65 14.18 5.99 10.76 8.9 11.82 13.26 8 10.9 4.18 13.26 5.24 8.9 1.82 5.99 6.3 5.65' fill='%23000' stroke='%23000' stroke-width='0.5' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --sd-bullet-mask-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.8 8h10 M9 4.5L12.8 8 9 11.5' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --sd-bullet-mask-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 3.3v9.4 M3.3 8h9.4' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E");
+  --sd-bullet-mask-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.7 8h10.6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --sd-bullet-mask-diamond: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2.85L13.15 8 8 13.15 2.85 8Z' fill='%23000'/%3E%3C/svg%3E");
+  --sd-bullet-mask-diamond-hollow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 3.2L12.8 8 8 12.8 3.2 8Z' fill='none' stroke='%23000' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --sd-bullet-mask-four-diamonds: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.95 2.45L7.45 4.95 4.95 7.45 2.45 4.95Z M11.05 2.45L13.55 4.95 11.05 7.45 8.55 4.95Z M4.95 8.55L7.45 11.05 4.95 13.55 2.45 11.05Z M11.05 8.55L13.55 11.05 11.05 13.55 8.55 11.05Z' fill='%23000'/%3E%3C/svg%3E");
+  --sd-bullet-mask-arrowhead: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 3L13.4 8 3.6 13 6.4 8Z' fill='%23000' stroke='%23000' stroke-width='0.6' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --sd-bullet-mask-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.9 8.5L6.4 12 13.1 4.3' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --sd-bullet-mask-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.4 3.4L12.6 12.6 M12.6 3.4L3.4 12.6' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E");
+  --sd-bullet-mask-square-shadow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.8 2.8h7.4v7.4H2.8z' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3Cpath d='M11.9 4.8h1.5v8.6H4.8v-1.5h7.1z' fill='%23000'/%3E%3C/svg%3E");
 }
 
 /* The vendored reading faces (0030 — owner-ruled, Google Fonts source,
@@ -1687,43 +1703,87 @@ details[open] > summary > .sd-chevron { transform: rotate(90deg); }
   line-height: 4rem;
 }
 
-.sd-article :is(ul, ol) { margin: 0 0 var(--sd-s4); padding-left: var(--sd-s6); list-style: none; }
+.sd-article :is(ul, ol) {
+  --sd-list-marker-gap: 0.45em;
+  --sd-list-marker-size: 0.72em;
+  margin: 0 0 var(--sd-s4);
+  padding-left: var(--sd-s6);
+  list-style: none;
+}
 .sd-article li { margin: 0 0 var(--sd-s1); position: relative; }
 .sd-article li > p { margin-bottom: var(--sd-s1); }
 .sd-article :is(dt, dfn) { font-weight: 600; }
 
-/* List markers (0054): custom ::before markers support the full bullet and
-   ordered library, overall-depth auto cycling, starts, and marker
-   bold/italic/underline mirroring. */
+/* Ordered lists (0055): in-flow marker column inside the list's editorial
+   inset; the widest marker sizes the column and pushes text right. */
+.sd-article ol {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--sd-list-marker-gap);
+}
+.sd-article ol > li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: start;
+  margin-bottom: 0;
+  counter-increment: list-item;
+}
+.sd-article ol > li > * {
+  grid-column: 2;
+  min-width: 0;
+}
+/* Grid formatting contexts do not collapse margins; keep the trailing
+   item/list spacing identical to collapsed block-flow lists. */
+.sd-article ol > li:last-child > :last-child {
+  margin-bottom: 0;
+}
+
+/* List markers (0054/0055): custom ::before markers support the full bullet
+   and ordered library, overall-depth auto cycling, starts, vector bullet
+   masks, in-flow ordered gutters, and marker bold/italic/underline
+   mirroring. */
 .sd-article li::before {
-  position: absolute;
-  left: -1.5em;
-  top: 0;
-  width: 1.25em;
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
-.sd-article ul > li::before { content: "•"; }
-.sd-article ul.sd-depth-2 > li::before { content: "○"; }
-.sd-article ul.sd-depth-3 > li::before { content: "■"; }
-.sd-article ul.sd-list-bullet-disc > li::before { content: "•"; }
-.sd-article ul.sd-list-bullet-circle > li::before { content: "○"; }
-.sd-article ul.sd-list-bullet-square > li::before { content: "■"; }
-.sd-article ul.sd-list-bullet-square-hollow > li::before { content: "□"; }
-.sd-article ul.sd-list-bullet-star > li::before { content: "★"; }
-.sd-article ul.sd-list-bullet-arrow > li::before { content: "→"; }
-.sd-article ul.sd-list-bullet-plus > li::before { content: "+"; }
-.sd-article ul.sd-list-bullet-dash > li::before { content: "–"; }
-.sd-article ul.sd-list-bullet-diamond > li::before { content: "◆"; }
-.sd-article ul.sd-list-bullet-diamond-hollow > li::before { content: "◇"; }
-.sd-article ul.sd-list-bullet-four-diamonds > li::before { content: "❖"; }
-.sd-article ul.sd-list-bullet-arrowhead > li::before { content: "➢"; }
-.sd-article ul.sd-list-bullet-check > li::before { content: "✓"; }
-.sd-article ul.sd-list-bullet-cross > li::before { content: "✗"; }
-.sd-article ul.sd-list-bullet-square-shadow > li::before { content: "❑"; }
-.sd-article ol > li::before { content: counter(list-item, decimal) "."; }
+.sd-article ul > li::before {
+  position: absolute;
+  top: calc((1.65em - var(--sd-list-marker-size)) / 2);
+  right: calc(100% + var(--sd-list-marker-gap));
+  left: auto;
+  content: "";
+  width: var(--sd-list-marker-size);
+  height: var(--sd-list-marker-size);
+  background: currentColor;
+  -webkit-mask: var(--sd-list-marker-mask) center / contain no-repeat;
+  mask: var(--sd-list-marker-mask) center / contain no-repeat;
+  --sd-list-marker-mask: var(--sd-bullet-mask-disc);
+}
+.sd-article ul.sd-depth-2 > li::before { --sd-list-marker-mask: var(--sd-bullet-mask-circle); }
+.sd-article ul.sd-depth-3 > li::before { --sd-list-marker-mask: var(--sd-bullet-mask-square); }
+.sd-article ul.sd-list-bullet-disc > li::before { --sd-list-marker-mask: var(--sd-bullet-mask-disc); }
+.sd-article ul.sd-list-bullet-circle > li::before { --sd-list-marker-mask: var(--sd-bullet-mask-circle); }
+.sd-article ul.sd-list-bullet-square > li::before { --sd-list-marker-mask: var(--sd-bullet-mask-square); }
+.sd-article ul.sd-list-bullet-square-hollow > li::before { --sd-list-marker-mask: var(--sd-bullet-mask-square-hollow); }
+.sd-article ul.sd-list-bullet-star > li::before { --sd-list-marker-mask: var(--sd-bullet-mask-star); }
+.sd-article ul.sd-list-bullet-arrow > li::before { --sd-list-marker-mask: var(--sd-bullet-mask-arrow); }
+.sd-article ul.sd-list-bullet-plus > li::before { --sd-list-marker-mask: var(--sd-bullet-mask-plus); }
+.sd-article ul.sd-list-bullet-dash > li::before { --sd-list-marker-mask: var(--sd-bullet-mask-dash); }
+.sd-article ul.sd-list-bullet-diamond > li::before { --sd-list-marker-mask: var(--sd-bullet-mask-diamond); }
+.sd-article ul.sd-list-bullet-diamond-hollow > li::before { --sd-list-marker-mask: var(--sd-bullet-mask-diamond-hollow); }
+.sd-article ul.sd-list-bullet-four-diamonds > li::before { --sd-list-marker-mask: var(--sd-bullet-mask-four-diamonds); }
+.sd-article ul.sd-list-bullet-arrowhead > li::before { --sd-list-marker-mask: var(--sd-bullet-mask-arrowhead); }
+.sd-article ul.sd-list-bullet-check > li::before { --sd-list-marker-mask: var(--sd-bullet-mask-check); }
+.sd-article ul.sd-list-bullet-cross > li::before { --sd-list-marker-mask: var(--sd-bullet-mask-cross); }
+.sd-article ul.sd-list-bullet-square-shadow > li::before { --sd-list-marker-mask: var(--sd-bullet-mask-square-shadow); }
+.sd-article ol > li::before {
+  content: counter(list-item, decimal) ".";
+  grid-column: 1;
+  grid-row: 1;
+}
 .sd-article ol.sd-depth-2 > li::before { content: counter(list-item, lower-alpha) "."; }
 .sd-article ol.sd-depth-3 > li::before { content: counter(list-item, lower-roman) "."; }
 .sd-article ol.sd-list-ordered-upper-roman-period > li::before { content: counter(list-item, upper-roman) "."; }
@@ -1744,6 +1804,20 @@ details[open] > summary > .sd-chevron { transform: rotate(90deg); }
 .sd-article li.sd-list-marker-bold::before { font-weight: 700; }
 .sd-article li.sd-list-marker-italic::before { font-style: italic; }
 .sd-article li.sd-list-marker-underline::before { text-decoration: underline; }
+.sd-article ul > li.sd-list-marker-bold::before {
+  filter: drop-shadow(0.02em 0 0 currentColor) drop-shadow(-0.02em 0 0 currentColor);
+}
+.sd-article ul > li.sd-list-marker-italic::before { transform: skewX(-12deg); }
+.sd-article ul > li.sd-list-marker-underline::after {
+  content: "";
+  position: absolute;
+  top: calc((1.65em + var(--sd-list-marker-size)) / 2 + 0.08em);
+  right: calc(100% + var(--sd-list-marker-gap));
+  width: var(--sd-list-marker-size);
+  height: max(1px, 0.075em);
+  background: currentColor;
+  pointer-events: none;
+}
 
 .sd-article a { color: var(--sd-page-link); text-underline-offset: 2px; }
 .sd-article a:hover { color: var(--sd-accent-strong); }
