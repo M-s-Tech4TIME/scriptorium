@@ -1,6 +1,6 @@
 # Roadmap — phases + gates (Q23)
 
-Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
+Last updated: 2027-01-01 / Ref: native tables program (0057); M5 paused
 
 - **M0 Foundation:** docs/brain/AGENTS, pins/locks, CI skeleton, nfpm skeleton, dev compose. Gate: all green.
 - **M1 Core data + auth:** migrations, RBAC, audit. Gate: IDOR tests.
@@ -48,5 +48,5 @@ Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
   install/upgrade/uninstall ×4 distros + lint/SBOM/provenance/signature
   verification.
 - **Phase A:** versions/git-tags + picker (no v1 rewrite). **Phase B:** Yjs collab over JSON canonical.
-- **Vision:** `docs/vision.md` records the living Microsoft Word-native authoring vision with Sphinx as the engine, its translation contract, current capabilities through 0056 (including aspirational page-layout/print/PDF direction not implemented), and no approved editorial batch beyond 0056 (M5 implementation remains paused; decisions 0043–0056 implemented). Beside it, `docs/ethos.md` records the owner's living craft ethos — no shortcuts; unique, niche usability/accessibility/feature enrichment built as native, efficient, robust bridges — explicitly not a rule, principle, or gate.
+- **Vision:** `docs/vision.md` records the living Microsoft Word-native authoring vision with Sphinx as the engine, the "Word is the floor, not the ceiling" product principle, its translation contract, current capabilities through 0056 (including aspirational page-layout/print/PDF direction not implemented), and the approved native table program (decision 0057, 2027-01-01, documentation/architecture only — not implemented). Tables are a committed full-stack program in four phases: (1) core rectangular tables (Phase 1 concrete contract values pending Q-TABLE-C); (2) required theme-token advanced formatting — style library, banding, borders, cell margins/padding, no free colour choice (Q-TABLE-B); (3) mandatory committed spans/merge/split with MyST research and RST grid-table fallback (Q-TABLE-A); (4) colour-aware presentation pending an editorial colour system. Full detail in `docs/decisions/0057-native-tables.md` and `docs/roadmap/native-tables-plan.md`. Beside the vision, `docs/ethos.md` records the owner's living craft ethos — no shortcuts; unique, niche usability/accessibility/feature enrichment built as native, efficient, robust bridges — explicitly not a rule, principle, or gate; it also records the "Word is the floor, not the ceiling" product disposition. Decisions 0043–0056 are implemented; M5 implementation remains paused under 0042. No editorial batch beyond 0057 is approved.
 - Open design Q (Phase A UX over time) stays owner-decided; v1 stays Git-ready.

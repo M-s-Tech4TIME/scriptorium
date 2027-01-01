@@ -1,6 +1,35 @@
 # CURRENT-STATE
 
-Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused for editorial-panel review
+Last updated: 2027-01-01 / Ref: native tables program (0057); M5 paused for editorial-panel review
+
+- **Native tables program documentation (0057, 2027-01-01, docs-only;
+  implementation not started):** owner approved the full native tables
+  program after deep Word/RST/MyST/Sphinx/editor research, with R1–R8
+  Option A and R9 owner override Middle (baseline ≠ middle; default cell
+  vertical alignment Middle; D14 `baseline`→`middle` when implemented).
+  Recorded in `docs/decisions/0057-native-tables.md`,
+  `docs/roadmap/native-tables-plan.md`, amendment to 0017 table
+  exclusion, `docs/vision.md` ("Word is the floor, not the ceiling"
+  principle + committed table program), `docs/ethos.md`, docs index,
+  roadmap phases, changelog, session log, and brain. Approved phases:
+  (1) core rectangular rich tables in both RST/MyST with canonical
+  table/row/cell/header model, rich cell blocks, caption, header/stub
+  structure, vertical alignment default middle, existing `textAlign`
+  horizontal alignment, static responsive sizing classes, reserved
+  invisible `sd-cell` metadata comments, consolidated `scriptorium_theme`
+  Sphinx translator with semantic accessible CSP-safe static HTML/CSS,
+  official TipTap `3.32.1` table packages + local NodeView/resizing and
+  Word-like insert/contextual toolbar/context menu/hover handles/dialogs/
+  keyboard/accessibility; (2) required theme-token advanced formatting:
+  table style library/options, banding, borders, cell margins/padding
+  (no free colour); (3) mandatory committed merge/split/spans with MyST
+  research/ruling and RST grid-table fallback; (4) colour-aware
+  presentation after an editorial colour system. Docs-only: no schema,
+  conversion, database, migration, dependency, CSS, Sphinx extension,
+  inline style, or CSP change. Open items: Q-TABLE-C (Phase 1 exact
+  sizing grids/bounds/caption limit/metadata keys/class tokens/alignment
+  domain — blocks Phase 1 coding), Q-TABLE-B (Phase 2 spec), Q-TABLE-A
+  (Phase 3 MyST span design; RST proven). M5 remains paused under 0042.
 
 - **Unified list marker layout (0056, 2027-01-01):** owner-approved layout
   refinement on top of decisions 0054/0055 implemented while M5 remains

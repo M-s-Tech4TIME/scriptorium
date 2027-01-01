@@ -1,8 +1,23 @@
 # TASKS
 
-Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
+Last updated: 2027-01-01 / Ref: native tables program (0057); M5 paused
 
 ## In progress (max 1–2)
+- [ ] Native tables program documentation (0057, 2027-01-01, docs-only;
+      implementation not started): record the owner-approved full-stack
+      native tables architecture (R1–R8 Option A, R9 owner override
+      Middle; "Word is the floor, not the ceiling" principle; Phase 1
+      core rectangular rich tables in RST/MyST; Phase 2 required
+      theme-token advanced formatting — style library, banding, borders,
+      cell margins/padding, no free colour; Phase 3 mandatory committed
+      spans/merge/split with MyST research + RST grid-table fallback;
+      Phase 4 colour-aware presentation pending editorial colour system),
+      amend 0017's table-exclusion clause, update vision/ethos/docs/
+      technology/brain, add changelog + session log. No code, schema,
+      conversion, dependency, CSS, Sphinx extension, or CSP change. Open
+      owner items: Q-TABLE-C (blocks Phase 1 coding), Q-TABLE-B (Phase
+      2), Q-TABLE-A (Phase 3). M5 remains paused under 0042. This
+      docs-only record is committed and closed out with the CI run.
 - [x] Unified list marker layout (0056, 2027-01-01): owner-approved
       unification implemented while M5 remains paused under 0042;
       narrowly supersedes only 0055's marker-layout/gutter alignment
@@ -464,14 +479,46 @@ Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
   only the per-Athenaeum SEO controls are future.
 
 ## Todo (next phases)
-- [ ] No editorial feedback batch beyond 0056 is currently approved
-      (batches 0043–0047, security update 0048, live code-block
-      highlighting 0049, paragraph formatting 0050, paragraph formatting
-      refinements 0051, paragraph formatting toolbar corrections 0052,
+- [ ] Native tables Phase 1 (decision 0057, approved architecture;
+      BLOCKED on Q-TABLE-C owner approval of exact sizing
+      grids/bounds, caption limit, metadata keys/grammar, static `sd-*`
+      class tokens, alignment domain): implement core rectangular rich
+      tables in slices — canonical schema/validation + RST/MyST
+      `list-table` conversion and reserved `sd-cell` metadata comments;
+      consolidated `scriptorium_theme` Sphinx extension/one HTML5
+      translator (preserve list contracts) with semantic accessible
+      CSP-safe static HTML/CSS and D14 `baseline` → `middle`; official
+      TipTap table packages 3.32.1 + local canonical extension/NodeView/
+      resizing/cell-shift deletion; Word-like insert picker/contextual
+      toolbar/context menu/hover handles/properties+delete dialogs/
+      keyboard/accessibility; full tests/Playwright/axe/docs/CI. Full
+      plan: `docs/roadmap/native-tables-plan.md`.
+- [ ] Native tables Phase 2 (decision 0057, REQUIRED; BLOCKED on
+      Q-TABLE-B owner approval): named/previewed table-style library
+      with style options, row/column banding, table/cell border
+      presets/controls, cell margins/padding — theme-token driven, no
+      free colour choice; exact catalog/presets/grids/source encoding/UI
+      must be approved before implementation.
+- [ ] Native tables Phase 3 (decision 0057, MANDATORY committed
+      follow-on; BLOCKED on Q-TABLE-A owner ruling): spans (`colspan`/
+      `rowspan` mechanism) and merge/split user operations. Open MyST
+      span adaptation research immediately after Phase 1 is green;
+      options include RST-only spans via grid tables
+      (`morecols`/`morerows`), Scriptorium-specific MyST encoding/
+      directive, or valid-but-non-portable metadata; RST must have
+      merge/split if MyST is not viable. Cannot be silently dropped.
+- [ ] Native tables Phase 4 (decision 0057; BLOCKED on a separate
+      owner-approved editorial colour system): cell shading/backgrounds,
+      user-selected text colours, border colours, palette selection.
+      Do not invent a table-specific colour system.
+- [ ] No other editorial feedback batch beyond 0056 (batches 0043–0047,
+      security update 0048, live code-block highlighting 0049, paragraph
+      formatting 0050, refinements 0051, toolbar corrections 0052,
       editorial UI feedback corrections 0053, ordered/unordered list
       style library 0054, list rendering refinements 0055, and unified
-      list marker layout 0056 implemented); await owner direction. Keep M5
-      paused until the owner explicitly resumes it.
+      list marker layout 0056 implemented; 0057 native tables is
+      docs-only approval awaiting Q-TABLE-C) is approved; await owner
+      direction. Keep M5 paused until the owner explicitly resumes it.
 - [ ] M5 implementation (approved 0042; paused pending editorial-panel
       review): signed package pipeline + hardening + admin guide per
       `docs/roadmap/m5-packaging-plan.md`.
@@ -556,4 +603,14 @@ Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
       Q-M3-9…13 (2026-10-21)
 
 ## Blocked
-- (none)
+- Native tables Phase 1: blocked on owner approval of Q-TABLE-C (Phase 1
+  concrete contract values/names); no Phase 1 code before approval.
+- Native tables Phase 2: blocked on owner approval of Q-TABLE-B (style/
+  banding/border/padding specification).
+- Native tables Phase 3: blocked on Q-TABLE-A (MyST span adaptation
+  research + owner ruling); RST grid tables proven viable as floor;
+  research opens after Phase 1 green.
+- Native tables Phase 4: blocked on a deliberate owner-approved editorial
+  colour system.
+- M5 implementation remains paused under decision 0042 pending owner
+  resumption.

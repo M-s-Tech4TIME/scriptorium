@@ -1,9 +1,12 @@
 # OPEN-QUESTIONS
 
-Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
+Last updated: 2027-01-01 / Ref: native tables program (0057); M5 paused
 
 | ID | Question | Blocks | Asked |
 |---|---|---|---|
+| Q-TABLE-C | Phase 1 native table concrete implementation contract: exact sizing grids/bounds (column percentage step/minimum, table-width presets, row minimum-height rem grid/bounds), caption length bound, metadata keys/grammar, static `sd-*` class tokens, table alignment domain. Mechanisms/principles/caps already approved by 0057; exact values and names need owner approval before Phase 1 coding. | Phase 1 tables | 2027-01-01 |
+| Q-TABLE-B | Phase 2 advanced table formatting specification: table style catalog and style options, banding interaction, border presets/edge controls, cell margin/padding grids and scope, canonical/source encoding, static classes, and UI. Approved requirement (theme-token driven; no free colour choice); exact specification needs owner approval before Phase 2 coding. | Phase 2 tables | 2027-01-01 |
+| Q-TABLE-A | Phase 3 spans/merge/split MyST adaptation and canonical/source design: research MyST span representation vs RST grid tables; options include RST-only spans, Scriptorium-specific MyST encoding/directive, or valid-but-non-portable metadata. RST must have merge/split if MyST is not viable; mandatory phase, design opens after Phase 1 green. | Phase 3 tables | 2027-01-01 |
 | Q-001 | `.github/` at `scriptorium/.github/` invisible to Actions — CLOSED as moot: re-root (Q-002A) puts workflows at repo root again. No shim needed. | — | closed 2026-10-16 |
 | Q-002 | Login rate limiting: RESOLVED — owner approved Option B 2026-10-20 (in-app Redis fixed window, fail-closed; decision 0019). Implement before M4. | — | closed 2026-10-20 |
 | Q-M3-16a–e | Duplication sub-decisions: RESOLVED by owner 2026-10-21 — caller-supplied slug w/ optional auto-suffix; owner-only roster; head-as-v1 (no history clone); any owned target library; copy-of-copy allowed. Decision 0025. | — | closed 2026-10-21 |
@@ -54,6 +57,30 @@ Notes: Q-SERVE/Q-DIST wording was drafted by the assistant from the
 owner's rulings (placement + concepts ratified 2026-10-21, see decision
 0026 phase-boundary section) — the owner may edit wording before any
 resolution. Q-DIST-A…D remain open and parked for the distribution phase.
+
+**Native tables program (decision 0057, approved 2027-01-01 — docs-only;
+implementation not started):** the binding record is
+`docs/decisions/0057-native-tables.md`; the research/feature matrix and
+phased plan are `docs/roadmap/native-tables-plan.md`. Phase 1 is a
+rectangular rich-table foundation in both RST and MyST; default cell
+vertical alignment is Middle; D14 `baseline` becomes `middle` when
+implemented. **Q-TABLE-C** blocks Phase 1 coding only: exact sizing
+grids/bounds, caption bound, metadata grammar/keys, static class names,
+and table alignment domain are not yet owner-approved (approved
+principles/caps: 20 columns, 200 rows, 4,000 cells; static responsive
+classes; reserved `sd-cell` comments; no inline styles). **Q-TABLE-B**
+blocks Phase 2 advanced formatting only (required, not deferred): named
+table-style library/options, banding, borders, and cell margins/padding,
+theme-token driven with no free colour choice; exact catalog/presets/
+grids/source/UI need approval. Colour-aware table presentation (shading,
+text/border colours, palette) is Phase 4, blocked until Scriptorium has
+a deliberate editorial colour system (not yet planned). **Q-TABLE-A**
+blocks Phase 3 only: spans/merge/split are mandatory and committed, with
+RST grid tables proven viable and required as floor if MyST cannot
+viably represent spans; MyST adaptation research and owner ruling open
+immediately after Phase 1 is green. No table code/schema/conversion/
+dependency/CSS/extension/CSP change has been made; M5 remains paused
+under 0042.
 
 **Server move/first-run (Q-SM-A…M): RESOLVED by owner 2026-11-03 and
 implemented 2026-11-04 (decision 0040).** The approved plan is

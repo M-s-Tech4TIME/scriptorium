@@ -1,6 +1,6 @@
 # Technology — TipTap 3.32.1 (+ Vite, ESLint, Vitest)
 
-Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
+Last updated: 2027-01-01 / Ref: native tables program (0057); M5 paused
 
 - Versions (locked): `@tiptap/core` + `starter-kit` + `extension-image` +
   `extension-code-block` **3.32.1**; Vite
@@ -24,7 +24,21 @@ Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
   unified split-button shell and root active state), and decision 0056 is
   CSS-only unified per-item list marker layout (flush markers, fixed gap,
   nested 32px indent, shared spacing), also with no new package, lockfile,
-  schema, conversion, or backend behavior change.
+  schema, conversion, or backend behavior change. Decision 0057
+  (2027-01-01) approves the native tables program as documentation/
+  architecture only — **not implemented**; Phase 1 plans exact
+  `@tiptap/extension-table`, `-table-row`, `-table-cell`, and
+  `-table-header` packages at `3.32.1` (MIT, four direct dependencies;
+  `@tiptap/pm` already supplies `prosemirror-tables` 1.8.5) wrapped/
+  extended locally for the canonical table/row/cell/header schema,
+  custom table NodeView, pointer+keyboard resizing with static responsive
+  classes (no inline widths), rectangular cell-shift deletion semantics,
+  empty-cell sentinel, and Word-like contextual toolbar/insert picker/
+  context menu/hover handles/properties+delete dialogs/keyboard paths.
+  No table package is installed and no editor code changes until the
+  owner approves Q-TABLE-C concrete Phase 1 values/names and
+  implementation begins. Full record: `docs/decisions/0057-native-tables.md`
+  and `docs/roadmap/native-tables-plan.md`.
 - Why: v3 stable headless editor; custom nodes map to Sphinx directives (M2);
   JSON canonical `tiptap@1` is Yjs-compatible for Phase B (decision 0010).
 - Used: `frontend/src/editor/`; extensions allowlisted per directive (Rule 4).

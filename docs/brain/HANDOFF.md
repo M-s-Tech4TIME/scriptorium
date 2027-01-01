@@ -1,8 +1,122 @@
 # HANDOFF
 
-Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
+Last updated: 2027-01-01 / Ref: native tables program (0057); M5 paused
 
-## Paused state (2027-01-01): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045), code-block language selection (0046), security dependency update (0048), text alignment (0047), live code-block highlighting (0049), paragraph formatting (0050), paragraph formatting refinements (0051), paragraph formatting toolbar corrections (0052), editorial UI feedback corrections (0053), ordered/unordered list style library (0054), list rendering refinements (0055), and unified list marker layout (0056) implemented; no further editorial batch approved beyond 0056
+## Current tranche (2027-01-01): native tables program documented (0057, docs-only; implementation not started)
+
+Owner approved the full native tables program after deep Word/RST/MyST/
+Sphinx/editor research and ruled R1–R8 Option A plus R9 owner override
+Middle. This documentation/architecture tranche is complete; **no table
+code, schema, converter, extension, CSS, dependency, or test has
+changed**. Binding record: `docs/decisions/0057-native-tables.md`;
+research, Word feature matrix, and phased plan:
+`docs/roadmap/native-tables-plan.md`.
+
+### Owner rulings recorded
+
+- **R1 = A:** Phase 1 rectangular rich tables in both RST and MyST; no
+  spans/nested tables/headings in cells. **Merge cells, split cells, and
+  spans are a mandatory committed Phase 3 follow-on** (spans = `colspan`/
+  `rowspan` mechanism; merge/split = user operations). RST grid tables
+  support spans (`morecols`/`morerows`); MyST has no portable span syntax
+  — MyST adaptation research + separate owner ruling required (Q-TABLE-A);
+  if MyST is not viable, RST must still have merge/split. Research opens
+  immediately after Phase 1 is green; cannot be silently dropped.
+- **R2 = A:** rectangular invariant with blank-cell backfill for Shift
+  left/up, true shrinking for Delete row/column, Clear contents separate;
+  Word's Delete Cells options are Shift left/Shift up/Delete row/Delete
+  column (Shift right/down are Insert Cells only and replaced by direct
+  insert row/column commands). `Delete` clears contents for whole-cell
+  selection; `Backspace` opens Delete Cells dialog.
+- **R3 = A:** static responsive sizing classes (integer percentage column
+  grid/min width, table-width presets, bounded rem row minimum heights,
+  auto widths); pointer drag snaps; keyboard/dialog exact values; no
+  inline styles/per-artifact CSS; whole-table drag changes width only.
+- **R4 = A:** horizontal cell alignment uses existing paragraph/heading
+  `textAlign` across selected text blocks; no separate cell horizontal
+  attribute.
+- **R5 = A:** reserved invisible cell metadata comments `.. sd-cell: ...`
+  (RST) / `% sd-cell: ...` (MyST), row metadata on first cell; consumed/
+  hoisted by trusted extension; ignored by vanilla docutils; malformed/
+  unknown fail import.
+- **R6 = A:** add official TipTap `@tiptap/extension-table`,
+  `-table-row`, `-table-cell`, `-table-header` exact `3.32.1` (MIT);
+  wrap/extend locally (`@tiptap/pm` already supplies prosemirror-tables
+  1.8.5).
+- **R7 = A:** consolidate trusted list + table transforms into one
+  `scriptorium_theme` Sphinx extension with one HTML5 translator
+  (order-independent; preserve `role="list"` and all 0054–0056 contracts);
+  semantic `caption`/`thead`/`tbody`/`th scope`, static classes, suppress
+  docutils inline widths, labelled focusable overflow wrapper, fully
+  static public output.
+- **R8 = A:** contextual Table toolbar row, main-toolbar insert picker,
+  right-click menu, hover insert/resize handles, focused Table Properties
+  and Delete Cells dialogs, complete keyboard equivalents; no command is
+  hover-only.
+- **R9 = Middle (owner override of Top recommendation):** baseline is not
+  middle; default cell vertical alignment is Middle; omitted canonical
+  `verticalAlign` means middle; top/bottom explicit; D14 published
+  `baseline` changes to `middle` when implemented.
+
+### Other approved direction and phases
+
+- **Phase 1 core rectangular tables:** approved architecture includes
+  canonical `table`/`tableRow`/`tableCell`/`tableHeader` (caps 20
+  columns/200 rows/4,000 cells; defaults omitted; `colWidths` integer
+  percentages summing 100; `tableWidth`, `align`, `headerRows`,
+  `stubColumns`, row `minHeight`, cell `verticalAlign`), rich blocks
+  (paragraphs/lists/quotes/code/images/admonitions; no headings/nested
+  tables), empty-cell sentinel paragraph, plain single-line caption,
+  deterministic `list-table` RST/MyST export + exact import + fail-loud
+  unsupported constructs, static responsive classes, editor rich cells,
+  resizing, Word-like toolbar/dialogs/selection/navigation/accessibility.
+- **Phase 2 = required, not deferred (owner direction):** named table
+  style library with options, row/column banding, borders, user-adjustable
+  cell margins/padding — theme-token driven; **no free colour choice**.
+  Exact style catalog/border presets/padding grids/source encoding/UI are
+  Q-TABLE-B requiring owner approval before implementation.
+- **Phase 3 = mandatory committed:** spans/merge/split per R1 above;
+  Q-TABLE-A blocks only Phase 3.
+- **Phase 4 = colour-aware presentation:** cell shading/backgrounds,
+  user text colours, border colours, palette selection wait for a
+  deliberate editorial colour system (not yet planned).
+- **Not planned:** floating/wrapping tables, page-relative positioning,
+  exact clipping heights, pixel/physical widths, ragged rows, arbitrary
+  inline CSS/raw HTML table shortcuts, published table JavaScript,
+  per-artifact CSS. Other Word features (sort, text↔table, formulas,
+  alt-text metadata, draw/erase, text direction, etc.) remain deferred/
+  outside this program unless separately approved; repeat header row via
+  `<thead>`/browser print; Auto width/Fit to width resets in Phase 1,
+  content-measuring AutoFit deferred.
+- **Principle recorded:** "Word is the floor, not the ceiling" in
+  `docs/vision.md` and `docs/ethos.md`.
+- **Project docs updated:** decision 0057, roadmap plan
+  (`docs/roadmap/native-tables-plan.md`), 0017 amendment, vision, ethos,
+  docs index, roadmap phases, conversion/tiptap/sphinx technology notes,
+  changelog `docs/changelog/2027-01-01-native-tables.md`, session log
+  `docs/brain/SESSION-LOG/2027-01-01-native-tables.md`, and brain
+  (PROJECT-SUMMARY, CURRENT-STATE, HANDOFF, TASKS, OPEN-QUESTIONS,
+  DECISIONS-INDEX, GLOSSARY).
+
+### Next move
+
+1. Obtain owner approval for **Q-TABLE-C**, the concrete Phase 1
+   implementation contract (sizing grids/bounds: column percentage
+   step/minimum, table-width presets, row min-height rem grid/bounds,
+   caption length bound, metadata keys/grammar, static `sd-*` class
+   tokens, table alignment domain). Do not start Phase 1 code before
+   these values/names are explicitly approved.
+2. Implement Phase 1 in slices: canonical + conversion (+ tests) →
+   consolidated `scriptorium_theme` extension + semantic static HTML/CSS
+   (D14 middle + list regressions) → editor extension/NodeView/commands/
+   resizing → toolbar/dialogs/handles/keyboard/accessibility → full
+   Playwright/axe/full-stack verification, docs, changelog, brain, CI
+   green.
+3. Open Q-TABLE-A MyST span research once Phase 1 is green; Phase 2
+   awaits Q-TABLE-B; Phase 4 awaits editorial colour system.
+4. M5 remains paused under 0042 until owner explicitly resumes.
+
+## Paused state (2027-01-01): M5 remains paused for editorial-panel review; feedback batches 1–3 (0043–0045), code-block language selection (0046), security dependency update (0048), text alignment (0047), live code-block highlighting (0049), paragraph formatting (0050), paragraph formatting refinements (0051), paragraph formatting toolbar corrections (0052), editorial UI feedback corrections (0053), ordered/unordered list style library (0054), list rendering refinements (0055), and unified list marker layout (0056) implemented; decision 0057 native tables program approved (docs-only, not implemented); no further editorial batch approved beyond 0057
 
 Owner selected M5 packaging/hardening as the next tranche and approved
 all **Q-M5-A…M** rulings as recommended on 2026-12-18. The binding record

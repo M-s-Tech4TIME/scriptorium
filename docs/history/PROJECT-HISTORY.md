@@ -1,6 +1,6 @@
 # Project history — Scriptorium from bootstrap to 2026-12-31
 
-Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
+Last updated: 2027-01-01 / Ref: native tables program (0057); M5 paused
 
 This is the long-form, project-wide record. It complements, and never
 replaces, the numbered decisions, changelogs, and the brain. When this
@@ -177,11 +177,30 @@ scope), in-flow bullet mask boxes with first-line centering and underline
 `left: 0`, nested lists of either type indenting `32px` from the parent
 item's text column, and shared trailing/4px paragraph rhythm. CSS/UI-only:
 no schema, conversion, database, migration, dependency, Sphinx extension,
-inline style, or CSP change; M5 remains paused under 0042.
+inline style, or CSP change; M5 remains paused under 0042. Native tables
+(0057, 2027-01-01, docs-only — implementation not started) are approved
+as a committed full-stack program inspired by Microsoft Word under the
+recorded principle "Word is the floor, not the ceiling": Phase 1 core
+rectangular rich tables in RST and MyST with a canonical
+table/row/cell/header model (default vertical alignment Middle, existing
+paragraph `textAlign` for horizontal alignment, static responsive sizing
+classes, reserved invisible `sd-cell` metadata comments, deterministic
+`list-table` conversion, consolidated `scriptorium_theme` Sphinx
+translator with semantic accessible CSP-safe HTML/CSS, official TipTap
+`3.32.1` table packages plus local NodeView/resizing and Word-like
+controls/accessibility); Phase 2 required theme-token advanced formatting
+(style library/options, banding, borders, cell margins/padding; no free
+colour choice); Phase 3 mandatory committed spans/merge/split with MyST
+research/ruling and RST grid-table fallback; Phase 4 colour-aware
+presentation after an editorial colour system. The existing 0017 table
+exclusion is amended only for this approved program; no table code,
+schema, conversion, dependency, CSS, Sphinx extension, inline style, or
+CSP change exists yet, and Q-TABLE-C/A/B govern implementation gates.
+M5 remains paused under 0042.
 
 ## 2. Source-of-truth hierarchy
 
-1. `docs/decisions/0001-*.md` … `0056-*.md` — binding owner rulings.
+1. `docs/decisions/0001-*.md` … `0057-*.md` — binding owner rulings.
 2. `docs/brain/DECISIONS-INDEX.md` — one-line index and status.
 3. `docs/changelog/*.md` — what each tranche changed.
 4. `docs/brain/CURRENT-STATE.md` + `HANDOFF.md` — live resume state.
@@ -227,12 +246,13 @@ inline style, or CSP change; M5 remains paused under 0042.
 | 2026-12-29 | Ordered and unordered list style library | 0054 | `aa8fef5` | Owner-approved full-stack plan + overall-depth auto-cycling ruling: canonical `listStyle` on `bulletList`/`orderedList` only (absent = automatic, explicit defaults stored), 15 bullet + 15 ordered family/delimiter tokens with `sd-list-*` classes, native RST/MyST import/export with starts and documented fallbacks, authoritative classes with fail-loud conflicts/unknown/wrong-type validation, trusted first-party `scriptorium_lists` Sphinx extension (derived classes/depth/marker formatting/`role="list"`), split-button editor controls with accessible gallery/Recent/`None`, `None` unwrap preserving selection/caret, overall-depth auto cycling, marker bold/italic/underline mirroring, shared CSS parity; no migration/new dependency/inline style/CSP change; M5 remains paused |
 | 2026-12-31 | List rendering refinements | 0055 | `c8f38af` | Owner-approved rendering refinements narrowly superseding only 0054's bullet glyph rendering, marker geometry/layout, and split-button styling: first-party SVG bullet masks for all 15 styles shared by editor/published markers and masked gallery previews with uniform sizing/centering and vector marker formatting; ordered markers in an in-flow grid/subgrid column inside the editorial area, sized to the widest marker and pushing text right (explicit `counter-increment: list-item`; `reversed` unsupported/out of scope); collapse-equivalent spacing; unified 30px bordered split-button shell with visible divider and active fill; CSS/UI-only, no schema/conversion/migration/dependency/inline style/CSP change; M5 remains paused |
 | 2027-01-01 | Unified list marker layout | 0056 | `82e283e` | Owner-approved unified marker layout narrowly superseding only 0055's marker-layout/gutter alignment rules: both list families share one per-item two-column grid with top-level markers flush at the editable text margin (no list-root inset), each item's own `max-content` marker cell and fixed `0.45em` gap, left-aligned ordered markers growing rightward with explicit `counter-increment: list-item` (`reversed` unsupported/out of scope), in-flow bullet mask `0.72em` box with first-line centering and underline `left: 0`, nested lists of either type indenting `32px` from the parent item's text column, shared trailing/4px paragraph rhythm; CSS-only, no schema/conversion/migration/dependency/Sphinx-extension/inline style/CSP change; M5 remains paused under 0042 |
+| 2027-01-01 | Native tables program (approved, docs-only) | 0057 | docs-only | Owner approved the full native tables program after Word/RST/MyST/Sphinx/editor research: R1–R8 Option A, R9 owner override Middle; "Word is the floor, not the ceiling" principle; amends 0017 table exclusion; Phase 1 core rectangular rich tables in RST/MyST (static responsive sizing classes, reserved `sd-cell` metadata comments, consolidated `scriptorium_theme` Sphinx translator, semantic accessible CSP-safe static HTML/CSS, D14 `baseline`→`middle` when implemented, TipTap 3.32.1 table packages + local NodeView/resizing, Word-like Word UI/keyboard/accessibility); Phase 2 required theme-token advanced formatting (style library, banding, borders, cell margins/padding, no free colour); Phase 3 mandatory committed spans/merge/split with MyST research/ruling (RST grid-table fallback required); Phase 4 colour-aware presentation pending editorial colour system. No code/schema/conversion/dependency/CSS/extension/CSP change; Q-TABLE-C/A/B open; M5 paused |
 
 Every tranche above was committed with docs/brain updates and, from
 Rule 7 onward, verified green in all three CI workflows before the next
 tranche stacked on it.
 
-## 4. Decision ledger (0001–0056)
+## 4. Decision ledger (0001–0057)
 
 | ID | Binding content |
 |---|---|
@@ -292,6 +312,7 @@ tranche stacked on it.
 | 0054 | Ordered and unordered list style library: canonical optional `listStyle` on `bulletList`/`orderedList` only (absent = automatic overall-depth cycle; explicit defaults `bullet-disc`/`ordered-decimal-period` stored), 15 bullet tokens and 15 `ordered-<family>-<delimiter>` tokens (5 families × period/paren/parens), `sd-list-<token>` source/theme classes, `None` removes list formatting, no `Define New Bullet`; RST native ordered markers map all 15 formats, plain `1.` maps auto, explicit default uses class directive, export uses native syntax when docutils can represent style/start else class + numeric fallback (decimal `start>=0`; alpha/roman `start>=1`; alpha 1–26 excluding start 9; roman 1–4999 excluding starts {5,10,50,100,500,1000}); RST `•`→`bullet-disc`, `+`→`bullet-plus`, `-`/`*`/`‣`/`⁃` remain default, export native for `•`/`+` else class+`-` for other 13; MyST `1.` auto, `1)`→`ordered-decimal-paren`, `+`→`bullet-plus`, starts preserved, non-native/explicit-default styles use fenced `{rst-class}`; classes authoritative with fail-loud class-vs-native conflicts/unknown/wrong-type tokens while unrelated non-`sd-list-*` classes ignored per 0047, invalid canonical values/wrong node types fail loudly; trusted first-party `scriptorium_lists` Sphinx extension (`theme/scriptorium/lists.py` staged as `scriptorium_lists.py`, loaded after `myst_parser` for MyST) derives `sd-list-*` when absent, adds overall-depth `sd-depth-1..3` (any list ancestor; mixed types count; bullets disc→circle→square, ordered decimal→lower-alpha→lower-roman modulo 3), adds uniform first-paragraph `sd-list-marker-bold/italic/underline` classes (including raw HTML inline tags), restores `role="list"` via `HTML5Translator`, parallel-safe, no inline styles/CSP change/dependency; editor split buttons with default `•`/`1.` main toggle (apply/remove/convert with `listStyle` absent for auto), accessible Word-style gallery with Recent (localStorage `scriptorium-editor-recent-list-styles`, separate families, max 5, deduped newest-first, records main-default + dropdown uses, ignores invalid values/no server sync), 15-item library grids (5 bullet/3 ordered columns) and None, dropdown applies exact style to every touched level leaving untouched nested levels auto, None unwrap re-anchors selection/caret, Tab/Shift-Tab sink/lift preserved; CSS counters/`::before` markers in `.tiptap`/`.sd-article` mirror bold/italic/underline only when entire first paragraph uniformly marked, combined marks work in editor and 0017 combined-inline-mark export fail-loud unchanged; no migration/new dependency/CSP relaxation/inline style; M5 remains paused under 0042 |
 | 0055 | List rendering refinements: first-party SVG bullet masks for all 15 styles shared by `.tiptap`/`.sd-article` markers and masked gallery previews (16×16 data-URI CSS vars, uniform 0.72em box/0.45em gap, right-anchored gutter bullets, first-line centering, vector bold/italic/underline mirroring); ordered markers in-flow two-column grid (`max-content minmax(0,1fr)` gap `--sd-list-marker-gap`, li `subgrid`/`grid-column: 1/-1`, explicit `counter-increment: list-item`, direct children col 2 `min-width:0`) sized to widest marker and pushing text right inside 32px editorial inset at every digit count/style/depth/start (`reversed` unsupported/out of scope); collapse-equivalent spacing (`ol > li` margin 0, child p 4px gaps, trailing `:last-child` margin 0, prior list margins/indent unchanged); unified 30px bordered split-button shell with transparent segments, 1px left divider, active root `#c7dccf`/accent-soft/accent-strong; narrowly supersedes only 0054's bullet glyph rendering, marker geometry/layout, and split-button styling clauses; CSS/UI-only, no schema/conversion/DB/migration/dependency/Sphinx-extension/inline style/CSP change; M5 remains paused under 0042 |
 | 0056 | Unified per-item list marker layout: both unordered and ordered lists share one per-item two-column grid (`grid-template-columns: max-content minmax(0, 1fr)`, `column-gap: var(--sd-list-marker-gap)`, `align-items: start`, `margin: 0`) with list roots `padding-left: 0` so top-level markers start flush at the editable text margin; each item's own `max-content` marker cell at column 1/row 1, left-aligned (`text-align: left`), fixed `0.45em` gap, direct children column 2 `min-width: 0`; ordered markers left-aligned and grow rightward pushing only their item's text (explicit `counter-increment: list-item`; `reversed` unsupported/out of scope); in-flow `0.72em` SVG bullet mask boxes with first-line `margin-top` centering, vector bold/italic/underline mirroring, underline `left: 0`; nested `li > :is(ul, ol)` indent `32px`/`var(--sd-s6)` from the parent item's text column; shared trailing `li:last-child > :last-child` margin reset and `li > p` 4px rhythm with list bottom margin 16px; narrowly supersedes only 0055's marker-layout/gutter alignment rules and 32px list-root inset clause, preserving all other 0054/0055 contracts; CSS-only, no schema/conversion/DB/migration/dependency/Sphinx-extension/inline style/CSP change; M5 remains paused under 0042 |
+| 0057 | Native tables program (approved architecture, docs-only — implementation not started; amends 0017 table exclusion): "Word is the floor, not the ceiling" principle; R1–R8 Option A, R9 owner override Middle; Phase 1 core rectangular rich tables in RST/MyST (caps 20 columns/200 rows/4,000 cells; defaults omitted; table-level integer percentage `colWidths`; `tableWidth`/`align`/`headerRows`/`stubColumns`; row `minHeight`; cell `verticalAlign` top/middle/bottom omitted=middle; horizontal alignment via existing paragraph/heading `textAlign`; rich blocks paragraphs/lists/quotes/code/images/admonitions; no headings/nested tables/spans; empty-cell sentinel; plain single-line caption); deterministic `list-table` export + exact import + fail-loud unsupported constructs; reserved invisible cell metadata comments `.. sd-cell:`/`% sd-cell:` (row metadata on first cell, extension consumes/hoists, malformed/unknown fail); R2 rectangular cell-shift blank backfill, true row/column shrink, separate Clear contents, Delete clears selected cells/Backspace opens Delete Cells dialog; R3 static responsive sizing classes (integer percentage column grid/min width, table-width presets, bounded rem row min heights, auto widths; pointer snap/exact keyboard/dialog values; no inline styles/per-artifact CSS; whole-table drag width only); R4 no cell horizontal attr; R5 reserved comments; R6 add official TipTap table/row/cell/header packages exact 3.32.1 MIT + local wrap/NodeView/resizing (`@tiptap/pm` already supplies prosemirror-tables 1.8.5); R7 consolidate lists+tables into one `scriptorium_theme` Sphinx extension/one HTML5 translator preserving `role="list"` with semantic caption/thead/tbody/th scope, suppressed docutils inline styles, static classes, labelled focusable overflow region, static no-JS output; R8 contextual Table toolbar + insert picker + context menu + hover insert/resize handles + properties/delete dialogs + full keyboard/accessibility; R9 default vertical alignment Middle and D14 `baseline`→`middle` when implemented; Phase 2 required theme-token advanced formatting (named style library/options, row/column banding, borders, cell margins/padding; no free colour; exact spec Q-TABLE-B); Phase 3 mandatory committed spans/merge/split (spans=colspan/rowspan mechanism, merge/split=user ops; RST grid tables `morecols`/`morerows` proven; MyST no portable span syntax — research/ruling Q-TABLE-A; RST must have them if MyST not viable; cannot silently drop); Phase 4 colour-aware presentation after editorial colour system; no floating/wrapping/page-relative/exact clipping/pixel widths/ragged rows/raw HTML/published table JS; docs-only no schema/conversion/dependency/CSS/extension/CSP change; full plan `docs/roadmap/native-tables-plan.md`; Q-TABLE-C/A/B open; M5 paused under 0042 |
 
 ## 5. Capability ledger
 
@@ -401,6 +422,29 @@ tranche stacked on it.
   marker-layout/gutter alignment rules; CSS-only, no schema/conversion/
   migration/dependency/inline style/CSP change; M5 remains paused under
   0042.
+- Native tables (0057, approved architecture — not implemented): committed
+  full-stack plan for Word-like native tables under "Word is the floor, not
+  the ceiling". Phase 1: rectangular rich tables in RST/MyST (`list-table`
+  export/exact import, reserved invisible `sd-cell` metadata comments,
+  table-level integer percentage `colWidths`, `tableWidth`/`align`/
+  `headerRows`/`stubColumns`, row `minHeight`, cell `verticalAlign`
+  default middle, existing paragraph `textAlign` for horizontal alignment,
+  rich blocks without headings/nested tables/spans, empty-cell sentinel,
+  plain caption, caps 20 columns/200 rows/4,000 cells, fail-loud
+  validation); consolidated first-party `scriptorium_theme` Sphinx
+  translator (one HTML5 translator, preserves list contracts) emitting
+  semantic caption/thead/tbody/th scope and static responsive classes
+  with no inline styles, labelled focusable overflow region, static
+  no-JS output, D14 `baseline`→`middle` change when implemented; official
+  TipTap `3.32.1` table packages + local canonical schema/NodeView/
+  resizing/cell-shift rectangular deletion semantics and Word-like
+  toolbar/insert picker/context menu/hover handles/dialogs/keyboard/
+  accessibility. Phase 2 required theme-token advanced formatting (style
+  library/options, banding, borders, cell margins/padding; no free
+  colour). Phase 3 mandatory committed spans/merge/split (MyST research
+  pending Q-TABLE-A; RST grid tables proven). Phase 4 colour-aware
+  presentation pending editorial colour system. No code/schema/conversion/
+  dependency/CSS/extension/CSP change; Q-TABLE-C/A/B open; M5 paused.
 - Text alignment (0047, multi-block refinement 0051): paragraphs and
   headings (including nested blocks) align left/center/right/justify
   through four icon-only toolbar buttons with uniform-only active state
@@ -669,6 +713,14 @@ plus the lockfiles.
 - No SEO implementation: canonical host/channel, robots/sitemap,
   structured data, social metadata, and per-Athenaeum editorial controls
   require a dedicated plan and owner rulings.
+- Native tables are approved by decision 0057 (2027-01-01) but not yet
+  implemented: Phase 1 (rectangular rich tables) awaits owner approval of
+  Q-TABLE-C concrete contract values/names; Phase 2 (required theme-token
+  style library, banding, borders, cell margins/padding) awaits Q-TABLE-B;
+  Phase 3 (mandatory committed spans/merge/split) awaits Q-TABLE-A MyST
+  research/ruling; Phase 4 colour-aware tables await an editorial colour
+  system. Until Phase 1, source import still rejects tables and the
+  editor has no table extension.
 - No distribution phase (Q-DIST-A…D parked). M5 static signed APT/YUM
   repository, arm64 packages/matrix, cosign, `debsigs`, Sphinx HTML admin
   guide, and Redis replacement are deferred/separately ruled.

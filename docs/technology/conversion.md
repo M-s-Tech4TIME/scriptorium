@@ -1,6 +1,6 @@
 # Conversion layer (M2, decision 0017)
 
-Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
+Last updated: 2027-01-01 / Ref: native tables program (0057); M5 paused
 
 TipTap JSON (`tiptap@1`) ↔ reStructuredText / MyST. Single canonical form for
 storage; the converters are the only place that knows both representations.
@@ -150,6 +150,33 @@ Shape notes (probe-verified, docutils 0.23.2 / myst-parser 5.2.1)
   images, and CJK content are supported.
 - Tables, footnotes, math and other out-of-scope constructs raise
   `ConversionError` (Q-M2-1 = editor starter-kit set plus images).
+  **Approved table program (decision 0057, docs-only — not yet
+  implemented):** Phase 1 will add rectangular rich tables to both RST
+  and MyST, exporting deterministically as standard `list-table` source
+  with standard options (`:widths:`, `:header-rows:`, `:stub-columns:`,
+  `:width:`, `:align:`, classes, caption) and reserved invisible cell
+  metadata comments (`.. sd-cell: ...` in RST / `% sd-cell: ...` in
+  MyST, row metadata on the row's first cell, consumed/hoisted by the
+  trusted Sphinx extension; malformed/unknown fail import). Canonical
+  shape: `table` (`caption`, `colWidths` integer percentages summing to
+  100, `tableWidth`, `align`, `headerRows`, `stubColumns`), `tableRow`
+  (`minHeight`), `tableCell`/`tableHeader` (`verticalAlign` top/middle/
+  bottom, omitted = middle); approved rich cell blocks are paragraphs,
+  lists, blockquotes, code blocks, images, admonitions (no headings/
+  nested tables/spans in Phase 1); caps 20 columns/200 rows/4,000 cells;
+  empty-cell sentinel paragraph; all defaults omitted and invalid/
+  unrepresentable constructs fail loudly. Import accepts exact RST/MyST
+  rectangular forms and normalizes export to `list-table`. Exact grids,
+  bounds, metadata keys/grammar, class tokens, and alignment domain are
+  Q-TABLE-C awaiting owner approval; until Phase 1 is implemented the
+  importer/validator behavior above remains in force. Phase 2 (advanced
+  formatting: style library, banding, borders, cell margins/padding;
+  theme tokens only, no free colour) and Phase 3 (spans/merge/split;
+  MyST adaptation research pending Q-TABLE-A, RST grid tables with
+  `morecols`/`morerows` proven viable) are approved committed phases;
+  Phase 4 colour-aware tables await an editorial colour system. Full
+  record: `docs/decisions/0057-native-tables.md` and
+  `docs/roadmap/native-tables-plan.md`.
 
 ## Export
 

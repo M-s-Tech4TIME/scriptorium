@@ -1,6 +1,6 @@
 # Vision — Microsoft Word-native authoring on Sphinx
 
-Last updated: 2027-01-01 / Ref: list marker layout (0056)
+Last updated: 2027-01-01 / Ref: native tables program (0057)
 
 ## Owner's vision statement
 
@@ -28,6 +28,27 @@ accessible, and zero-network for its artifacts. Sphinx is not hidden as a
 second-class export step; it is the engine that gives the authored
 document its structure, references, highlighting, search, and durable
 HTML output.
+
+## Word is the floor, not the ceiling
+
+Scriptorium is inspired by Microsoft Word, but it is our own editorial
+platform. As the owner directed:
+
+> Our own editorial platform is inspired from Microsoft Word, but it
+> should have its own improvisations. It should not only attain the user
+> experience delivered by Microsoft Word, but also enhance it, expand it
+> in its own way, improvise it in its own way, so that it can close the
+> gaps where Microsoft Word could not.
+
+We match familiar Word-like editorial behaviors that authors rely on,
+then improve them where Word leaves gaps — while preserving source
+portability, accessibility, deterministic publishing, and strict
+security. **Word is the floor, not the ceiling.** This is a product
+principle beside the translation contract, not permission to bypass it.
+Where Word's model conflicts with Scriptorium's native structures (for
+example ragged table rows, inline styling, or floating/pixel-exact page
+positioning), we make a deliberate, owner-approved Scriptorium choice
+and document it.
 
 ## A compass beside the vision
 
@@ -182,22 +203,70 @@ That contract has practical consequences:
   explicit rejection of unsupported constructs, and warning-level
   source errors treated as failures.
 
+## Committed native table program (decision 0057, approved — not yet implemented)
+
+Decision 0057 (2027-01-01) approves native Word-like tables as a
+committed full-stack program. **No table implementation has started**;
+tables remain rejected by source import and absent from the editor until
+Phase 1 replaces those behaviors. The approved architecture and rulings
+are in `docs/decisions/0057-native-tables.md`; the research, Word
+feature matrix, and detailed plan are in
+`docs/roadmap/native-tables-plan.md`.
+
+- **Phase 1 — Core rectangular tables:** canonical table/row/cell/header
+  model with rich cell blocks, captions, structural header rows/stub
+  columns, vertical alignment (default **middle**), existing paragraph
+  `textAlign` for horizontal cell alignment, static responsive
+  percentage/rem sizing classes, RST and MyST `list-table` conversion
+  with reserved invisible cell metadata, a consolidated first-party
+  `scriptorium_theme` Sphinx extension with semantic accessible HTML and
+  CSP-safe static classes, editor NodeView/commands/resizing, and
+  Word-like toolbar/dialogs/hover controls/keyboard operation. Default
+  vertical alignment changes the existing D14 table rule from `baseline`
+  to `middle` when implemented.
+- **Phase 2 — Advanced formatting (required, not deferred):** named
+  table-style library with style options, banded rows/columns, borders,
+  and user-adjustable cell margins/padding — all driven by Scriptorium
+  theme tokens with no free colour choice. Exact catalogs, presets,
+  spacing grids, source encoding, and UI require owner approval before
+  implementation.
+- **Phase 3 — Spans, merge, and split (mandatory committed follow-on):**
+  merge/split operations built on row/column spans. RST grid tables
+  support spans; MyST span adaptation is researched and ruled
+  separately before implementation, with RST required to have
+  merge/split if MyST cannot adapt. This phase cannot be silently
+  dropped.
+- **Phase 4 — Colour-aware table presentation:** cell shading/
+  backgrounds, text/border colours, and palette selection wait for
+  Scriptorium's deliberate editorial colour system.
+- **Adaptations and boundaries:** rectangular grids with blank-cell
+  backfill for Shift left/up instead of Word-style ragged rows; static
+  responsive classes instead of inline styles/per-artifact CSS; no
+  floating/wrapping tables, page-relative positioning, exact clipping
+  heights, pixel/physical widths, or published table JavaScript.
+
+M5 implementation remains paused under decision 0042.
+
 ## Editorial scope status
 
 All owner-approved editorial batches through decision 0056 are
-implemented. No editorial batch beyond 0056 is currently approved, and
-M5 implementation remains paused under decision 0042 pending owner
-review. The future directions below are aspirational, not commitments.
+implemented. Decision 0057 approves the native table program, recorded
+as documentation/architecture only; no table implementation has
+started, and Phase 1 exact values/names await owner approval. No other
+editorial batch is currently approved, and M5 implementation remains
+paused under decision 0042 pending owner review. The future directions
+below are aspirational, not commitments.
 
 ## Future Word-native capabilities (aspirational, not yet approved)
 
-Potential future steps include richer Word-like editing affordances such
-as tables with native Sphinx representations, cross-references and
-footnotes, captions, find/replace, and deeper keyboard-first editing.
-They are directions, not commitments. Each one requires its own owner
-ruling, decision record, Sphinx-native representation, RST/MyST
+Potential future steps include cross-references and footnotes, captions
+beyond the table caption, find/replace, and deeper keyboard-first
+editing. They are directions, not commitments. Each one requires its
+own owner ruling, decision record, Sphinx-native representation, RST/MyST
 round-trip tests, theme parity, accessibility review, and security
-validation before implementation.
+validation before implementation. (Native tables, including their
+committed advanced formatting and merge/split/spans phases, are tracked
+above under decision 0057 rather than here.)
 
 ### Page layout and print (aspirational, not approved)
 

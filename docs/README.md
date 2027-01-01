@@ -19,7 +19,7 @@
 - `vision.md` — living vision: Microsoft Word-native authoring with Sphinx as the engine.
 - `ethos.md` — craft ethos: no shortcuts; native, efficient, robust bridges alongside the vision.
 
-## Status (2026-12-31)
+## Status (2027-01-01)
 M0–M4 implementation, serving (0035), URL durability (0036), backup/restore
 (0039), server move/first-run + built-in TLS (0040), and page-level path
 aliases (0041) are implemented. Decision 0041 adds automatic transactional
@@ -162,14 +162,33 @@ at `left: 0`, nested lists of either type indent `32px` from the parent
 item's text column, and shared trailing/4px paragraph rhythm preserves
 identical spacing for both families. CSS/UI-only: no schema, conversion,
 database, migration, dependency, Sphinx extension, inline style, or CSP
-change (existing `img-src 'self' data:` covers the SVG masks). `vision.md`
-records the owner's living Microsoft Word-native authoring vision with
-Sphinx as the engine, its translation contract, current capabilities through
-0056, and all owner-approved editorial batches now implemented. `ethos.md`
-records the owner's companion craft ethos — no shortcuts; unique, niche
-usability, accessibility, and feature enrichment realized as native,
-efficient, robust bridges — as a living compass beside the vision, not a
-rule or principle. Distribution and the dedicated SEO phase remain later;
-SEO still requires its own plan and owner rulings. No editorial batch beyond
-0056 is currently approved; M5 implementation remains paused under 0042.
+change (existing `img-src 'self' data:` covers the SVG masks). Native
+tables (decision 0057, 2027-01-01) are recorded as an owner-approved
+committed full-stack program: Phase 1 core rectangular tables in RST and
+MyST with rich cells, captions, header/stub structure, vertical
+alignment defaulting to Middle (D14 `baseline` → `middle` when
+implemented), existing `textAlign` horizontal cell alignment, static
+responsive sizing classes, consolidated first-party `scriptorium_theme`
+Sphinx translator with semantic accessible HTML and CSP-safe static CSS,
+and Word-like editor controls; Phase 2 required advanced formatting
+(table style library, banding, borders, cell margins/padding, theme
+tokens only — colour deferred); Phase 3 mandatory committed merge/split/
+spans with MyST research and RST grid-table fallback; Phase 4
+colour-aware presentation pending an editorial colour system. The
+approval is documentation/architecture only — no table code, schema,
+conversion, dependency, CSS, extension, or CSP change has started. Full
+detail: `decisions/0057-native-tables.md` and
+`roadmap/native-tables-plan.md`. `vision.md` records the owner's living
+Microsoft Word-native authoring vision with Sphinx as the engine, the
+"Word is the floor, not the ceiling" principle, its translation contract,
+current capabilities through 0056, and the approved table program (not
+yet implemented). `ethos.md` records the owner's companion craft ethos —
+no shortcuts; unique, niche usability, accessibility, and feature
+enrichment realized as native, efficient, robust bridges — as a living
+compass beside the vision, not a rule or principle. Distribution and the
+dedicated SEO phase remain later; SEO still requires its own plan and
+owner rulings. All editorial batches through 0056 are implemented;
+decision 0057 approves the native tables program (not started, waiting on
+Phase 1 contract values Q-TABLE-C); M5 implementation remains paused
+under 0042.
 Approved: Q1–Q23, Rules 1–8. See `brain/DECISIONS-INDEX.md`.

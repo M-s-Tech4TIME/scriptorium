@@ -1,6 +1,6 @@
 # Craft ethos — No shortcuts, native by design
 
-Last updated: 2026-12-28 / Ref: craft ethos
+Last updated: 2027-01-01 / Ref: native tables program (0057)
 
 ## The owner's words
 
@@ -47,6 +47,19 @@ should have been connected all along.
 That is why a small, deep capability can matter more to us than a long list
 of obvious ones. The niche need met properly is not a niche to us; it is the
 point.
+
+## Word is the floor, not the ceiling
+
+The owner has also named the product taste beside the vision: Scriptorium
+is inspired by Microsoft Word, but it is our own editorial platform. We
+should match the familiar Word-like experience people rely on, then
+enhance it, expand it, and add our own improvisations so that we close
+gaps where Word could not. **Word is the floor, not the ceiling.** The
+full principle and its application to the native table program are
+recorded in `docs/vision.md` and decision 0057. Like the vision, it does
+not bypass the translation contract, owner decision authority, or the
+"no shortcuts" standard: an improvisation is only ours when it is native,
+accessible, portable, and honest about its limits.
 
 ## No shortcuts
 

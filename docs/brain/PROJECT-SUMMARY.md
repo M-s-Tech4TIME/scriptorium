@@ -1,21 +1,68 @@
 # PROJECT-SUMMARY (brain map, not a copy)
 
-Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
+Last updated: 2027-01-01 / Ref: native tables program (0057); M5 paused
 
 - **What:** Scriptorium — self-hosted docs platform. Browser WYSIWYG (TipTap) → valid
   Sphinx source (RST default, MyST opt-in) → sandboxed background build → served HTML.
 - **Vision:** `docs/vision.md` records the owner's Microsoft Word-native
-  authoring vision with Sphinx as the engine, the editor → canonical TipTap
-  JSON → RST/MyST → Sphinx `-W` → published-site translation contract,
+  authoring vision with Sphinx as the engine, the "Word is the floor, not
+  the ceiling" product principle, the editor → canonical TipTap JSON →
+  RST/MyST → Sphinx `-W` → published-site translation contract,
   capabilities through 0056, the living owner-governed defaults principle
   (existing default metrics preserved; new controls opt-in), and all
-  owner-approved editorial batches implemented while M5 remains paused.
+  owner-approved editorial batches through 0056 implemented while M5
+  remains paused. Decision 0057 (2027-01-01) approves the native tables
+  program (architecture/docs only; not implemented).
+- **Native tables program (0057, 2027-01-01, approved — docs-only, not
+  started):** full record `docs/decisions/0057-native-tables.md` + plan
+  `docs/roadmap/native-tables-plan.md`; amends 0017's table exclusion.
+  Owner approved R1–R8 Option A and R9 owner override Middle (baseline ≠
+  middle; default cell vertical alignment Middle; D14 `baseline`→`middle`
+  when implemented). Phases: (1) core rectangular rich tables in RST/MyST
+  with canonical table/row/cell/header model (caps 20 cols/200 rows/
+  4,000 cells; defaults omitted; table-level integer percentage
+  `colWidths`; `tableWidth`/`align`/`headerRows`/`stubColumns`; row
+  `minHeight`; cell `verticalAlign`; horizontal alignment via existing
+  `textAlign` on text blocks; rich blocks paragraphs/lists/quotes/code/
+  images/admonitions, no headings/nested tables/spans in Phase 1; empty
+  sentinel paragraph; plain single-line caption), deterministic
+  `list-table` export/exact import/fail-loud unsupported constructs,
+  reserved invisible cell metadata comments `.. sd-cell:` / `% sd-cell:`
+  (row metadata on first cell, consumed/hoisted by extension, malformed/
+  unknown fail), static responsive sizing classes (integer percentage
+  grid/min width, table-width presets, bounded rem min heights, auto
+  widths; pointer snap/keyboard exact values; no inline styles or
+  per-artifact CSS; whole-table drag width only), rectangular cell-shift
+  semantics (Shift left/up blank-fill, Delete row/column shrinks, Clear
+  contents separate, Delete clears selected cells, Backspace opens Delete
+  Cells dialog), official TipTap table/table-row/table-cell/table-header
+  packages exact 3.32.1 MIT plus local wrap/NodeView/resizing
+  (`@tiptap/pm` already has prosemirror-tables 1.8.5), one consolidated
+  `scriptorium_theme` Sphinx extension/HTML5 translator preserving
+  `role="list"` with semantic accessible HTML (`caption`/`thead`/`tbody`/
+  `th scope`), static classes, suppressed docutils inline styles, labelled
+  focusable overflow wrapper, static no-JS output, contextual Table
+  toolbar/insert picker/context menu/hover insert+resize handles/
+  properties+delete dialogs/full keyboard parity; (2) required
+  theme-token advanced formatting — named table-style library/options,
+  banding, borders, cell margins/padding, no free colour (exact spec
+  Q-TABLE-B); (3) mandatory committed spans/merge/split — spans =
+  colspan/rowspan mechanism, merge/split = user ops; RST grid tables
+  support `morecols`/`morerows`, MyST has no portable span syntax and
+  needs research/ruling Q-TABLE-A (RST must have them if MyST not viable;
+  design opens after Phase 1 green; cannot silently drop); (4)
+  colour-aware presentation (shading/text/border colour/palette) deferred
+  until Scriptorium has a deliberate editorial colour system. No table
+  code/schema/conversion/dependency/CSS/extension/CSP change yet; Phase 1
+  exact sizing grids/bounds/caption limit/metadata keys/class tokens are
+  Q-TABLE-C awaiting owner approval. M5 remains paused under 0042.
 - **Craft ethos:** `docs/ethos.md` records the owner's companion craft
   ethos beside the vision — unique, niche usability/accessibility/feature
   enrichment achieved as real bridges, with no shortcuts: perfectly,
   natively, efficiently, and robustly. It is not a standing rule,
   principle, or gate; it creates no approvals and is kept as a living
-  compass for owner-approved work.
+  compass for owner-approved work. It also records the "Word is the
+  floor, not the ceiling" product disposition (0057).
 - **Stack (frozen, Rule 5; 0037/0040):** Python 3.14.10 bundled (PBS 20261026),
   FastAPI 0.162.0, SQLA 2.1.6, Alembic 1.20.1, asyncpg 0.32.0, Celery 5.6.3 +
   redis-py 6.4.0 + bundled Redis 8.10.2, PG 18.6 exclusive, Node 26.13.0 LTS,

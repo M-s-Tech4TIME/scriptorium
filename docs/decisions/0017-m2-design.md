@@ -61,3 +61,19 @@ Reuse (revoked-or-unknown `jti` presented): revoke whole family → 401 everywhe
 - Import of documents using constructs outside the approved set (tables, images,
   footnotes, citations, directives) fails loudly with a message naming the construct —
   deliberate data-integrity choice over silent degradation.
+
+## Amendment — 2027-01-01 (decision 0057)
+
+The owner approved native tables as a committed full-stack program under
+decision 0057. This amends only the table-exclusion clause above: tables
+are no longer permanently excluded from the approved converter/editor
+scope. The amendment is recorded now; implementation of Phase 1
+(rectangular rich tables across canonical JSON, RST/MyST conversion,
+trusted Sphinx publication, static theme CSS, and the editor surface)
+has **not** started, so the source importer continues to reject tables
+until the Phase 1 implementation replaces that behavior. All other
+0017 contracts (canonical `tiptap@1`, fail-loud conversion, warning-free
+round-trip suite, dependency discipline) remain in force. Binding table
+architecture, rulings, phases, and open owner items are in
+`docs/decisions/0057-native-tables.md` and
+`docs/roadmap/native-tables-plan.md`.

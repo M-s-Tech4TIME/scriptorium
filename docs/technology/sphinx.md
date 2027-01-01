@@ -1,6 +1,6 @@
 # Technology — Sphinx 9.2.0 + docutils 0.23.2 + MyST-Parser 5.2.1
 
-Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
+Last updated: 2027-01-01 / Ref: native tables program (0057); M5 paused
 
 - Versions (locked): Sphinx 9.2.0, docutils 0.23.2 (0048 security bump;
   manual probe gate retained, decision 0003/0017/0048), MyST-Parser 5.2.1
@@ -235,6 +235,30 @@ Last updated: 2027-01-01 / Ref: list marker layout (0056); M5 paused
   selectors/declarations and the editor parity tests compare masks and
   layout verbatim. `scriptorium_lists` is unchanged and no inline style or
   CSP change is added (existing `img-src 'self' data:` covers SVG masks).
+- **Native tables plan (0057, approved architecture — not implemented):**
+  Phase 1 will consolidate the trusted list and table transforms into one
+  first-party `scriptorium_theme` Sphinx extension with one
+  `HTML5Translator` (decision 0057 R7), removing the order-dependent
+  second translator override while preserving all 0054–0056 list behavior
+  (`role="list"`, classes, depth, marker formatting). The table translator
+  will consume/validate reserved `.. sd-cell:` / `% sd-cell:` metadata
+  comments inside cells, map approved widths/table width/table
+  alignment/row minimum heights/cell vertical alignment to static `sd-*`
+  classes, suppress docutils' width-driven inline `style` attributes,
+  emit semantic `<caption>`, `<thead>`/`<tbody>`, and
+  `<th scope="col|row">`, and wrap wide tables in a labelled
+  keyboard-focusable overflow region with no published table JavaScript.
+  Cell vertical alignment defaults to middle; the existing D14 published
+  CSS rule `vertical-align: baseline` changes to `middle` when Phase 1 is
+  implemented. Strict CSP remains unchanged (no inline styles, `<style>`,
+  or per-artifact CSS). Exact class tokens/grids are Q-TABLE-C; Phase 2
+  (style library, banding, borders, cell margins/padding; theme tokens
+  only) is required and Phase 3 (spans/merge/split; MyST research
+  pending Q-TABLE-A) is a mandatory committed follow-on. Full record:
+  `docs/decisions/0057-native-tables.md` and
+  `docs/roadmap/native-tables-plan.md`. Until implementation, the
+  published theme and `scriptorium_lists` behavior documented above remain
+  unchanged.
 - **Runner (M4-C3, 0026 P3):** `app/sphinx/runner.py` materializes the
   plan into `/var/lib/scriptorium/builds/{build_id}/` (FHS default;
   `SC_BUILD_ROOT` dev override) and runs `python -m sphinx -W -b html .
