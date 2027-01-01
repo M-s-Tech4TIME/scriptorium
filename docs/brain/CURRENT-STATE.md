@@ -26,10 +26,14 @@ Last updated: 2027-01-01 / Ref: native tables program (0057); M5 paused for edit
   research/ruling and RST grid-table fallback; (4) colour-aware
   presentation after an editorial colour system. Docs-only: no schema,
   conversion, database, migration, dependency, CSS, Sphinx extension,
-  inline style, or CSP change. Open items: Q-TABLE-C (Phase 1 exact
-  sizing grids/bounds/caption limit/metadata keys/class tokens/alignment
-  domain — blocks Phase 1 coding), Q-TABLE-B (Phase 2 spec), Q-TABLE-A
-  (Phase 3 MyST span design; RST proven). M5 remains paused under 0042.
+  inline style, or CSP change. Committed `8c8302b` on `dev`; all three
+  workflows green on `8c8302b` (lint-type-test `53095454807`, security
+  `53095454802`, packaging `53095454744`); brain closeout committed and
+  `main` fast-forwarded (ff-only) to the final `dev` closeout commit.
+  Open items: Q-TABLE-C (Phase 1 exact sizing grids/bounds/caption
+  limit/metadata keys/class tokens/alignment domain — blocks Phase 1
+  coding), Q-TABLE-B (Phase 2 spec), Q-TABLE-A (Phase 3 MyST span
+  design; RST proven). M5 remains paused under 0042.
 
 - **Unified list marker layout (0056, 2027-01-01):** owner-approved layout
   refinement on top of decisions 0054/0055 implemented while M5 remains
@@ -1094,12 +1098,17 @@ Last updated: 2027-01-01 / Ref: native tables program (0057); M5 paused for edit
   ratelimit tests (PG18 version test excluded locally); ruff/format/mypy/
   compileall clean. Headless Chrome followed an alias `308` to the
   canonical page and loaded its assets.
-- **Last pushed:** unified list marker layout (0056) implementation
-  `82e283e` on `dev`; all three workflows green on `82e283e`
-  (lint-type-test `53025624224`, security `53025624101`, packaging
-  `53025624233`); brain closeout committed and `main` fast-forwarded
-  (ff-only) to the final `dev` closeout commit. It sits on list rendering
-  refinements (0055) implementation `c8f38af` on `dev`; all three
+- **Last pushed:** native tables program documentation (0057) `8c8302b`
+  on `dev`; all three workflows green on `8c8302b` (lint-type-test
+  `53095454807`, security `53095454802`, packaging `53095454744`); brain
+  closeout committed and `main` fast-forwarded (ff-only) to the final
+  `dev` closeout commit. It sits on unified list marker layout (0056)
+  implementation `82e283e` on `dev`; all three workflows green on
+  `82e283e` (lint-type-test `53025624224`, security `53025624101`,
+  packaging `53025624233`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit. It sits
+  on list rendering refinements (0055) implementation `c8f38af` on `dev`;
+  all three
   workflows green on `c8f38af` (lint-type-test `53001867557`, security
   `53001867432`, packaging `53001867437`); brain closeout committed and
   `main` fast-forwarded (ff-only) to the final `dev` closeout commit. It

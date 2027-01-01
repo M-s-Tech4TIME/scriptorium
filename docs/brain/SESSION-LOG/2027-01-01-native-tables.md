@@ -46,6 +46,14 @@ has begun. M5 remains paused under decision 0042.
 - Normal CI workflows run on push; closeout records CI results and
   promotion.
 
+## Closeout
+
+- Documentation record `8c8302b` pushed to `dev`; all three workflows
+  green on `8c8302b` (lint-type-test `53095454807`, security
+  `53095454802`, packaging `53095454744`); brain closeout committed and
+  `main` fast-forwarded (ff-only) to the final `dev` closeout commit. M5
+  remains paused under 0042.
+
 ## Next
 
 - Obtain owner approval for Q-TABLE-C (concrete Phase 1 contract:

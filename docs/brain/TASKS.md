@@ -3,7 +3,7 @@
 Last updated: 2027-01-01 / Ref: native tables program (0057); M5 paused
 
 ## In progress (max 1–2)
-- [ ] Native tables program documentation (0057, 2027-01-01, docs-only;
+- [x] Native tables program documentation (0057, 2027-01-01, docs-only;
       implementation not started): record the owner-approved full-stack
       native tables architecture (R1–R8 Option A, R9 owner override
       Middle; "Word is the floor, not the ceiling" principle; Phase 1
@@ -16,8 +16,11 @@ Last updated: 2027-01-01 / Ref: native tables program (0057); M5 paused
       technology/brain, add changelog + session log. No code, schema,
       conversion, dependency, CSS, Sphinx extension, or CSP change. Open
       owner items: Q-TABLE-C (blocks Phase 1 coding), Q-TABLE-B (Phase
-      2), Q-TABLE-A (Phase 3). M5 remains paused under 0042. This
-      docs-only record is committed and closed out with the CI run.
+      2), Q-TABLE-A (Phase 3). Docs record committed `8c8302b` on `dev`;
+      all three workflows green on `8c8302b` (lint-type-test
+      `53095454807`, security `53095454802`, packaging `53095454744`);
+      brain closeout committed and `main` fast-forwarded (ff-only) to the
+      final `dev` closeout commit. M5 remains paused under 0042.
 - [x] Unified list marker layout (0056, 2027-01-01): owner-approved
       unification implemented while M5 remains paused under 0042;
       narrowly supersedes only 0055's marker-layout/gutter alignment

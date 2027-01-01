@@ -97,6 +97,11 @@ research, Word feature matrix, and phased plan:
   `docs/brain/SESSION-LOG/2027-01-01-native-tables.md`, and brain
   (PROJECT-SUMMARY, CURRENT-STATE, HANDOFF, TASKS, OPEN-QUESTIONS,
   DECISIONS-INDEX, GLOSSARY).
+- **CI and closeout:** docs-only record `8c8302b` pushed to `dev`; all
+  three workflows green on `8c8302b` (lint-type-test `53095454807`,
+  security `53095454802`, packaging `53095454744`); brain closeout
+  committed and `main` fast-forwarded (ff-only) to the final `dev`
+  closeout commit. M5 remains paused under 0042.
 
 ### Next move
 

@@ -542,3 +542,15 @@ The detailed matrix is in `docs/roadmap/native-tables-plan.md`. Summary:
 - **Phase 4 dependency:** editorial colour system and palette controls;
   no colour-aware table presentation before that separate owner-approved
   plan.
+
+## Record status and closeout
+
+This documentation-only decision and its plan were committed as `8c8302b`
+on `dev`; all three workflows were green on `8c8302b` (lint-type-test
+`53095454807`, security `53095454802`, packaging `53095454744`); the
+brain closeout was committed and `main` fast-forwarded (ff-only) to the
+final `dev` closeout commit. No table implementation has started. Open
+owner items Q-TABLE-C (Phase 1 contract values/names), Q-TABLE-B (Phase 2
+specification), Q-TABLE-A (Phase 3 MyST span research/ruling), and the
+Phase 4 editorial colour-system dependency remain in force. M5 remains
+paused under decision 0042.

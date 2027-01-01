@@ -13,7 +13,8 @@ Last updated: 2027-01-01 / Ref: native tables program (0057); M5 paused
   owner-approved editorial batches through 0056 implemented while M5
   remains paused. Decision 0057 (2027-01-01) approves the native tables
   program (architecture/docs only; not implemented).
-- **Native tables program (0057, 2027-01-01, approved — docs-only, not
+- **Native tables program (0057, 2027-01-01, approved — docs-only record
+  committed `8c8302b`, all three workflows green; implementation not
   started):** full record `docs/decisions/0057-native-tables.md` + plan
   `docs/roadmap/native-tables-plan.md`; amends 0017's table exclusion.
   Owner approved R1–R8 Option A and R9 owner override Middle (baseline ≠
@@ -464,10 +465,14 @@ Last updated: 2027-01-01 / Ref: native tables program (0057); M5 paused
   three workflows green on `82e283e` (lint-type-test `53025624224`,
   security `53025624101`, packaging `53025624233`); brain closeout
   committed and `main` fast-forwarded (ff-only) to the final `dev` closeout
-  commit. 0055 implementation `c8f38af` on `dev` was green in all three
-  workflows (lint-type-test `53001867557`, security `53001867432`,
-  packaging `53001867437`) with brain closeout and `main` fast-forwarded
-  (ff-only).
+  commit. Native tables program documentation (0057, docs-only) `8c8302b`
+  on `dev`; all three workflows green on `8c8302b` (lint-type-test
+  `53095454807`, security `53095454802`, packaging `53095454744`); brain
+  closeout committed and `main` fast-forwarded (ff-only) to the final
+  `dev` closeout commit. 0055 implementation `c8f38af` on `dev` was green
+  in all three workflows (lint-type-test `53001867557`, security
+  `53001867432`, packaging `53001867437`) with brain closeout and `main`
+  fast-forwarded (ff-only).
   M5 remains paused under 0042. Owner ruled the
   artifact
   to be a portable static website + design mandates (security parity;

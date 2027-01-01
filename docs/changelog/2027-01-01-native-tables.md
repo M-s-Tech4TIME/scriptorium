@@ -96,6 +96,10 @@ been made.
   Sphinx extension, CSS, published theme, inline style, or CSP change.
 - Local docs validator and `git diff --check` clean. No code gates are
   changed; normal CI workflows run on push.
+- Committed as `8c8302b` on `dev`; all three workflows green on
+  `8c8302b` (lint-type-test `53095454807`, security `53095454802`,
+  packaging `53095454744`); brain closeout committed and `main`
+  fast-forwarded (ff-only) to the final `dev` closeout commit.
 - All previously approved contracts remain in force, including decisions
   0054–0056 list behavior and M5's pause under decision 0042.
 - Open owner items recorded: Q-TABLE-C (blocks Phase 1 coding),
